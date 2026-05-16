@@ -1,4 +1,6 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -6,6 +8,24 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif,
+        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+        "Noto Color Emoji";
+
+    /* Palet Warna Primary */
+    --color-primary-50: #f5f5f7;
+    --color-primary-100: #e8e8ee;
+    --color-primary-200: #d4d4df;
+    --color-primary-300: #b5b5c8;
+    --color-primary-400: #9090aa;
+    --color-primary-500: #71718e;
+    --color-primary-600: #585872;
+    --color-primary-700: #44445a;
+    --color-primary-800: #313143;
+    --color-primary-900: #1e1e2d; /* Warna Base / Utama */
+    --color-primary-950: #12121b;
+    --color-primary: var(--color-primary-900);
+
+    /* Secondary */
+    --color-accent: #e40e73;
 }
