@@ -38,9 +38,9 @@
 
             <div class="relative z-10 shrink-0">
                 <p class="text-primary-200 text-base font-medium mb-3">You can easily</p>
-                <h1 class="text-4xl lg:text-[42px] xl:text-5xl font-bold text-white leading-[1.15] tracking-tight pr-4">
+                {{-- <h1 class="text-4xl lg:text-[42px] xl:text-5xl font-bold text-white leading-[1.15] tracking-tight pr-4">
                     Get access your personal hub
-                </h1>
+                </h1> --}}
             </div>
         </div>
         

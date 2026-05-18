@@ -25,6 +25,14 @@
             .sidebar-collapsed .submenu-container { display: none !important; }
             .sidebar-collapsed .header-logo-container { justify-content: center; padding-left: 0; padding-right: 0; }
         }
+
+        .bg-pattern-plus {
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M19 0h2v40h-2V0zm-19 19h40v2H0v-2z' fill='%23b5b5c8' fill-opacity='0.25' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        .dark .bg-pattern-plus {
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M19 0h2v40h-2V0zm-19 19h40v2H0v-2z' fill='%23313143' fill-opacity='0.6' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+       
     </style>
 
     <script>
@@ -37,13 +45,13 @@
 </head>
 <body class="bg-primary-50 dark:bg-primary-950 text-primary-900 dark:text-primary-100 overflow-hidden font-sans selection:bg-accent selection:text-white transition-colors duration-300">
 
-    <div class="flex h-screen w-full">
+    <div class="flex h-screen w-full relative">
         @include('layouts.sidebar')
 
         <div class="flex flex-col flex-1 min-w-0 overflow-hidden">
             @include('layouts.topbar')
 
-            <main class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+            <main class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 bg-pattern-plus">
                 <div class="max-w-7xl mx-auto">
                     @yield('content')
                 </div>
@@ -104,6 +112,30 @@
                 profileDropdown.classList.add('hidden');
             }
         });
+
+        // --- Modal Functions ---
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            const panel = document.getElementById(`${id}-panel`);
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                panel.classList.remove('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
+                panel.classList.add('opacity-100', 'translate-y-0', 'sm:scale-100');
+            }, 10);
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            const panel = document.getElementById(`${id}-panel`);
+            
+            panel.classList.remove('opacity-100', 'translate-y-0', 'sm:scale-100');
+            panel.classList.add('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
     </script>
 </body>
 </html>
