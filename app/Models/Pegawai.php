@@ -7,7 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 class Pegawai extends Model
 {
     protected $fillable = [
-        'user_id', 'nip', 'nama', 'jabatan', 'wilayah_pelayanan', 'no_hp', 'alamat', 'foto', 'ttd', 'is_active'
+        'user_id', 'nip', 'nama', 'jabatan',
+        'wilayah_pelayanan', 'no_hp', 'alamat', 'foto', 'ttd', 'is_active'
     ];
 
     public function user()
