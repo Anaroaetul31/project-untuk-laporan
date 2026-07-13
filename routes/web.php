@@ -2,6 +2,9 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\DataMaster\PermissionController;
+use App\Http\Controllers\DataMaster\JabatanController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -18,17 +21,39 @@ Route::middleware('auth')->group(function () {
         return view('dashboard');
     })->name('dashboard');
 
-    Route::get('/user', function () {
-        return view('user.index');
-    })->name('user.index');
+    // User Routes
+    Route::prefix('user')->name('user.')->group(function () {
+        Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::get('/get-data', [UserController::class, 'getData'])->name('getData');
+        Route::get('/{id}/edit', [UserController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [UserController::class, 'update'])->name('update');
+        Route::get('/role/{role_id}/permissions', [UserController::class, 'getRolePermissions'])->name('getRolePermissions');
+    });
 
-    Route::get('/user/permission', function () {
-        return view('user.permission');
-    })->name('user.permission');
+    // Data Master Routes
+    Route::prefix('data-master')->name('data-master.')->group(function () {
+        // Permission Routes
+        Route::prefix('permission')->name('permission.')->group(function () {
+            Route::get('/', [PermissionController::class, 'index'])->name('index');
+            Route::get('/get-data', [PermissionController::class, 'getData'])->name('getData');
+            Route::get('/get-moduls', [PermissionController::class, 'getModuls'])->name('getModuls');
+            Route::post('/store', [PermissionController::class, 'store'])->name('store');
+            Route::get('/{id}', [PermissionController::class, 'show'])->name('show');
+            Route::put('/{id}', [PermissionController::class, 'update'])->name('update');
+            Route::delete('/{id}', [PermissionController::class, 'destroy'])->name('destroy');
+        });
 
-    Route::get('/permission', function () {
-        return view('permission.index');
-    })->name('permission.index');
+        // Jabatan Routes
+        Route::prefix('jabatan')->name('jabatan.')->group(function () {
+            Route::get('/', [JabatanController::class, 'index'])->name('index');
+            Route::get('/get-data', [JabatanController::class, 'getData'])->name('getData');
+            Route::get('/create', [JabatanController::class, 'create'])->name('create');
+            Route::post('/', [JabatanController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [JabatanController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [JabatanController::class, 'update'])->name('update');
+            Route::delete('/{id}', [JabatanController::class, 'destroy'])->name('destroy');
+        });
+    });
 
     // Menu Produk (Grup)
     Route::prefix('produk')->name('produk.')->group(function () {
