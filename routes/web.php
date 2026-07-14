@@ -53,6 +53,14 @@ Route::middleware('auth')->group(function () {
             Route::put('/{id}', [JabatanController::class, 'update'])->name('update');
             Route::delete('/{id}', [JabatanController::class, 'destroy'])->name('destroy');
         });
+
+        // Wilayah Pelayanan Routes
+        Route::prefix('wilayah-pelayanan')->name('wilayah_pelayanan.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\DataMaster\WilayahPelayananController::class, 'index'])->name('index');
+            Route::get('/get-data', [\App\Http\Controllers\DataMaster\WilayahPelayananController::class, 'getData'])->name('getData');
+            Route::post('/sync', [\App\Http\Controllers\DataMaster\WilayahPelayananController::class, 'syncData'])->name('sync');
+            Route::get('/test-api', [\App\Http\Controllers\DataMaster\WilayahPelayananController::class, 'testApi'])->name('testApi');
+        });
     });
 
     // Menu Produk (Grup)
