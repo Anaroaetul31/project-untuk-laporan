@@ -5,6 +5,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DataMaster\PermissionController;
 use App\Http\Controllers\DataMaster\JabatanController;
+use App\Http\Controllers\DataMaster\SatuanController;
+use App\Http\Controllers\DataMaster\OntController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -52,6 +54,26 @@ Route::middleware('auth')->group(function () {
             Route::get('/{id}/edit', [JabatanController::class, 'edit'])->name('edit');
             Route::put('/{id}', [JabatanController::class, 'update'])->name('update');
             Route::delete('/{id}', [JabatanController::class, 'destroy'])->name('destroy');
+        });
+
+        // Satuan Routes
+        Route::prefix('satuan')->name('satuan.')->group(function () {
+            Route::get('/', [SatuanController::class, 'index'])->name('index');
+            Route::get('/get-data', [SatuanController::class, 'getData'])->name('getData');
+            Route::post('/', [SatuanController::class, 'store'])->name('store');
+            Route::get('/{id}', [SatuanController::class, 'show'])->name('show');
+            Route::put('/{id}', [SatuanController::class, 'update'])->name('update');
+            Route::delete('/{id}', [SatuanController::class, 'destroy'])->name('destroy');
+        });
+
+        // ONT Routes
+        Route::prefix('ont')->name('ont.')->group(function () {
+            Route::get('/', [OntController::class, 'index'])->name('index');
+            Route::get('/get-data', [OntController::class, 'getData'])->name('getData');
+            Route::post('/', [OntController::class, 'store'])->name('store');
+            Route::get('/{id}', [OntController::class, 'show'])->name('show');
+            Route::put('/{id}', [OntController::class, 'update'])->name('update');
+            Route::delete('/{id}', [OntController::class, 'destroy'])->name('destroy');
         });
 
         // Wilayah Pelayanan Routes

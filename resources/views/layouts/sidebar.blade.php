@@ -45,6 +45,8 @@
                         <a href="{{ route('data-master.wilayah_pelayanan.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.wilayah_pelayanan.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Wilayah Pelayanan</a>
                         <a href="{{ route('data-master.permission.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.permission.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Permission</a>
                         <a href="{{ route('data-master.jabatan.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.jabatan.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Jabatan</a>
+                        <a href="{{ route('data-master.satuan.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.satuan.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Satuan</a>
+                        <a href="{{ route('data-master.ont.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.ont.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">ONT</a>
                     </div>
                 </div>
 
