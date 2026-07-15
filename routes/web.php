@@ -78,25 +78,25 @@ Route::middleware('auth')->group(function () {
 
         // Satuan Routes
         Route::prefix('satuan')->name('satuan.')->group(function () {
-            Route::get('/', [\App\Http\Controllers\SatuanController::class, 'index'])->name('index');
-            Route::get('/get-data', [\App\Http\Controllers\SatuanController::class, 'getData'])->name('data');
-            Route::get('/create', [\App\Http\Controllers\SatuanController::class, 'create'])->name('create');
-            Route::post('/', [\App\Http\Controllers\SatuanController::class, 'store'])->name('store');
-            Route::get('/{id}', [\App\Http\Controllers\SatuanController::class, 'show'])->name('show');
-            Route::get('/{id}/edit', [\App\Http\Controllers\SatuanController::class, 'edit'])->name('edit');
-            Route::put('/{id}', [\App\Http\Controllers\SatuanController::class, 'update'])->name('update');
-            Route::delete('/{id}', [\App\Http\Controllers\SatuanController::class, 'destroy'])->name('destroy');
+            Route::get('/', [\App\Http\Controllers\dataMaster\SatuanController::class, 'index'])->name('index');
+            Route::get('/get-data', [\App\Http\Controllers\dataMaster\SatuanController::class, 'getData'])->name('data');
+            Route::get('/create', [\App\Http\Controllers\dataMaster\SatuanController::class, 'create'])->name('create');
+            Route::post('/', [\App\Http\Controllers\dataMaster\SatuanController::class, 'store'])->name('store');
+            Route::get('/{id}', [\App\Http\Controllers\dataMaster\SatuanController::class, 'show'])->name('show');
+            Route::get('/{id}/edit', [\App\Http\Controllers\dataMaster\SatuanController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [\App\Http\Controllers\dataMaster\SatuanController::class, 'update'])->name('update');
+            Route::delete('/{id}', [\App\Http\Controllers\dataMaster\SatuanController::class, 'destroy'])->name('destroy');
         });
 
         // Service Routes
         Route::prefix('service')->name('service.')->group(function () {
-            Route::get('/', [\App\Http\Controllers\ServiceController::class, 'index'])->name('index');
-            Route::get('/get-data', [\App\Http\Controllers\ServiceController::class, 'getData'])->name('data');
-            Route::get('/create', [\App\Http\Controllers\ServiceController::class, 'create'])->name('create');
-            Route::post('/', [\App\Http\Controllers\ServiceController::class, 'store'])->name('store');
-            Route::get('/{id}/edit', [\App\Http\Controllers\ServiceController::class, 'edit'])->name('edit');
-            Route::put('/{id}', [\App\Http\Controllers\ServiceController::class, 'update'])->name('update');
-            Route::delete('/{id}', [\App\Http\Controllers\ServiceController::class, 'destroy'])->name('destroy');
+            Route::get('/', [\App\Http\Controllers\dataMaster\ServiceController::class, 'index'])->name('index');
+            Route::get('/get-data', [\App\Http\Controllers\dataMaster\ServiceController::class, 'getData'])->name('data');
+            Route::get('/create', [\App\Http\Controllers\dataMaster\ServiceController::class, 'create'])->name('create');
+            Route::post('/', [\App\Http\Controllers\dataMaster\ServiceController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [\App\Http\Controllers\dataMaster\ServiceController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [\App\Http\Controllers\dataMaster\ServiceController::class, 'update'])->name('update');
+            Route::delete('/{id}', [\App\Http\Controllers\dataMaster\ServiceController::class, 'destroy'])->name('destroy');
         });
 
         // Rekening Routes
