@@ -40,13 +40,13 @@ class JabatanController extends Controller
                     })
                     ->addColumn('aksi', function ($row) {
                         return '
-                            <div class="flex items-center justify-center gap-2">
+                            <div class="flex items-center justify-start gap-2">
                                 <a href="' . route('data-master.jabatan.edit', $row->id) . '" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                     </svg>
                                 </a>
-                                <button onclick="deleteJabatan(' . $row->id . ', \'' . $row->name . '\')" class="p-1.5 text-primary-400 hover:text-red-500 cursor-pointer">
+                                <button onclick="deleteJabatan(' . $row->id . ', \'' . $row->name . '\')" class="p-1.5 text-red-500 hover:text-red-600 cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-16v1a3 3 0 01-6 0V4m6 0h1.5m-9 0H5" />
                                     </svg>

@@ -115,7 +115,7 @@
 
 <div class="flex flex-col gap-6">
 
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold text-primary-900 dark:text-white tracking-tight">Katalog Produk</h1>
             <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">Kelola lisensi layanan SaaS, modul IT, dan infrastruktur perangkat keras Fibertrust.</p>

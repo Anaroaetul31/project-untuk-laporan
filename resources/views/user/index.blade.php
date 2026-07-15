@@ -122,19 +122,7 @@
 
 <div class="flex flex-col gap-6">
 
-    @if(session('success'))
-    <div class="bg-green-100 dark:bg-green-900 border border-green-400 dark:border-green-600 text-green-700 dark:text-green-200 px-4 py-3 rounded-xl" role="alert">
-        <p class="font-medium">{{ session('success') }}</p>
-    </div>
-    @endif
-
-    @if(session('error'))
-    <div class="bg-red-100 dark:bg-red-900 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-200 px-4 py-3 rounded-xl" role="alert">
-        <p class="font-medium">{{ session('error') }}</p>
-    </div>
-    @endif
-
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold text-primary-900 dark:text-white tracking-tight">Manajemen User</h1>
             <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">Kelola hak akses, profil, dan status pengguna.</p>
@@ -165,7 +153,7 @@
                         <th class="py-4 px-4">Nama</th>
                         <th class="py-4 px-4">Role</th>
                         <th class="py-4 px-4">Status</th>
-                        <th class="py-4 px-4 text-center w-32">Aksi</th>
+                        <th class="py-4 px-4 w-32">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="text-[14px] text-primary-700 dark:text-primary-300 divide-y divide-primary-50 dark:divide-primary-800/60">

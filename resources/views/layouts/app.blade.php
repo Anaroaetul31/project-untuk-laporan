@@ -11,6 +11,115 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.0.3/css/dataTables.tailwindcss.css">
+    @stack('styles')
+<style>
+    .dark .dt-search input, .dark .dt-length select {
+        background-color: var(--color-primary-950) !important;
+        border-color: var(--color-primary-800) !important;
+        color: white !important;
+    }
+    .dt-search input:focus, .dt-length select:focus {
+        border-color: var(--color-accent) !important;
+        outline: none !important;
+        box-shadow: 0 0 0 1px var(--color-accent) !important;
+    }
+    div.dt-container .dt-paging .dt-paging-button.current {
+        background-color: var(--color-accent) !important;
+        color: white !important;
+        border-color: var(--color-accent) !important;
+        font-weight: bold;
+    }
+    .dark div.dt-container .dt-info, .dark div.dt-container .dt-length label, .dark div.dt-container .dt-search label {
+        color: var(--color-primary-400) !important;
+    }
+
+    .dark table.dataTable thead th,
+    .dark table.dataTable thead td {
+        color: var(--color-primary-300) !important;
+    }
+    .dark table.dataTable thead th:hover {
+        color: white !important;
+    }
+
+    div.dt-container > div.grid:first-of-type,
+    div.dt-container > div.grid:last-of-type {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1rem !important;
+        width: 100% !important;
+    }
+    div.dt-container > div.grid:nth-of-type(2) {
+        display: block !important;
+        width: 100% !important;
+        overflow-x: auto !important;
+    }
+    div.dt-container > div.grid:first-of-type > div,
+    div.dt-container > div.grid:last-of-type > div {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.75rem !important;
+    }
+    div.dt-container > div.grid:last-of-type {
+        margin-top: 1rem !important;
+        padding-top: 1.5rem !important;
+        border-top: 1px solid var(--color-primary-100) !important;
+    }
+    .dark div.dt-container > div.grid:last-of-type {
+        border-top-color: var(--color-primary-800) !important;
+    }
+    .dt-search {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        align-items: stretch !important;
+        gap: 0.75rem !important;
+    }
+    .dt-search input { 
+        width: 100% !important; 
+    }
+    .dt-search label { 
+        display: none !important; 
+    }
+
+    @media (min-width: 640px) {
+        div.dt-container > div.grid:first-of-type,
+        div.dt-container > div.grid:last-of-type {
+            flex-direction: row !important;
+            justify-content: space-between !important;
+        }
+        div.dt-container > div.grid:first-of-type > div,
+        div.dt-container > div.grid:last-of-type > div {
+            width: auto !important;
+            flex-direction: row !important;
+        }
+        div.dt-container > div.grid:last-of-type > div:first-child {
+            justify-content: flex-start !important;
+            margin-right: auto !important;
+            gap: 1.5rem !important;
+        }
+        div.dt-container > div.grid:last-of-type > div:last-child {
+            justify-content: flex-end !important;
+            margin-left: auto !important;
+        }
+        .dt-search {
+            flex-direction: row !important;
+            align-items: center !important;
+            width: auto !important;
+        }
+        .dt-search input { 
+            width: auto !important; 
+        }
+    }
+    .dt-info { 
+        padding-top: 0 !important; 
+        margin-top: 0 !important; 
+    }
+</style>
+    
     <style>
         body { font-family: 'Instrument Sans', sans-serif; }
         .sidebar-transition { transition: width 0.3s ease, transform 0.3s ease; }
@@ -114,6 +223,12 @@
             if (profileBtn && profileDropdown && !profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
                 profileDropdown.classList.add('hidden');
             }
+            
+            const notifBtn = document.querySelector('[onclick="toggleDropdown(\\\'notificationDropdown\\\')"]');
+            const notifDropdown = document.getElementById('notificationDropdown');
+            if (notifBtn && notifDropdown && !notifBtn.contains(e.target) && !notifDropdown.contains(e.target)) {
+                notifDropdown.classList.add('hidden');
+            }
         });
 
         // --- Modal Functions ---
@@ -139,6 +254,90 @@
                 modal.classList.add('hidden');
             }, 300);
         }
+    </script>
+    
+    <!-- DataTables & jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.0.3/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.0.3/js/dataTables.tailwindcss.js"></script>
+    
+    @stack('scripts')
+    
+    <!-- Global SweetAlert2 Notifications -->
+    <style>
+        /* Adjust Toast Position and Size */
+        .swal2-container.swal2-top-end {
+            top: 75px !important; /* Move down below the topbar */
+            right: 24px !important; /* Slight margin from the right */
+        }
+        .swal2-popup.swal2-toast {
+            font-size: 0.875rem !important; /* Make text smaller */
+            padding: 0.5rem 0.75rem !important;
+            min-height: auto !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+        }
+        .swal2-popup.swal2-toast .swal2-title {
+            font-size: 0.875rem !important;
+            margin: 0.25rem 0 !important;
+        }
+        .swal2-popup.swal2-toast .swal2-icon {
+            transform: scale(0.7) !important; /* Make the icon smaller */
+            margin: 0 0.5rem 0 0 !important;
+        }
+
+        /* Adjust Delete Confirmation Popup Size */
+        .swal2-popup:not(.swal2-toast) {
+            width: 24em !important;
+            padding: 1.5em !important;
+            border-radius: 1.25rem !important;
+        }
+        .swal2-popup:not(.swal2-toast) .swal2-title {
+            font-size: 1.15rem !important;
+        }
+        .swal2-popup:not(.swal2-toast) .swal2-html-container {
+            font-size: 0.875rem !important;
+            margin-top: 0.5rem !important;
+        }
+        .swal2-popup:not(.swal2-toast) .swal2-icon {
+            transform: scale(0.65) !important;
+            margin: 0.5em auto 0.5em !important;
+        }
+        .swal2-popup:not(.swal2-toast) .swal2-actions {
+            margin-top: 1em !important;
+        }
+        .swal2-popup:not(.swal2-toast) .swal2-styled {
+            padding: 0.5em 1.25em !important;
+            font-size: 0.875rem !important;
+            border-radius: 0.75rem !important;
+            font-weight: 600 !important;
+        }
+    </style>
+    <script>
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer)
+                toast.addEventListener('mouseleave', Swal.resumeTimer)
+            }
+        });
+
+        @if(session('success'))
+            Toast.fire({
+                icon: 'success',
+                title: "{{ session('success') }}"
+            });
+        @endif
+
+        @if(session('error'))
+            Toast.fire({
+                icon: 'error',
+                title: "{{ session('error') }}"
+            });
+        @endif
     </script>
 </body>
 </html>

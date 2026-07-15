@@ -15,4 +15,9 @@ class Pegawai extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function marketing()
+    {
+        return $this->hasOne(Marketing::class, 'pegawai_id');
+    }
 }

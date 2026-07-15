@@ -5,7 +5,7 @@
 @section('content')
 <div class="flex flex-col gap-6 relative">
 
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
+    <div class="flex items-center justify-between gap-4 mb-2">
         <div class="flex items-center gap-4">
             <a href="{{ route('user.index') }}" class="w-10 h-10 flex items-center justify-center bg-white dark:bg-primary-900 border border-primary-200 dark:border-primary-800 text-primary-500 hover:text-primary-900 dark:hover:text-white hover:border-primary-300 dark:hover:border-primary-600 rounded-xl transition-all shadow-sm focus:outline-none cursor-pointer shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
@@ -48,7 +48,7 @@
         </div>
     </div>
 
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center justify-between gap-4">
         <div class="relative w-full sm:w-80">
             <svg class="absolute left-3 w-5 h-5 text-primary-400 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
             <input type="text" id="searchPermission" onkeyup="filterPermissions()" placeholder="Cari modul atau permission..." 

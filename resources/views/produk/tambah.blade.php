@@ -5,7 +5,7 @@
 @section('content')
 <div class="flex flex-col gap-6 max-w-6xl mx-auto">
 
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
+    <div class="flex items-center justify-between gap-4 mb-2">
         <div class="flex items-center gap-4">
             <a href="{{ route('produk.daftar') }}" class="w-10 h-10 flex items-center justify-center bg-white dark:bg-primary-900 border border-primary-200 dark:border-primary-800 text-primary-500 hover:text-primary-900 dark:hover:text-white hover:border-primary-300 dark:hover:border-primary-600 rounded-xl transition-all shadow-sm focus:outline-none cursor-pointer shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>

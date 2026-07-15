@@ -203,7 +203,7 @@
 
     <div id="tableContainer" class="hidden bg-white dark:bg-primary-900 p-6 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm !overflow-visible">
         
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-primary-100 dark:border-primary-800">
+        <div class="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-primary-100 dark:border-primary-800">
             <div class="flex items-center gap-3">
                 <h3 id="tableTitle" class="text-lg font-bold text-primary-900 dark:text-white">Daftar Antrean</h3>
                 <span id="tableBadge" class="px-2.5 py-0.5 text-[11px] font-bold rounded-md bg-primary-100 dark:bg-primary-800 text-primary-800 dark:text-primary-200 uppercase tracking-wider">Loading...</span>
@@ -339,7 +339,7 @@
                 { data: 'tgl', className: 'py-4 px-4 text-[13px] font-medium text-primary-500' },
                 { 
                     data: null, 
-                    className: 'py-4 px-4 text-center',
+                    className: 'py-4 px-4',
                     render: function(data, type, row) {
                         return `
                             <div class="flex items-center justify-center gap-2">

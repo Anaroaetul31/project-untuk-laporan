@@ -5,12 +5,6 @@
 @section('content')
 <div class="flex flex-col gap-6">
 
-    @if(session('error'))
-    <div class="bg-red-100 dark:bg-red-900 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-200 px-4 py-3 rounded-xl" role="alert">
-        <p class="font-medium">{{ session('error') }}</p>
-    </div>
-    @endif
-
     @if($errors->any())
     <div class="bg-red-100 dark:bg-red-900 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-200 px-4 py-3 rounded-xl" role="alert">
         <p class="font-medium">Terjadi kesalahan:</p>
@@ -78,7 +72,7 @@
             <!-- Right Column - Permission Checklist -->
             <div class="lg:col-span-2">
                 <div class="bg-white dark:bg-primary-900 p-6 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center justify-between gap-4 mb-6">
                         <h3 class="text-lg font-bold text-primary-900 dark:text-white">Hak Akses Permission</h3>
                         
                         <div class="flex flex-col sm:flex-row gap-3">

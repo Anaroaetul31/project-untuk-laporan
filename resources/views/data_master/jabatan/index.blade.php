@@ -3,130 +3,10 @@
 @section('title', 'Manajemen Jabatan')
 
 @section('content')
-<link rel="stylesheet" href="https://cdn.datatables.net/2.0.3/css/dataTables.tailwindcss.css">
-
-<style>
-    .dark .dt-search input, .dark .dt-length select {
-        background-color: var(--color-primary-950) !important;
-        border-color: var(--color-primary-800) !important;
-        color: white !important;
-    }
-    .dt-search input:focus, .dt-length select:focus {
-        border-color: var(--color-accent) !important;
-        outline: none !important;
-        box-shadow: 0 0 0 1px var(--color-accent) !important;
-    }
-    div.dt-container .dt-paging .dt-paging-button.current {
-        background-color: var(--color-accent) !important;
-        color: white !important;
-        border-color: var(--color-accent) !important;
-        font-weight: bold;
-    }
-    .dark div.dt-container .dt-info, .dark div.dt-container .dt-length label, .dark div.dt-container .dt-search label {
-        color: var(--color-primary-400) !important;
-    }
-
-    .dark table.dataTable thead th,
-    .dark table.dataTable thead td {
-        color: var(--color-primary-300) !important;
-    }
-    .dark table.dataTable thead th:hover {
-        color: white !important;
-    }
-
-    div.dt-container > div.grid:first-of-type,
-    div.dt-container > div.grid:last-of-type {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 1rem !important;
-        width: 100% !important;
-    }
-    div.dt-container > div.grid:nth-of-type(2) {
-        display: block !important;
-        width: 100% !important;
-        overflow-x: auto !important;
-    }
-    div.dt-container > div.grid:first-of-type > div,
-    div.dt-container > div.grid:last-of-type > div {
-        display: flex !important;
-        flex-direction: column !important;
-        width: 100% !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 0.75rem !important;
-    }
-    div.dt-container > div.grid:last-of-type {
-        margin-top: 1rem !important;
-        padding-top: 1.5rem !important;
-        border-top: 1px solid var(--color-primary-100) !important;
-    }
-    .dark div.dt-container > div.grid:last-of-type {
-        border-top-color: var(--color-primary-800) !important;
-    }
-    .dt-search {
-        display: flex !important;
-        flex-direction: column !important;
-        width: 100% !important;
-        align-items: stretch !important;
-        gap: 0.75rem !important;
-    }
-    .dt-search input { 
-        width: 100% !important; 
-    }
-    .dt-search label { 
-        display: none !important; 
-    }
-
-    @media (min-width: 640px) {
-        div.dt-container > div.grid:first-of-type,
-        div.dt-container > div.grid:last-of-type {
-            flex-direction: row !important;
-            justify-content: space-between !important;
-        }
-        div.dt-container > div.grid:first-of-type > div,
-        div.dt-container > div.grid:last-of-type > div {
-            width: auto !important;
-            flex-direction: row !important;
-        }
-        div.dt-container > div.grid:last-of-type > div:first-child {
-            justify-content: flex-start !important;
-            margin-right: auto !important;
-            gap: 1.5rem !important;
-        }
-        div.dt-container > div.grid:last-of-type > div:last-child {
-            justify-content: flex-end !important;
-            margin-left: auto !important;
-        }
-        .dt-search {
-            flex-direction: row !important;
-            align-items: center !important;
-            width: auto !important;
-        }
-        .dt-search input { 
-            width: auto !important; 
-        }
-    }
-    .dt-info { 
-        padding-top: 0 !important; 
-        margin-top: 0 !important; 
-    }
-</style>
 
 <div class="flex flex-col gap-6">
 
-    @if(session('success'))
-    <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200 px-4 py-3 rounded-xl" role="alert">
-        <span class="block sm:inline">{{ session('success') }}</span>
-    </div>
-    @endif
-
-    @if(session('error'))
-    <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 px-4 py-3 rounded-xl" role="alert">
-        <span class="block sm:inline">{{ session('error') }}</span>
-    </div>
-    @endif
-
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold text-primary-900 dark:text-white tracking-tight">Manajemen Jabatan</h1>
             <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">Kelola daftar jabatan dan hak aksesnya.</p>
@@ -147,7 +27,7 @@
                         <th class="py-4 px-4">Nama Jabatan</th>
                         <th class="py-4 px-4">Jumlah Permission</th>
                         <th class="py-4 px-4">Guard</th>
-                        <th class="py-4 px-4 text-center w-32">Aksi</th>
+                        <th class="py-4 px-4 w-32">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="text-[14px] text-primary-700 dark:text-primary-300 divide-y divide-primary-50 dark:divide-primary-800/60">
@@ -178,11 +58,9 @@
     </x-slot>
 </x-modal>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.datatables.net/2.0.3/js/dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/2.0.3/js/dataTables.tailwindcss.js"></script>
+@endsection
 
+@push('scripts')
 <script>
     let table;
 
@@ -301,4 +179,4 @@
         }
     }
 </script>
-@endsection
+@endpush

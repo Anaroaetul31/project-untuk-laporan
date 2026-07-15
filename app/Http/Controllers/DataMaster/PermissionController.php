@@ -42,13 +42,13 @@ class PermissionController extends Controller
                     })
                     ->addColumn('aksi', function ($row) {
                         return '
-                            <div class="flex items-center justify-center gap-2">
-                                <button onclick="editPermission(' . $row->id . ')" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer">
+                            <div class="flex items-center justify-start gap-2">
+                                <a href="' . route('data-master.permission.edit', $row->id) . '" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                     </svg>
-                                </button>
-                                <button onclick="deletePermission(' . $row->id . ', \'' . $row->name . '\')" class="p-1.5 text-primary-400 hover:text-red-500 cursor-pointer">
+                                </a>
+                                <button onclick="deletePermission(' . $row->id . ', \'' . $row->name . '\')" class="p-1.5 text-red-500 hover:text-red-600 cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-16v1a3 3 0 01-6 0V4m6 0h1.5m-9 0H5" />
                                     </svg>
@@ -94,56 +94,51 @@ class PermissionController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    
+    public function create()
     {
+        return view('data_master.permission.form');
+    }
+
+    public function edit($id)
+    {
+        $permission = Permission::findOrFail($id);
+        return view('data_master.permission.form', compact('permission'));
+    }
+
+        public function store(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255|unique:permissions,name',
+            'modul' => 'nullable|string|max:255',
+            'guard_name' => 'required|string|in:web,api'
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator)->withInput()->with('error', 'Silakan periksa kembali form Anda.');
+        }
+
         try {
-            $validator = Validator::make($request->all(), [
-                'name' => 'required|string|max:255|unique:permissions,name',
-                'modul' => 'nullable|string|max:255',
-                'guard_name' => 'required|string|in:web,api'
-            ], [
-                'name.required' => 'Nama permission wajib diisi',
-                'name.unique' => 'Nama permission sudah ada',
-                'guard_name.required' => 'Guard name wajib diisi',
-                'guard_name.in' => 'Guard name harus web atau api'
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $validator->errors()->first()
-                ], 422);
-            }
-
+            DB::beginTransaction();
             $permission = Permission::create([
                 'name' => $request->name,
                 'modul' => $request->modul,
                 'guard_name' => $request->guard_name
             ]);
 
-            // Activity log
             activity()
                 ->performedOn($permission)
                 ->causedBy(auth()->user())
-                ->withProperties(['attributes' => $permission->toArray()])
                 ->log('Menambahkan permission baru: ' . $permission->name);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Permission berhasil ditambahkan'
-            ]);
+            DB::commit();
+            return redirect()->route('data-master.permission.index')->with('success', 'Permission berhasil ditambahkan.');
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage()
-            ], 500);
+            DB::rollBack();
+            return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show($id)
+public function show($id)
     {
         try {
             $permission = Permission::findOrFail($id);
@@ -163,63 +158,42 @@ class PermissionController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+        public function update(Request $request, $id)
     {
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255|unique:permissions,name,' . $id,
+            'modul' => 'nullable|string|max:255',
+            'guard_name' => 'required|string|in:web,api'
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator)->withInput()->with('error', 'Silakan periksa kembali form Anda.');
+        }
+
         try {
+            DB::beginTransaction();
             $permission = Permission::findOrFail($id);
-
-            $validator = Validator::make($request->all(), [
-                'name' => 'required|string|max:255|unique:permissions,name,' . $id,
-                'modul' => 'nullable|string|max:255',
-                'guard_name' => 'required|string|in:web,api'
-            ], [
-                'name.required' => 'Nama permission wajib diisi',
-                'name.unique' => 'Nama permission sudah ada',
-                'guard_name.required' => 'Guard name wajib diisi',
-                'guard_name.in' => 'Guard name harus web atau api'
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $validator->errors()->first()
-                ], 422);
-            }
-
-            $old_data = $permission->toArray();
-
+            $oldName = $permission->name;
+            
             $permission->update([
                 'name' => $request->name,
                 'modul' => $request->modul,
                 'guard_name' => $request->guard_name
             ]);
 
-            // Activity log
             activity()
                 ->performedOn($permission)
                 ->causedBy(auth()->user())
-                ->withProperties([
-                    'old' => $old_data,
-                    'attributes' => $permission->toArray()
-                ])
-                ->log('Mengubah permission: ' . $permission->name);
+                ->log('Mengubah permission: ' . $oldName . ' menjadi ' . $permission->name);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Permission berhasil diperbarui'
-            ]);
+            DB::commit();
+            return redirect()->route('data-master.permission.index')->with('success', 'Permission berhasil diperbarui.');
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Terjadi kesalahan saat memperbarui data: ' . $e->getMessage()
-            ], 500);
+            DB::rollBack();
+            return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy($id)
+public function destroy($id)
     {
         try {
             $permission = Permission::findOrFail($id);
