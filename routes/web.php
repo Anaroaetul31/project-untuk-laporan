@@ -82,6 +82,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/get-data', [\App\Http\Controllers\SatuanController::class, 'getData'])->name('data');
             Route::get('/create', [\App\Http\Controllers\SatuanController::class, 'create'])->name('create');
             Route::post('/', [\App\Http\Controllers\SatuanController::class, 'store'])->name('store');
+            Route::get('/{id}', [\App\Http\Controllers\SatuanController::class, 'show'])->name('show');
             Route::get('/{id}/edit', [\App\Http\Controllers\SatuanController::class, 'edit'])->name('edit');
             Route::put('/{id}', [\App\Http\Controllers\SatuanController::class, 'update'])->name('update');
             Route::delete('/{id}', [\App\Http\Controllers\SatuanController::class, 'destroy'])->name('destroy');
