@@ -16,7 +16,7 @@ class ServiceController extends Controller
     public function index()
     {
         try {
-            $satuans = \App\Models\Satuan::orderBy('nama_satuan')->pluck('nama_satuan');
+            $satuans = \App\Models\Satuan::orderBy('nama_satuan')->get();
             return view('data_master.service.index', compact('satuans'));
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());

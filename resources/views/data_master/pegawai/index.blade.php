@@ -224,3 +224,132 @@
     });
 </script>
 @endsection
+
+@push('modals')
+<x-modal id="modalTambahPegawai" title="Tambah Pegawai Baru" maxWidth="1000px">
+    <form action="{{ route('pegawai.store') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-h-[70vh] overflow-y-auto pr-2">
+            <!-- Kolom Kiri: Informasi Akun & Dasar -->
+            <div class="space-y-6">
+                <h3 class="text-lg font-bold border-b border-primary-100 dark:border-primary-800 pb-2 text-primary-800 dark:text-primary-200">Informasi Akun User</h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2">Username <span class="text-red-500">*</span></label>
+                        <input type="text" name="username" required value="{{ old('username') }}"
+                            class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                        @error('username') <p class="mt-1 text-sm text-red-500">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2">Email <span class="text-red-500">*</span></label>
+                        <input type="email" name="email" required value="{{ old('email') }}"
+                            class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                        @error('email') <p class="mt-1 text-sm text-red-500">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2 whitespace-normal">
+                        Password <span class="text-red-500">*</span>
+                    </label>
+                    <input type="password" name="password" required minlength="6"
+                        class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                    @error('password') <p class="mt-1 text-sm text-red-500">{{ $message }}</p> @enderror
+                </div>
+
+                <h3 class="text-lg font-bold border-b border-primary-100 dark:border-primary-800 pb-2 text-primary-800 dark:text-primary-200 mt-8">Berkas Pegawai</h3>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2">Foto Profil (Opsional)</label>
+                    <input type="file" name="foto" accept="image/*"
+                        class="w-full max-w-full overflow-hidden text-ellipsis px-4 py-2 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-accent/10 file:text-accent hover:file:bg-accent/20 transition-all">
+                    @error('foto') <p class="mt-1 text-sm text-red-500">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2">Foto Tanda Tangan (Opsional)</label>
+                    <input type="file" name="ttd" accept="image/*"
+                        class="w-full max-w-full overflow-hidden text-ellipsis px-4 py-2 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-accent/10 file:text-accent hover:file:bg-accent/20 transition-all">
+                    @error('ttd') <p class="mt-1 text-sm text-red-500">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Identitas Pegawai -->
+            <div class="space-y-6">
+                <h3 class="text-lg font-bold border-b border-primary-100 dark:border-primary-800 pb-2 text-primary-800 dark:text-primary-200">Identitas Pegawai</h3>
+
+                <div>
+                    <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2">Nama Lengkap <span class="text-red-500">*</span></label>
+                    <input type="text" name="nama" required value="{{ old('nama') }}"
+                        class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all @error('nama') border-red-500 focus:ring-red-500 @enderror">
+                    @error('nama') <p class="mt-1 text-sm text-red-500">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2">NIP / Nomor Pegawai</label>
+                        <input type="text" name="nip" value="{{ old('nip') }}"
+                            class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2">Nomor HP</label>
+                        <input type="text" name="no_hp" value="{{ old('no_hp') }}"
+                            class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2">Wilayah Pelayanan</label>
+                    <input type="text" name="wilayah_pelayanan" value="{{ old('wilayah_pelayanan') }}"
+                        class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2">Alamat Lengkap</label>
+                    <textarea name="alamat" rows="2"
+                        class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">{{ old('alamat') }}</textarea>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2">Jabatan (Role) <span class="text-red-500">*</span></label>
+                    <input list="roleList" name="role_name" id="roleSelect" required value="{{ old('role_name') }}"
+                        placeholder="Pilih atau ketik jabatan baru" autocomplete="off"
+                        class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                    <datalist id="roleList">
+                        @foreach($roles as $role)
+                            <option value="{{ $role->name }}"></option>
+                        @endforeach
+                    </datalist>
+                    @error('role_name') <p class="mt-1 text-sm text-red-500">{{ $message }}</p> @enderror
+                </div>
+
+                <div id="gradeContainer" class="hidden">
+                    <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2">Grade Marketing <span class="text-red-500">*</span></label>
+                    <select name="grade_id" id="gradeSelect"
+                        class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                        <option value="">Pilih Grade</option>
+                        @foreach($grades as $grade)
+                            <option value="{{ $grade->id }}" {{ old('grade_id') == $grade->id ? 'selected' : '' }}>
+                                {{ $grade->nama_grade }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1.5 text-xs text-primary-400 whitespace-normal break-words">Pilihan ini wajib diisi jika jabatan adalah Marketing.</p>
+                    @error('grade_id') <p class="mt-1 text-sm text-red-500">{{ $message }}</p> @enderror
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 flex items-center justify-end gap-3 pt-6 border-t border-primary-100 dark:border-primary-800">
+            <button type="button" onclick="closeModal('modalTambahPegawai')" class="px-5 py-2.5 text-[13px] font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors cursor-pointer">
+                Batal
+            </button>
+            <button type="submit" class="px-8 py-2.5 bg-accent hover:bg-accent-600 text-white font-medium rounded-xl transition-colors shadow-sm shadow-accent/20 text-[13px]">
+                Tambah Pegawai
+            </button>
+        </div>
+    </form>
+</x-modal>
+@endpush
+

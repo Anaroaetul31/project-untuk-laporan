@@ -12,10 +12,10 @@
             <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">Kelola daftar hak akses sistem secara spesifik.</p>
         </div>
         
-        <a href="{{ route('data-master.permission.create') }}" class="px-4 py-2.5 bg-primary-900 dark:bg-white text-white dark:text-primary-900 rounded-xl font-semibold shadow-md hover:bg-primary-800 dark:hover:bg-gray-100 transition-all flex items-center gap-2 text-[14px] w-fit cursor-pointer">
+        <button type="button" onclick="openModal('modalTambahPermission')" class="px-4 py-2.5 bg-primary-900 dark:bg-white text-white dark:text-primary-900 rounded-xl font-semibold shadow-md hover:bg-primary-800 dark:hover:bg-gray-100 transition-all flex items-center gap-2 text-[14px] w-fit cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
             Tambah Permission
-        </a>
+        </button>
     </div>
 
     <div id="customFilterWrapper" class="hidden flex-col sm:flex-row gap-3 w-full sm:w-auto">
@@ -57,6 +57,53 @@
 
 
 
+@push('modals')
+<x-modal id="modalTambahPermission" title="Tambah Permission Baru" maxWidth="600px">
+    <form action="{{ route('data-master.permission.store') }}" method="POST">
+        @csrf
+        <div class="flex flex-col gap-6">
+            <div>
+                <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">Nama Permission <span class="text-red-500">*</span></label>
+                <input type="text" name="name" required value="{{ old('name') }}" placeholder="Contoh: view users"
+                    class="w-full px-4 py-2.5 bg-white dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all @error('name') border-red-500 focus:ring-red-500 @enderror">
+                @error('name') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">Modul</label>
+                    <input type="text" name="modul" value="{{ old('modul') }}" placeholder="Contoh: Manajemen User"
+                        class="w-full px-4 py-2.5 bg-white dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all @error('modul') border-red-500 focus:ring-red-500 @enderror">
+                    @error('modul') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">Guard Name <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <select name="guard_name" class="w-full pl-4 pr-10 py-2.5 bg-white dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all appearance-none @error('guard_name') border-red-500 focus:ring-red-500 @enderror">
+                            <option value="web" {{ old('guard_name') == 'web' ? 'selected' : '' }}>web</option>
+                            <option value="api" {{ old('guard_name') == 'api' ? 'selected' : '' }}>api</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                            <svg class="w-5 h-5 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                        </div>
+                    </div>
+                    @error('guard_name') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 flex items-center justify-end gap-3 pt-6 border-t border-primary-100 dark:border-primary-800">
+            <button type="button" onclick="closeModal('modalTambahPermission')" class="px-5 py-2.5 text-[13px] font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors cursor-pointer">
+                Batal
+            </button>
+            <button type="submit" class="px-6 py-2.5 bg-primary-900 dark:bg-white text-white dark:text-primary-900 rounded-xl font-semibold shadow-sm hover:bg-primary-800 dark:hover:bg-gray-100 transition-all text-[13px]">
+                Simpan Permission
+            </button>
+        </div>
+    </form>
+</x-modal>
+@endpush
 <x-modal id="modalHapusPermission" title="Konfirmasi Hapus" maxWidth="420px">
     <form id="formHapusPermission">
         @csrf
@@ -81,6 +128,12 @@
 
 @push('scripts')
 <script>
+    @if($errors->any() && !old('_method'))
+        $(document).ready(function() {
+            openModal('modalTambahPermission');
+        });
+    @endif
+
     let table;
     let modulList = [];
 

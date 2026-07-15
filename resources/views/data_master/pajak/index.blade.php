@@ -9,10 +9,10 @@
             <h1 class="text-2xl font-bold text-primary-900 dark:text-white tracking-tight">Master Pajak</h1>
             <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">Kelola data persentase pajak.</p>
         </div>
-        <a href="{{ route('data-master.pajak.create') }}" class="px-4 py-2.5 bg-primary-900 dark:bg-white text-white dark:text-primary-900 rounded-xl font-semibold shadow-md hover:bg-primary-800 dark:hover:bg-gray-100 transition-all flex items-center gap-2 text-[14px] w-fit cursor-pointer">
+        <button type="button" onclick="openModal('modalTambahPajak')" class="px-4 py-2.5 bg-primary-900 dark:bg-white text-white dark:text-primary-900 rounded-xl font-semibold shadow-md hover:bg-primary-800 dark:hover:bg-gray-100 transition-all flex items-center gap-2 text-[14px] w-fit cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
             Tambah Pajak
-        </a>
+        </button>
     </div>
 
     <div class="bg-white dark:bg-primary-900 p-6 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm transition-colors duration-300">
@@ -35,8 +35,55 @@
 </div>
 @endsection
 
+@push('modals')
+<x-modal id="modalTambahPajak" title="Tambah Pajak Baru" maxWidth="600px">
+    <form action="{{ route('data-master.pajak.store') }}" method="POST">
+        @csrf
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="col-span-1 md:col-span-2">
+                <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">Nama Pajak <span class="text-red-500">*</span></label>
+                <input type="text" name="nama" required value="{{ old('nama') }}" placeholder="Contoh: PPN 11%"
+                    class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all @error('nama') border-red-500 focus:ring-red-500 @enderror">
+                @error('nama') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">Rate (%) <span class="text-red-500">*</span></label>
+                <input type="number" name="rate" required min="0" value="{{ old('rate', '0') }}"
+                    class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                <p class="mt-1 text-xs text-primary-500">Persentase pajak (bilangan bulat).</p>
+                @error('rate') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">Rate Pembagi <span class="text-red-500">*</span></label>
+                <input type="number" name="rate_pembagi" required min="0" step="0.01" value="{{ old('rate_pembagi', '0') }}"
+                    class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                <p class="mt-1 text-xs text-primary-500">Angka desimal pembagi pajak.</p>
+                @error('rate_pembagi') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+            </div>
+        </div>
+
+        <div class="mt-8 flex items-center justify-end gap-3 pt-6 border-t border-primary-100 dark:border-primary-800">
+            <button type="button" onclick="closeModal('modalTambahPajak')" class="px-5 py-2.5 text-[13px] font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors cursor-pointer">
+                Batal
+            </button>
+            <button type="submit" class="px-6 py-2.5 bg-primary-900 dark:bg-white text-white dark:text-primary-900 rounded-xl font-semibold shadow-sm hover:bg-primary-800 dark:hover:bg-gray-100 transition-all text-[13px]">
+                Simpan Pajak
+            </button>
+        </div>
+    </form>
+</x-modal>
+@endpush
+
 @push('scripts')
 <script>
+    @if($errors->any() && !old('_method'))
+        $(document).ready(function() {
+            openModal('modalTambahPajak');
+        });
+    @endif
+
     $(document).ready(function() {
         $('#pajakTable').DataTable({
             processing: true,

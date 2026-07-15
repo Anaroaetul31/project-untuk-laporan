@@ -18,7 +18,9 @@ class JabatanController extends Controller
     public function index()
     {
         try {
-            return view('data_master.jabatan.index');
+            $permissions = Permission::orderBy('modul')->orderBy('name')->get();
+            $moduls = Permission::select('modul')->whereNotNull('modul')->distinct()->orderBy('modul')->pluck('modul');
+            return view('data_master.jabatan.index', compact('permissions', 'moduls'));
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }

@@ -10,10 +10,10 @@
             <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">Kelola data rekening bank.</p>
         </div>
         
-        <a href="{{ route('data-master.rekening.create') }}" class="px-4 py-2.5 bg-primary-900 dark:bg-white text-white dark:text-primary-900 rounded-xl font-semibold shadow-md hover:bg-primary-800 dark:hover:bg-gray-100 transition-all flex items-center gap-2 text-[14px] w-fit cursor-pointer">
+        <button type="button" onclick="openModal('modalTambahRekening')" class="px-4 py-2.5 bg-primary-900 dark:bg-white text-white dark:text-primary-900 rounded-xl font-semibold shadow-md hover:bg-primary-800 dark:hover:bg-gray-100 transition-all flex items-center gap-2 text-[14px] w-fit cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
             Tambah Rekening
-        </a>
+        </button>
     </div>
 
     <div id="customFilterWrapper" class="hidden flex-col sm:flex-row gap-3 w-full sm:w-auto">
@@ -46,8 +46,66 @@
 </div>
 @endsection
 
+@push('modals')
+<x-modal id="modalTambahRekening" title="Tambah Rekening Baru" maxWidth="600px">
+    <form action="{{ route('data-master.rekening.store') }}" method="POST">
+        @csrf
+        <div class="space-y-6">
+            <div>
+                <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">No. Rekening <span class="text-red-500">*</span></label>
+                <input type="text" name="no_rekening" required value="{{ old('no_rekening') }}"
+                    class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all @error('no_rekening') border-red-500 focus:ring-red-500 @enderror">
+                @error('no_rekening') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">Atas Nama <span class="text-red-500">*</span></label>
+                <input type="text" name="atas_nama" required value="{{ old('atas_nama') }}"
+                    class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                @error('atas_nama') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">Nomor Virtual Account (VA)</label>
+                <input type="text" name="nomor_va" value="{{ old('nomor_va') }}"
+                    class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                <p class="mt-1 text-xs text-primary-500">Bisa dikosongkan jika tidak ada nomor VA.</p>
+                @error('nomor_va') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">Tipe Rekening <span class="text-red-500">*</span></label>
+                <select name="tipe_rekening" required
+                    class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                    <option value="">Pilih Tipe Rekening...</option>
+                    <option value="Dinas" {{ old('tipe_rekening') == 'Dinas' ? 'selected' : '' }}>Dinas</option>
+                    <option value="Umum PPN" {{ old('tipe_rekening') == 'Umum PPN' ? 'selected' : '' }}>Umum PPN</option>
+                    <option value="Umum Non PPN" {{ old('tipe_rekening') == 'Umum Non PPN' ? 'selected' : '' }}>Umum Non PPN</option>
+                </select>
+                @error('tipe_rekening') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+            </div>
+        </div>
+
+        <div class="mt-8 flex items-center justify-end gap-3 pt-6 border-t border-primary-100 dark:border-primary-800">
+            <button type="button" onclick="closeModal('modalTambahRekening')" class="px-5 py-2.5 text-[13px] font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors cursor-pointer">
+                Batal
+            </button>
+            <button type="submit" class="px-6 py-2.5 bg-primary-900 dark:bg-white text-white dark:text-primary-900 rounded-xl font-semibold shadow-sm hover:bg-primary-800 dark:hover:bg-gray-100 transition-all text-[13px]">
+                Simpan Rekening
+            </button>
+        </div>
+    </form>
+</x-modal>
+@endpush
+
 @push('scripts')
 <script>
+    @if($errors->any() && !old('_method'))
+        $(document).ready(function() {
+            openModal('modalTambahRekening');
+        });
+    @endif
+
     $(document).ready(function() {
         $('#rekeningTable').DataTable({
             processing: true,

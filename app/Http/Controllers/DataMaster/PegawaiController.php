@@ -21,7 +21,9 @@ class PegawaiController extends Controller
     {
         try {
             $jabatans = Pegawai::select('jabatan')->whereNotNull('jabatan')->where('jabatan', '!=', '')->distinct()->orderBy('jabatan')->pluck('jabatan');
-            return view('data_master.pegawai.index', compact('jabatans'));
+            $roles = Role::where('name', '!=', 'super_admin')->get();
+            $grades = Grade::all();
+            return view('data_master.pegawai.index', compact('jabatans', 'roles', 'grades'));
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }

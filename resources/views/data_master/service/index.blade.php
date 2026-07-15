@@ -20,7 +20,7 @@
         <select id="dtFilterSatuan" class="w-full sm:w-auto px-3 py-2 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-primary-900 dark:text-white focus:outline-none focus:border-accent text-[13px] font-medium cursor-pointer transition-colors">
             <option value="">Semua Satuan</option>
             @foreach($satuans as $satuan)
-                <option value="{{ $satuan }}">{{ $satuan }}</option>
+                <option value="{{ $satuan->nama_satuan }}">{{ $satuan->nama_satuan }}</option>
             @endforeach
         </select>
         
@@ -58,6 +58,70 @@
     </div>
 </div>
 @endsection
+
+@push('modals')
+<x-modal id="modalTambahService" title="Tambah Service Baru" maxWidth="800px">
+    <form action="{{ route('data-master.service.store') }}" method="POST">
+        @csrf
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="col-span-1 md:col-span-2">
+                <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">Nama Service <span class="text-red-500">*</span></label>
+                <input type="text" name="nama_service" required value="{{ old('nama_service') }}" placeholder="Contoh: Internet 50 Mbps"
+                    class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all @error('nama_service') border-red-500 focus:ring-red-500 @enderror">
+                @error('nama_service') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">Harga Dasar (Rp) <span class="text-red-500">*</span></label>
+                <input type="number" name="harga_dasar" required min="0" step="0.01" value="{{ old('harga_dasar', '0') }}"
+                    class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                @error('harga_dasar') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">Satuan</label>
+                <select name="satuan_id" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
+                    <option value="">Pilih Satuan...</option>
+                    @foreach($satuans as $sat)
+                        <option value="{{ $sat->id }}" {{ old('satuan_id') == $sat->id ? 'selected' : '' }}>
+                            {{ $sat->nama_satuan }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('satuan_id') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="flex items-center mt-2">
+                <input id="is_ppn" name="is_ppn" type="checkbox" value="1" {{ old('is_ppn') ? 'checked' : '' }}
+                    class="w-5 h-5 text-accent bg-white dark:bg-primary-950 border-primary-300 dark:border-primary-600 rounded focus:ring-accent focus:ring-2 transition-all cursor-pointer">
+                <label for="is_ppn" class="ml-3 text-sm font-medium text-primary-900 dark:text-primary-100 cursor-pointer">
+                    Harga + PPN
+                    <p class="text-xs text-primary-500 font-normal mt-0.5">Centang jika harga layanan ini akan ditambahkan PPN.</p>
+                </label>
+            </div>
+
+            <div class="flex items-center mt-2">
+                <input id="is_colocation" name="is_colocation" type="checkbox" value="1" {{ old('is_colocation') ? 'checked' : '' }}
+                    class="w-5 h-5 text-accent bg-white dark:bg-primary-950 border-primary-300 dark:border-primary-600 rounded focus:ring-accent focus:ring-2 transition-all cursor-pointer">
+                <label for="is_colocation" class="ml-3 text-sm font-medium text-primary-900 dark:text-primary-100 cursor-pointer">
+                    Colocation
+                    <p class="text-xs text-primary-500 font-normal mt-0.5">Centang jika ini merupakan layanan Colocation.</p>
+                </label>
+            </div>
+        </div>
+
+        <div class="mt-8 flex items-center justify-end gap-3 pt-6 border-t border-primary-100 dark:border-primary-800">
+            <button type="button" onclick="closeModal('modalTambahService')" class="px-5 py-2.5 text-[13px] font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors cursor-pointer">
+                Batal
+            </button>
+            <button type="submit" class="px-6 py-2.5 bg-primary-900 dark:bg-white text-white dark:text-primary-900 rounded-xl font-semibold shadow-sm hover:bg-primary-800 dark:hover:bg-gray-100 transition-all text-[13px]">
+                Simpan Service
+            </button>
+        </div>
+    </form>
+</x-modal>
+@endpush
+
 
 @push('scripts')
 <script>
