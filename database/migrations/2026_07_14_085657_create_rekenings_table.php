@@ -13,10 +13,11 @@ return new class extends Migration
     {
         Schema::create('rekenings', function (Blueprint $table) {
             $table->id();
-            $table->string('no_rekening');
+            $table->string('nomor_rekening');
             $table->string('atas_nama');
             $table->string('nomor_va')->nullable();
-            $table->enum('tipe_rekening', ['Dinas', 'Umum PPN', 'Umum Non PPN']);
+            $table->string('tipe');
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

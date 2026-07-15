@@ -14,9 +14,11 @@ return new class extends Migration
         Schema::create('vendors', function (Blueprint $table) {
             $table->id();
             $table->string('nama_vendor');
-            $table->string('email_vendor');
-            $table->string('kontak_vendor');
             $table->text('alamat_vendor')->nullable();
+            $table->string('no_telepon')->nullable();
+            $table->string('email')->nullable();
+            $table->string('email_vendor')->nullable();
+            $table->json('data_pic')->nullable();
             $table->timestamps();
         });
     }

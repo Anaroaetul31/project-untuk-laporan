@@ -18,6 +18,14 @@
         </a>
     </div>
 
+    <div id="customFilterWrapper" class="hidden flex-col sm:flex-row gap-3 w-full sm:w-auto">
+        <select id="dtFilterSort" class="w-full sm:w-auto px-3 py-2 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-primary-900 dark:text-white focus:outline-none focus:border-accent text-[13px] font-medium cursor-pointer transition-colors">
+            <option value="">Urutkan Berdasarkan...</option>
+            <option value="name_asc">Nama (A-Z)</option>
+            <option value="name_desc">Nama (Z-A)</option>
+        </select>
+    </div>
+
     <div class="bg-white dark:bg-primary-900 p-6 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm !overflow-visible transition-colors duration-300">
         <div class="overflow-x-auto w-full pb-2">
             <table id="jabatanTable" class="w-full text-left border-collapse !border-b-0 min-w-[700px]">
@@ -119,6 +127,21 @@
                 topEnd: null,
                 bottomStart: ['pageLength', 'info'],
                 bottomEnd: 'paging'
+            }
+        });
+
+        $('#customFilterWrapper')
+            .removeClass('hidden')
+            .css('display', 'flex')
+            .appendTo('div.dt-container > div.grid:first-of-type');
+
+        $('#dtFilterSort').on('change', function() {
+            if (this.value === 'name_asc') {
+                table.order([1, 'asc']).draw();
+            } else if (this.value === 'name_desc') {
+                table.order([1, 'desc']).draw();
+            } else {
+                table.order([0, 'asc']).draw();
             }
         });
 

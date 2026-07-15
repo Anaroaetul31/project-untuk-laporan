@@ -17,9 +17,10 @@ class DatabaseSeeder extends Seeder
     {
         // Call all seeders in order
         $this->call([
-            RoleSeeder::class,
             PermissionSeeder::class,
+            RoleSeeder::class,
             UserSeeder::class,
+            
         ]);
     }
 }
