@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pic_vendors', function (Blueprint $table) {
+        Schema::create('vendor_pic', function (Blueprint $table) {
             $table->id();
             $table->foreignId('vendor_id')->constrained('vendors')->onDelete('cascade');
             $table->string('nama_pic');
@@ -27,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('pic_vendors');
+        Schema::dropIfExists('vendor_pic');
     }
 };

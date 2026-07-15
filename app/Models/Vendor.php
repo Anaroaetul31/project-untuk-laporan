@@ -12,8 +12,8 @@ class Vendor extends Model
     protected $table = 'vendors';
     protected $guarded = [];
 
-    public function pic_vendors()
+    public function vendor_pic()
     {
-        return $this->hasMany(PicVendor::class);
+        return $this->hasMany(VendorPic::class);
     }
 }

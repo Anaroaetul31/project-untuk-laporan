@@ -146,6 +146,7 @@ Route::middleware('auth')->group(function () {
         Route::prefix('vendor')->name('vendor.')->group(function () {
             Route::get('/', [\App\Http\Controllers\VendorController::class, 'index'])->name('index');
             Route::get('/get-data', [\App\Http\Controllers\VendorController::class, 'getData'])->name('data');
+            Route::get('/get-pic-data', [\App\Http\Controllers\VendorController::class, 'getPicData'])->name('pic-data');
             Route::get('/create', [\App\Http\Controllers\VendorController::class, 'create'])->name('create');
             Route::post('/', [\App\Http\Controllers\VendorController::class, 'store'])->name('store');
             Route::get('/{id}/edit', [\App\Http\Controllers\VendorController::class, 'edit'])->name('edit');

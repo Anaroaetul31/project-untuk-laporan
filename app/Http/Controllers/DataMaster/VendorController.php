@@ -17,7 +17,7 @@ class VendorController extends Controller
     public function getData(Request $request)
     {
         if ($request->ajax()) {
-            $data = Vendor::latest()->get();
+            $data = Vendor::with('vendor_pic');
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function($row){
@@ -32,6 +32,16 @@ class VendorController extends Controller
                     return $btn;
                 })
                 ->rawColumns(['action'])
+                ->make(true);
+        }
+    }
+
+    public function getPicData(Request $request)
+    {
+        if ($request->ajax()) {
+            $data = \App\Models\VendorPic::with('vendor')->select('vendor_pic.*');
+            return DataTables::of($data)
+                ->addIndexColumn()
                 ->make(true);
         }
     }
@@ -60,17 +70,20 @@ class VendorController extends Controller
         }
 
         $data = $request->only(['nama_vendor', 'alamat_vendor', 'no_telepon', 'email']);
-        $data['data_pic'] = $request->input('data_pic') ? json_encode($request->input('data_pic')) : null;
         $data['email_vendor'] = $request->input('email');
 
-        Vendor::create($data);
+        $vendor = Vendor::create($data);
+
+        if ($request->has('data_pic')) {
+            $vendor->vendor_pic()->createMany($request->input('data_pic'));
+        }
 
         return redirect()->route('data-master.vendor.index')->with('success', 'Data vendor berhasil ditambahkan!');
     }
 
     public function edit($id)
     {
-        $vendor = Vendor::findOrFail($id);
+        $vendor = Vendor::with('vendor_pic')->findOrFail($id);
         return view('vendor.edit', compact('vendor'));
     }
 
@@ -94,9 +107,13 @@ class VendorController extends Controller
 
         $vendor = Vendor::findOrFail($id);
         $data = $request->only(['nama_vendor', 'alamat_vendor', 'no_telepon', 'email']);
-        $data['data_pic'] = $request->input('data_pic') ? json_encode($request->input('data_pic')) : null;
         $data['email_vendor'] = $request->input('email');
         $vendor->update($data);
+
+        $vendor->vendor_pic()->delete();
+        if ($request->has('data_pic')) {
+            $vendor->vendor_pic()->createMany($request->input('data_pic'));
+        }
 
         return redirect()->route('data-master.vendor.index')->with('success', 'Data vendor berhasil diperbarui!');
     }

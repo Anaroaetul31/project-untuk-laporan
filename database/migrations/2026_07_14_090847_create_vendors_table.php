@@ -18,7 +18,6 @@ return new class extends Migration
             $table->string('no_telepon')->nullable();
             $table->string('email')->nullable();
             $table->string('email_vendor')->nullable();
-            $table->json('data_pic')->nullable();
             $table->timestamps();
         });
     }

@@ -90,51 +90,46 @@
     function addPicRow(pic = null) {
         let i = picIndex++;
         let rowHtml = `
-            <div class="pic-row relative p-5 bg-white dark:bg-primary-900 rounded-xl border border-primary-200 dark:border-primary-700 shadow-sm">
-                <div class="flex justify-between items-center mb-4 pb-3 border-b border-primary-100 dark:border-primary-800/60">
-                    <span class="text-[14px] font-bold text-primary-800 dark:text-primary-200">PIC</span>
-                    <button type="button" onclick="$(this).closest('.pic-row').remove()" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/10 p-1.5 rounded-lg transition-colors tooltip" data-tip="Hapus PIC">
+            <div class="pic-row relative p-6 md:p-8 bg-primary-50/50 dark:bg-primary-950/50 rounded-2xl border border-primary-200 dark:border-primary-800 shadow-sm">
+                <div class="flex justify-between items-center mb-6 pb-4 border-b border-primary-200/80 dark:border-primary-800/80">
+                    <span class="pic-row-title text-[15px] font-bold text-primary-900 dark:text-white">PIC</span>
+                    <button type="button" onclick="$(this).closest('.pic-row').remove(); updatePicNumbers();" class="text-rose-500 hover:text-rose-700 hover:bg-rose-100 dark:hover:bg-rose-500/20 p-2 rounded-lg transition-colors tooltip" data-tip="Hapus PIC">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                     </button>
                 </div>
-                <div class="grid grid-cols-2 gap-6 mb-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>
-                        <label class="block text-[12px] font-semibold text-primary-700 dark:text-primary-300 mb-2">Nama PIC <span class="text-rose-500">*</span></label>
-                        <input type="text" name="data_pic[${i}][nama_pic]" required value="${pic ? pic.nama_pic : ''}" class="w-full px-3 py-2.5 bg-primary-50/50 dark:bg-primary-950/50 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent transition-colors text-[13px]">
+                        <label class="block text-[13px] font-semibold text-primary-700 dark:text-primary-300 mb-2">Nama PIC <span class="text-rose-500">*</span></label>
+                        <input type="text" name="data_pic[${i}][nama_pic]" required value="${pic ? pic.nama_pic : ''}" class="w-full px-4 py-2.5 bg-white dark:bg-primary-900 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent transition-colors text-[13px]">
                     </div>
                     <div>
-                        <label class="block text-[12px] font-semibold text-primary-700 dark:text-primary-300 mb-2">Bagian PIC <span class="text-rose-500">*</span></label>
-                        <input type="text" name="data_pic[${i}][bagian_pic]" required value="${pic ? pic.bagian_pic : ''}" class="w-full px-3 py-2.5 bg-primary-50/50 dark:bg-primary-950/50 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent transition-colors text-[13px]">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-6">
-                    <div>
-                        <label class="block text-[12px] font-semibold text-primary-700 dark:text-primary-300 mb-2">Email PIC <span class="text-rose-500">*</span></label>
-                        <input type="email" name="data_pic[${i}][email_pic]" required value="${pic ? pic.email_pic : ''}" class="w-full px-3 py-2.5 bg-primary-50/50 dark:bg-primary-950/50 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent transition-colors text-[13px]">
+                        <label class="block text-[13px] font-semibold text-primary-700 dark:text-primary-300 mb-2">Bagian PIC <span class="text-rose-500">*</span></label>
+                        <input type="text" name="data_pic[${i}][bagian_pic]" required value="${pic ? pic.bagian_pic : ''}" class="w-full px-4 py-2.5 bg-white dark:bg-primary-900 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent transition-colors text-[13px]">
                     </div>
                     <div>
-                        <label class="block text-[12px] font-semibold text-primary-700 dark:text-primary-300 mb-2">Kontak PIC <span class="text-rose-500">*</span></label>
-                        <input type="text" name="data_pic[${i}][kontak_pic]" required value="${pic ? pic.kontak_pic : ''}" class="w-full px-3 py-2.5 bg-primary-50/50 dark:bg-primary-950/50 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent transition-colors text-[13px]">
+                        <label class="block text-[13px] font-semibold text-primary-700 dark:text-primary-300 mb-2">Email PIC <span class="text-rose-500">*</span></label>
+                        <input type="email" name="data_pic[${i}][email_pic]" required value="${pic ? pic.email_pic : ''}" class="w-full px-4 py-2.5 bg-white dark:bg-primary-900 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent transition-colors text-[13px]">
+                    </div>
+                    <div>
+                        <label class="block text-[13px] font-semibold text-primary-700 dark:text-primary-300 mb-2">Kontak PIC <span class="text-rose-500">*</span></label>
+                        <input type="text" name="data_pic[${i}][kontak_pic]" required value="${pic ? pic.kontak_pic : ''}" class="w-full px-4 py-2.5 bg-white dark:bg-primary-900 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent transition-colors text-[13px]">
                     </div>
                 </div>
             </div>
         `;
         $('#pic-container').append(rowHtml);
+        updatePicNumbers();
+    }
+
+    function updatePicNumbers() {
+        $('.pic-row').each(function(index) {
+            $(this).find('.pic-row-title').text('PIC ke-' + (index + 1));
+        });
     }
 
     $(document).ready(function() {
         let oldPics = @json(old('data_pic'));
-        let vendorPics = @json($vendor->data_pic);
-        
-        if (typeof vendorPics === 'string') {
-            try {
-                // Decode just in case it's HTML escaped, then parse JSON
-                let decoded = $('<textarea/>').html(vendorPics).text();
-                vendorPics = JSON.parse(decoded);
-            } catch(e) {
-                vendorPics = [];
-            }
-        }
+        let vendorPics = @json($vendor->vendor_pic);
         
         let picsToLoad = oldPics ? oldPics : (vendorPics ? vendorPics : []);
         
