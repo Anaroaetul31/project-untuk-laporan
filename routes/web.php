@@ -2,9 +2,21 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\DataMaster\PermissionController;
+use App\Http\Controllers\DataMaster\FlagController;
 use App\Http\Controllers\DataMaster\JabatanController;
+use App\Http\Controllers\DataMaster\KategoriTiketController;
+use App\Http\Controllers\DataMaster\MarketingController;
+use App\Http\Controllers\DataMaster\OntController;
+use App\Http\Controllers\DataMaster\PajakController;
+use App\Http\Controllers\DataMaster\PegawaiController;
+use App\Http\Controllers\DataMaster\PermissionController;
+use App\Http\Controllers\DataMaster\PrioritasTiketController;
+use App\Http\Controllers\DataMaster\RekeningController;
+use App\Http\Controllers\DataMaster\SatuanController;
+use App\Http\Controllers\DataMaster\ServiceController;
+use App\Http\Controllers\DataMaster\SubKategoriTiketController;
+use App\Http\Controllers\DataMaster\UserController;
+use App\Http\Controllers\DataMaster\VendorController;
 use App\Http\Controllers\PelangganCorporateController;
 
 Route::get('/', function () {
@@ -47,6 +59,26 @@ Route::middleware('auth')->group(function () {
         Route::get('/role/{role_id}/permissions', [UserController::class, 'getRolePermissions'])->name('getRolePermissions');
     });
 
+    // Pegawai Routes
+    Route::prefix('pegawai')->name('pegawai.')->group(function () {
+        Route::get('/', [PegawaiController::class, 'index'])->name('index');
+        Route::get('/get-data', [PegawaiController::class, 'getData'])->name('getData');
+        Route::get('/create', [PegawaiController::class, 'create'])->name('create');
+        Route::post('/', [PegawaiController::class, 'store'])->name('store');
+        Route::get('/{id}/edit', [PegawaiController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [PegawaiController::class, 'update'])->name('update');
+        Route::delete('/{id}', [PegawaiController::class, 'destroy'])->name('destroy');
+    });
+
+    // Marketing Routes
+    Route::prefix('marketing')->name('marketing.')->group(function () {
+        Route::get('/', [MarketingController::class, 'index'])->name('index');
+        Route::get('/get-data', [MarketingController::class, 'getData'])->name('getData');
+        Route::get('/{id}/edit', [MarketingController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [MarketingController::class, 'update'])->name('update');
+    });
+
+
     // Data Master Routes
     Route::prefix('data-master')->name('data-master.')->group(function () {
         // Permission Routes
@@ -54,7 +86,9 @@ Route::middleware('auth')->group(function () {
             Route::get('/', [PermissionController::class, 'index'])->name('index');
             Route::get('/get-data', [PermissionController::class, 'getData'])->name('getData');
             Route::get('/get-moduls', [PermissionController::class, 'getModuls'])->name('getModuls');
+            Route::get('/create', [PermissionController::class, 'create'])->name('create');
             Route::post('/store', [PermissionController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [PermissionController::class, 'edit'])->name('edit');
             Route::get('/{id}', [PermissionController::class, 'show'])->name('show');
             Route::put('/{id}', [PermissionController::class, 'update'])->name('update');
             Route::delete('/{id}', [PermissionController::class, 'destroy'])->name('destroy');
@@ -78,27 +112,138 @@ Route::middleware('auth')->group(function () {
             Route::post('/sync', [\App\Http\Controllers\DataMaster\WilayahPelayananController::class, 'syncData'])->name('sync');
             Route::get('/test-api', [\App\Http\Controllers\DataMaster\WilayahPelayananController::class, 'testApi'])->name('testApi');
         });
+
+        // Satuan Routes
+        Route::prefix('satuan')->name('satuan.')->group(function () {
+            Route::get('/', [SatuanController::class, 'index'])->name('index');
+            Route::get('/get-data', [SatuanController::class, 'getData'])->name('data');
+            Route::get('/create', [SatuanController::class, 'create'])->name('create');
+            Route::post('/', [SatuanController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [SatuanController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [SatuanController::class, 'update'])->name('update');
+            Route::delete('/{id}', [SatuanController::class, 'destroy'])->name('destroy');
+        });
+
+        // Service Routes
+        Route::prefix('service')->name('service.')->group(function () {
+            Route::get('/', [ServiceController::class, 'index'])->name('index');
+            Route::get('/get-data', [ServiceController::class, 'getData'])->name('data');
+            Route::get('/create', [ServiceController::class, 'create'])->name('create');
+            Route::post('/', [ServiceController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [ServiceController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [ServiceController::class, 'update'])->name('update');
+            Route::delete('/{id}', [ServiceController::class, 'destroy'])->name('destroy');
+        });
+
+        // Rekening Routes
+        Route::prefix('rekening')->name('rekening.')->group(function () {
+            Route::get('/', [RekeningController::class, 'index'])->name('index');
+            Route::get('/get-data', [RekeningController::class, 'getData'])->name('data');
+            Route::get('/create', [RekeningController::class, 'create'])->name('create');
+            Route::post('/', [RekeningController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [RekeningController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [RekeningController::class, 'update'])->name('update');
+            Route::delete('/{id}', [RekeningController::class, 'destroy'])->name('destroy');
+        });
+
+        // Pajak Routes
+        Route::prefix('pajak')->name('pajak.')->group(function () {
+            Route::get('/', [PajakController::class, 'index'])->name('index');
+            Route::get('/get-data', [PajakController::class, 'getData'])->name('data');
+            Route::get('/create', [PajakController::class, 'create'])->name('create');
+            Route::post('/', [PajakController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [PajakController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [PajakController::class, 'update'])->name('update');
+            Route::delete('/{id}', [PajakController::class, 'destroy'])->name('destroy');
+        });
+
+        // ONT Routes
+        Route::prefix('ont')->name('ont.')->group(function () {
+            Route::get('/', [OntController::class, 'index'])->name('index');
+            Route::get('/get-data', [OntController::class, 'getData'])->name('data');
+            Route::get('/create', [OntController::class, 'create'])->name('create');
+            Route::post('/', [OntController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [OntController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [OntController::class, 'update'])->name('update');
+            Route::delete('/{id}', [OntController::class, 'destroy'])->name('destroy');
+        });
+
+        // Flag Routes
+        Route::prefix('flag')->name('flag.')->group(function () {
+            Route::get('/', [FlagController::class, 'index'])->name('index');
+            Route::get('/get-data', [FlagController::class, 'getData'])->name('data');
+            Route::get('/create', [FlagController::class, 'create'])->name('create');
+            Route::post('/', [FlagController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [FlagController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [FlagController::class, 'update'])->name('update');
+            Route::delete('/{id}', [FlagController::class, 'destroy'])->name('destroy');
+        });
+
+        // Vendor Routes
+        Route::prefix('vendor')->name('vendor.')->group(function () {
+            Route::get('/', [VendorController::class, 'index'])->name('index');
+            Route::get('/get-data', [VendorController::class, 'getData'])->name('data');
+            Route::get('/create', [VendorController::class, 'create'])->name('create');
+            Route::post('/', [VendorController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [VendorController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [VendorController::class, 'update'])->name('update');
+            Route::delete('/{id}', [VendorController::class, 'destroy'])->name('destroy');
+        });
+
+        // Kategori Tiket Routes
+        Route::prefix('kategori-tiket')->name('kategori-tiket.')->group(function () {
+            Route::get('/', [KategoriTiketController::class, 'index'])->name('index');
+            Route::get('/get-data', [KategoriTiketController::class, 'getData'])->name('data');
+            Route::get('/create', [KategoriTiketController::class, 'create'])->name('create');
+            Route::post('/', [KategoriTiketController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [KategoriTiketController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [KategoriTiketController::class, 'update'])->name('update');
+            Route::delete('/{id}', [KategoriTiketController::class, 'destroy'])->name('destroy');
+        });
+
+        // Sub Kategori Tiket Routes
+        Route::prefix('sub-kategori-tiket')->name('sub-kategori-tiket.')->group(function () {
+            Route::get('/', [SubKategoriTiketController::class, 'index'])->name('index');
+            Route::get('/get-data', [SubKategoriTiketController::class, 'getData'])->name('data');
+            Route::get('/create', [SubKategoriTiketController::class, 'create'])->name('create');
+            Route::post('/', [SubKategoriTiketController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [SubKategoriTiketController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [SubKategoriTiketController::class, 'update'])->name('update');
+            Route::delete('/{id}', [SubKategoriTiketController::class, 'destroy'])->name('destroy');
+        });
+
+        // Prioritas Tiket Routes
+        Route::prefix('prioritas-tiket')->name('prioritas-tiket.')->group(function () {
+            Route::get('/', [PrioritasTiketController::class, 'index'])->name('index');
+            Route::get('/get-data', [PrioritasTiketController::class, 'getData'])->name('data');
+            Route::get('/create', [PrioritasTiketController::class, 'create'])->name('create');
+            Route::post('/', [PrioritasTiketController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [PrioritasTiketController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [PrioritasTiketController::class, 'update'])->name('update');
+            Route::delete('/{id}', [PrioritasTiketController::class, 'destroy'])->name('destroy');
+        });
     });
 
     // Menu Produk (Grup)
     Route::prefix('produk')->name('produk.')->group(function () {
-        Route::get('/daftar', function () { return view('produk.daftar'); })->name('daftar');
-        Route::get('/tambah', function () { return view('produk.tambah'); })->name('tambah');
-        Route::get('/kategori', function () { return view('produk.kategori'); })->name('kategori');
-        Route::get('/merek', function () { return view('produk.merek'); })->name('merek');
+        Route::get('/daftar', function () { return view('data_master.produk.daftar'); })->name('daftar');
+        Route::get('/tambah', function () { return view('data_master.produk.tambah'); })->name('tambah');
+        Route::get('/kategori', function () { return view('data_master.produk.kategori'); })->name('kategori');
+        Route::get('/merek', function () { return view('data_master.produk.merek'); })->name('merek');
     });
 
     Route::get('/produk/tambah', function () {
-        return view('produk.tambah');
+        return view('data_master.produk.tambah');
     })->name('produk.tambah');
 
     Route::get('/paket', function () {
-        return view('paket.index');
+        return view('data_master.paket.index');
     })->name('paket.index');
 
-    
+
 
     // route untuk logout
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 });
+

@@ -1,0 +1,138 @@
+Naming Rule
+
+Penamaan variabel menggunakan Snake Case (contoh : work_order, calon_pelanggan, user)
+Penamaan Model menggunakan Bahasa Indonesia(WorkOrderAktivasi, CalonPelanggan,Pelanggan)
+penamaan field database menggunakan Bahasa Indonesia (nama, status, tanggal_aktivasi, nomor_hp)
+
+Architecture rule
+selalu menggunakan try catch contoh (try { ……} catch {……..})
+selalu menggunakan aktivity log.
+jika ingin menampilkan tabel pakai datatable server side. misal index user maka dicontroler buat 2 fungsi. 1 fungsi index yang mengembalikan view, dan fungsi get-data untuk mengambil data dari databasenya.
+
+
+Backlog
+
+Menu Marketing
+Deskripsi
+Membuat Read dan Update
+
+Data yang ditampilkan:
+
+Nomor Pegawai (Tabel Pegawai)
+Nama pegawai (Tabel Pegawai)
+Grade (Tabel Grade)
+Rincian (Tabel Grade)
+
+Menu Pegawai
+Deskripsi
+Membuat CRUD dengan Form yang perlu diisi:
+
+Nama
+Username (Tabel User)
+Password (Tabel User)
+Email (Tabel User)
+Jabatan (Tabel Role)
+Grade (khusus jabatan marketing, Tabel Marketing)
+Kontak (No Hp)
+Wilayah Pelayanan
+Foto Profil (nullable)
+Foto tanda tangan
+user_id (Tabel User)
+*note kalau jabatan = marketing tambahkan data pegawai ini ke tabel marketing
+
+Menu Master Satuan
+Deskripsi
+Buat CRUD satuan dengan form yang diisi:
+
+nama satuan
+
+Menu Master Service
+Deskripsi
+Buat CRUD Service dengan form yang diisi:
+
+nama service
+harga dasar (default 0)
+harga + ppn (yes or no)
+satuan (tabel satuan)
+colocation (yes or no)
+
+Menu Vendor
+Deskripsi
+form isi vendor
+
+Nama Vendor*
+Email Vendor*
+Kontak Vendor*
+Alamat Vendor
+vendor punya banyak PIC
+
+Nama PIC*
+Bagian PIC*
+Email PIC*
+Kontak PIC*
+
+Menu Rekening
+Buat CRUD denga form yang diisi:
+
+No rekening
+Atas nama
+Nomor VA
+Tipe Rekening (Dinas, Umum PPN, Umum Non PPN )
+
+Menu ONT
+Deskripsi
+form isian
+
+Nama
+
+Menu Pajak
+Deskripsi
+buat CRUD pajak dengan form yang diisi
+
+nama
+rate (integer)
+rate pembagi (desimal)
+
+Menu Flags
+Deskripsi
+form isian:
+
+Nama
+Logo
+Warna
+
+Menu Wilayah
+Deskripsi
+buat Readnya aja
+
+kode provinsi
+nama provinsi
+kode kota/kab
+nama kota/kab
+server radius.
+ada fitur sinkronisasi.
+
+jadi dia ini punya tabel cuma datanya diambil dari tabel di projek lain, makanya ada fittur sinkronisasi. supaya jika data di projek lain berubah maka tabel ini ikut berubah.
+
+Menu Master Tiket
+Deskripsi
+ada CRUD kategori
+
+nama kategori
+ada CRUD Sub-kategori
+
+kategori_id
+nama subkategori
+ada CRUD Prioritas
+
+nama prioritas
+warna prioritas
+lama tiket
+satuan tiket
+
+Menu Cluster
+Deskripsi
+Buat CRUD cluster dengan form yang diisi
+
+Nama Cluster
+Wilayah Pelayanan (Tabel Wilayah Pelayanan yang ada server radius)

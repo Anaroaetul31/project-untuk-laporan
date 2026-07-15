@@ -31,10 +31,56 @@
             </svg>
         </button>
 
-        <button class="relative w-10 h-10 flex items-center justify-center rounded-full bg-primary-50 dark:bg-primary-800 text-primary-500 dark:text-primary-300 hover:text-primary-900 dark:hover:text-white hover:bg-primary-100 dark:hover:bg-primary-700 transition-colors cursor-pointer">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
-            <span class="absolute top-2 right-2.5 w-2 h-2 bg-accent rounded-full border-2 border-white dark:border-primary-900"></span>
-        </button>
+        <div class="relative">
+            <button onclick="toggleDropdown('notificationDropdown')" class="relative w-10 h-10 flex items-center justify-center rounded-full bg-primary-50 dark:bg-primary-800 text-primary-500 dark:text-primary-300 hover:text-primary-900 dark:hover:text-white hover:bg-primary-100 dark:hover:bg-primary-700 transition-colors cursor-pointer focus:outline-none">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                @php
+                    $hasUnread = \Spatie\Activitylog\Models\Activity::count() > 0;
+                @endphp
+                @if($hasUnread)
+                <span class="absolute top-2 right-2.5 w-2 h-2 bg-accent rounded-full border-2 border-white dark:border-primary-900"></span>
+                @endif
+            </button>
+
+            <div id="notificationDropdown" class="hidden absolute right-0 mt-3 w-72 sm:w-80 bg-white dark:bg-primary-800 rounded-xl shadow-lg border border-primary-100 dark:border-primary-700 py-0 z-50 overflow-hidden transform origin-top-right transition-all">
+                <div class="px-4 py-3 border-b border-primary-50 dark:border-primary-700 flex justify-between items-center bg-primary-50/50 dark:bg-primary-900/50">
+                    <h3 class="text-[14px] font-bold text-primary-900 dark:text-white">Notifikasi Aktivitas</h3>
+                </div>
+                <div class="overflow-y-auto scrollbar-thin scrollbar-thumb-primary-200 dark:scrollbar-thumb-primary-700" style="max-height: 320px;">
+                    @php
+                        $activities = \Spatie\Activitylog\Models\Activity::with('causer')->latest()->take(20)->get();
+                    @endphp
+                    @forelse($activities as $activity)
+                        <a href="#" class="block px-4 py-3 hover:bg-primary-50 dark:hover:bg-primary-700/50 transition-colors border-b border-primary-50 dark:border-primary-700/50 last:border-0">
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-accent/10 dark:bg-accent/20 flex items-center justify-center shrink-0 mt-0.5">
+                                    <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-[13px] text-primary-900 dark:text-white leading-snug">
+                                        {{ $activity->description }}
+                                    </p>
+                                    <div class="flex items-center gap-1.5 mt-1.5">
+                                        <span class="text-[11px] font-bold text-accent truncate max-w-[120px]">
+                                            {{ $activity->causer ? $activity->causer->name : 'Sistem' }}
+                                        </span>
+                                        <span class="w-1 h-1 rounded-full bg-primary-300 dark:bg-primary-500"></span>
+                                        <span class="text-[11px] text-primary-400 dark:text-primary-500 font-medium whitespace-nowrap">
+                                            {{ $activity->created_at->diffForHumans() }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    @empty
+                        <div class="px-5 py-10 text-center flex flex-col items-center justify-center">
+                            <svg class="w-10 h-10 text-primary-300 dark:text-primary-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                            <p class="text-[14px] text-primary-500 dark:text-primary-400">Belum ada aktivitas baru.</p>
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
 
         <div class="relative ml-2">
             <button id="profileBtn" onclick="toggleDropdown('profileDropdown')" class="flex items-center gap-3 focus:outline-none group cursor-pointer">

@@ -3,8 +3,6 @@
 @section('title', 'Pelanggan Corporate')
 
 @section('content')
-<link rel="stylesheet" href="https://cdn.datatables.net/2.0.3/css/dataTables.tailwindcss.css">
-
 <style>
     .dark .dt-search input, .dark .dt-length select {
         background-color: var(--color-primary-950) !important;
@@ -228,11 +226,6 @@
         <button type="button" onclick="document.getElementById('formHapusPelangganCorporate').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))" class="px-4 py-2.5 text-[14px] font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-md transition-colors cursor-pointer w-full sm:w-auto">Ya, Hapus Data</button>
     </x-slot>
 </x-modal>
-
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.datatables.net/2.0.3/js/dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/2.0.3/js/dataTables.tailwindcss.js"></script>
 
 <script>
     let table;

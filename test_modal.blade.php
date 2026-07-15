@@ -1,0 +1,1 @@
+<div>@if(\->has(\footer\)) HAS FOOTER @else NO FOOTER @endif</div>
