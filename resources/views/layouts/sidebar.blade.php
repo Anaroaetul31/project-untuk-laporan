@@ -46,10 +46,18 @@
                         </div>
                         <svg id="arrowDataMaster" class="submenu-arrow w-4 h-4 flex-shrink-0 transition-transform {{ $isDataMasterActive ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                     </button>
-<<<<<<< HEAD
                     <div id="submenuDataMaster" class="submenu-container {{ $isDataMasterActive ? '' : 'hidden' }} pl-11 pr-4 pt-2 pb-3">
                         
-                        <!-- SDM & Akses -->
+                        <div class="mb-4">
+                            <div class="flex items-center gap-2 text-[11px] font-extrabold text-white/70 uppercase tracking-widest mb-2 pb-1 border-b border-primary-700/50">
+                                <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                Wilayah & Lokasi
+                            </div>
+                            <div class="space-y-0.5 pl-1 border-l border-primary-800/50 ml-1.5">
+                                <a href="{{ route('data-master.wilayah_pelayanan.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.wilayah_pelayanan.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5 pl-3">Wilayah Pelayanan</a>
+                            </div>
+                        </div>
+
                         <div class="mb-4">
                             <div class="flex items-center gap-2 text-[11px] font-extrabold text-white/70 uppercase tracking-widest mb-2 pb-1 border-b border-primary-700/50">
                                 <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
@@ -61,7 +69,6 @@
                             </div>
                         </div>
 
-                        <!-- Umum & Keuangan -->
                         <div class="mb-4">
                             <div class="flex items-center gap-2 text-[11px] font-extrabold text-white/70 uppercase tracking-widest mb-2 pb-1 border-b border-primary-700/50">
                                 <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
@@ -76,7 +83,6 @@
                             </div>
                         </div>
 
-                        <!-- Perangkat & Mitra -->
                         <div class="mb-4">
                             <div class="flex items-center gap-2 text-[11px] font-extrabold text-white/70 uppercase tracking-widest mb-2 pb-1 border-b border-primary-700/50">
                                 <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" /></svg>
@@ -88,7 +94,6 @@
                             </div>
                         </div>
 
-                        <!-- Pengaturan Tiket -->
                         <div class="mb-2">
                             <div class="flex items-center gap-2 text-[11px] font-extrabold text-white/70 uppercase tracking-widest mb-2 pb-1 border-b border-primary-700/50">
                                 <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" /></svg>
@@ -101,14 +106,6 @@
                             </div>
                         </div>
 
-=======
-                    <div id="submenuDataMaster" class="submenu-container {{ $isDataMasterActive ? '' : 'hidden' }} pl-12 pr-4 pt-2 pb-1 space-y-2">
-                        <a href="{{ route('data-master.wilayah_pelayanan.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.wilayah_pelayanan.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Wilayah Pelayanan</a>
-                        <a href="{{ route('data-master.permission.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.permission.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Permission</a>
-                        <a href="{{ route('data-master.jabatan.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.jabatan.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Jabatan</a>
-                        <a href="{{ route('data-master.satuan.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.satuan.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Satuan</a>
-                        <a href="{{ route('data-master.ont.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.ont.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">ONT</a>
->>>>>>> 66edc79466c802ad1b12d93b44d56a437a9ea00e
                     </div>
                 </div>
 
