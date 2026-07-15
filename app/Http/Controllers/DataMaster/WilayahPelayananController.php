@@ -69,7 +69,7 @@ class WilayahPelayananController extends Controller
     {
         try {
             // API Configuration
-            $apiSecret = env('WILAYAH_API_SECRET', 'api_secret_default_value');
+            $apiSecret = env('WILAYAH_API_SECRET', '4pi_s3cr3t_k3y');
             $apiKey = md5($apiSecret . date('Y-m-d'));
             $baseUrl = 'https://support.fibertrust.id/api/wilayah_pelayanan/get_wilayah_pelayanan.php';
 
@@ -176,7 +176,7 @@ class WilayahPelayananController extends Controller
     public function testApi(Request $request)
     {
         try {
-            $apiSecret = env('WILAYAH_API_SECRET', 'api_secret_default_value');
+            $apiSecret = env('WILAYAH_API_SECRET', '4pi_s3cr3t_k3y');
             $apiKey = md5($apiSecret . date('Y-m-d'));
             $baseUrl = 'https://support.fibertrust.id/api/wilayah_pelayanan/get_wilayah_pelayanan.php';
 
