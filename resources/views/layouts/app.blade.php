@@ -12,6 +12,7 @@
     
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.datatables.net/2.0.3/css/dataTables.tailwindcss.css">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     @stack('styles')
 <style>
     .dark .dt-search input, .dark .dt-length select {
@@ -101,10 +102,78 @@
             margin-right: auto !important;
             gap: 1.5rem !important;
         }
+
         div.dt-container > div.grid:last-of-type > div:last-child {
             justify-content: flex-end !important;
             margin-left: auto !important;
         }
+
+        div.dt-container > div.grid:first-of-type > div#customFilterWrapper {
+            justify-content: flex-end !important;
+            margin-left: auto !important;
+        }
+
+        /* Select2 Tailwind Override */
+        .select2-container .select2-selection--single {
+            height: 42px !important;
+            border-radius: 0.75rem !important;
+            border: 1px solid var(--color-primary-200) !important;
+            background-color: var(--color-primary-50) !important;
+            display: flex !important;
+            align-items: center !important;
+        }
+        .dark .select2-container .select2-selection--single {
+            border-color: var(--color-primary-700) !important;
+            background-color: var(--color-primary-950) !important;
+        }
+        .select2-container .select2-selection--single .select2-selection__rendered {
+            color: var(--color-primary-900) !important;
+            padding-left: 1rem !important;
+            font-size: 14px !important;
+        }
+        .dark .select2-container .select2-selection--single .select2-selection__rendered {
+            color: white !important;
+        }
+        .select2-container .select2-selection--single .select2-selection__arrow {
+            height: 40px !important;
+            right: 10px !important;
+        }
+        .select2-dropdown {
+            border-radius: 0.75rem !important;
+            border: 1px solid var(--color-primary-200) !important;
+            background-color: white !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+            overflow: hidden !important;
+            z-index: 9999 !important;
+        }
+        .dark .select2-dropdown {
+            border-color: var(--color-primary-700) !important;
+            background-color: var(--color-primary-900) !important;
+        }
+        .select2-results__option {
+            padding: 0.5rem 1rem !important;
+            font-size: 14px !important;
+            color: var(--color-primary-900) !important;
+        }
+        .dark .select2-results__option {
+            color: var(--color-primary-100) !important;
+        }
+        .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+            background-color: var(--color-accent) !important;
+            color: white !important;
+        }
+        .select2-search--dropdown .select2-search__field {
+            border-radius: 0.5rem !important;
+            border: 1px solid var(--color-primary-200) !important;
+            padding: 0.5rem !important;
+            background-color: var(--color-primary-50) !important;
+        }
+        .dark .select2-search--dropdown .select2-search__field {
+            border-color: var(--color-primary-700) !important;
+            background-color: var(--color-primary-950) !important;
+            color: white !important;
+        }
+        
         .dt-search {
             flex-direction: row !important;
             align-items: center !important;
@@ -117,6 +186,14 @@
     .dt-info { 
         padding-top: 0 !important; 
         margin-top: 0 !important; 
+    }
+    
+    /* Hapus garis tabel di tbody */
+    table.dataTable tbody tr,
+    table.dataTable tbody td,
+    table.dataTable tbody th {
+        border-bottom: none !important;
+        border-top: none !important;
     }
 </style>
     
@@ -143,6 +220,14 @@
         }
         .dark .bg-pattern-plus {
             background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M19 0h2v40h-2V0zm-19 19h40v2H0v-2z' fill='%23313143' fill-opacity='0.6' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
        
     </style>
@@ -172,6 +257,8 @@
     </div>
 
     <div id="sidebarOverlay" class="fixed inset-0 bg-primary-900/50 dark:bg-black/60 backdrop-blur-sm z-20 hidden lg:hidden" onclick="toggleMobileSidebar()"></div>
+
+    @stack('modals')
 
     <script>
         function toggleDarkMode() {
@@ -236,30 +323,60 @@
             const modal = document.getElementById(id);
             const panel = document.getElementById(`${id}-panel`);
             
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                panel.classList.remove('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
-                panel.classList.add('opacity-100', 'translate-y-0', 'sm:scale-100');
-            }, 10);
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            
+            // Trigger animation
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    panel.classList.remove('opacity-0', 'scale-95');
+                    panel.classList.add('opacity-100', 'scale-100');
+                });
+            });
         }
 
         function closeModal(id) {
             const modal = document.getElementById(id);
             const panel = document.getElementById(`${id}-panel`);
             
-            panel.classList.remove('opacity-100', 'translate-y-0', 'sm:scale-100');
-            panel.classList.add('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
+            panel.classList.remove('opacity-100', 'scale-100');
+            panel.classList.add('opacity-0', 'scale-95');
             
             setTimeout(() => {
-                modal.classList.add('hidden');
-            }, 300);
+                modal.style.display = 'none';
+                document.body.style.overflow = '';
+            }, 200);
         }
     </script>
     
-    <!-- DataTables & jQuery -->
+    <!-- DataTables & jQuery & Select2 -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/2.0.3/js/dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/2.0.3/js/dataTables.tailwindcss.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
+    <script>
+        // Global DataTables Configuration
+        $.extend(true, $.fn.dataTable.defaults, {
+            responsive: true,
+            language: {
+                search: "", 
+                searchPlaceholder: "Cari data...",
+                lengthMenu: "Tampilkan _MENU_ data",
+                info: "Menampilkan _START_ - _END_ dari _TOTAL_ data",
+                processing: '<div class="flex items-center justify-center gap-2 text-primary-600 dark:text-primary-400"><svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Memuat data...</div>'
+            },
+            layout: {
+                topStart: 'search',
+                topEnd: null,
+                bottomStart: ['pageLength', 'info'],
+                bottomEnd: 'paging'
+            },
+            createdRow: function(row, data, dataIndex) {
+                $(row).addClass('hover:bg-primary-50/30 dark:hover:bg-primary-950/20 transition-colors');
+            }
+        });
+    </script>
     
     @stack('scripts')
     

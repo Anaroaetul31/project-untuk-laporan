@@ -79,31 +79,31 @@
                     name: 'DT_RowIndex',
                     orderable: false,
                     searchable: false,
-                    className: 'py-4 px-4 font-semibold text-primary-900 dark:text-white'
+                    className: 'py-4 px-4  font-bold text-primary-900 dark:text-white'
                 },
                 {
                     data: 'name',
                     name: 'name',
-                    className: 'py-4 px-4 font-bold text-primary-900 dark:text-white'
+                    className: 'py-4 px-4  font-bold text-primary-900 dark:text-white'
                 },
                 {
                     data: 'jumlah_permission',
                     name: 'jumlah_permission',
                     orderable: false,
                     searchable: false,
-                    className: 'py-4 px-4'
+                    className: 'py-4 px-4  font-bold text-primary-900 dark:text-white'
                 },
                 {
                     data: 'guard_badge',
                     name: 'guard_name',
-                    className: 'py-4 px-4'
+                    className: 'py-4 px-4  font-bold text-primary-900 dark:text-white'
                 },
                 {
                     data: 'aksi',
                     name: 'aksi',
                     orderable: false,
                     searchable: false,
-                    className: 'py-4 px-4'
+                    className: 'py-4 px-4  font-bold text-primary-900 dark:text-white'
                 }
             ],
             responsive: true,

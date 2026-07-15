@@ -16,7 +16,11 @@ class PermissionController extends Controller
      */
     public function index()
     {
-        return view('data_master.permission.index');
+        try {
+            return view('data_master.permission.index');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -97,13 +101,21 @@ class PermissionController extends Controller
     
     public function create()
     {
-        return view('data_master.permission.form');
+        try {
+            return view('data_master.permission.form');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
     }
 
     public function edit($id)
     {
-        $permission = Permission::findOrFail($id);
-        return view('data_master.permission.form', compact('permission'));
+        try {
+            $permission = Permission::findOrFail($id);
+            return view('data_master.permission.form', compact('permission'));
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
     }
 
         public function store(Request $request)

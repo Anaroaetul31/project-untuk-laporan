@@ -17,7 +17,11 @@ class JabatanController extends Controller
      */
     public function index()
     {
-        return view('data_master.jabatan.index');
+        try {
+            return view('data_master.jabatan.index');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
     }
 
     /**

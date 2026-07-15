@@ -37,7 +37,7 @@
         <div class="overflow-x-auto w-full pb-2">
             <table id="permissionTable" class="w-full text-left border-collapse !border-b-0 min-w-[700px]">
                 <thead>
-                    <tr class="border-b border-primary-50 dark:border-primary-800 text-xs font-bold text-primary-400 dark:text-primary-500 uppercase tracking-wider">
+                    <tr class="text-xs font-bold text-primary-400 dark:text-primary-500 uppercase tracking-wider">
                         <th class="py-4 px-4 w-16">No</th>
                         <th class="py-4 px-4">Nama Permission</th>
                         <th class="py-4 px-4">Modul</th>
@@ -45,7 +45,7 @@
                         <th class="py-4 px-4 w-32">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="text-[14px] text-primary-700 dark:text-primary-300 divide-y divide-primary-50 dark:divide-primary-800/60">
+                <tbody class="text-[14px] text-primary-700 dark:text-primary-300">
                     <!-- Data will be loaded via DataTables Server Side -->
                 </tbody>
             </table>
@@ -57,7 +57,7 @@
 
 
 
-<x-modal id="modalHapusPermission" title="Konfirmasi Hapus" maxWidth="sm:max-w-sm">
+<x-modal id="modalHapusPermission" title="Konfirmasi Hapus" maxWidth="420px">
     <form id="formHapusPermission">
         @csrf
         @method('DELETE')
@@ -97,11 +97,11 @@
                 type: "GET"
             },
             columns: [
-                { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'py-4 px-4 font-semibold text-primary-900 dark:text-white' },
-                { data: 'name', name: 'name', className: 'py-4 px-4 font-bold text-primary-900 dark:text-white' },
-                { data: 'modul_badge', name: 'modul', className: 'py-4 px-4' },
-                { data: 'guard_badge', name: 'guard_name', className: 'py-4 px-4' },
-                { data: 'aksi', name: 'aksi', orderable: false, searchable: false, className: 'py-4 px-4 w-32' }
+                { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
+                { data: 'name', name: 'name', className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
+                { data: 'modul_badge', name: 'modul', className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
+                { data: 'guard_badge', name: 'guard_name', className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
+                { data: 'aksi', name: 'aksi', orderable: false, searchable: false, className: 'py-4 px-4 w-32 font-bold text-primary-900 dark:text-white' }
             ],
             responsive: true,
             language: {
