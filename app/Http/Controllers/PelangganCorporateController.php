@@ -71,6 +71,25 @@ class PelangganCorporateController extends Controller
     }
 
     /**
+     * Log activity for this module. log_name is always 'pelanggan_corporate';
+     * subject_id is set from $pelanggan when available.
+     */
+    private function logActivity(?PelangganCorporate $pelanggan, string $description, array $properties = []): void
+    {
+        $activity = activity('pelanggan_corporate')->causedBy(auth()->user());
+
+        if ($pelanggan) {
+            $activity->performedOn($pelanggan);
+        }
+
+        if (!empty($properties)) {
+            $activity->withProperties($properties);
+        }
+
+        $activity->log($description);
+    }
+
+    /**
      * Display a listing of the resource.
      */
     public function index()
@@ -85,6 +104,8 @@ class PelangganCorporateController extends Controller
     {
         try {
             if (!auth()->user()->can('read-pelanggancorporate')) {
+                $this->logActivity(null, 'Gagal melihat daftar pelanggan corporate: tidak memiliki izin');
+
                 return response()->json([
                     'success' => false,
                     'message' => 'Anda tidak memiliki izin untuk melihat data pelanggan corporate'
@@ -96,9 +117,7 @@ class PelangganCorporateController extends Controller
                     $query->where('jenis_pic', 'main');
                 }])->select('pelanggan_corporates.*');
 
-                activity()
-                    ->causedBy(auth()->user())
-                    ->log('Melihat daftar data pelanggan corporate');
+                $this->logActivity(null, 'Melihat daftar data pelanggan corporate');
 
                 return DataTables::of($pelanggan)
                     ->addIndexColumn()
@@ -152,6 +171,8 @@ class PelangganCorporateController extends Controller
                     ->make(true);
             }
         } catch (\Exception $e) {
+            $this->logActivity(null, 'Gagal mengambil data pelanggan corporate: ' . $e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Terjadi kesalahan saat mengambil data: ' . $e->getMessage()
@@ -166,7 +187,9 @@ class PelangganCorporateController extends Controller
     {
         try {
             if (!auth()->user()->can('create-pelanggancorporate')) {
-                return redirect()->route('pelanggan_corporate.index')->with('error', 'Anda tidak memiliki izin untuk menambahkan pelanggan corporate');
+                $this->logActivity(null, 'Gagal membuka form tambah pelanggan corporate: tidak memiliki izin');
+
+                return back()->with('error', 'Anda tidak memiliki izin untuk menambahkan pelanggan corporate');
             }
 
             $agents = $this->dummyAgents();
@@ -176,8 +199,12 @@ class PelangganCorporateController extends Controller
             $provinces = Province::orderBy('name')->get();
             $wilayah_pelayanans = WilayahPelayanan::where('zone_server', '!=', '')->orderBy('zone_name')->get();
 
+            $this->logActivity(null, 'Membuka form tambah pelanggan corporate');
+
             return view('pelanggan_corporate.create', compact('agents', 'banks', 'services', 'syarat_bayar_options', 'provinces', 'wilayah_pelayanans'));
         } catch (\Exception $e) {
+            $this->logActivity(null, 'Gagal membuka form tambah pelanggan corporate: ' . $e->getMessage());
+
             return redirect()->route('pelanggan_corporate.index')->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
@@ -228,7 +255,9 @@ class PelangganCorporateController extends Controller
     {
         try {
             if (!auth()->user()->can('create-pelanggancorporate')) {
-                return redirect()->back()->with('error', 'Anda tidak memiliki izin untuk menambahkan pelanggan corporate');
+                $this->logActivity(null, 'Gagal menambahkan pelanggan corporate: tidak memiliki izin');
+
+                return back()->with('error', 'Anda tidak memiliki izin untuk menambahkan pelanggan corporate');
             }
 
             $validator = Validator::make($request->all(), [
@@ -272,6 +301,10 @@ class PelangganCorporateController extends Controller
             ]);
 
             if ($validator->fails()) {
+                $this->logActivity(null, 'Gagal menambahkan pelanggan corporate: validasi gagal', [
+                    'errors' => $validator->errors()->toArray(),
+                ]);
+
                 return redirect()->back()
                     ->withErrors($validator)
                     ->withInput();
@@ -347,18 +380,18 @@ class PelangganCorporateController extends Controller
                 }
             }
 
-            // Activity log
-            activity()
-                ->performedOn($pelanggan)
-                ->causedBy(auth()->user())
-                ->withProperties(['attributes' => $pelanggan->toArray()])
-                ->log('Menambahkan pelanggan corporate baru: ' . $pelanggan->nama_corporate);
+            $this->logActivity($pelanggan, 'Menambahkan pelanggan corporate baru: ' . $pelanggan->nama_corporate, [
+                'attributes' => $pelanggan->toArray(),
+            ]);
 
             DB::commit();
 
             return redirect()->route('pelanggan_corporate.index')->with('success', 'Pelanggan corporate berhasil ditambahkan');
         } catch (\Exception $e) {
             DB::rollBack();
+
+            $this->logActivity(isset($pelanggan) ? $pelanggan : null, 'Gagal menambahkan pelanggan corporate: ' . $e->getMessage());
+
             return redirect()->back()
                 ->withInput()
                 ->with('error', 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage());
@@ -371,10 +404,6 @@ class PelangganCorporateController extends Controller
     public function show(string $id)
     {
         try {
-            if (!auth()->user()->can('read-pelanggancorporate')) {
-                return redirect()->route('pelanggan_corporate.index')->with('error', 'Anda tidak memiliki izin untuk melihat detail pelanggan corporate');
-            }
-
             $pelanggan = PelangganCorporate::with([
                 'provinsi',
                 'kota',
@@ -385,17 +414,22 @@ class PelangganCorporateController extends Controller
                 'lampiran',
             ])->findOrFail($id);
 
+            if (!auth()->user()->can('read-pelanggancorporate')) {
+                $this->logActivity($pelanggan, 'Gagal melihat detail pelanggan corporate: tidak memiliki izin');
+
+                return back()->with('error', 'Anda tidak memiliki izin untuk melihat detail pelanggan corporate');
+            }
+
             $pics_by_jenis = $pelanggan->pics->keyBy('jenis_pic');
             $form_orders = $pelanggan->lampiran->where('kategori', 'form_order');
             $lampiran_groups = $pelanggan->lampiran->where('kategori', 'lampiran')->groupBy('nama_file');
 
-            activity()
-                ->performedOn($pelanggan)
-                ->causedBy(auth()->user())
-                ->log('Melihat detail pelanggan corporate: ' . $pelanggan->nama_corporate);
+            $this->logActivity($pelanggan, 'Melihat detail pelanggan corporate: ' . $pelanggan->nama_corporate);
 
             return view('pelanggan_corporate.show', compact('pelanggan', 'pics_by_jenis', 'form_orders', 'lampiran_groups'));
         } catch (\Exception $e) {
+            $this->logActivity(isset($pelanggan) ? $pelanggan : null, 'Gagal melihat detail pelanggan corporate: ' . $e->getMessage());
+
             return redirect()->route('pelanggan_corporate.index')->with('error', 'Data pelanggan corporate tidak ditemukan');
         }
     }
@@ -406,11 +440,13 @@ class PelangganCorporateController extends Controller
     public function edit(string $id)
     {
         try {
-            if (!auth()->user()->can('update-pelanggancorporate')) {
-                return redirect()->route('pelanggan_corporate.index')->with('error', 'Anda tidak memiliki izin untuk mengedit pelanggan corporate');
-            }
-
             $pelanggan = PelangganCorporate::with(['pics', 'lampiran'])->findOrFail($id);
+
+            if (!auth()->user()->can('update-pelanggancorporate')) {
+                $this->logActivity($pelanggan, 'Gagal membuka form edit pelanggan corporate: tidak memiliki izin');
+
+                return back()->with('error', 'Anda tidak memiliki izin untuk mengedit pelanggan corporate');
+            }
 
             $agents = $this->dummyAgents();
             $banks = $this->dummyBanks();
@@ -431,6 +467,8 @@ class PelangganCorporateController extends Controller
             $form_orders = $pelanggan->lampiran->where('kategori', 'form_order');
             $lampiran_groups = $pelanggan->lampiran->where('kategori', 'lampiran')->groupBy('nama_file');
 
+            $this->logActivity($pelanggan, 'Membuka form edit pelanggan corporate: ' . $pelanggan->nama_corporate);
+
             return view('pelanggan_corporate.edit', compact(
                 'pelanggan',
                 'agents',
@@ -447,6 +485,8 @@ class PelangganCorporateController extends Controller
                 'lampiran_groups'
             ));
         } catch (\Exception $e) {
+            $this->logActivity(isset($pelanggan) ? $pelanggan : null, 'Gagal membuka form edit pelanggan corporate: ' . $e->getMessage());
+
             return redirect()->route('pelanggan_corporate.index')->with('error', 'Data pelanggan corporate tidak ditemukan');
         }
     }
@@ -457,11 +497,13 @@ class PelangganCorporateController extends Controller
     public function update(Request $request, string $id)
     {
         try {
-            if (!auth()->user()->can('update-pelanggancorporate')) {
-                return redirect()->back()->with('error', 'Anda tidak memiliki izin untuk mengedit pelanggan corporate');
-            }
-
             $pelanggan = PelangganCorporate::findOrFail($id);
+
+            if (!auth()->user()->can('update-pelanggancorporate')) {
+                $this->logActivity($pelanggan, 'Gagal memperbarui pelanggan corporate: tidak memiliki izin');
+
+                return back()->with('error', 'Anda tidak memiliki izin untuk mengedit pelanggan corporate');
+            }
 
             $validator = Validator::make($request->all(), [
                 'nama_corporate' => 'required|string|max:255',
@@ -506,6 +548,10 @@ class PelangganCorporateController extends Controller
             ]);
 
             if ($validator->fails()) {
+                $this->logActivity($pelanggan, 'Gagal memperbarui pelanggan corporate: validasi gagal', [
+                    'errors' => $validator->errors()->toArray(),
+                ]);
+
                 return redirect()->back()
                     ->withErrors($validator)
                     ->withInput();
@@ -590,21 +636,19 @@ class PelangganCorporateController extends Controller
                 }
             }
 
-            // Activity log
-            activity()
-                ->performedOn($pelanggan)
-                ->causedBy(auth()->user())
-                ->withProperties([
-                    'old' => $old_data,
-                    'attributes' => $pelanggan->fresh()->toArray(),
-                ])
-                ->log('Mengubah data pelanggan corporate: ' . $pelanggan->nama_corporate);
+            $this->logActivity($pelanggan, 'Mengubah data pelanggan corporate: ' . $pelanggan->nama_corporate, [
+                'old' => $old_data,
+                'attributes' => $pelanggan->fresh()->toArray(),
+            ]);
 
             DB::commit();
 
             return redirect()->route('pelanggan_corporate.index')->with('success', 'Pelanggan corporate berhasil diperbarui');
         } catch (\Exception $e) {
             DB::rollBack();
+
+            $this->logActivity(isset($pelanggan) ? $pelanggan : null, 'Gagal memperbarui pelanggan corporate: ' . $e->getMessage());
+
             return redirect()->back()
                 ->withInput()
                 ->with('error', 'Terjadi kesalahan saat memperbarui data: ' . $e->getMessage());

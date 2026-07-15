@@ -132,14 +132,36 @@
         function closeModal(id) {
             const modal = document.getElementById(id);
             const panel = document.getElementById(`${id}-panel`);
-            
+
             panel.classList.remove('opacity-100', 'translate-y-0', 'sm:scale-100');
             panel.classList.add('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
-            
+
             setTimeout(() => {
                 modal.classList.add('hidden');
             }, 300);
         }
+
+        @if(session('error'))
+        Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: @json(session('error')),
+            confirmButtonColor: '#ef4444',
+            confirmButtonText: 'OK'
+        });
+        @endif
+
+        @if(session('success'))
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: @json(session('success')),
+            confirmButtonColor: '#10b981',
+            confirmButtonText: 'OK',
+            timer: 3000,
+            timerProgressBar: true
+        });
+        @endif
     </script>
 </body>
 </html>

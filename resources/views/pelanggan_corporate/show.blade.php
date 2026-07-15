@@ -5,11 +5,6 @@
 @section('content')
 <div class="flex flex-col gap-6">
 
-    @if(session('error'))
-    <div class="bg-red-100 dark:bg-red-900 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-200 px-4 py-3 rounded-xl" role="alert">
-        <p class="font-medium">{{ session('error') }}</p>
-    </div>
-    @endif
 
     <div class="flex flex-col sm:flex-row sm:items-center gap-4">
         <div class="flex items-center gap-4">
