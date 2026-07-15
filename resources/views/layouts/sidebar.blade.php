@@ -46,6 +46,7 @@
                         </div>
                         <svg id="arrowDataMaster" class="submenu-arrow w-4 h-4 flex-shrink-0 transition-transform {{ $isDataMasterActive ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                     </button>
+<<<<<<< HEAD
                     <div id="submenuDataMaster" class="submenu-container {{ $isDataMasterActive ? '' : 'hidden' }} pl-11 pr-4 pt-2 pb-3">
                         
                         <!-- SDM & Akses -->
@@ -100,6 +101,14 @@
                             </div>
                         </div>
 
+=======
+                    <div id="submenuDataMaster" class="submenu-container {{ $isDataMasterActive ? '' : 'hidden' }} pl-12 pr-4 pt-2 pb-1 space-y-2">
+                        <a href="{{ route('data-master.wilayah_pelayanan.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.wilayah_pelayanan.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Wilayah Pelayanan</a>
+                        <a href="{{ route('data-master.permission.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.permission.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Permission</a>
+                        <a href="{{ route('data-master.jabatan.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.jabatan.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Jabatan</a>
+                        <a href="{{ route('data-master.satuan.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.satuan.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Satuan</a>
+                        <a href="{{ route('data-master.ont.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.ont.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">ONT</a>
+>>>>>>> 66edc79466c802ad1b12d93b44d56a437a9ea00e
                     </div>
                 </div>
 

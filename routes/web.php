@@ -5,6 +5,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DataMaster\PermissionController;
 use App\Http\Controllers\DataMaster\JabatanController;
+use App\Http\Controllers\DataMaster\SatuanController;
+use App\Http\Controllers\DataMaster\OntController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -78,6 +80,7 @@ Route::middleware('auth')->group(function () {
 
         // Satuan Routes
         Route::prefix('satuan')->name('satuan.')->group(function () {
+<<<<<<< HEAD
             Route::get('/', [\App\Http\Controllers\dataMaster\SatuanController::class, 'index'])->name('index');
             Route::get('/get-data', [\App\Http\Controllers\dataMaster\SatuanController::class, 'getData'])->name('data');
             Route::get('/create', [\App\Http\Controllers\dataMaster\SatuanController::class, 'create'])->name('create');
@@ -119,10 +122,19 @@ Route::middleware('auth')->group(function () {
             Route::get('/{id}/edit', [\App\Http\Controllers\PajakController::class, 'edit'])->name('edit');
             Route::put('/{id}', [\App\Http\Controllers\PajakController::class, 'update'])->name('update');
             Route::delete('/{id}', [\App\Http\Controllers\PajakController::class, 'destroy'])->name('destroy');
+=======
+            Route::get('/', [SatuanController::class, 'index'])->name('index');
+            Route::get('/get-data', [SatuanController::class, 'getData'])->name('getData');
+            Route::post('/', [SatuanController::class, 'store'])->name('store');
+            Route::get('/{id}', [SatuanController::class, 'show'])->name('show');
+            Route::put('/{id}', [SatuanController::class, 'update'])->name('update');
+            Route::delete('/{id}', [SatuanController::class, 'destroy'])->name('destroy');
+>>>>>>> 66edc79466c802ad1b12d93b44d56a437a9ea00e
         });
 
         // ONT Routes
         Route::prefix('ont')->name('ont.')->group(function () {
+<<<<<<< HEAD
             Route::get('/', [\App\Http\Controllers\OntController::class, 'index'])->name('index');
             Route::get('/get-data', [\App\Http\Controllers\OntController::class, 'getData'])->name('data');
             Route::get('/create', [\App\Http\Controllers\OntController::class, 'create'])->name('create');
@@ -185,6 +197,22 @@ Route::middleware('auth')->group(function () {
             Route::get('/{id}/edit', [\App\Http\Controllers\PrioritasTiketController::class, 'edit'])->name('edit');
             Route::put('/{id}', [\App\Http\Controllers\PrioritasTiketController::class, 'update'])->name('update');
             Route::delete('/{id}', [\App\Http\Controllers\PrioritasTiketController::class, 'destroy'])->name('destroy');
+=======
+            Route::get('/', [OntController::class, 'index'])->name('index');
+            Route::get('/get-data', [OntController::class, 'getData'])->name('getData');
+            Route::post('/', [OntController::class, 'store'])->name('store');
+            Route::get('/{id}', [OntController::class, 'show'])->name('show');
+            Route::put('/{id}', [OntController::class, 'update'])->name('update');
+            Route::delete('/{id}', [OntController::class, 'destroy'])->name('destroy');
+        });
+
+        // Wilayah Pelayanan Routes
+        Route::prefix('wilayah-pelayanan')->name('wilayah_pelayanan.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\DataMaster\WilayahPelayananController::class, 'index'])->name('index');
+            Route::get('/get-data', [\App\Http\Controllers\DataMaster\WilayahPelayananController::class, 'getData'])->name('getData');
+            Route::post('/sync', [\App\Http\Controllers\DataMaster\WilayahPelayananController::class, 'syncData'])->name('sync');
+            Route::get('/test-api', [\App\Http\Controllers\DataMaster\WilayahPelayananController::class, 'testApi'])->name('testApi');
+>>>>>>> 66edc79466c802ad1b12d93b44d56a437a9ea00e
         });
     });
 
