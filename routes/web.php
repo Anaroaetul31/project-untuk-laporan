@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DataMaster\PermissionController;
 use App\Http\Controllers\DataMaster\JabatanController;
+use App\Http\Controllers\PelangganCorporateController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -20,6 +21,22 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
+
+    // Pelanggan Corporate Routes
+    Route::prefix('pelanggan-corporate')->name('pelanggan_corporate.')->group(function () {
+        Route::get('/', [PelangganCorporateController::class, 'index'])->name('index');
+        Route::get('/get-data', [PelangganCorporateController::class, 'getData'])->name('getData');
+        Route::get('/create', [PelangganCorporateController::class, 'create'])->name('create');
+        Route::post('/', [PelangganCorporateController::class, 'store'])->name('store');
+        Route::get('/get-cities/{provinceId}', [PelangganCorporateController::class, 'getCities'])->name('getCities');
+        Route::get('/get-districts/{cityId}', [PelangganCorporateController::class, 'getDistricts'])->name('getDistricts');
+        Route::get('/get-villages/{districtId}', [PelangganCorporateController::class, 'getVillages'])->name('getVillages');
+        Route::get('/{id}', [PelangganCorporateController::class, 'show'])->name('show');
+        Route::get('/{id}/edit', [PelangganCorporateController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [PelangganCorporateController::class, 'update'])->name('update');
+        Route::delete('/{id}', [PelangganCorporateController::class, 'destroy'])->name('destroy');
+
+    });
 
     // User Routes
     Route::prefix('user')->name('user.')->group(function () {

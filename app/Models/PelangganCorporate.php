@@ -27,6 +27,8 @@ class PelangganCorporate extends Model
         'syarat_bayar',
         'tipe_pelanggan',
         'flag',
+        'tanggal_aktif',
+        'wilayah_pelayanan_id',
         'main_pic_nama',
         'main_pic_bagian',
         'main_pic_jabatan',
@@ -65,5 +67,20 @@ class PelangganCorporate extends Model
     public function kelurahan()
     {
         return $this->belongsTo(Village::class, 'kelurahan_id');
+    }
+
+    public function pics()
+    {
+        return $this->hasMany(PelangganPIC::class, 'pelanggan_corporate_id');
+    }
+
+    public function wilayahPelayanan()
+    {
+        return $this->belongsTo(WilayahPelayanan::class, 'wilayah_pelayanan_id', 'zone_code');
+    }
+
+    public function lampiran()
+    {
+        return $this->hasMany(PelangganCorporateLampiran::class, 'pelanggan_corporate_id');
     }
 }

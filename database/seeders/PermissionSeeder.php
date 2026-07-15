@@ -20,6 +20,8 @@ class PermissionSeeder extends Seeder
             'Pegawai' => 'Pegawai',
             'Role' => 'Data Master',
             'Permission' => 'Data Master',
+            'WilayahPelayanan' => 'Data Master',
+            'PelangganCorporate' => 'Pelanggan Corporate',
         ];
 
         // Define CRUD actions
