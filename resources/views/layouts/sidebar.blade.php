@@ -119,7 +119,7 @@
                     </div>
                 </a>
 
-                @php $isProdukActive = request()->is('produk*'); @endphp
+                {{-- @php $isProdukActive = request()->is('produk*'); @endphp
                 <div>
                     <button onclick="toggleSubmenu('submenuProduk', 'arrowProduk')" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl font-medium transition-colors group {{ $isProdukActive ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
                         <div class="nav-icon-wrapper flex items-center gap-3">
@@ -134,9 +134,9 @@
                             Daftar Produk
                         </a>
                     </div>
-                </div>
+                </div> --}}
 
-                @php $isPaketActive = request()->routeIs('paket.*'); @endphp
+                {{-- @php $isPaketActive = request()->routeIs('paket.*'); @endphp
                 <a href="{{ route('paket.index') }}" class="nav-item flex items-center justify-between px-4 py-2.5 rounded-xl font-medium transition-colors group {{ $isPaketActive ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
                     <div class="nav-icon-wrapper flex items-center gap-3 w-full">
                         <svg class="w-5 h-5 flex-shrink-0 {{ $isPaketActive ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
@@ -145,7 +145,7 @@
                             Upgrade/Downgrade Layanan
                         </span>
                     </div>
-                </a>
+                </a> --}}
 
             </div>
         </div>

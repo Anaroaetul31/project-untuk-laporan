@@ -226,7 +226,9 @@
         <button type="button" onclick="document.getElementById('formHapusPelangganCorporate').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))" class="px-4 py-2.5 text-[14px] font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-md transition-colors cursor-pointer w-full sm:w-auto">Ya, Hapus Data</button>
     </x-slot>
 </x-modal>
+@endsection
 
+@push('scripts')
 <script>
     let table;
     let modulList = [];
@@ -540,4 +542,4 @@
         }
     }
 </script>
-@endsection
+@endpush
