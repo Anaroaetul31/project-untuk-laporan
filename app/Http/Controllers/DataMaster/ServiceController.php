@@ -74,6 +74,13 @@ class ServiceController extends Controller
         ]);
 
         if ($validator->fails()) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validasi gagal',
+                    'errors' => $validator->errors()
+                ], 422);
+            }
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
@@ -84,8 +91,8 @@ class ServiceController extends Controller
                 'nama_service' => $request->nama_service,
                 'harga_dasar' => $request->harga_dasar,
                 'satuan_id' => $request->satuan_id,
-                'is_ppn' => $request->has('is_ppn'),
-                'is_colocation' => $request->has('is_colocation'),
+                'is_ppn' => $request->has('is_ppn') || $request->is_ppn == '1',
+                'is_colocation' => $request->has('is_colocation') || $request->is_colocation == '1',
             ]);
 
             if (function_exists('activity')) {
@@ -96,9 +103,25 @@ class ServiceController extends Controller
             }
 
             DB::commit();
+            
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Data service berhasil ditambahkan.'
+                ]);
+            }
+            
             return redirect()->route('data-master.service.index')->with('success', 'Data service berhasil ditambahkan.');
         } catch (\Exception $e) {
             DB::rollBack();
+            
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                ], 500);
+            }
+            
             return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
@@ -127,6 +150,13 @@ class ServiceController extends Controller
         ]);
 
         if ($validator->fails()) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validasi gagal',
+                    'errors' => $validator->errors()
+                ], 422);
+            }
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
@@ -137,8 +167,8 @@ class ServiceController extends Controller
                 'nama_service' => $request->nama_service,
                 'harga_dasar' => $request->harga_dasar,
                 'satuan_id' => $request->satuan_id,
-                'is_ppn' => $request->has('is_ppn'),
-                'is_colocation' => $request->has('is_colocation'),
+                'is_ppn' => $request->has('is_ppn') || $request->is_ppn == '1',
+                'is_colocation' => $request->has('is_colocation') || $request->is_colocation == '1',
             ]);
 
             if (function_exists('activity')) {
@@ -149,9 +179,25 @@ class ServiceController extends Controller
             }
 
             DB::commit();
+            
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Data service berhasil diperbarui.'
+                ]);
+            }
+            
             return redirect()->route('data-master.service.index')->with('success', 'Data service berhasil diperbarui.');
         } catch (\Exception $e) {
             DB::rollBack();
+            
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                ], 500);
+            }
+            
             return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }

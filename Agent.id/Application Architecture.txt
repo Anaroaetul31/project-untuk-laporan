@@ -136,3 +136,47 @@ Buat CRUD cluster dengan form yang diisi
 
 Nama Cluster
 Wilayah Pelayanan (Tabel Wilayah Pelayanan yang ada server radius)
+
+Menu Barang
+Deskripsi
+Kategori barang tabel
+
+nama kategori
+Barang tabel
+
+kode barang
+kategori barang id
+nama barang
+stok sekarang
+
+Menu WO Survei
+Deskripsi
+Buat CRUD yagn isinya ada 3 tabel:
+
+tabel workorder_survei
+
+pelanggan_id*
+nomor wo(otomatis format WO/S/FBT/Tahun-nomorurut)*
+tanggal*
+teknisi_1
+teknisi_2 (bisa lebih dari 1 teknisi)
+jam_mulai
+jam_selesai
+file
+catatan (text)
+status (menunggu penunjukan teknisi, menunggu teknisi, menunggu noc, menunggu konfirmasi kepala cabang, selesai)
+progress (ss_teknisi,teknisi,kepala_cabang)
+workorder_survei_lampiran
+
+workorder_survei_id
+jenis lampiran(diisi string)
+file
+workorder_survei_barang
+
+workorder_survei_id
+barang_id
+jumlah
+penjelasan alur
+
+jadi pertama buat wo survei. lalu klik mulai disalah satu datanya nanti isi jam_mulai lalu kehalaman baru isi lampiran dan survei barangnya. di halaman itu juga isi catatan. setelah submit. isi juga jam selesainya
+

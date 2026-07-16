@@ -138,24 +138,27 @@
         </div>
     </div>
 </div>
+@endsection
 
-<x-modal id="satuanModal" title="Tambah Satuan" maxWidth="sm:max-w-md">
-    <form id="satuanForm" method="POST" action="{{ route('data-master.satuan.store') }}" class="space-y-4">
+@push('modals')
+<x-modal id="satuanModal" title="Tambah Satuan" maxWidth="sm:max-w-lg">
+    <form id="satuanForm" method="POST" class="space-y-4">
         @csrf
         <input type="hidden" name="_method" id="formMethod" value="POST">
         
         <div>
             <label for="nama_satuan" class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Nama Satuan <span class="text-red-500">*</span></label>
             <input type="text" name="nama_satuan" id="nama_satuan" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent text-[14px]" placeholder="Contoh: Pcs, Kg, Unit" required>
+            <p id="error_nama_satuan" class="mt-1 text-[12px] text-red-500 hidden"></p>
         </div>
     </form>
 
     <x-slot name="footer">
         <button type="button" onclick="closeModal('satuanModal')" class="px-4 py-2.5 text-[14px] font-bold text-primary-600 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-800 rounded-lg transition-colors cursor-pointer w-full sm:w-auto">Batal</button>
-        <button type="submit" form="satuanForm" class="px-4 py-2.5 text-[14px] font-bold text-white bg-accent hover:bg-opacity-90 rounded-lg shadow-md transition-colors cursor-pointer w-full sm:w-auto">Simpan Data</button>
+        <button type="button" onclick="submitSatuanForm()" id="btnSubmitSatuan" class="px-4 py-2.5 text-[14px] font-bold text-white bg-accent hover:bg-opacity-90 rounded-lg shadow-md transition-colors cursor-pointer w-full sm:w-auto">Simpan Data</button>
     </x-slot>
 </x-modal>
-@endsection
+@endpush
 
 @push('scripts')
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -213,23 +216,92 @@
         });
     });
 
-    const form = document.getElementById('satuanForm');
-
     function openCreateModal() {
-        document.querySelector('#satuanModal #modal-title').innerText = 'Tambah Satuan';
-        form.action = "{{ route('data-master.satuan.store') }}";
+        document.getElementById('satuanModal-title').innerText = 'Tambah Satuan';
         document.getElementById('formMethod').value = 'POST';
-        form.reset();
+        document.getElementById('satuanForm').reset();
+        document.getElementById('error_nama_satuan').classList.add('hidden');
+        document.getElementById('error_nama_satuan').textContent = '';
         
         openModal('satuanModal');
     }
 
-    window.editSatuan = function(id, nama_satuan) {
-        document.querySelector('#satuanModal #modal-title').innerText = 'Edit Satuan';
-        form.action = `/data-master/satuan/${id}`;
-        document.getElementById('formMethod').value = 'PUT';
+    function submitSatuanForm() {
+        const form = document.getElementById('satuanForm');
+        const method = document.getElementById('formMethod').value;
+        const namaSatuan = document.getElementById('nama_satuan').value;
+        const btnSubmit = document.getElementById('btnSubmitSatuan');
         
+        let url = "{{ route('data-master.satuan.store') }}";
+        let ajaxMethod = 'POST';
+        let formData = {
+            _token: "{{ csrf_token() }}",
+            nama_satuan: namaSatuan
+        };
+        
+        if (method === 'PUT') {
+            const id = form.getAttribute('data-id');
+            url = `/data-master/satuan/${id}`;
+            formData._method = 'PUT';
+        }
+        
+        document.getElementById('error_nama_satuan').classList.add('hidden');
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = 'Menyimpan...';
+        
+        $.ajax({
+            url: url,
+            type: ajaxMethod,
+            data: formData,
+            success: function(response) {
+                if (response.success) {
+                    closeModal('satuanModal');
+                    table.ajax.reload();
+                    form.reset();
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil!',
+                        text: response.message,
+                        confirmButtonColor: '#10b981',
+                        confirmButtonText: 'OK',
+                        timer: 3000,
+                        timerProgressBar: true
+                    });
+                }
+            },
+            error: function(xhr) {
+                if (xhr.status === 422) {
+                    const errors = xhr.responseJSON.errors;
+                    if (errors.nama_satuan) {
+                        document.getElementById('error_nama_satuan').textContent = errors.nama_satuan[0];
+                        document.getElementById('error_nama_satuan').classList.remove('hidden');
+                    }
+                } else {
+                    const message = xhr.responseJSON?.message || 'Terjadi kesalahan saat menyimpan data';
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: message,
+                        confirmButtonColor: '#ef4444',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            },
+            complete: function() {
+                btnSubmit.disabled = false;
+                btnSubmit.textContent = 'Simpan Data';
+            }
+        });
+    }
+
+    window.editSatuan = function(id, nama_satuan) {
+        document.getElementById('satuanModal-title').innerText = 'Edit Satuan';
+        document.getElementById('formMethod').value = 'PUT';
+        document.getElementById('satuanForm').setAttribute('data-id', id);
         document.getElementById('nama_satuan').value = nama_satuan;
+        document.getElementById('error_nama_satuan').classList.add('hidden');
+        document.getElementById('error_nama_satuan').textContent = '';
         
         openModal('satuanModal');
     }
@@ -262,28 +334,33 @@
                     success: function(response) {
                         if (response.success) {
                             table.ajax.reload();
-                            if (typeof Toast !== 'undefined') {
-                                Toast.fire({
-                                    icon: 'success',
-                                    title: response.message
-                                });
-                            }
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Berhasil!',
+                                text: response.message,
+                                confirmButtonColor: '#10b981',
+                                confirmButtonText: 'OK',
+                                timer: 3000,
+                                timerProgressBar: true
+                            });
                         } else {
-                            if (typeof Toast !== 'undefined') {
-                                Toast.fire({
-                                    icon: 'error',
-                                    title: response.message
-                                });
-                            }
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Oops...',
+                                text: response.message,
+                                confirmButtonColor: '#ef4444',
+                                confirmButtonText: 'OK'
+                            });
                         }
                     },
                     error: function(xhr) {
-                        if (typeof Toast !== 'undefined') {
-                            Toast.fire({
-                                icon: 'error',
-                                title: 'Gagal menghapus data!'
-                            });
-                        }
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: 'Gagal menghapus data!',
+                            confirmButtonColor: '#ef4444',
+                            confirmButtonText: 'OK'
+                        });
                     }
                 });
             }

@@ -1,0 +1,225 @@
+@extends('layouts.app')
+
+@section('title', 'Proposal Teknisi')
+
+@section('content')
+<link rel="stylesheet" href="https://cdn.datatables.net/2.0.3/css/dataTables.tailwindcss.css">
+
+<style>
+    .dark .dt-search input, .dark .dt-length select {
+        background-color: var(--color-primary-950) !important;
+        border-color: var(--color-primary-800) !important;
+        color: white !important;
+    }
+    .dt-search input:focus, .dt-length select:focus {
+        border-color: var(--color-accent) !important;
+        outline: none !important;
+        box-shadow: 0 0 0 1px var(--color-accent) !important;
+    }
+    div.dt-container .dt-paging .dt-paging-button.current {
+        background-color: var(--color-accent) !important;
+        color: white !important;
+        border-color: var(--color-accent) !important;
+        font-weight: bold;
+    }
+    .dark div.dt-container .dt-info, .dark div.dt-container .dt-length label, .dark div.dt-container .dt-search label {
+        color: var(--color-primary-400) !important;
+    }
+    .dark table.dataTable thead th,
+    .dark table.dataTable thead td {
+        color: var(--color-primary-300) !important;
+    }
+    .dark table.dataTable thead th:hover {
+        color: white !important;
+    }
+    div.dt-container > div.grid:first-of-type,
+    div.dt-container > div.grid:last-of-type {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1rem !important;
+        width: 100% !important;
+    }
+    div.dt-container > div.grid:nth-of-type(2) {
+        display: block !important;
+        width: 100% !important;
+        overflow-x: auto !important;
+    }
+    div.dt-container > div.grid:first-of-type > div,
+    div.dt-container > div.grid:last-of-type > div {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.75rem !important;
+    }
+    div.dt-container > div.grid:last-of-type {
+        margin-top: 1rem !important;
+        padding-top: 1.5rem !important;
+        border-top: 1px solid var(--color-primary-100) !important;
+    }
+    .dark div.dt-container > div.grid:last-of-type {
+        border-top-color: var(--color-primary-800) !important;
+    }
+    .dt-search {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        align-items: stretch !important;
+        gap: 0.75rem !important;
+    }
+    .dt-search input { width: 100% !important; }
+    .dt-search label { display: none !important; }
+
+    @media (min-width: 640px) {
+        div.dt-container > div.grid:first-of-type,
+        div.dt-container > div.grid:last-of-type {
+            flex-direction: row !important;
+            justify-content: space-between !important;
+        }
+        div.dt-container > div.grid:first-of-type > div,
+        div.dt-container > div.grid:last-of-type > div {
+            width: auto !important;
+            flex-direction: row !important;
+        }
+        div.dt-container > div.grid:last-of-type > div:first-child {
+            justify-content: flex-start !important;
+            margin-right: auto !important;
+            gap: 1.5rem !important;
+        }
+        div.dt-container > div.grid:last-of-type > div:last-child {
+            justify-content: flex-end !important;
+            margin-left: auto !important;
+        }
+        .dt-search {
+            flex-direction: row !important;
+            align-items: center !important;
+            width: auto !important;
+        }
+        .dt-search input { width: auto !important; }
+    }
+    .dt-info { padding-top: 0 !important; margin-top: 0 !important; }
+</style>
+
+<div class="flex flex-col gap-6">
+    <div class="flex items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-primary-900 dark:text-white tracking-tight">Proposal Teknisi</h1>
+            <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">Kelola proposal teknisi untuk pelanggan corporate.</p>
+        </div>
+        <a href="{{ route('proposal.create') }}" class="px-4 py-2.5 bg-primary-900 dark:bg-white text-white dark:text-primary-900 rounded-xl font-semibold shadow-md hover:bg-primary-800 dark:hover:bg-gray-100 transition-all flex items-center gap-2 text-[14px] w-fit cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+            Tambah Proposal
+        </a>
+    </div>
+
+    <div class="bg-white dark:bg-primary-900 p-6 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm !overflow-visible transition-colors duration-300">
+        <div class="overflow-x-auto w-full pb-2">
+            <table id="proposalTable" class="w-full text-left border-collapse !border-b-0 min-w-[900px]">
+                <thead>
+                    <tr class="text-xs font-bold text-primary-400 dark:text-primary-500 uppercase tracking-wider">
+                        <th class="py-4 px-4 w-16">No</th>
+                        <th class="py-4 px-4">Nomor WO</th>
+                        <th class="py-4 px-4">Pelanggan</th>
+                        <th class="py-4 px-4">Tgl Dibuat</th>
+                        <th class="py-4 px-4">Masa Berlaku</th>
+                        <th class="py-4 px-4 text-center">Status</th>
+                        <th class="py-4 px-4 w-32 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="text-[14px] text-primary-700 dark:text-primary-300">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+    let table;
+    $(document).ready(function() {
+        table = $('#proposalTable').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: "{{ route('proposal.data') }}",
+                type: 'GET'
+            },
+            columns: [
+                { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'py-4 px-4 font-semibold text-primary-900 dark:text-white' },
+                { data: 'nomor_wo', name: 'nomor_wo', className: 'py-4 px-4 font-bold text-primary-900 dark:text-white whitespace-nowrap' },
+                { data: 'pelanggan_nama', name: 'pelanggan_nama', className: 'py-4 px-4' },
+                { data: 'tanggal_dibuat', name: 'tanggal_dibuat', className: 'py-4 px-4 whitespace-nowrap' },
+                { data: 'masa_berlaku', name: 'masa_berlaku', className: 'py-4 px-4 whitespace-nowrap' },
+                { data: 'status_label', name: 'status_label', className: 'py-4 px-4 text-center' },
+                { data: 'action', name: 'action', orderable: false, searchable: false, className: 'py-4 px-4 text-center w-32' }
+            ],
+            responsive: true,
+            language: {
+                search: "",
+                searchPlaceholder: "Cari data proposal...",
+                lengthMenu: "Tampilkan _MENU_ data",
+                info: "Menampilkan _START_ - _END_ dari _TOTAL_ data",
+                processing: '<div class="flex items-center justify-center gap-2 text-primary-600 dark:text-primary-400"><svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Memuat data...</div>'
+            },
+            layout: {
+                topStart: 'search',
+                topEnd: null,
+                bottomStart: ['pageLength', 'info'],
+                bottomEnd: 'paging'
+            },
+            createdRow: function(row, data, dataIndex) {
+                $(row).addClass('hover:bg-primary-50/50 dark:hover:bg-primary-900/50 transition-colors');
+            }
+        });
+    });
+
+    function deleteProposal(id) {
+        Swal.fire({
+            title: 'Hapus Proposal?',
+            text: "Proposal yang dihapus tidak dapat dikembalikan!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Ya, Hapus!',
+            cancelButtonText: 'Batal',
+            customClass: {
+                popup: 'bg-white dark:bg-primary-900 border border-primary-100 dark:border-primary-800 rounded-2xl',
+                title: 'text-primary-900 dark:text-white',
+                htmlContainer: 'text-primary-600 dark:text-primary-400',
+                confirmButton: 'rounded-xl font-semibold',
+                cancelButton: 'rounded-xl font-semibold'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: `/proposal/${id}`,
+                    type: 'DELETE',
+                    data: { "_token": "{{ csrf_token() }}" },
+                    success: function(response) {
+                        if (response.success) {
+                            table.ajax.reload();
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Berhasil!',
+                                text: response.message,
+                                confirmButtonColor: '#10b981',
+                                confirmButtonText: 'OK',
+                                timer: 3000,
+                                timerProgressBar: true
+                            });
+                        } else {
+                            Swal.fire({ icon: 'error', title: 'Oops...', text: response.message, confirmButtonColor: '#ef4444', confirmButtonText: 'OK' });
+                        }
+                    },
+                    error: function(xhr) {
+                        Swal.fire({ icon: 'error', title: 'Oops...', text: 'Gagal menghapus data!', confirmButtonColor: '#ef4444', confirmButtonText: 'OK' });
+                    }
+                });
+            }
+        });
+    }
+</script>
+@endpush
