@@ -55,7 +55,7 @@ class VendorController extends Controller
     {
         try {
             if ($request->ajax()) {
-                $data = VendorPic::with('vendor')->select('vendor_pic.*');
+                $data = VendorPic::with('vendor')->select('master_vendor_pic.*');
 
                 return DataTables::of($data)
                     ->addIndexColumn()

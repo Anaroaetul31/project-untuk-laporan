@@ -9,5 +9,7 @@ class Pajak extends Model
 {
     use HasFactory;
 
+    protected $table = 'master_pajaks';
+
     protected $guarded = [];
 }

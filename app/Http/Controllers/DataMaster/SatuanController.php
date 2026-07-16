@@ -57,7 +57,7 @@ class SatuanController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'nama_satuan' => 'required|string|max:255|unique:satuans,nama_satuan'
+            'nama_satuan' => 'required|string|max:255|unique:master_satuans,nama_satuan'
         ]);
 
         if ($validator->fails()) {
@@ -99,7 +99,7 @@ class SatuanController extends Controller
         $satuan = Satuan::findOrFail($id);
 
         $validator = Validator::make($request->all(), [
-            'nama_satuan' => 'required|string|max:255|unique:satuans,nama_satuan,' . $id
+            'nama_satuan' => 'required|string|max:255|unique:master_satuans,nama_satuan,' . $id
         ]);
 
         if ($validator->fails()) {

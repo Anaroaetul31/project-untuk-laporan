@@ -25,7 +25,7 @@ class SubKategoriTiketController extends Controller
     public function getData()
     {
         try {
-            $subKategoris = SubKategoriTiket::with('kategori_tiket')->select('sub_kategori_tikets.*');
+            $subKategoris = SubKategoriTiket::with('kategori_tiket')->select('master_sub_kategori_tikets.*');
             
             return DataTables::of($subKategoris)
             ->addIndexColumn()
@@ -62,7 +62,7 @@ class SubKategoriTiketController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'kategori_tiket_id' => 'required|exists:kategori_tikets,id',
+            'kategori_tiket_id' => 'required|exists:master_kategori_tikets,id',
             'nama' => 'required|string|max:255'
         ]);
 
@@ -105,7 +105,7 @@ class SubKategoriTiketController extends Controller
         $subKategori = SubKategoriTiket::findOrFail($id);
 
         $validator = Validator::make($request->all(), [
-            'kategori_tiket_id' => 'required|exists:kategori_tikets,id',
+            'kategori_tiket_id' => 'required|exists:master_kategori_tikets,id',
             'nama' => 'required|string|max:255'
         ]);
 

@@ -9,7 +9,7 @@ class VendorPic extends Model
 {
     use HasFactory;
 
-    protected $table = 'vendor_pic';
+    protected $table = 'master_vendor_pic';
     protected $guarded = [];
 
     public function vendor()

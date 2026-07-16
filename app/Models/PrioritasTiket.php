@@ -9,5 +9,7 @@ class PrioritasTiket extends Model
 {
     use HasFactory;
 
+    protected $table = 'master_prioritas_tikets';
+
     protected $guarded = [];
 }

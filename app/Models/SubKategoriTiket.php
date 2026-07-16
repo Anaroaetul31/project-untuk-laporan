@@ -9,6 +9,8 @@ class SubKategoriTiket extends Model
 {
     use HasFactory;
 
+    protected $table = 'master_sub_kategori_tikets';
+
     protected $guarded = [];
 
     public function kategori_tiket()

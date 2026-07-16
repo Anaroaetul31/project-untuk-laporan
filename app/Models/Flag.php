@@ -9,5 +9,7 @@ class Flag extends Model
 {
     use HasFactory;
 
+    protected $table = 'master_flags';
+
     protected $guarded = [];
 }

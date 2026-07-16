@@ -9,5 +9,7 @@ class Rekening extends Model
 {
     use HasFactory;
 
+    protected $table = 'master_rekenings';
+
     protected $guarded = [];
 }

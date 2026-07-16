@@ -68,7 +68,7 @@ class ServiceController extends Controller
         $validator = Validator::make($request->all(), [
             'nama_service' => 'required|string|max:255',
             'harga_dasar' => 'required|numeric|min:0',
-            'satuan_id' => 'nullable|exists:satuans,id',
+            'satuan_id' => 'nullable|exists:master_satuans,id',
             'is_ppn' => 'nullable|boolean',
             'is_colocation' => 'nullable|boolean'
         ]);
@@ -121,7 +121,7 @@ class ServiceController extends Controller
         $validator = Validator::make($request->all(), [
             'nama_service' => 'required|string|max:255',
             'harga_dasar' => 'required|numeric|min:0',
-            'satuan_id' => 'nullable|exists:satuans,id',
+            'satuan_id' => 'nullable|exists:master_satuans,id',
             'is_ppn' => 'nullable|boolean',
             'is_colocation' => 'nullable|boolean'
         ]);

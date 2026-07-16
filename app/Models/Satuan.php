@@ -9,5 +9,7 @@ class Satuan extends Model
 {
     use HasFactory;
 
+    protected $table = 'master_satuans';
+
     protected $guarded = [];
 }

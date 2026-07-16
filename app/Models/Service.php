@@ -9,6 +9,8 @@ class Service extends Model
 {
     use HasFactory;
 
+    protected $table = 'master_services';
+
     protected $guarded = [];
 
     public function satuan()
