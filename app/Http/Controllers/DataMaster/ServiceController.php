@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\DataMaster;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Service;
 use App\Models\Satuan;
 use Illuminate\Http\Request;
