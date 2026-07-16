@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\DataMaster\PermissionController;
 use App\Http\Controllers\DataMaster\JabatanController;
 
@@ -28,6 +29,18 @@ Route::middleware('auth')->group(function () {
         Route::get('/{id}/edit', [UserController::class, 'edit'])->name('edit');
         Route::put('/{id}', [UserController::class, 'update'])->name('update');
         Route::get('/role/{role_id}/permissions', [UserController::class, 'getRolePermissions'])->name('getRolePermissions');
+    });
+
+    // Pegawai Routes
+    Route::prefix('pegawai')->name('pegawai.')->group(function () {
+        Route::get('/', [PegawaiController::class, 'index'])->name('index');
+        Route::get('/get-data', [PegawaiController::class, 'getData'])->name('getData');
+        Route::get('/create', [PegawaiController::class, 'create'])->name('create');
+        Route::get('/{pegawai}', [PegawaiController::class, 'show'])->name('show');
+        Route::post('/', [PegawaiController::class, 'store'])->name('store');
+        Route::get('/{pegawai}/edit', [PegawaiController::class, 'edit'])->name('edit');
+        Route::put('/{pegawai}', [PegawaiController::class, 'update'])->name('update');
+        Route::delete('/{pegawai}', [PegawaiController::class, 'destroy'])->name('destroy');
     });
 
     // Data Master Routes

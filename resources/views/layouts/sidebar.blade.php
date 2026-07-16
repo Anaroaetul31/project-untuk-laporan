@@ -32,6 +32,31 @@
                     </div>
                 </a>
 
+                <a href="{{ route('pegawai.index') }}"
+                    class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('pegawai.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-primary-300 hover:bg-primary-800 dark:hover:bg-primary-900 hover:text-white' }}">
+
+                    <div class="nav-icon-wrapper flex items-center gap-3">
+
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('pegawai.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24">
+
+                            <path stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M17 20h5V4H2v16h5m10 0v-2a3 3 0 00-3-3H10a3 3 0 00-3 3v2m10 0H7m10-10a3 3 0 11-6 0 3 3 0 016 0z"/>
+
+                        </svg>
+
+                        <span class="sidebar-text text-[15px]">
+                            Pegawai
+                        </span>
+
+                    </div>
+
+                </a>
+
                 @php $isDataMasterActive = request()->is('data-master*'); @endphp
                 <div>
                     <button onclick="toggleSubmenu('submenuDataMaster', 'arrowDataMaster')" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl font-medium transition-colors group {{ $isDataMasterActive ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-primary-300 hover:bg-primary-800 dark:hover:bg-primary-900 hover:text-white' }}">
