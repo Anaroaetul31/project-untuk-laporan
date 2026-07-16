@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\DataMaster;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Rekening;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
@@ -24,37 +23,23 @@ class RekeningController extends Controller
     public function getData()
     {
         try {
-            $rekenings = Rekening::select(['id', 'no_rekening', 'atas_nama', 'nomor_va', 'tipe_rekening']);
-            
+            $rekenings = Rekening::select(['id', 'nomor_rekening', 'atas_nama', 'nomor_va', 'tipe', 'is_active']);
+
             return DataTables::of($rekenings)
-            ->addIndexColumn()
-            ->addColumn('tipe_rekening', function ($row) {
-            if ($row->tipe_rekening === 'Dinas') {
-            return '<span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-lg text-xs font-medium">' . $row->tipe_rekening . '</span>';
-            } elseif ($row->tipe_rekening === 'Umum PPN') {
-            return '<span class="px-2 py-1 bg-green-100 text-green-700 rounded-lg text-xs font-medium">' . $row->tipe_rekening . '</span>';
-            } else {
-            return '<span class="px-2 py-1 bg-gray-100 text-gray-700 rounded-lg text-xs font-medium">' . $row->tipe_rekening . '</span>';
-            }
-            })
-            ->addColumn('action', function ($row) {
-            return '
-            <div class="flex items-center justify-start gap-2">
-            <a href="' . route('data-master.rekening.edit', $row->id) . '" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer" title="Edit">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
-            </a>
-            <button onclick="deleteRekening(' . $row->id . ')" class="p-1.5 text-red-500 hover:text-red-600 cursor-pointer" title="Hapus">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-16v1a3 3 0 01-6 0V4m6 0h1.5m-9 0H5" />
-            </svg>
-            </button>
-            </div>
-            ';
-            })
-            ->rawColumns(['tipe_rekening', 'action'])
-            ->make(true);
+                ->addIndexColumn()
+                ->addColumn('action', function ($row) {
+                    $btn = '<div class="flex items-center justify-center gap-2">';
+                    $btn .= '<button onclick="editRekening(' . $row->id . ', \'' . htmlspecialchars($row->nomor_rekening, ENT_QUOTES) . '\', \'' . htmlspecialchars($row->atas_nama, ENT_QUOTES) . '\', \'' . htmlspecialchars($row->nomor_va ?? '', ENT_QUOTES) . '\', \'' . htmlspecialchars($row->tipe, ENT_QUOTES) . '\', ' . ($row->is_active ? '1' : '0') . ')" class="text-white bg-amber-500 hover:bg-amber-600 focus:ring-4 focus:ring-amber-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center dark:bg-amber-600 dark:hover:bg-amber-700 dark:focus:ring-amber-800 transition-colors tooltip" data-tip="Edit">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            </button>';
+                    $btn .= '<button type="button" onclick="deleteRekening(' . $row->id . ')" class="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900 transition-colors tooltip" data-tip="Hapus">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>';
+                    $btn .= '</div>';
+                    return $btn;
+                })
+                ->rawColumns(['action'])
+                ->make(true);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Terjadi kesalahan: ' . $e->getMessage()], 500);
         }
@@ -72,10 +57,10 @@ class RekeningController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'no_rekening' => 'required|string|max:255',
+            'nomor_rekening' => 'required|string|max:255',
             'atas_nama' => 'required|string|max:255',
             'nomor_va' => 'nullable|string|max:255',
-            'tipe_rekening' => 'required|in:Dinas,Umum PPN,Umum Non PPN'
+            'tipe' => 'required|in:Dinas,Umum PPN,Umum Non PPN',
         ]);
 
         if ($validator->fails()) {
@@ -85,13 +70,19 @@ class RekeningController extends Controller
         try {
             DB::beginTransaction();
 
-            $rekening = Rekening::create($request->only('no_rekening', 'atas_nama', 'nomor_va', 'tipe_rekening'));
+            $rekening = Rekening::create([
+                'nomor_rekening' => $request->nomor_rekening,
+                'atas_nama' => $request->atas_nama,
+                'nomor_va' => $request->nomor_va,
+                'tipe' => $request->tipe,
+                'is_active' => $request->boolean('is_active', true),
+            ]);
 
             if (function_exists('activity')) {
                 activity()
                     ->performedOn($rekening)
                     ->causedBy(auth()->user())
-                    ->log('Menambah data rekening: ' . $rekening->no_rekening);
+                    ->log('Menambah data rekening: ' . $rekening->nomor_rekening);
             }
 
             DB::commit();
@@ -117,10 +108,10 @@ class RekeningController extends Controller
         $rekening = Rekening::findOrFail($id);
 
         $validator = Validator::make($request->all(), [
-            'no_rekening' => 'required|string|max:255',
+            'nomor_rekening' => 'required|string|max:255',
             'atas_nama' => 'required|string|max:255',
             'nomor_va' => 'nullable|string|max:255',
-            'tipe_rekening' => 'required|in:Dinas,Umum PPN,Umum Non PPN'
+            'tipe' => 'required|in:Dinas,Umum PPN,Umum Non PPN',
         ]);
 
         if ($validator->fails()) {
@@ -130,13 +121,19 @@ class RekeningController extends Controller
         try {
             DB::beginTransaction();
 
-            $rekening->update($request->only('no_rekening', 'atas_nama', 'nomor_va', 'tipe_rekening'));
+            $rekening->update([
+                'nomor_rekening' => $request->nomor_rekening,
+                'atas_nama' => $request->atas_nama,
+                'nomor_va' => $request->nomor_va,
+                'tipe' => $request->tipe,
+                'is_active' => $request->boolean('is_active', true),
+            ]);
 
             if (function_exists('activity')) {
                 activity()
                     ->performedOn($rekening)
                     ->causedBy(auth()->user())
-                    ->log('Memperbarui data rekening: ' . $rekening->no_rekening);
+                    ->log('Memperbarui data rekening: ' . $rekening->nomor_rekening);
             }
 
             DB::commit();
@@ -153,22 +150,25 @@ class RekeningController extends Controller
             DB::beginTransaction();
 
             $rekening = Rekening::findOrFail($id);
-            $norek = $rekening->no_rekening;
+            $norek = $rekening->nomor_rekening;
 
             $rekening->delete();
 
             if (function_exists('activity')) {
                 activity()
+                    ->performedOn($rekening)
                     ->causedBy(auth()->user())
                     ->log('Menghapus data rekening: ' . $norek);
             }
 
             DB::commit();
-            return redirect()->route('data-master.rekening.index')->with('success', 'Data rekening berhasil dihapus.');
+            return response()->json(['success' => true, 'message' => 'Data rekening berhasil dihapus!']);
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->route('data-master.rekening.index')->with('error', 'Data rekening tidak dapat dihapus karena sedang digunakan.');
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus data rekening: ' . $e->getMessage()
+            ], 500);
         }
     }
 }
-

@@ -183,6 +183,7 @@ Route::middleware('auth')->group(function () {
         Route::prefix('vendor')->name('vendor.')->group(function () {
             Route::get('/', [VendorController::class, 'index'])->name('index');
             Route::get('/get-data', [VendorController::class, 'getData'])->name('data');
+            Route::get('/get-pic-data', [VendorController::class, 'getPicData'])->name('pic-data');
             Route::get('/create', [VendorController::class, 'create'])->name('create');
             Route::post('/', [VendorController::class, 'store'])->name('store');
             Route::get('/{id}/edit', [VendorController::class, 'edit'])->name('edit');

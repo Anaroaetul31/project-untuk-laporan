@@ -9,10 +9,11 @@ class Vendor extends Model
 {
     use HasFactory;
 
+    protected $table = 'vendors';
     protected $guarded = [];
 
-    public function pic_vendors()
+    public function vendor_pic()
     {
-        return $this->hasMany(PicVendor::class);
+        return $this->hasMany(VendorPic::class);
     }
 }

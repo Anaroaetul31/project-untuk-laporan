@@ -53,9 +53,9 @@
         <div class="space-y-6">
             <div>
                 <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">No. Rekening <span class="text-red-500">*</span></label>
-                <input type="text" name="no_rekening" required value="{{ old('no_rekening') }}"
-                    class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all @error('no_rekening') border-red-500 focus:ring-red-500 @enderror">
-                @error('no_rekening') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+                <input type="text" name="nomor_rekening" required value="{{ old('nomor_rekening') }}"
+                    class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all @error('nomor_rekening') border-red-500 focus:ring-red-500 @enderror">
+                @error('nomor_rekening') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
             </div>
 
             <div>
@@ -75,14 +75,14 @@
 
             <div>
                 <label class="block text-[13px] font-semibold text-primary-900 dark:text-white mb-2">Tipe Rekening <span class="text-red-500">*</span></label>
-                <select name="tipe_rekening" required
+                <select name="tipe" required
                     class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
                     <option value="">Pilih Tipe Rekening...</option>
-                    <option value="Dinas" {{ old('tipe_rekening') == 'Dinas' ? 'selected' : '' }}>Dinas</option>
-                    <option value="Umum PPN" {{ old('tipe_rekening') == 'Umum PPN' ? 'selected' : '' }}>Umum PPN</option>
-                    <option value="Umum Non PPN" {{ old('tipe_rekening') == 'Umum Non PPN' ? 'selected' : '' }}>Umum Non PPN</option>
+                    <option value="Dinas" {{ old('tipe') == 'Dinas' ? 'selected' : '' }}>Dinas</option>
+                    <option value="Umum PPN" {{ old('tipe') == 'Umum PPN' ? 'selected' : '' }}>Umum PPN</option>
+                    <option value="Umum Non PPN" {{ old('tipe') == 'Umum Non PPN' ? 'selected' : '' }}>Umum Non PPN</option>
                 </select>
-                @error('tipe_rekening') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
+                @error('tipe') <p class="mt-1 text-[12px] text-red-500">{{ $message }}</p> @enderror
             </div>
         </div>
 
@@ -113,10 +113,10 @@
             ajax: "{{ route('data-master.rekening.data') }}",
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
-                { data: 'no_rekening', name: 'no_rekening' , className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
+                { data: 'nomor_rekening', name: 'nomor_rekening' , className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
                 { data: 'atas_nama', name: 'atas_nama' , className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
                 { data: 'nomor_va', name: 'nomor_va', render: function(data) { return data ? data : '-'; } , className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
-                { data: 'tipe_rekening', name: 'tipe_rekening', className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
+                { data: 'tipe', name: 'tipe', className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
                 { data: 'action', name: 'action', orderable: false, searchable: false, className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' }
             ],
             layout: {
@@ -154,15 +154,22 @@
             }
         }).then((result) => {
             if (result.isConfirmed) {
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = `/data-master/rekening/${id}`;
-                form.innerHTML = `
-                    @csrf
-                    @method('DELETE')
-                `;
-                document.body.appendChild(form);
-                form.submit();
+                $.ajax({
+                    url: `/data-master/rekening/${id}`,
+                    type: 'DELETE',
+                    data: { "_token": "{{ csrf_token() }}" },
+                    success: function(response) {
+                        $('#rekeningTable').DataTable().ajax.reload();
+                        if (typeof Toast !== 'undefined') {
+                            Toast.fire({ icon: 'success', title: response.message });
+                        }
+                    },
+                    error: function(xhr) {
+                        if (typeof Toast !== 'undefined') {
+                            Toast.fire({ icon: 'error', title: 'Gagal menghapus data rekening!' });
+                        }
+                    }
+                });
             }
         });
     }

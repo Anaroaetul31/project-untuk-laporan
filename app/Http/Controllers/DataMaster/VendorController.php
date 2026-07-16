@@ -3,9 +3,8 @@
 namespace App\Http\Controllers\DataMaster;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Vendor;
-use App\Models\PicVendor;
+use App\Models\VendorPic;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\DB;
@@ -22,34 +21,46 @@ class VendorController extends Controller
         }
     }
 
-    public function getData()
+    public function getData(Request $request)
     {
         try {
-            $vendors = Vendor::withCount('pic_vendors')->select(['id', 'nama_vendor', 'email_vendor', 'kontak_vendor']);
-            
-            return DataTables::of($vendors)
-            ->addIndexColumn()
-            ->addColumn('pic_count', function ($row) {
-            return '<span class="px-2 py-1 bg-primary-100 text-primary-700 rounded-lg text-xs font-semibold">' . $row->pic_vendors_count . ' PIC</span>';
-            })
-            ->addColumn('action', function ($row) {
-            return '
-            <div class="flex items-center justify-start gap-2">
-            <a href="' . route('data-master.vendor.edit', $row->id) . '" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer" title="Edit">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
-            </a>
-            <button onclick="deleteVendor(' . $row->id . ')" class="p-1.5 text-red-500 hover:text-red-600 cursor-pointer" title="Hapus">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-16v1a3 3 0 01-6 0V4m6 0h1.5m-9 0H5" />
-            </svg>
-            </button>
-            </div>
-            ';
-            })
-            ->rawColumns(['pic_count', 'action'])
-            ->make(true);
+            if ($request->ajax()) {
+                $vendors = Vendor::withCount('vendor_pic')->select(['id', 'nama_vendor', 'email_vendor', 'no_telepon']);
+
+                return DataTables::of($vendors)
+                    ->addIndexColumn()
+                    ->addColumn('pic_count', function ($row) {
+                        return '<span class="px-2 py-1 bg-primary-100 text-primary-700 rounded-lg text-xs font-semibold">' . $row->vendor_pic_count . ' PIC</span>';
+                    })
+                    ->addColumn('action', function ($row) {
+                        $btn = '<div class="flex items-center justify-center gap-2">';
+                        $btn .= '<a href="' . route('data-master.vendor.edit', $row->id) . '" class="text-white bg-amber-500 hover:bg-amber-600 focus:ring-4 focus:ring-amber-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center dark:bg-amber-600 dark:hover:bg-amber-700 dark:focus:ring-amber-800 transition-colors tooltip" data-tip="Edit">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                    </a>';
+                        $btn .= '<button type="button" onclick="deleteVendor(' . $row->id . ')" class="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900 transition-colors tooltip" data-tip="Hapus">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>';
+                        $btn .= '</div>';
+                        return $btn;
+                    })
+                    ->rawColumns(['pic_count', 'action'])
+                    ->make(true);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Terjadi kesalahan: ' . $e->getMessage()], 500);
+        }
+    }
+
+    public function getPicData(Request $request)
+    {
+        try {
+            if ($request->ajax()) {
+                $data = VendorPic::with('vendor')->select('vendor_pic.*');
+
+                return DataTables::of($data)
+                    ->addIndexColumn()
+                    ->make(true);
+            }
         } catch (\Exception $e) {
             return response()->json(['error' => 'Terjadi kesalahan: ' . $e->getMessage()], 500);
         }
@@ -58,7 +69,7 @@ class VendorController extends Controller
     public function create()
     {
         try {
-            return view('data_master.vendor.form');
+            return view('data_master.vendor.create');
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
@@ -68,14 +79,14 @@ class VendorController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'nama_vendor' => 'required|string|max:255',
-            'email_vendor' => 'required|email|max:255',
-            'kontak_vendor' => 'required|string|max:255',
             'alamat_vendor' => 'nullable|string',
-            'pic_nama' => 'required|array|min:1',
-            'pic_nama.*' => 'required|string|max:255',
-            'pic_bagian.*' => 'required|string|max:255',
-            'pic_email.*' => 'required|email|max:255',
-            'pic_kontak.*' => 'required|string|max:255',
+            'no_telepon' => 'nullable|string|max:50',
+            'email' => 'nullable|email|max:255',
+            'data_pic' => 'required|array|min:1',
+            'data_pic.*.nama_pic' => 'required|string|max:255',
+            'data_pic.*.bagian_pic' => 'required|string|max:255',
+            'data_pic.*.email_pic' => 'required|email|max:255',
+            'data_pic.*.kontak_pic' => 'required|string|max:50',
         ]);
 
         if ($validator->fails()) {
@@ -85,22 +96,12 @@ class VendorController extends Controller
         try {
             DB::beginTransaction();
 
-            $vendor = Vendor::create($request->only('nama_vendor', 'email_vendor', 'kontak_vendor', 'alamat_vendor'));
+            $data = $request->only(['nama_vendor', 'alamat_vendor', 'no_telepon', 'email']);
+            $data['email_vendor'] = $request->input('email');
 
-            // Insert PICs
-            $pics = [];
-            foreach ($request->pic_nama as $index => $nama) {
-                $pics[] = [
-                    'vendor_id' => $vendor->id,
-                    'nama_pic' => $nama,
-                    'bagian_pic' => $request->pic_bagian[$index],
-                    'email_pic' => $request->pic_email[$index],
-                    'kontak_pic' => $request->pic_kontak[$index],
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
-            }
-            PicVendor::insert($pics);
+            $vendor = Vendor::create($data);
+
+            $vendor->vendor_pic()->createMany($request->input('data_pic'));
 
             if (function_exists('activity')) {
                 activity()
@@ -120,8 +121,8 @@ class VendorController extends Controller
     public function edit($id)
     {
         try {
-            $vendor = Vendor::with('pic_vendors')->findOrFail($id);
-            return view('data_master.vendor.form', compact('vendor'));
+            $vendor = Vendor::with('vendor_pic')->findOrFail($id);
+            return view('data_master.vendor.edit', compact('vendor'));
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
@@ -133,14 +134,14 @@ class VendorController extends Controller
 
         $validator = Validator::make($request->all(), [
             'nama_vendor' => 'required|string|max:255',
-            'email_vendor' => 'required|email|max:255',
-            'kontak_vendor' => 'required|string|max:255',
             'alamat_vendor' => 'nullable|string',
-            'pic_nama' => 'required|array|min:1',
-            'pic_nama.*' => 'required|string|max:255',
-            'pic_bagian.*' => 'required|string|max:255',
-            'pic_email.*' => 'required|email|max:255',
-            'pic_kontak.*' => 'required|string|max:255',
+            'no_telepon' => 'nullable|string|max:50',
+            'email' => 'nullable|email|max:255',
+            'data_pic' => 'required|array|min:1',
+            'data_pic.*.nama_pic' => 'required|string|max:255',
+            'data_pic.*.bagian_pic' => 'required|string|max:255',
+            'data_pic.*.email_pic' => 'required|email|max:255',
+            'data_pic.*.kontak_pic' => 'required|string|max:50',
         ]);
 
         if ($validator->fails()) {
@@ -150,24 +151,12 @@ class VendorController extends Controller
         try {
             DB::beginTransaction();
 
-            $vendor->update($request->only('nama_vendor', 'email_vendor', 'kontak_vendor', 'alamat_vendor'));
+            $data = $request->only(['nama_vendor', 'alamat_vendor', 'no_telepon', 'email']);
+            $data['email_vendor'] = $request->input('email');
+            $vendor->update($data);
 
-            // Delete old PICs and insert new ones
-            $vendor->pic_vendors()->delete();
-
-            $pics = [];
-            foreach ($request->pic_nama as $index => $nama) {
-                $pics[] = [
-                    'vendor_id' => $vendor->id,
-                    'nama_pic' => $nama,
-                    'bagian_pic' => $request->pic_bagian[$index],
-                    'email_pic' => $request->pic_email[$index],
-                    'kontak_pic' => $request->pic_kontak[$index],
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
-            }
-            PicVendor::insert($pics);
+            $vendor->vendor_pic()->delete();
+            $vendor->vendor_pic()->createMany($request->input('data_pic'));
 
             if (function_exists('activity')) {
                 activity()
@@ -190,22 +179,25 @@ class VendorController extends Controller
             DB::beginTransaction();
 
             $vendor = Vendor::findOrFail($id);
-            $nama = $vendor->nama_vendor;
+            $nama_vendor = $vendor->nama_vendor;
 
-            $vendor->delete(); // automatically deletes pic_vendors if cascade is on
+            $vendor->delete();
 
             if (function_exists('activity')) {
                 activity()
+                    ->performedOn($vendor)
                     ->causedBy(auth()->user())
-                    ->log('Menghapus data vendor: ' . $nama);
+                    ->log('Menghapus data vendor: ' . $nama_vendor);
             }
 
             DB::commit();
-            return redirect()->route('data-master.vendor.index')->with('success', 'Data vendor berhasil dihapus.');
+            return response()->json(['success' => true, 'message' => 'Data vendor berhasil dihapus!']);
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->route('data-master.vendor.index')->with('error', 'Data vendor tidak dapat dihapus karena sedang digunakan.');
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus data vendor: ' . $e->getMessage()
+            ], 500);
         }
     }
 }
-
