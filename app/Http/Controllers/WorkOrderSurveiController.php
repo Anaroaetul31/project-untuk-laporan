@@ -64,10 +64,17 @@ class WorkOrderSurveiController extends Controller
                         $btn .= 'Pilih Teknisi';
                         $btn .= '</button>';
                     } elseif ($row->status === 'menunggu_teknisi') {
-                        $btn .= '<a href="' . $showUrl . '" class="text-white bg-emerald-500 hover:bg-emerald-600 focus:ring-4 focus:ring-emerald-300 font-medium rounded-lg text-sm px-3 py-2 inline-flex items-center transition-colors tooltip" data-tip="Isi Lampiran">';
-                        $btn .= '<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>';
-                        $btn .= 'Isi Lampiran';
-                        $btn .= '</a>';
+                        if (empty($row->jam_mulai)) {
+                            $btn .= '<button onclick="mulaiSurvei(' . $row->id . ')" class="text-white bg-emerald-500 hover:bg-emerald-600 focus:ring-4 focus:ring-emerald-300 font-medium rounded-lg text-sm px-3 py-2 inline-flex items-center transition-colors tooltip" data-tip="Mulai Survei">';
+                            $btn .= '<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
+                            $btn .= 'Mulai';
+                            $btn .= '</button>';
+                        } else {
+                            $btn .= '<a href="' . $showUrl . '" class="text-white bg-emerald-500 hover:bg-emerald-600 focus:ring-4 focus:ring-emerald-300 font-medium rounded-lg text-sm px-3 py-2 inline-flex items-center transition-colors tooltip" data-tip="Isi Lampiran">';
+                            $btn .= '<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>';
+                            $btn .= 'Isi Lampiran';
+                            $btn .= '</a>';
+                        }
                     } elseif ($row->status === 'menunggu_noc') {
                         $btn .= '<a href="' . $showUrl . '" class="text-white bg-emerald-500 hover:bg-emerald-600 focus:ring-4 focus:ring-emerald-300 font-medium rounded-lg text-sm px-3 py-2 inline-flex items-center transition-colors tooltip" data-tip="Konfirmasi NOC">';
                         $btn .= '<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
@@ -126,7 +133,6 @@ class WorkOrderSurveiController extends Controller
                 'pelanggan_id' => $request->pelanggan_id,
                 'nomor_wo' => $nomorWo,
                 'tanggal' => $request->tanggal,
-                'jam_mulai' => now()->format('H:i:s'),
                 'status' => 'menunggu_penunjukan_teknisi',
                 'created_by' => auth()->id(),
                 'updated_by' => auth()->id(),
@@ -264,6 +270,57 @@ class WorkOrderSurveiController extends Controller
             }
 
             return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
+    }
+
+    public function mulaiSurvei($id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $wo = WorkOrderSurvei::findOrFail($id);
+            
+            if ($wo->status !== 'menunggu_teknisi') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Work Order tidak dalam status menunggu teknisi.'
+                ], 400);
+            }
+
+            $wo->update([
+                'jam_mulai' => now()->format('H:i:s'),
+                'updated_by' => auth()->id(),
+            ]);
+
+            if (function_exists('activity')) {
+                activity()
+                    ->performedOn($wo)
+                    ->causedBy(auth()->user())
+                    ->log('Memulai survei Work Order: ' . $wo->nomor_wo);
+            }
+
+            DB::commit();
+
+            if (request()->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Survei dimulai. Silakan isi lampiran dan data survei.',
+                    'redirect' => route('wo_survei.show', $wo->id)
+                ]);
+            }
+
+            return redirect()->route('wo_survei.show', $wo->id)->with('success', 'Survei dimulai.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            if (request()->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                ], 500);
+            }
+
+            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 
@@ -492,10 +549,7 @@ class WorkOrderSurveiController extends Controller
     public function submitSurvei(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
-            'jam_selesai' => 'required',
             'catatan' => 'nullable|string',
-        ], [
-            'jam_selesai.required' => 'Jam selesai wajib diisi',
         ]);
 
         if ($validator->fails()) {
@@ -515,7 +569,7 @@ class WorkOrderSurveiController extends Controller
             $wo = WorkOrderSurvei::findOrFail($id);
 
             $updateData = [
-                'jam_selesai' => $request->jam_selesai,
+                'jam_selesai' => now()->format('H:i:s'),
                 'catatan' => $request->catatan,
                 'status' => 'menunggu_noc',
                 'progress' => 'teknisi',
