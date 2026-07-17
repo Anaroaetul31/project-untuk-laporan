@@ -8,11 +8,14 @@ use App\Http\Controllers\DataMaster\PrioritasTiketController;
 use App\Http\Controllers\DataMaster\RekeningController;
 use App\Http\Controllers\DataMaster\SatuanController;
 use App\Http\Controllers\DataMaster\ServiceController;
+use App\Http\Controllers\DataMaster\BarangController;
+use App\Http\Controllers\DataMaster\KategoriBarangController;
 use App\Http\Controllers\DataMaster\SubKategoriTiketController;
 use App\Http\Controllers\DataMaster\UserController;
 use App\Http\Controllers\DataMaster\VendorController;
 use App\Http\Controllers\PelangganCorporateController;
 use App\Http\Controllers\ProposalTeknisController;
+use App\Http\Controllers\WorkOrderSurveiController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -135,6 +138,24 @@ Route::middleware('auth')->group(function () {
             Route::delete('/{id}', [ServiceController::class, 'destroy'])->name('destroy');
         });
 
+        // Barang Routes
+        Route::prefix('barang')->name('barang.')->group(function () {
+            Route::get('/', [BarangController::class, 'index'])->name('index');
+            
+            Route::prefix('kategori')->name('kategori.')->group(function () {
+                Route::get('/', [KategoriBarangController::class, 'index'])->name('index');
+                Route::get('/get-data', [KategoriBarangController::class, 'getData'])->name('data');
+                Route::post('/', [KategoriBarangController::class, 'store'])->name('store');
+                Route::put('/{id}', [KategoriBarangController::class, 'update'])->name('update');
+                Route::delete('/{id}', [KategoriBarangController::class, 'destroy'])->name('destroy');
+            });
+            
+            Route::get('/get-data', [BarangController::class, 'getData'])->name('data');
+            Route::post('/', [BarangController::class, 'store'])->name('store');
+            Route::put('/{id}', [BarangController::class, 'update'])->name('update');
+            Route::delete('/{id}', [BarangController::class, 'destroy'])->name('destroy');
+        });
+
         // Rekening Routes
         Route::prefix('rekening')->name('rekening.')->group(function () {
             Route::get('/', [RekeningController::class, 'index'])->name('index');
@@ -239,6 +260,27 @@ Route::middleware('auth')->group(function () {
         Route::get('/{id}', [ProposalTeknisController::class, 'show'])->name('show');
         Route::post('/{id}/update-status', [ProposalTeknisController::class, 'updateStatus'])->name('updateStatus');
         Route::delete('/{id}', [ProposalTeknisController::class, 'destroy'])->name('destroy');
+    });
+
+    // WO Survei Routes
+    Route::prefix('wo-survei')->name('wo_survei.')->group(function () {
+        Route::get('/', [WorkOrderSurveiController::class, 'index'])->name('index');
+        Route::get('/get-data', [WorkOrderSurveiController::class, 'getData'])->name('data');
+        Route::post('/', [WorkOrderSurveiController::class, 'store'])->name('store');
+        Route::get('/{id}/detail', [WorkOrderSurveiController::class, 'detail'])->name('detail');
+        Route::get('/{id}', [WorkOrderSurveiController::class, 'show'])->name('show');
+        Route::post('/{id}/pilih-teknisi', [WorkOrderSurveiController::class, 'pilihTeknisi'])->name('pilih_teknisi');
+        Route::post('/{id}/store-lampiran', [WorkOrderSurveiController::class, 'storeLampiran'])->name('store_lampiran');
+        Route::post('/{id}/store-barang', [WorkOrderSurveiController::class, 'storeBarang'])->name('store_barang');
+        Route::post('/{id}/submit-survei', [WorkOrderSurveiController::class, 'submitSurvei'])->name('submit_survei');
+        Route::put('/{id}/update-barang-qty', [WorkOrderSurveiController::class, 'updateBarangQty'])->name('update_barang_qty');
+        Route::post('/{id}/add-lampiran', [WorkOrderSurveiController::class, 'addLampiran'])->name('add_lampiran');
+        Route::post('/{id}/add-barang', [WorkOrderSurveiController::class, 'addBarang'])->name('add_barang');
+        Route::delete('/{id}/delete-barang/{barangId}', [WorkOrderSurveiController::class, 'deleteBarang'])->name('delete_barang');
+        Route::post('/{id}/konfirmasi-noc', [WorkOrderSurveiController::class, 'konfirmasiNoc'])->name('konfirmasi_noc');
+        Route::post('/{id}/approved', [WorkOrderSurveiController::class, 'approved'])->name('approved');
+        Route::put('/{id}/status', [WorkOrderSurveiController::class, 'updateStatus'])->name('update_status');
+        Route::delete('/{id}', [WorkOrderSurveiController::class, 'destroy'])->name('destroy');
     });
 
     // Menu Produk (Grup)

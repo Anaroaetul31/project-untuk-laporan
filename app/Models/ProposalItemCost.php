@@ -10,7 +10,7 @@ class ProposalItemCost extends Model
     use HasFactory;
 
     protected $table = 'proposal_item_costs';
-    
+
     protected $guarded = ['id'];
 
     public function proposalTeknis()
