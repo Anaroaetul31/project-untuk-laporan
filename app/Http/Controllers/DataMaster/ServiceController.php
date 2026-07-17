@@ -26,7 +26,7 @@ class ServiceController extends Controller
     public function getData()
     {
         try {
-            $services = Service::with('satuan')->select('services.*');
+            $services = Service::with('satuan')->select('master_services.*');
             
             return DataTables::of($services)
             ->addIndexColumn()

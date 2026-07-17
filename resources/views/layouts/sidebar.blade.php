@@ -25,6 +25,20 @@
                     </div>
                 </a>
 
+                <a href="{{ route('pelanggan_corporate.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('pelanggan_corporate.*') && !request()->routeIs('user.permission') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-primary-300 hover:bg-primary-800 dark:hover:bg-primary-900 hover:text-white' }}">
+                    <div class="nav-icon-wrapper flex items-center gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('pelanggan_corporate.*') && !request()->routeIs('user.permission') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                        <span class="sidebar-text text-[15px]">Pelanggan Corporate</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('proposal-teknis.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('proposal-teknis.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+                    <div class="nav-icon-wrapper flex items-center gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('proposal-teknis.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                        <span class="sidebar-text text-[15px]">Proposal Teknis</span>
+                    </div>
+                </a>
+
                 <a href="{{ route('user.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('user.*') && !request()->routeIs('user.permission') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
                     <div class="nav-icon-wrapper flex items-center gap-3">
                         <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('user.*') && !request()->routeIs('user.permission') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
@@ -57,7 +71,8 @@
                             </div>
                             <div class="space-y-0.5 pl-1 border-l border-primary-800/50 ml-1.5">
                                 <a href="{{ route('data-master.jabatan.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.jabatan.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Jabatan</a>
-                                <a href="{{ route('data-master.permission.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.permission.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Permission</a>
+                                <a href="{{ route('data-master.wilayah_pelayanan.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.wilayah_pelayanan.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Wilayah Pelayanan</a>
+                        <a href="{{ route('data-master.permission.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.permission.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Permission</a>
                             </div>
                         </div>
 
@@ -111,7 +126,7 @@
                     </div>
                 </a>
 
-                @php $isProdukActive = request()->is('produk*'); @endphp
+                {{-- @php $isProdukActive = request()->is('produk*'); @endphp
                 <div>
                     <button onclick="toggleSubmenu('submenuProduk', 'arrowProduk')" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl font-medium transition-colors group {{ $isProdukActive ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
                         <div class="nav-icon-wrapper flex items-center gap-3">
@@ -126,9 +141,9 @@
                             Daftar Produk
                         </a>
                     </div>
-                </div>
+                </div> --}}
 
-                @php $isPaketActive = request()->routeIs('paket.*'); @endphp
+                {{-- @php $isPaketActive = request()->routeIs('paket.*'); @endphp
                 <a href="{{ route('paket.index') }}" class="nav-item flex items-center justify-between px-4 py-2.5 rounded-xl font-medium transition-colors group {{ $isPaketActive ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
                     <div class="nav-icon-wrapper flex items-center gap-3 w-full">
                         <svg class="w-5 h-5 flex-shrink-0 {{ $isPaketActive ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
@@ -137,7 +152,7 @@
                             Upgrade/Downgrade Layanan
                         </span>
                     </div>
-                </a>
+                </a> --}}
 
             </div>
         </div>
