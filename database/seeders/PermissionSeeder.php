@@ -28,8 +28,6 @@ class PermissionSeeder extends Seeder
         $crud_actions = ['create', 'read', 'update', 'delete'];
 
         // Generate permissions
-        $all_permissions = [];
-        
         foreach ($modules as $module_key => $modul_name) {
             foreach ($crud_actions as $action) {
                 $permission_name = $action . '-' . strtolower($module_key);
@@ -39,15 +37,7 @@ class PermissionSeeder extends Seeder
                     'modul' => $modul_name,
                     'guard_name' => 'web'
                 ]);
-                
-                $all_permissions[] = $permission_name;
             }
-        }
-
-        // Assign all permissions to Super Admin role
-        $superAdminRole = Role::where('name', 'Super Admin')->first();
-        if ($superAdminRole) {
-            $superAdminRole->syncPermissions($all_permissions);
         }
     }
 }
