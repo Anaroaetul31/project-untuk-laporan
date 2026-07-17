@@ -57,6 +57,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/get-cities/{provinceId}', [PelangganCorporateController::class, 'getCities'])->name('getCities');
         Route::get('/get-districts/{cityId}', [PelangganCorporateController::class, 'getDistricts'])->name('getDistricts');
         Route::get('/get-villages/{districtId}', [PelangganCorporateController::class, 'getVillages'])->name('getVillages');
+        Route::get('/get-clusters/{zoneCode}', [PelangganCorporateController::class, 'getClusters'])->name('getClusters');
         Route::get('/{id}', [PelangganCorporateController::class, 'show'])->name('show');
         Route::get('/{id}/edit', [PelangganCorporateController::class, 'edit'])->name('edit');
         Route::put('/{id}', [PelangganCorporateController::class, 'update'])->name('update');

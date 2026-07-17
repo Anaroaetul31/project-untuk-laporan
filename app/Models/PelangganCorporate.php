@@ -25,6 +25,7 @@ class PelangganCorporate extends Model
         'titik_koordinat',
         'cluster_id',
         'kode_agent',
+        'master_rekening_id',
         'syarat_bayar',
         'tipe_pelanggan',
         'flag',
@@ -83,6 +84,11 @@ class PelangganCorporate extends Model
     public function cluster()
     {
         return $this->belongsTo(Cluster::class, 'cluster_id');
+    }
+
+    public function rekening()
+    {
+        return $this->belongsTo(Rekening::class, 'master_rekening_id');
     }
 
     public function lampiran()

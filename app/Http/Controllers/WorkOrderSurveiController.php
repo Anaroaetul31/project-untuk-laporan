@@ -1032,6 +1032,10 @@ class WorkOrderSurveiController extends Controller
             'status' => 'Review Admin',
         ]);
 
+        PelangganCorporate::where('id', $wo->pelanggan_id)->update([
+            'status_progress' => 'Pembuatan Proposal Teknis',
+        ]);
+
         foreach ($wo->barangs as $barang) {
             ProposalItemCost::create([
                 'proposal_teknis_id' => $proposal->id,

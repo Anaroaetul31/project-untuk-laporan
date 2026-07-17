@@ -243,7 +243,14 @@ class ProposalTeknisController extends Controller
     {
         $proposal = ProposalTeknis::with(['pelangganCorporate', 'serviceCosts', 'itemCosts'])->findOrFail($id);
         $vendors = \App\Models\Vendor::all();
-        return view('proposal-teknis.edit', compact('proposal', 'vendors'));
+
+        $surveyServices = DB::table('pelanggan_corporate_services')
+            ->leftJoin('master_services', 'pelanggan_corporate_services.corporate_service_id', '=', 'master_services.id')
+            ->where('pelanggan_id', $proposal->pelanggan_corporate_id)
+            ->select('pelanggan_corporate_services.*', 'master_services.nama_service')
+            ->get();
+
+        return view('proposal-teknis.edit', compact('proposal', 'vendors', 'surveyServices'));
     }
 
     public function update(Request $request, $id)

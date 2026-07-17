@@ -106,9 +106,9 @@
                     </select>
                     @error('kelurahan_id')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                 </div>
-                <div class="md:col-span-2">
+                <div>
                     <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Wilayah Pelayanan</label>
-                    <select name="wilayah_pelayanan_id" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent cursor-pointer text-[14px] @error('wilayah_pelayanan_id') border-red-500 @enderror">
+                    <select name="wilayah_pelayanan_id" id="wilayah_pelayanan_select" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent cursor-pointer text-[14px] @error('wilayah_pelayanan_id') border-red-500 @enderror">
                         <option value="">-- Pilih Wilayah Pelayanan --</option>
                         @foreach($wilayah_pelayanans as $wilayah)
                         <option value="{{ $wilayah->zone_code }}" {{ old('wilayah_pelayanan_id', $pelanggan->wilayah_pelayanan_id) == $wilayah->zone_code ? 'selected' : '' }}>{{ $wilayah->zone_name }} ({{ $wilayah->zone_code }})</option>
@@ -118,7 +118,7 @@
                 </div>
                 <div>
                     <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Cluster</label>
-                    <select name="cluster_id" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent cursor-pointer text-[14px] @error('cluster_id') border-red-500 @enderror">
+                    <select name="cluster_id" id="cluster_select" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent cursor-pointer text-[14px] @error('cluster_id') border-red-500 @enderror">
                         <option value="">-- Pilih Cluster --</option>
                         @foreach($clusters as $cluster)
                         <option value="{{ $cluster->id }}" {{ old('cluster_id', $pelanggan->cluster_id) == $cluster->id ? 'selected' : '' }}>{{ $cluster->nama }}</option>
@@ -167,24 +167,31 @@
                 </div>
                 <div>
                     <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Bank <span class="text-red-500">*</span></label>
-                    <select name="bank" id="bank_select" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent cursor-pointer text-[14px] @error('bank') border-red-500 @enderror" required>
+                    <select name="master_rekening_id" id="bank_select" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent cursor-pointer text-[14px] @error('master_rekening_id') border-red-500 @enderror" required>
                         <option value="">-- Pilih Bank --</option>
                         @foreach($banks as $bank)
-                        <option value="{{ $bank->nomor_rekening }}" data-no-va="{{ $bank->nomor_va }}" data-atas-nama="{{ $bank->atas_nama }}" {{ old('bank') == $bank->nomor_rekening ? 'selected' : '' }}>{{ $bank->nomor_rekening }} - {{ $bank->atas_nama }} ({{ $bank->tipe }})</option>
+                        <option value="{{ $bank->id }}" data-no-va="{{ $bank->nomor_va }}" data-atas-nama="{{ $bank->atas_nama }}" {{ old('master_rekening_id', $pelanggan->master_rekening_id) == $bank->id ? 'selected' : '' }}>{{ $bank->nomor_rekening }} - {{ $bank->atas_nama }} ({{ $bank->tipe }})</option>
                         @endforeach
                     </select>
-                    @error('bank')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
-                    <p class="text-[11px] text-primary-400 mt-1.5">Bank &amp; nomor VA belum tersimpan ke data pelanggan sebelumnya.</p>
+                    @error('master_rekening_id')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">No VA</label>
-                    <input type="text" name="no_va" id="no_va_input" value="{{ old('no_va') }}" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent text-[14px] @error('no_va') border-red-500 @enderror">
-                    @error('no_va')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                    <input type="text" id="no_va_input" value="{{ optional($pelanggan->rekening)->nomor_va }}" readonly class="w-full px-4 py-2.5 bg-primary-100 dark:bg-primary-950 border border-primary-200 dark:border-primary-800 text-primary-600 dark:text-primary-400 rounded-xl text-[14px] cursor-not-allowed">
                 </div>
                 <div>
                     <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Acc Name</label>
-                    <input type="text" name="atas_nama" id="atas_nama_input" value="{{ old('atas_nama') }}" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent text-[14px] @error('atas_nama') border-red-500 @enderror">
-                    @error('atas_nama')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                    <input type="text" id="atas_nama_input" value="{{ optional($pelanggan->rekening)->atas_nama }}" readonly class="w-full px-4 py-2.5 bg-primary-100 dark:bg-primary-950 border border-primary-200 dark:border-primary-800 text-primary-600 dark:text-primary-400 rounded-xl text-[14px] cursor-not-allowed">
+                </div>
+                <div>
+                    <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Flag</label>
+                    <select name="flag" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent cursor-pointer text-[14px] @error('flag') border-red-500 @enderror">
+                        <option value="">-- Pilih Flag --</option>
+                        @foreach($flags as $flagOption)
+                        <option value="{{ $flagOption->code }}" {{ old('flag', $pelanggan->flag) == $flagOption->code ? 'selected' : '' }}>{{ $flagOption->nama }} ({{ $flagOption->code }})</option>
+                        @endforeach
+                    </select>
+                    @error('flag')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                 </div>
             </div>
         </div>
@@ -406,6 +413,27 @@
         fetch("{{ url('pelanggan-corporate/get-villages') }}/" + this.value)
             .then(response => response.json())
             .then(response => populateSelect(kelurahanSelect, response.data, '-- Pilih Kelurahan --'));
+    });
+
+    // Cascading dropdown Wilayah Pelayanan -> Cluster
+    function populateClusterSelect(select, items, placeholder) {
+        let options = '<option value="">' + placeholder + '</option>';
+        items.forEach(function(item) {
+            options += '<option value="' + item.id + '">' + item.nama + '</option>';
+        });
+        select.innerHTML = options;
+    }
+
+    document.getElementById('wilayah_pelayanan_select').addEventListener('change', function() {
+        let clusterSelect = document.getElementById('cluster_select');
+
+        populateClusterSelect(clusterSelect, [], '-- Pilih Cluster --');
+
+        if (!this.value) return;
+
+        fetch("{{ url('pelanggan-corporate/get-clusters') }}/" + this.value)
+            .then(response => response.json())
+            .then(response => populateClusterSelect(clusterSelect, response.data, '-- Pilih Cluster --'));
     });
 
     // Tandai/batalkan file lampiran lama untuk dihapus via tombol silang

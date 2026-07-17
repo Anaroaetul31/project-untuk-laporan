@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
             KategoriBarangSeeder::class,
             BarangSeeder::class,
             RekeningSeeder::class,
+            FlagSeeder::class,
 
         ]);
     }

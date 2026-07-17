@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cluster;
+use App\Models\Flag;
 use App\Models\Pegawai;
 use App\Models\PelangganCorporate;
 use App\Models\PelangganCorporateLampiran;
@@ -242,6 +243,19 @@ class PelangganCorporateController extends Controller
     }
 
     /**
+     * Cascading dropdown: clusters by wilayah pelayanan (dikirim sebagai zone_code).
+     */
+    public function getClusters(string $zoneCode)
+    {
+        $wilayah = WilayahPelayanan::where('zone_code', $zoneCode)->first();
+        $clusters = $wilayah
+            ? Cluster::where('wilayah_pelayanan_id', $wilayah->id)->orderBy('nama')->get(['id', 'nama'])
+            : collect();
+
+        return response()->json(['success' => true, 'data' => $clusters]);
+    }
+
+    /**
      * Display the specified resource.
      */
     public function show(string $id)
@@ -296,19 +310,21 @@ class PelangganCorporateController extends Controller
             $banks = Rekening::where('is_active', true)->orderBy('nomor_rekening')->get();
             $services = Service::with('satuan')->orderBy('nama_service')->get();
             $vendors = Vendor::orderBy('nama_vendor')->get();
+            $flags = Flag::orderBy('nama')->get();
             $pelanggan_services = PelangganCorporateService::with('service.satuan')->where('pelanggan_id', $pelanggan->id)->get();
             $syarat_bayar_options = [7, 15, 25, 30, 60];
             $provinces = Province::orderBy('name')->get();
             $wilayah_pelayanans = WilayahPelayanan::where('zone_server', '!=', '')->orderBy('zone_name')->get();
-            $clusters = Cluster::orderBy('nama')->get();
 
             $province = $pelanggan->provinsi_id ? Province::find($pelanggan->provinsi_id) : null;
             $city = $pelanggan->kota_id ? City::find($pelanggan->kota_id) : null;
             $district = $pelanggan->kecamatan_id ? District::find($pelanggan->kecamatan_id) : null;
+            $wilayahPelayanan = $pelanggan->wilayah_pelayanan_id ? WilayahPelayanan::where('zone_code', $pelanggan->wilayah_pelayanan_id)->first() : null;
 
             $cities = $province ? City::where('province_code', $province->code)->orderBy('name')->get(['id', 'name']) : collect();
             $districts = $city ? District::where('city_code', $city->code)->orderBy('name')->get(['id', 'name']) : collect();
             $villages = $district ? Village::where('district_code', $district->code)->orderBy('name')->get(['id', 'name']) : collect();
+            $clusters = $wilayahPelayanan ? Cluster::where('wilayah_pelayanan_id', $wilayahPelayanan->id)->orderBy('nama')->get() : collect();
 
             $pics_by_jenis = $pelanggan->pics->keyBy('jenis_pic');
             $form_orders = $pelanggan->lampiran->where('kategori', 'form_order');
@@ -322,6 +338,7 @@ class PelangganCorporateController extends Controller
                 'banks',
                 'services',
                 'vendors',
+                'flags',
                 'pelanggan_services',
                 'syarat_bayar_options',
                 'provinces',
@@ -370,9 +387,8 @@ class PelangganCorporateController extends Controller
                 'titik_koordinat' => 'nullable|string|max:100',
                 'cluster_id' => 'nullable|exists:master_clusters,id',
                 'syarat_bayar' => 'required|integer|in:7,15,25,30,60',
-                'bank' => 'required|string|max:100',
-                'no_va' => 'nullable|string|max:50',
-                'atas_nama' => 'nullable|string|max:255',
+                'master_rekening_id' => 'required|exists:master_rekenings,id',
+                'flag' => 'nullable|exists:master_flags,code',
                 'form_order' => 'nullable|array',
                 'form_order.*' => 'file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
                 'lampiran' => 'nullable|array',
@@ -432,6 +448,8 @@ class PelangganCorporateController extends Controller
                 'cluster_id' => $request->cluster_id,
                 'kode_agent' => $request->kode_agent,
                 'syarat_bayar' => $request->syarat_bayar,
+                'master_rekening_id' => $request->master_rekening_id,
+                'flag' => $request->flag,
             ]);
 
             // PIC: main, finance, teknis (update jika sudah ada, buat baru jika belum)

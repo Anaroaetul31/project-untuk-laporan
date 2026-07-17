@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cluster;
+use App\Models\Flag;
 use App\Models\Pegawai;
 use App\Models\PelangganCorporate;
 use App\Models\PelangganCorporateLampiran;
@@ -12,6 +13,7 @@ use App\Models\Rekening;
 use App\Models\Service;
 use App\Models\Vendor;
 use App\Models\WilayahPelayanan;
+use App\Models\WorkOrderSurvei;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -63,6 +65,56 @@ class CalonPelangganCorporateController extends Controller
                 'ppn' => $service->is_ppn,
             ]);
         }
+    }
+
+    /**
+     * Generate nomor WO Survei, format sama dengan WorkOrderSurveiController: WO/S/FBT/{tahun}-{urut}.
+     */
+    private function generateNomorWo(): string
+    {
+        $year = date('Y');
+        $lastWo = WorkOrderSurvei::where('nomor_wo', 'like', "WO/S/FBT/{$year}-%")
+            ->orderBy('nomor_wo', 'desc')
+            ->first();
+
+        if ($lastWo) {
+            preg_match('/(\d+)$/', $lastWo->nomor_wo, $matches);
+            $nextNum = intval($matches[1]) + 1;
+        } else {
+            $nextNum = 1;
+        }
+
+        return 'WO/S/FBT/' . $year . '-' . str_pad($nextNum, 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Buat WO Survei dari data calon pelanggan yang baru dilengkapi, lalu majukan
+     * status_progress pelanggan ke tahap survey. Dijaga agar hanya berjalan sekali
+     * per pelanggan (tidak duplikat kalau data calon diedit lagi).
+     */
+    private function createWorkOrderFromCalon(PelangganCorporate $pelanggan): ?WorkOrderSurvei
+    {
+        if (WorkOrderSurvei::where('pelanggan_id', $pelanggan->id)->exists()) {
+            return null;
+        }
+
+        $wo = WorkOrderSurvei::create([
+            'pelanggan_id' => $pelanggan->id,
+            'nomor_wo' => $this->generateNomorWo(),
+            'tanggal' => now()->toDateString(),
+            'status' => 'menunggu_penunjukan_teknisi',
+        ]);
+
+        $pelanggan->update(['status_progress' => 'survey']);
+
+        if (function_exists('activity')) {
+            activity()
+                ->performedOn($wo)
+                ->causedBy(auth()->user())
+                ->log('Membuat Work Order Survei otomatis dari calon pelanggan corporate: ' . $wo->nomor_wo);
+        }
+
+        return $wo;
     }
 
     private function badgeHtml(?string $value, array $classMap, string $defaultClass): string
@@ -204,14 +256,15 @@ class CalonPelangganCorporateController extends Controller
             $agents = $this->getAgents();
             $banks = Rekening::where('is_active', true)->orderBy('nomor_rekening')->get();
             $services = Service::with('satuan')->orderBy('nama_service')->get();
+            $flags = Flag::orderBy('nama')->get();
             $syarat_bayar_options = [7, 15, 25, 30, 60];
             $provinces = Province::orderBy('name')->get();
             $wilayah_pelayanans = WilayahPelayanan::where('zone_server', '!=', '')->orderBy('zone_name')->get();
-            $clusters = Cluster::orderBy('nama')->get();
+            $clusters = collect();
 
             $this->logActivity(null, 'Membuka form tambah calon pelanggan corporate');
 
-            return view('calon_pelanggan_corporate.create', compact('agents', 'banks', 'services', 'syarat_bayar_options', 'provinces', 'wilayah_pelayanans', 'clusters'));
+            return view('calon_pelanggan_corporate.create', compact('agents', 'banks', 'services', 'flags', 'syarat_bayar_options', 'provinces', 'wilayah_pelayanans', 'clusters'));
         } catch (\Exception $e) {
             $this->logActivity(null, 'Gagal membuka form tambah calon pelanggan corporate: ' . $e->getMessage());
 
@@ -247,9 +300,8 @@ class CalonPelangganCorporateController extends Controller
                 'wilayah_pelayanan_id' => 'nullable|exists:master_wilayah_pelayanan,zone_code',
                 'kode_agent' => 'required|string|max:50',
                 'syarat_bayar' => 'required|integer|in:7,15,25,30,60',
-                'bank' => 'required|string|max:100',
-                'no_va' => 'nullable|string|max:50',
-                'atas_nama' => 'nullable|string|max:255',
+                'master_rekening_id' => 'required|exists:master_rekenings,id',
+                'flag' => 'nullable|exists:master_flags,code',
                 'form_order' => 'nullable|array',
                 'form_order.*' => 'file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
                 'lampiran' => 'nullable|array',
@@ -305,6 +357,8 @@ class CalonPelangganCorporateController extends Controller
                 'cluster_id' => $request->cluster_id,
                 'kode_agent' => $request->kode_agent,
                 'syarat_bayar' => $request->syarat_bayar,
+                'master_rekening_id' => $request->master_rekening_id,
+                'flag' => $request->flag,
                 'status_pelanggan' => 'prospek',
                 'status_progress' => 'admin',
                 'status_internet' => 'nonaktif',
@@ -397,19 +451,21 @@ class CalonPelangganCorporateController extends Controller
             $banks = Rekening::where('is_active', true)->orderBy('nomor_rekening')->get();
             $services = Service::with('satuan')->orderBy('nama_service')->get();
             $vendors = Vendor::orderBy('nama_vendor')->get();
+            $flags = Flag::orderBy('nama')->get();
             $pelanggan_services = PelangganCorporateService::with('service.satuan')->where('pelanggan_id', $pelanggan->id)->get();
             $syarat_bayar_options = [7, 15, 25, 30, 60];
             $provinces = Province::orderBy('name')->get();
             $wilayah_pelayanans = WilayahPelayanan::where('zone_server', '!=', '')->orderBy('zone_name')->get();
-            $clusters = Cluster::orderBy('nama')->get();
 
             $province = $pelanggan->provinsi_id ? Province::find($pelanggan->provinsi_id) : null;
             $city = $pelanggan->kota_id ? City::find($pelanggan->kota_id) : null;
             $district = $pelanggan->kecamatan_id ? District::find($pelanggan->kecamatan_id) : null;
+            $wilayahPelayanan = $pelanggan->wilayah_pelayanan_id ? WilayahPelayanan::where('zone_code', $pelanggan->wilayah_pelayanan_id)->first() : null;
 
             $cities = $province ? City::where('province_code', $province->code)->orderBy('name')->get(['id', 'name']) : collect();
             $districts = $city ? District::where('city_code', $city->code)->orderBy('name')->get(['id', 'name']) : collect();
             $villages = $district ? Village::where('district_code', $district->code)->orderBy('name')->get(['id', 'name']) : collect();
+            $clusters = $wilayahPelayanan ? Cluster::where('wilayah_pelayanan_id', $wilayahPelayanan->id)->orderBy('nama')->get() : collect();
 
             $pics_by_jenis = $pelanggan->pics->keyBy('jenis_pic');
             $form_orders = $pelanggan->lampiran->where('kategori', 'form_order');
@@ -423,6 +479,7 @@ class CalonPelangganCorporateController extends Controller
                 'banks',
                 'services',
                 'vendors',
+                'flags',
                 'pelanggan_services',
                 'syarat_bayar_options',
                 'provinces',
@@ -472,9 +529,8 @@ class CalonPelangganCorporateController extends Controller
                 'titik_koordinat' => 'nullable|string|max:100',
                 'cluster_id' => 'nullable|exists:master_clusters,id',
                 'syarat_bayar' => 'required|integer|in:7,15,25,30,60',
-                'bank' => 'required|string|max:100',
-                'no_va' => 'nullable|string|max:50',
-                'atas_nama' => 'nullable|string|max:255',
+                'master_rekening_id' => 'required|exists:master_rekenings,id',
+                'flag' => 'nullable|exists:master_flags,code',
                 'form_order' => 'nullable|array',
                 'form_order.*' => 'file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
                 'lampiran' => 'nullable|array',
@@ -534,6 +590,8 @@ class CalonPelangganCorporateController extends Controller
                 'cluster_id' => $request->cluster_id,
                 'kode_agent' => $request->kode_agent,
                 'syarat_bayar' => $request->syarat_bayar,
+                'master_rekening_id' => $request->master_rekening_id,
+                'flag' => $request->flag,
             ]);
 
             // PIC: main, finance, teknis (update jika sudah ada, buat baru jika belum)
@@ -598,6 +656,8 @@ class CalonPelangganCorporateController extends Controller
 
             $this->saveServices($pelanggan, $request);
 
+            $wo = $this->createWorkOrderFromCalon($pelanggan);
+
             $this->logActivity($pelanggan, 'Melengkapi data calon pelanggan corporate: ' . $pelanggan->nama_corporate, [
                 'old' => $old_data,
                 'attributes' => $pelanggan->fresh()->toArray(),
@@ -605,7 +665,13 @@ class CalonPelangganCorporateController extends Controller
 
             DB::commit();
 
-            return redirect()->route('calon_pelanggan_corporate.index')->with('success', 'Data calon pelanggan corporate berhasil diperbarui');
+            $successMessage = 'Data calon pelanggan corporate berhasil diperbarui';
+
+            if ($wo) {
+                $successMessage .= ' dan Work Order Survei ' . $wo->nomor_wo . ' berhasil dibuat';
+            }
+
+            return redirect()->route('calon_pelanggan_corporate.index')->with('success', $successMessage);
         } catch (\Exception $e) {
             DB::rollBack();
 

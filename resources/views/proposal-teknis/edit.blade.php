@@ -145,11 +145,11 @@
                         </tr>
                     </thead>
                     <tbody id="service-body" class="divide-y divide-primary-100 dark:divide-primary-800/60 bg-white dark:bg-primary-900">
-                        @forelse($proposal->serviceCosts as $index => $srv)
+                        @forelse($surveyServices as $index => $srv)
                             <tr class="service-row hover:bg-primary-50/50 dark:hover:bg-primary-800/20 transition-colors">
                                 <td class="px-5 py-3 font-medium text-primary-900 dark:text-white">
                                     <input type="hidden" name="services[{{ $index }}][corporate_service_id]" value="{{ $srv->corporate_service_id }}">
-                                    <input type="text" name="services[{{ $index }}][nama_service]" value="{{ $srv->deskripsi }}" class="w-full px-3 py-2 bg-white dark:bg-primary-950 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent text-[13px]" placeholder="Nama Service" required>
+                                    <input type="text" name="services[{{ $index }}][nama_service]" value="{{ $srv->nama_service }}" class="w-full px-3 py-2 bg-white dark:bg-primary-950 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent text-[13px]" placeholder="Nama Service" required>
                                 </td>
                                 <td class="px-5 py-3">
                                     <select name="services[{{ $index }}][vendor]" class="w-full px-3 py-2 bg-white dark:bg-primary-950 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent text-[13px]">
@@ -212,7 +212,7 @@
 <script>
 $(document).ready(function() {
     let rowIdx = {{ $proposal->itemCosts->count() > 0 ? $proposal->itemCosts->keys()->last() + 1 : 1 }};
-    let srvIdx = {{ $proposal->serviceCosts->count() > 0 ? $proposal->serviceCosts->keys()->last() + 1 : 1 }};
+    let srvIdx = {{ $surveyServices->count() > 0 ? $surveyServices->keys()->last() + 1 : 1 }};
 
     function formatRupiah(number) {
         return new Intl.NumberFormat('id-ID').format(number);
@@ -338,7 +338,7 @@ $(document).ready(function() {
         $('#btn-add-item').trigger('click');
     @endif
 
-    @if($proposal->serviceCosts->count() == 0)
+    @if($surveyServices->count() == 0)
         $('#btn-add-service').trigger('click');
     @endif
 
