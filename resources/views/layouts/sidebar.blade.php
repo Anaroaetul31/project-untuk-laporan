@@ -38,12 +38,32 @@
                         <span class="sidebar-text text-[15px]">User</span>
                     </div>
                 </a>
-                <a href="{{ route('pegawai.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('pegawai.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+
+                <a href="{{ route('pegawai.index') }}"
+                    class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('pegawai.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-primary-300 hover:bg-primary-800 dark:hover:bg-primary-900 hover:text-white' }}">
+
                     <div class="nav-icon-wrapper flex items-center gap-3">
-                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('pegawai.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
-                        <span class="sidebar-text text-[15px]">Pegawai</span>
+
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('pegawai.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24">
+
+                            <path stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M17 20h5V4H2v16h5m10 0v-2a3 3 0 00-3-3H10a3 3 0 00-3 3v2m10 0H7m10-10a3 3 0 11-6 0 3 3 0 016 0z"/>
+
+                        </svg>
+
+                        <span class="sidebar-text text-[15px]">
+                            Pegawai
+                        </span>
+
                     </div>
+
                 </a>
+
                 @php $isDataMasterActive = request()->is('data-master*'); @endphp
                 <div>
                     <button onclick="toggleSubmenu('submenuDataMaster', 'arrowDataMaster')" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl font-medium transition-colors group {{ $isDataMasterActive ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
