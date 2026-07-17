@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\DataMaster\PermissionController;
 use App\Http\Controllers\DataMaster\PrioritasTiketController;
@@ -13,6 +12,7 @@ use App\Http\Controllers\DataMaster\SubKategoriTiketController;
 use App\Http\Controllers\DataMaster\UserController;
 use App\Http\Controllers\DataMaster\VendorController;
 use App\Http\Controllers\PelangganCorporateController;
+use App\Http\Controllers\ProposalTeknisController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -111,6 +111,7 @@ Route::middleware('auth')->group(function () {
             Route::put('/{id}', [ClusterController::class, 'update'])->name('update');
             Route::delete('/{id}', [ClusterController::class, 'destroy'])->name('destroy');
         });
+
 
         // Satuan Routes
         Route::prefix('satuan')->name('satuan.')->group(function () {
@@ -222,6 +223,22 @@ Route::middleware('auth')->group(function () {
             Route::put('/{id}', [PrioritasTiketController::class, 'update'])->name('update');
             Route::delete('/{id}', [PrioritasTiketController::class, 'destroy'])->name('destroy');
         });
+    });
+
+    // Proposal Teknis Routes
+    Route::prefix('proposal-teknis')->name('proposal-teknis.')->group(function () {
+        Route::get('/', [ProposalTeknisController::class, 'index'])->name('index');
+        Route::get('/get-data', [ProposalTeknisController::class, 'getData'])->name('getData');
+        Route::get('/create', [ProposalTeknisController::class, 'create'])->name('create');
+        Route::get('/survey-detail/{id}', [ProposalTeknisController::class, 'getSurveyDetail'])->name('getSurveyDetail');
+        Route::post('/', [ProposalTeknisController::class, 'store'])->name('store');
+        Route::get('/{id}/step-2', [ProposalTeknisController::class, 'createStep2'])->name('createStep2');
+        Route::post('/{id}/step-2', [ProposalTeknisController::class, 'storeStep2'])->name('storeStep2');
+        Route::get('/{id}/edit', [ProposalTeknisController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [ProposalTeknisController::class, 'update'])->name('update');
+        Route::get('/{id}', [ProposalTeknisController::class, 'show'])->name('show');
+        Route::post('/{id}/update-status', [ProposalTeknisController::class, 'updateStatus'])->name('updateStatus');
+        Route::delete('/{id}', [ProposalTeknisController::class, 'destroy'])->name('destroy');
     });
 
     // Menu Produk (Grup)
