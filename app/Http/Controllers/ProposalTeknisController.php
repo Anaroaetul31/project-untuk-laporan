@@ -219,6 +219,14 @@ class ProposalTeknisController extends Controller
                         'total_harga' => $hargaWithPpn,
                         'pembayaran' => $service['pembayaran'] ?? 'C',
                     ]);
+
+                    // Harga yang diubah di proposal ikut memperbarui harga di data survei asalnya
+                    if (!empty($service['corporate_service_id'])) {
+                        DB::table('pelanggan_corporate_services')
+                            ->where('pelanggan_id', $proposal->pelanggan_corporate_id)
+                            ->where('corporate_service_id', $service['corporate_service_id'])
+                            ->update(['harga' => $harga]);
+                    }
                 }
             }
 
@@ -292,6 +300,14 @@ class ProposalTeknisController extends Controller
                         'total_harga' => $hargaWithPpn,
                         'pembayaran' => $service['pembayaran'] ?? 'C',
                     ]);
+
+                    // Harga yang diubah di proposal ikut memperbarui harga di data survei asalnya
+                    if (!empty($service['corporate_service_id'])) {
+                        DB::table('pelanggan_corporate_services')
+                            ->where('pelanggan_id', $proposal->pelanggan_corporate_id)
+                            ->where('corporate_service_id', $service['corporate_service_id'])
+                            ->update(['harga' => $harga]);
+                    }
                 }
             }
 

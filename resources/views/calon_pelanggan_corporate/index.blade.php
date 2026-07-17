@@ -136,6 +136,7 @@
                         <th class="py-4 px-4">Main PIC</th>
                         <th class="py-4 px-4">Agent</th>
                         <th class="py-4 px-4">Status</th>
+                        <th class="py-4 px-4">Progres</th>
                         <th class="py-4 px-4 text-center w-20">Aksi</th>
                     </tr>
                 </thead>
@@ -198,6 +199,11 @@
                 {
                     data: 'status',
                     name: 'status_pelanggan',
+                    className: 'py-4 px-4'
+                },
+                {
+                    data: 'progress',
+                    name: 'status_progress',
                     className: 'py-4 px-4'
                 },
                 {

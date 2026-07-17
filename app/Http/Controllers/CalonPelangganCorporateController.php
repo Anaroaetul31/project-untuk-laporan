@@ -200,6 +200,9 @@ class CalonPelangganCorporateController extends Controller
                             'prospek' => 'bg-primary-100 dark:bg-primary-800 text-primary-800 dark:text-primary-200',
                         ], 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400');
                     })
+                    ->addColumn('progress', function ($row) {
+                        return $this->badgeHtml($row->status_progress, [], 'bg-primary-100 dark:bg-primary-800 text-primary-800 dark:text-primary-200');
+                    })
                     ->addColumn('aksi', function ($row) {
                         $html = '<div class="flex items-center justify-center gap-2">';
 
@@ -228,7 +231,7 @@ class CalonPelangganCorporateController extends Controller
 
                         return $html;
                     })
-                    ->rawColumns(['status', 'aksi'])
+                    ->rawColumns(['status', 'progress', 'aksi'])
                     ->make(true);
             }
         } catch (\Exception $e) {
