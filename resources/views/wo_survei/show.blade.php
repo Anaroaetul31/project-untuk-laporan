@@ -566,10 +566,10 @@
                                     @endif
                                     <div class="flex items-center gap-3 mt-1">
                                         @if($barangItem->created_by)
-                                            <span class="text-[11px] text-primary-400 dark:text-primary-500">Dibuat: <span class="font-semibold text-primary-600 dark:text-primary-300">{{ $barangItem->created_by }}</span></span>
+                                            <span class="text-[11px] text-primary-400 dark:text-primary-500">Created By: <span class="font-semibold text-primary-600 dark:text-primary-300">{{ $barangItem->created_by }}</span></span>
                                         @endif
                                         @if($barangItem->updated_by)
-                                            <span class="text-[11px] text-primary-400 dark:text-primary-500">Diubah: <span class="font-semibold text-amber-600 dark:text-amber-400">{{ $barangItem->updated_by }}</span></span>
+                                            <span class="text-[11px] text-primary-400 dark:text-primary-500">Updated By: <span class="font-semibold text-amber-600 dark:text-amber-400">{{ $barangItem->updated_by }}</span></span>
                                         @endif
                                     </div>
                                 </div>
@@ -746,8 +746,8 @@
                                     <th class="py-3 px-4">Nama Barang</th>
                                     <th class="py-3 px-4">Keterangan</th>
                                     <th class="py-3 px-4 text-center">Jumlah</th>
-                                    <th class="py-3 px-4">Diisi Oleh</th>
-                                    <th class="py-3 px-4">Diubah Oleh</th>
+                                    <th class="py-3 px-4">Created By</th>
+                                    <th class="py-3 px-4">Updated By</th>
                                 </tr>
                             </thead>
                             <tbody class="text-[14px] text-primary-700 dark:text-primary-300">
@@ -867,8 +867,8 @@
                                     <th class="py-3 px-4">Nama Barang</th>
                                     <th class="py-3 px-4">Keterangan</th>
                                     <th class="py-3 px-4 text-center">Jumlah</th>
-                                    <th class="py-3 px-4">Diisi Oleh</th>
-                                    <th class="py-3 px-4">Diubah Oleh</th>
+                                    <th class="py-3 px-4">Created By</th>
+                                    <th class="py-3 px-4">Updated By</th>
                                 </tr>
                             </thead>
                             <tbody class="text-[14px] text-primary-700 dark:text-primary-300">

@@ -330,6 +330,8 @@
                             <th class="py-3 px-4">Satuan</th>
                             <th class="py-3 px-4">Keterangan</th>
                             <th class="py-3 px-4 text-right">Jumlah</th>
+                            <th class="py-3 px-4">Created By</th>
+                            <th class="py-3 px-4">Updated By</th>
                         </tr>
                     </thead>
                     <tbody class="text-[14px] text-primary-700 dark:text-primary-300">
@@ -340,6 +342,8 @@
                                 <td class="py-3 px-4">{{ $barangItem->satuan ?? '-' }}</td>
                                 <td class="py-3 px-4">{{ $barangItem->keterangan ?? '-' }}</td>
                                 <td class="py-3 px-4 text-right font-semibold">{{ $barangItem->jumlah }}</td>
+                                <td class="py-3 px-4 text-sm">{{ $barangItem->created_by ?? '-' }}</td>
+                                <td class="py-3 px-4 text-sm">{{ $barangItem->updated_by ?? '-' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -1,8 +1,85 @@
-Naming Rule
+Aplication Architecture
 
+Naming Rule
 Penamaan variabel menggunakan Snake Case (contoh : work_order, calon_pelanggan, user)
 Penamaan Model menggunakan Bahasa Indonesia(WorkOrderAktivasi, CalonPelanggan,Pelanggan)
 penamaan field database menggunakan Bahasa Indonesia (nama, status, tanggal_aktivasi, nomor_hp)
+
+Draft Alur Kerja
+Deskripsi
+MARKETING
+│
+▼
+Input Pelanggan + Permintaan Layanan
+│
+▼
+ADMIN
+Verifikasi Data
+Input Vendor
+│
+▼
+Generate WO Survey
+│
+▼
+KEPALA CABANG
+Assign Teknisi
+│
+▼
+TEKNISI SURVEY
+Upload Foto
+Input Material
+Input Hambatan
+Input Jalur
+│
+▼
+Status : Menunggu NOC
+│
+▼
+NOC
+Review Survey
+Upload Topologi
+Edit Material
+Input Konfigurasi Teknis
+│
+▼
+Status : Menunggu Approval Kacab
+│
+▼
+KEPALA CABANG
+Approve WO Survey
+│
+▼
+Generate Proposal
+│
+▼
+ADMIN
+Input Harga Material
+Input Harga Service
+│
+▼
+FINANCE
+Review Harga
+Edit Margin
+Edit Pajak
+Approve Proposal
+│
+▼
+KEPALA CABANG
+Final Approval
+│
+▼
+Generate PDF
+├── Proposal Customer
+└── Proposal Internal
+│
+▼
+MARKETING
+Presentasi ke Customer
+│
+▼
+Upload dokumen persyaratan (PO/SPK/LOI/SOF/Komitmen)
+│
+▼
 
 Architecture rule
 selalu menggunakan try catch contoh (try { ……} catch {……..})
@@ -139,11 +216,11 @@ Wilayah Pelayanan (Tabel Wilayah Pelayanan yang ada server radius)
 
 Menu Barang
 Deskripsi
+
 Kategori barang tabel
-
 nama kategori
-Barang tabel
 
+Barang tabel
 kode barang
 kategori barang id
 nama barang
@@ -176,7 +253,90 @@ workorder_survei_barang
 workorder_survei_id
 barang_id
 jumlah
+keterangan
 penjelasan alur
 
 jadi pertama buat wo survei. lalu klik mulai disalah satu datanya nanti isi jam_mulai lalu kehalaman baru isi lampiran dan survei barangnya. di halaman itu juga isi catatan. setelah submit. isi juga jam selesainya
 
+
+Menu Proposal Teknis
+Deskripsi
+Tabelnya ada 3 buah:
+
+Tabel Proposal isinya:
+nomor proposal (otomatis, formatnya WO/S/PRP/tahun-angka urut)
+survei_id
+pelanggan_id
+tanggal
+masa berlaku
+lamanya instalasi
+subtotal
+diskon
+ppn
+grand_total
+status (draft, review,dikirim,disetujui,ditolak)
+catatan
+Tabel propsal_service_cost
+proposal_id
+service_id
+vendor_id
+harga
+satuan_id
+pajak_id
+pelanggan_id
+grand_total
+tipe_pembayaran
+Tabel Proposal_item_cost
+proposal_id
+barang_id
+jumlah
+harga
+total
+Tabel Proposa_additional_cost
+proposal_id
+nama
+jumlah
+harga
+total
+
+Menu Dokumen Pelanggan
+Deskripsi
+ada tabel dokumen pelanggan isinya:
+
+pelanggan_id
+proposal_id
+jenis_dokumen
+nomor_dokumen
+tanggal_dokumen
+file
+status(draft,disetujui,revisi)
+Nanti di menu dokumen pelanggan menampilkan daftar pelanggan yang statusnya kelengkapan dokumen.
+
+kalau rolenya marketing dia upload file2 nya. statusnya draft.
+kalau admin dia lihat hasil upload filenya dan verifikasi, nanti ubah status jadi disetujui atau revisi.
+
+Menu Kontrak
+Deskripsi
+tabel kontrak:
+
+proposal_id
+nomor kontrak
+tanggal mulai
+tanggal selesai
+minimal_
+jangka_kontrak
+uptime
+response time
+resolution time
+denda
+lama_isolir
+lama_terminate.
+
+
+Menu Data Master - Grade
+Deskripsi
+Buat Crud dengan isi form:
+
+Code (A, B, C)
+Name
+Rincian
