@@ -8,6 +8,9 @@ use App\Models\WorkOrderSurveiBarang;
 use App\Models\PelangganCorporate;
 use App\Models\Pegawai;
 use App\Models\Barang;
+use App\Models\ProposalTeknis;
+use App\Models\ProposalItemCost;
+use App\Models\ProposalServiceCost;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\DB;
@@ -806,7 +809,9 @@ class WorkOrderSurveiController extends Controller
         try {
             DB::beginTransaction();
 
-            $wo = WorkOrderSurvei::findOrFail($id);
+            $wo = WorkOrderSurvei::with('barangs.barang')->findOrFail($id);
+            $alreadyApproved = $wo->status === 'selesai';
+
             $wo->update([
                 'status' => 'selesai',
             ]);
@@ -818,16 +823,28 @@ class WorkOrderSurveiController extends Controller
                     ->log('Approve Work Order: ' . $wo->nomor_wo);
             }
 
+            $proposal = null;
+
+            if (!$alreadyApproved) {
+                $proposal = $this->createProposalFromWorkOrder($wo);
+            }
+
             DB::commit();
+
+            $message = 'Work Order berhasil di-approve.';
+
+            if ($proposal) {
+                $message .= ' Proposal Teknis berhasil dibuat otomatis.';
+            }
 
             if ($request->ajax()) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Work Order berhasil di-approve.'
+                    'message' => $message
                 ]);
             }
 
-            return redirect()->back()->with('success', 'Work Order berhasil di-approve.');
+            return redirect()->back()->with('success', $message);
         } catch (\Exception $e) {
             DB::rollBack();
 
@@ -877,6 +894,61 @@ class WorkOrderSurveiController extends Controller
                 'message' => 'Gagal menghapus Work Order Survei.'
             ], 500);
         }
+    }
+
+    /**
+     * Buat Proposal Teknis otomatis dari data Work Order Survei yang sudah di-approve:
+     * barang hasil survei jadi item cost (harga masih 0, diisi manual saat review),
+     * service yang dipilih pelanggan jadi service cost.
+     */
+    private function createProposalFromWorkOrder(WorkOrderSurvei $wo): ProposalTeknis
+    {
+        $proposal = ProposalTeknis::create([
+            'pelanggan_corporate_id' => $wo->pelanggan_id,
+            'tanggal_dibuat' => now()->toDateString(),
+            'status' => 'Review Admin',
+        ]);
+
+        foreach ($wo->barangs as $barang) {
+            ProposalItemCost::create([
+                'proposal_teknis_id' => $proposal->id,
+                'nama_barang' => optional($barang->barang)->nama_barang,
+                'harga' => 0,
+                'ppn' => 0,
+                'qty' => $barang->jumlah,
+                'subtotal' => 0,
+            ]);
+        }
+
+        $services = DB::table('pelanggan_corporate_services')
+            ->where('pelanggan_id', $wo->pelanggan_id)
+            ->get();
+
+        foreach ($services as $service) {
+            $ppnPercent = $service->ppn ? 11 : 0;
+            $harga = $service->harga ?? 0;
+
+            ProposalServiceCost::create([
+                'proposal_teknis_id' => $proposal->id,
+                'corporate_service_id' => $service->corporate_service_id,
+                'deskripsi' => $service->deskripsi,
+                'vendor' => $service->vendor,
+                'harga' => $harga,
+                'unit' => $service->unit,
+                'ppn' => $ppnPercent,
+                'total_harga' => $harga + ($harga * $ppnPercent / 100),
+                'pembayaran' => $service->pembayaran ?? 'C',
+            ]);
+        }
+
+        if (function_exists('activity')) {
+            activity()
+                ->performedOn($proposal)
+                ->causedBy(auth()->user())
+                ->log('Membuat Proposal Teknis otomatis dari Work Order Survei: ' . $wo->nomor_wo);
+        }
+
+        return $proposal;
     }
 
     private function generateNomorWo()
