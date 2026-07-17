@@ -13,8 +13,8 @@ class Pegawai extends Model
         'user_id',
         'nip',
         'nama',
-        'jabatan',
-        'wilayah_pelayanan',
+        'jabatan_id',
+        'wilayah_pelayanan_id',
         'no_hp',
         'alamat',
         'foto',
@@ -36,7 +36,7 @@ class Pegawai extends Model
         return $this->belongsTo(
             WilayahPelayanan::class,
             'wilayah_pelayanan',
-            'zone_id'
+            'zone_code'
         );
     }
 }

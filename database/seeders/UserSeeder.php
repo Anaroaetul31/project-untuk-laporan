@@ -20,7 +20,8 @@ class UserSeeder extends Seeder
             'name' => 'Admin User',
             'username' => 'admin',
             'email' => 'admin@gmail.com',
-            'status' => 'Aktif'
+            'status' => 'Aktif',
+            'password' => bcrypt('admin123')
         ]);
 
         // Assign Super Admin role
