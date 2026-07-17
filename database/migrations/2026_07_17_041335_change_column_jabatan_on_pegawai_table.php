@@ -11,25 +11,21 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('pegawai', function (Blueprint $table) {
+        Schema::table('pegawais', function (Blueprint $table) {
             // Rename kolom
             $table->renameColumn('jabatan', 'jabatan_id');
         });
 
-        Schema::table('pegawai', function (Blueprint $table) {
+        Schema::table('pegawais', function (Blueprint $table) {
             // Ubah tipe data
             $table->unsignedBigInteger('jabatan_id')->change();
 
             // Tambahkan foreign key
             $table->foreign('jabatan_id')
                 ->references('id')
-                ->on('jabatan')
+                ->on('roles')
                 ->cascadeOnUpdate()
                 ->restrictOnDelete();
-
-            $table->foreign('wilayah_pelayanan')
-                ->references('zone_code')
-                ->on('wilayah_pelayanan');
         });
     }
 

@@ -14,7 +14,7 @@ class Pegawai extends Model
         'nip',
         'nama',
         'jabatan_id',
-        'wilayah_pelayanan_id',
+        'wilayah_pelayanan',
         'no_hp',
         'alamat',
         'foto',
