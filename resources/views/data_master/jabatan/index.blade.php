@@ -46,7 +46,7 @@
     </div>
 </div>
 
-<x-modal id="modalHapusJabatan" title="Konfirmasi Hapus" maxWidth="420px">
+<x-modal id="modalHapusJabatan" title="Konfirmasi Hapus" maxWidth="sm:max-w-sm">
     <form id="formHapusJabatan">
         @csrf
         @method('DELETE')

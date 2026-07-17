@@ -2,24 +2,19 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class ProposalItemCost extends Model
 {
-    protected $guarded = [];
+    use HasFactory;
 
-    protected $casts = [
-        'harga' => 'decimal:2',
-        'subtotal' => 'decimal:2',
-    ];
+    protected $table = 'proposal_item_costs';
 
-    public function proposal()
+    protected $guarded = ['id'];
+
+    public function proposalTeknis()
     {
-        return $this->belongsTo(Proposal::class, 'proposal_id');
-    }
-
-    public function barang()
-    {
-        return $this->belongsTo(Barang::class, 'barang_id');
+        return $this->belongsTo(ProposalTeknis::class, 'proposal_teknis_id');
     }
 }

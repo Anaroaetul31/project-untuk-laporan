@@ -141,7 +141,7 @@
     </div>
 </div>
 
-<x-modal id="ontModal" title="Tambah ONT" maxWidth="500px">
+<x-modal id="ontModal" title="Tambah ONT" maxWidth="sm:max-w-md">
     <form id="ontForm" method="POST" action="{{ route('data-master.ont.store') }}" class="space-y-4">
         @csrf
         <input type="hidden" name="_method" id="formMethod" value="POST">
@@ -212,7 +212,7 @@
     const form = document.getElementById('ontForm');
 
     function openCreateModal() {
-        document.querySelector('#ontModal #modal-title').innerText = 'Tambah ONT';
+        document.getElementById('ontModal-title').innerText = 'Tambah ONT';
         form.action = "{{ route('data-master.ont.store') }}";
         document.getElementById('formMethod').value = 'POST';
         form.reset();
@@ -221,7 +221,7 @@
     }
 
     window.editOnt = function(id, nama) {
-        document.querySelector('#ontModal #modal-title').innerText = 'Edit ONT';
+        document.getElementById('ontModal-title').innerText = 'Edit ONT';
         form.action = `/data-master/ont/${id}`;
         document.getElementById('formMethod').value = 'PUT';
         

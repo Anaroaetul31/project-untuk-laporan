@@ -3,12 +3,27 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\WilayahPelayanan;
 
 class Pegawai extends Model
 {
+    protected $table = 'pegawais';
+
     protected $fillable = [
-        'user_id', 'nip', 'nama', 'jabatan',
-        'wilayah_pelayanan', 'no_hp', 'alamat', 'foto', 'ttd', 'is_active'
+        'user_id',
+        'nip',
+        'nama',
+        'jabatan_id',
+        'wilayah_pelayanan',
+        'no_hp',
+        'alamat',
+        'foto',
+        'ttd',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 
     public function user()
@@ -16,8 +31,12 @@ class Pegawai extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function marketing()
+    public function wilayah()
     {
-        return $this->hasOne(Marketing::class, 'pegawai_id');
+        return $this->belongsTo(
+            WilayahPelayanan::class,
+            'wilayah_pelayanan',
+            'zone_code'
+        );
     }
 }

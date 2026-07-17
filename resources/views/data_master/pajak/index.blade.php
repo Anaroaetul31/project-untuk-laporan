@@ -116,15 +116,22 @@
             }
         }).then((result) => {
             if (result.isConfirmed) {
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = `/data-master/pajak/${id}`;
-                form.innerHTML = `
-                    @csrf
-                    @method('DELETE')
-                `;
-                document.body.appendChild(form);
-                form.submit();
+                $.ajax({
+                    url: `/data-master/pajak/${id}`,
+                    type: 'DELETE',
+                    data: { "_token": "{{ csrf_token() }}" },
+                    success: function(response) {
+                        $('#pajakTable').DataTable().ajax.reload();
+                        if (typeof Toast !== 'undefined') {
+                            Toast.fire({ icon: 'success', title: response.message });
+                        }
+                    },
+                    error: function(xhr) {
+                        if (typeof Toast !== 'undefined') {
+                            Toast.fire({ icon: 'error', title: 'Gagal menghapus data pajak!' });
+                        }
+                    }
+                });
             }
         });
     }

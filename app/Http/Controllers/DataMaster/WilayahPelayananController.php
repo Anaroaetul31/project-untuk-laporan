@@ -58,6 +58,24 @@ class WilayahPelayananController extends Controller
                     ->orderColumn('kota_kab_nama', 'master_wilayah_pelayanan.zone_name $1')
                     ->orderColumn('server_radius', 'master_wilayah_pelayanan.zone_server $1')
                     ->orderColumn('kota_kab_alamat', 'master_wilayah_pelayanan.zone_alamat $1')
+                    ->filterColumn('provinsi_code', function($query, $keyword) {
+                        $query->where('master_wilayah_provinsi.prov_code', 'like', "%{$keyword}%");
+                    })
+                    ->filterColumn('provinsi_nama', function($query, $keyword) {
+                        $query->where('master_wilayah_provinsi.prov_name', 'like', "%{$keyword}%");
+                    })
+                    ->filterColumn('kota_kab_code', function($query, $keyword) {
+                        $query->where('master_wilayah_pelayanan.zone_code', 'like', "%{$keyword}%");
+                    })
+                    ->filterColumn('kota_kab_nama', function($query, $keyword) {
+                        $query->where('master_wilayah_pelayanan.zone_name', 'like', "%{$keyword}%");
+                    })
+                    ->filterColumn('server_radius', function($query, $keyword) {
+                        $query->where('master_wilayah_pelayanan.zone_server', 'like', "%{$keyword}%");
+                    })
+                    ->filterColumn('kota_kab_alamat', function($query, $keyword) {
+                        $query->where('master_wilayah_pelayanan.zone_alamat', 'like', "%{$keyword}%");
+                    })
                     ->make(true);
             }
         } catch (\Exception $e) {

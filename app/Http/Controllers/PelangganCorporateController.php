@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\PelangganCorporate;
 use App\Models\PelangganCorporateLampiran;
 use App\Models\PelangganPIC;
+use App\Models\Rekening;
+use App\Models\Service;
 use App\Models\WilayahPelayanan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +21,7 @@ use Yajra\DataTables\Facades\DataTables;
 class PelangganCorporateController extends Controller
 {
     /**
-     * Dummy master data (master_service, pegawai, master_rekening tables not built yet).
+     * Dummy master data (pegawai table not built yet).
      */
     private function dummyAgents(): array
     {
@@ -27,24 +29,6 @@ class PelangganCorporateController extends Controller
             ['kode' => 'AG001', 'nama' => 'Budi Santoso'],
             ['kode' => 'AG002', 'nama' => 'Siti Aminah'],
             ['kode' => 'AG003', 'nama' => 'Andi Wijaya'],
-        ];
-    }
-
-    private function dummyBanks(): array
-    {
-        return [
-            ['kode' => 'BCA', 'nama' => 'Bank BCA', 'no_va' => '8001234567890', 'atas_nama' => 'PT Fibertrust Indonesia'],
-            ['kode' => 'MANDIRI', 'nama' => 'Bank Mandiri', 'no_va' => '8909876543210', 'atas_nama' => 'PT Fibertrust Indonesia'],
-            ['kode' => 'BNI', 'nama' => 'Bank BNI', 'no_va' => '8885647382910', 'atas_nama' => 'PT Fibertrust Indonesia'],
-        ];
-    }
-
-    private function dummyServices(): array
-    {
-        return [
-            ['kode' => 'SVC001', 'nama' => 'Internet Dedicated 50Mbps'],
-            ['kode' => 'SVC002', 'nama' => 'Internet Dedicated 100Mbps'],
-            ['kode' => 'SVC003', 'nama' => 'Colocation Server'],
         ];
     }
 
@@ -157,15 +141,31 @@ class PelangganCorporateController extends Controller
                         ], 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400');
                     })
                     ->addColumn('aksi', function ($row) {
-                        $url = route('pelanggan_corporate.show', $row->id);
-                        return '
-                            <a href="' . $url . '" title="Lihat Detail" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer inline-flex">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
-                            </a>
+                        $showUrl = route('pelanggan_corporate.show', $row->id);
+                        $html = '
+                            <div class="flex items-center justify-center gap-2">
+                                <a href="' . $showUrl . '" title="Lihat Detail" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer inline-flex">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                </a>
                         ';
+
+                        if (auth()->user()->can('update-pelanggancorporate')) {
+                            $editUrl = route('pelanggan_corporate.edit', $row->id);
+                            $html .= '
+                                <a href="' . $editUrl . '" title="Edit" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer inline-flex">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                </a>
+                            ';
+                        }
+
+                        $html .= '</div>';
+
+                        return $html;
                     })
                     ->rawColumns(['status', 'progress', 'status_internet', 'aksi'])
                     ->make(true);
@@ -193,8 +193,8 @@ class PelangganCorporateController extends Controller
             }
 
             $agents = $this->dummyAgents();
-            $banks = $this->dummyBanks();
-            $services = $this->dummyServices();
+            $banks = Rekening::where('is_active', true)->orderBy('nomor_rekening')->get();
+            $services = Service::orderBy('nama_service')->get();
             $syarat_bayar_options = [7, 15, 25, 30, 60];
             $provinces = Province::orderBy('name')->get();
             $wilayah_pelayanans = WilayahPelayanan::where('zone_server', '!=', '')->orderBy('zone_name')->get();
@@ -449,8 +449,8 @@ class PelangganCorporateController extends Controller
             }
 
             $agents = $this->dummyAgents();
-            $banks = $this->dummyBanks();
-            $services = $this->dummyServices();
+            $banks = Rekening::where('is_active', true)->orderBy('nomor_rekening')->get();
+            $services = Service::orderBy('nama_service')->get();
             $syarat_bayar_options = [7, 15, 25, 30, 60];
             $provinces = Province::orderBy('name')->get();
             $wilayah_pelayanans = WilayahPelayanan::where('zone_server', '!=', '')->orderBy('zone_name')->get();

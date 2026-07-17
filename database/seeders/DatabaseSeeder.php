@@ -28,6 +28,12 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             RoleSeeder::class,
             UserSeeder::class,
+            SatuanSeeder::class,
+            ServiceSeeder::class,
+            PegawaiSeeder::class,
+            KategoriBarangSeeder::class,
+            BarangSeeder::class,
+
         ]);
     }
 }

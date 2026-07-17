@@ -96,7 +96,7 @@
                     </select>
                     @error('kelurahan_id')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                 </div>
-                <div>
+                <div class="md:col-span-2">
                     <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Wilayah Pelayanan</label>
                     <select name="wilayah_pelayanan_id" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent cursor-pointer text-[14px] @error('wilayah_pelayanan_id') border-red-500 @enderror">
                         <option value="">-- Pilih Wilayah Pelayanan --</option>
@@ -138,11 +138,10 @@
                     <select name="bank" id="bank_select" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent cursor-pointer text-[14px] @error('bank') border-red-500 @enderror" required>
                         <option value="">-- Pilih Bank --</option>
                         @foreach($banks as $bank)
-                        <option value="{{ $bank['nama'] }}" data-no-va="{{ $bank['no_va'] }}" data-atas-nama="{{ $bank['atas_nama'] }}" {{ old('bank') == $bank['nama'] ? 'selected' : '' }}>{{ $bank['nama'] }}</option>
+                        <option value="{{ $bank->nomor_rekening }}" data-no-va="{{ $bank->nomor_va }}" data-atas-nama="{{ $bank->atas_nama }}" {{ old('bank') == $bank->nomor_rekening ? 'selected' : '' }}>{{ $bank->nomor_rekening }} - {{ $bank->atas_nama }} ({{ $bank->tipe }})</option>
                         @endforeach
                     </select>
                     @error('bank')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
-                    <p class="text-[11px] text-primary-400 mt-1.5">Bank &amp; nomor VA masih dummy, tabel master rekening belum tersedia.</p>
                 </div>
                 <div>
                     <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">No VA</label>
@@ -159,13 +158,12 @@
 
         <!-- Service -->
         <div class="bg-white dark:bg-primary-900 p-6 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm">
-            <h3 class="text-lg font-bold text-primary-900 dark:text-white mb-1">Service</h3>
-            <p class="text-[12px] text-primary-400 mb-4">Data service masih dummy, tabel master service belum tersedia.</p>
+            <h3 class="text-lg font-bold text-primary-900 dark:text-white mb-4">Service</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 @foreach($services as $service)
                 <label class="flex items-center gap-3 p-3 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-950 cursor-pointer transition-colors border border-primary-100 dark:border-primary-800">
-                    <input type="checkbox" name="service[]" value="{{ $service['kode'] }}" class="w-4 h-4 text-accent bg-primary-100 dark:bg-primary-800 border-primary-300 dark:border-primary-700 rounded focus:ring-accent focus:ring-2 cursor-pointer">
-                    <span class="text-sm font-semibold text-primary-900 dark:text-white">{{ $service['nama'] }}</span>
+                    <input type="checkbox" name="service[]" value="{{ $service->id }}" class="w-4 h-4 text-accent bg-primary-100 dark:bg-primary-800 border-primary-300 dark:border-primary-700 rounded focus:ring-accent focus:ring-2 cursor-pointer">
+                    <span class="text-sm font-semibold text-primary-900 dark:text-white">{{ $service->nama_service }}</span>
                 </label>
                 @endforeach
             </div>

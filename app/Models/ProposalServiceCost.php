@@ -2,25 +2,19 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class ProposalServiceCost extends Model
 {
-    protected $guarded = [];
+    use HasFactory;
 
-    protected $casts = [
-        'harga' => 'decimal:2',
-        'total_harga' => 'decimal:2',
-        'ppn' => 'boolean',
-    ];
+    protected $table = 'proposal_service_costs';
+    
+    protected $guarded = ['id'];
 
-    public function proposal()
+    public function proposalTeknis()
     {
-        return $this->belongsTo(Proposal::class, 'proposal_id');
-    }
-
-    public function pelangganService()
-    {
-        return $this->belongsTo(PelangganCorporateService::class, 'pelanggan_service_id');
+        return $this->belongsTo(ProposalTeknis::class, 'proposal_teknis_id');
     }
 }

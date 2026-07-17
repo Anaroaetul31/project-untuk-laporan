@@ -133,7 +133,7 @@
 @endsection
 
 @push('modals')
-<x-modal id="kategoriModal" title="Tambah Kategori" maxWidth="500px">
+<x-modal id="kategoriModal" title="Tambah Kategori" maxWidth="sm:max-w-lg">
     <form id="kategoriForm" method="POST" class="space-y-4">
         @csrf
         <input type="hidden" name="_method" id="formMethod" value="POST">

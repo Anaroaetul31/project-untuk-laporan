@@ -207,7 +207,7 @@
     </x-slot>
 </x-modal>
 
-<x-modal id="modalHapusPelangganCorporate" title="Konfirmasi Hapus" maxWidth="420px">
+<x-modal id="modalHapusPelangganCorporate" title="Konfirmasi Hapus" maxWidth="sm:max-w-sm">
     <form id="formHapusPelangganCorporate">
         @csrf
         @method('DELETE')
@@ -255,47 +255,49 @@
                 },
                 {
                     data: 'customer_id',
-                    name: 'customer_id',
+                    name: 'kode_corporate',
                     className: 'py-4 px-4 font-bold text-primary-900 dark:text-white'
                 },
                 {
                     data: 'name',
-                    name: 'name',
+                    name: 'nama_corporate',
                     className: 'py-4 px-4 font-bold text-primary-900 dark:text-white'
                 },
                 {
                     data: 'kontak',
-                    name: 'kontak',
+                    name: 'kontak_corporate',
                     className: 'py-4 px-4'
                 },
                 {
                     data: 'email',
-                    name: 'email',
+                    name: 'email_corporate',
                     className: 'py-4 px-4'
                 },
                 {
                     data: 'main_pic',
                     name: 'main_pic',
-                    className: 'py-4 px-4'
+                    className: 'py-4 px-4',
+                    searchable: false,
+                    orderable: false
                 },
                 {
                     data: 'agent',
-                    name: 'agent',
+                    name: 'kode_agent',
                     className: 'py-4 px-4'
                 },
                 {
                     data: 'workorder',
-                    name: 'workorder',
+                    name: 'status_progress',
                     className: 'py-4 px-4'
                 },
                 {
                     data: 'status',
-                    name: 'status',
+                    name: 'status_pelanggan',
                     className: 'py-4 px-4'
                 },
                 {
                     data: 'progress',
-                    name: 'progress',
+                    name: 'status_progress',
                     className: 'py-4 px-4'
                 },
                 {

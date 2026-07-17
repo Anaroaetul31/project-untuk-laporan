@@ -141,7 +141,7 @@
 @endsection
 
 @push('modals')
-<x-modal id="satuanModal" title="Tambah Satuan" maxWidth="500px">
+<x-modal id="satuanModal" title="Tambah Satuan" maxWidth="sm:max-w-lg">
     <form id="satuanForm" method="POST" class="space-y-4">
         @csrf
         <input type="hidden" name="_method" id="formMethod" value="POST">

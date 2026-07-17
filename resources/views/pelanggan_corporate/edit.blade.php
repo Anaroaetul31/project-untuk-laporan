@@ -106,7 +106,7 @@
                     </select>
                     @error('kelurahan_id')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                 </div>
-                <div>
+                <div class="md:col-span-2">
                     <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Wilayah Pelayanan</label>
                     <select name="wilayah_pelayanan_id" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent cursor-pointer text-[14px] @error('wilayah_pelayanan_id') border-red-500 @enderror">
                         <option value="">-- Pilih Wilayah Pelayanan --</option>
@@ -148,11 +148,11 @@
                     <select name="bank" id="bank_select" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent cursor-pointer text-[14px] @error('bank') border-red-500 @enderror" required>
                         <option value="">-- Pilih Bank --</option>
                         @foreach($banks as $bank)
-                        <option value="{{ $bank['nama'] }}" data-no-va="{{ $bank['no_va'] }}" data-atas-nama="{{ $bank['atas_nama'] }}" {{ old('bank') == $bank['nama'] ? 'selected' : '' }}>{{ $bank['nama'] }}</option>
+                        <option value="{{ $bank->nomor_rekening }}" data-no-va="{{ $bank->nomor_va }}" data-atas-nama="{{ $bank->atas_nama }}" {{ old('bank') == $bank->nomor_rekening ? 'selected' : '' }}>{{ $bank->nomor_rekening }} - {{ $bank->atas_nama }} ({{ $bank->tipe }})</option>
                         @endforeach
                     </select>
                     @error('bank')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
-                    <p class="text-[11px] text-primary-400 mt-1.5">Bank &amp; nomor VA masih dummy, tabel master rekening belum tersedia (belum tersimpan sebelumnya).</p>
+                    <p class="text-[11px] text-primary-400 mt-1.5">Bank &amp; nomor VA belum tersimpan ke data pelanggan sebelumnya.</p>
                 </div>
                 <div>
                     <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">No VA</label>
@@ -170,12 +170,12 @@
         <!-- Service -->
         <div class="bg-white dark:bg-primary-900 p-6 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm">
             <h3 class="text-lg font-bold text-primary-900 dark:text-white mb-1">Service</h3>
-            <p class="text-[12px] text-primary-400 mb-4">Data service masih dummy, tabel master service belum tersedia (belum tersimpan sebelumnya).</p>
+            <p class="text-[12px] text-primary-400 mb-4">Pemilihan service belum tersimpan ke data pelanggan sebelumnya.</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 @foreach($services as $service)
                 <label class="flex items-center gap-3 p-3 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-950 cursor-pointer transition-colors border border-primary-100 dark:border-primary-800">
-                    <input type="checkbox" name="service[]" value="{{ $service['kode'] }}" class="w-4 h-4 text-accent bg-primary-100 dark:bg-primary-800 border-primary-300 dark:border-primary-700 rounded focus:ring-accent focus:ring-2 cursor-pointer">
-                    <span class="text-sm font-semibold text-primary-900 dark:text-white">{{ $service['nama'] }}</span>
+                    <input type="checkbox" name="service[]" value="{{ $service->id }}" class="w-4 h-4 text-accent bg-primary-100 dark:bg-primary-800 border-primary-300 dark:border-primary-700 rounded focus:ring-accent focus:ring-2 cursor-pointer">
+                    <span class="text-sm font-semibold text-primary-900 dark:text-white">{{ $service->nama_service }}</span>
                 </label>
                 @endforeach
             </div>
@@ -220,20 +220,30 @@
 
         <!-- Form Order -->
         <div class="bg-white dark:bg-primary-900 p-6 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm">
+            @php
+                $isImageFile = function ($path) {
+                    return in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+                };
+            @endphp
             <h3 class="text-lg font-bold text-primary-900 dark:text-white mb-1">Form Order</h3>
             <p class="text-[12px] text-primary-400 mb-4">File yang sudah ada bisa dihapus dengan tombol silang. Upload file baru untuk menambahkan.</p>
 
             @if($form_orders->isNotEmpty())
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mb-4">
                 @foreach($form_orders as $file)
-                <div class="flex items-center gap-2 p-3 rounded-lg border border-primary-100 dark:border-primary-800">
+                <div class="lampiran-existing-item relative flex items-center gap-2 p-3 rounded-lg border border-primary-100 dark:border-primary-800 transition-opacity">
                     <a href="{{ asset('storage/' . $file->path_file) }}" target="_blank" class="flex items-center gap-2 flex-1 min-w-0">
+                        @if($isImageFile($file->path_file))
+                        <img src="{{ asset('storage/' . $file->path_file) }}" alt="{{ $file->nama_file }}" class="w-10 h-10 rounded-md object-cover shrink-0 border border-primary-100 dark:border-primary-800">
+                        @else
                         <svg class="w-5 h-5 text-primary-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        @endif
                         <span class="text-[13px] font-medium text-primary-900 dark:text-white truncate">{{ $file->nama_file }}</span>
                     </a>
-                    <label class="flex items-center gap-1 text-red-500 cursor-pointer shrink-0" title="Hapus file ini">
-                        <input type="checkbox" name="hapus_lampiran[]" value="{{ $file->id }}" class="w-4 h-4 rounded">
-                    </label>
+                    <input type="checkbox" name="hapus_lampiran[]" value="{{ $file->id }}" class="hidden">
+                    <button type="button" onclick="toggleHapusLampiran(this)" title="Hapus file ini" class="shrink-0 p-1 rounded-full text-primary-400 hover:text-white hover:bg-red-500 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
                 </div>
                 @endforeach
             </div>
@@ -262,16 +272,26 @@
                     <h4 class="text-sm font-bold text-primary-700 dark:text-primary-300 mb-2">{{ $nama_lampiran }}</h4>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                         @foreach($files as $file)
-                        <div class="flex items-center gap-2 p-3 rounded-lg border border-primary-100 dark:border-primary-800">
+                        <div class="lampiran-existing-item relative flex items-center gap-2 p-3 rounded-lg border border-primary-100 dark:border-primary-800 transition-opacity">
                             <a href="{{ asset('storage/' . $file->path_file) }}" target="_blank" class="flex items-center gap-2 flex-1 min-w-0">
+                                @if($isImageFile($file->path_file))
+                                <img src="{{ asset('storage/' . $file->path_file) }}" alt="{{ basename($file->path_file) }}" class="w-10 h-10 rounded-md object-cover shrink-0 border border-primary-100 dark:border-primary-800">
+                                @else
                                 <svg class="w-5 h-5 text-primary-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                @endif
                                 <span class="text-[13px] font-medium text-primary-900 dark:text-white truncate">{{ basename($file->path_file) }}</span>
                             </a>
-                            <label class="flex items-center gap-1 text-red-500 cursor-pointer shrink-0" title="Hapus file ini">
-                                <input type="checkbox" name="hapus_lampiran[]" value="{{ $file->id }}" class="w-4 h-4 rounded">
-                            </label>
+                            <input type="checkbox" name="hapus_lampiran[]" value="{{ $file->id }}" class="hidden">
+                            <button type="button" onclick="toggleHapusLampiran(this)" title="Hapus file ini" class="shrink-0 p-1 rounded-full text-primary-400 hover:text-white hover:bg-red-500 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                            </button>
                         </div>
                         @endforeach
+                    </div>
+                    <div class="mt-2">
+                        <input type="hidden" name="lampiran[existing_{{ $loop->index }}][nama_lampiran]" value="{{ $nama_lampiran }}">
+                        <input type="file" name="lampiran[existing_{{ $loop->index }}][file][]" multiple accept=".pdf,.jpg,.jpeg,.png" class="w-full px-3 py-2 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-primary-900 dark:text-white focus:outline-none focus:border-accent text-[13px] file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-accent file:text-white file:font-semibold file:cursor-pointer file:text-[12px]">
+                        <p class="text-[11px] text-primary-400 mt-1">Tambah file baru ke lampiran "{{ $nama_lampiran }}" ini (opsional).</p>
                     </div>
                 </div>
                 @endforeach
@@ -351,6 +371,25 @@
             .then(response => response.json())
             .then(response => populateSelect(kelurahanSelect, response.data, '-- Pilih Kelurahan --'));
     });
+
+    // Tandai/batalkan file lampiran lama untuk dihapus via tombol silang
+    function toggleHapusLampiran(btn) {
+        const item = btn.closest('.lampiran-existing-item');
+        const checkbox = item.querySelector('input[name="hapus_lampiran[]"]');
+
+        checkbox.checked = !checkbox.checked;
+        item.classList.toggle('opacity-40', checkbox.checked);
+        item.classList.toggle('border-red-400', checkbox.checked);
+
+        const svg = btn.querySelector('svg');
+        if (checkbox.checked) {
+            btn.classList.add('bg-red-500', 'text-white');
+            btn.title = 'Batalkan hapus file ini';
+        } else {
+            btn.classList.remove('bg-red-500', 'text-white');
+            btn.title = 'Hapus file ini';
+        }
+    }
 
     // Lampiran dinamis: nama_lampiran + file, bisa tambah baris baru
     let lampiranIndex = 0;
