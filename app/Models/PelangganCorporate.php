@@ -12,7 +12,7 @@ class PelangganCorporate extends Model
 {
     protected $table = 'pelanggan_corporates';
     protected $fillable = [
-        'kode_corporate',
+        'kode_pelanggan_corporate',
         'nama_corporate',
         'kontak_corporate',
         'email_corporate',
@@ -88,5 +88,10 @@ class PelangganCorporate extends Model
     public function lampiran()
     {
         return $this->hasMany(PelangganCorporateLampiran::class, 'pelanggan_corporate_id');
+    }
+
+    public function corporateServices()
+    {
+        return $this->hasMany(PelangganCorporateService::class, 'pelanggan_id');
     }
 }

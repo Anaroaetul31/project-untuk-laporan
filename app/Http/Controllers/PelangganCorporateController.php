@@ -6,9 +6,11 @@ use App\Models\Cluster;
 use App\Models\Pegawai;
 use App\Models\PelangganCorporate;
 use App\Models\PelangganCorporateLampiran;
+use App\Models\PelangganCorporateService;
 use App\Models\PelangganPIC;
 use App\Models\Rekening;
 use App\Models\Service;
+use App\Models\Vendor;
 use App\Models\WilayahPelayanan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +34,37 @@ class PelangganCorporateController extends Controller
             ->get(['nip as kode', 'nama']);
     }
 
+    /**
+     * Replace all service rows for a pelanggan. Satuan & pajak selalu diambil dari
+     * data master_services saat ini, bukan dari input klien.
+     */
+    private function saveServices(PelangganCorporate $pelanggan, Request $request): void
+    {
+        PelangganCorporateService::where('pelanggan_id', $pelanggan->id)->delete();
+
+        foreach ($request->input('service', []) as $item) {
+            if (empty($item['master_service_id'])) {
+                continue;
+            }
+
+            $service = Service::find($item['master_service_id']);
+
+            if (!$service) {
+                continue;
+            }
+
+            PelangganCorporateService::create([
+                'pelanggan_id' => $pelanggan->id,
+                'corporate_service_id' => $service->id,
+                'deskripsi' => $item['deskripsi'] ?? null,
+                'vendor' => $item['vendor'] ?? null,
+                'harga' => $item['harga'] ?? null,
+                'unit' => optional($service->satuan)->nama_satuan,
+                'ppn' => $service->is_ppn,
+            ]);
+        }
+    }
+
     private function badgeHtml(?string $value, array $classMap, string $defaultClass): string
     {
         if (empty($value)) {
@@ -41,17 +74,6 @@ class PelangganCorporateController extends Controller
         $class = $classMap[$value] ?? $defaultClass;
 
         return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider rounded-md ' . $class . '">' . e($value) . '</span>';
-    }
-
-    private function generateKodeCorporate(): string
-    {
-        $prefix = 'CORP' . now()->format('Ym');
-
-        do {
-            $kode = $prefix . '-' . str_pad((string) random_int(1, 9999), 4, '0', STR_PAD_LEFT);
-        } while (PelangganCorporate::where('kode_corporate', $kode)->exists());
-
-        return $kode;
     }
 
     /**
@@ -99,14 +121,14 @@ class PelangganCorporateController extends Controller
             if ($request->ajax()) {
                 $pelanggan = PelangganCorporate::with(['pics' => function ($query) {
                     $query->where('jenis_pic', 'main');
-                }])->select('pelanggan_corporates.*');
+                }])->whereNotNull('kode_pelanggan_corporate')->select('pelanggan_corporates.*');
 
                 $this->logActivity(null, 'Melihat daftar data pelanggan corporate');
 
                 return DataTables::of($pelanggan)
                     ->addIndexColumn()
                     ->addColumn('customer_id', function ($row) {
-                        return $row->kode_corporate;
+                        return $row->kode_pelanggan_corporate;
                     })
                     ->addColumn('name', function ($row) {
                         return $row->nama_corporate;
@@ -181,36 +203,6 @@ class PelangganCorporateController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        try {
-            if (!auth()->user()->can('create-pelanggancorporate')) {
-                $this->logActivity(null, 'Gagal membuka form tambah pelanggan corporate: tidak memiliki izin');
-
-                return back()->with('error', 'Anda tidak memiliki izin untuk menambahkan pelanggan corporate');
-            }
-
-            $agents = $this->getAgents();
-            $banks = Rekening::where('is_active', true)->orderBy('nomor_rekening')->get();
-            $services = Service::orderBy('nama_service')->get();
-            $syarat_bayar_options = [7, 15, 25, 30, 60];
-            $provinces = Province::orderBy('name')->get();
-            $wilayah_pelayanans = WilayahPelayanan::where('zone_server', '!=', '')->orderBy('zone_name')->get();
-            $clusters = Cluster::orderBy('nama')->get();
-
-            $this->logActivity(null, 'Membuka form tambah pelanggan corporate');
-
-            return view('pelanggan_corporate.create', compact('agents', 'banks', 'services', 'syarat_bayar_options', 'provinces', 'wilayah_pelayanans', 'clusters'));
-        } catch (\Exception $e) {
-            $this->logActivity(null, 'Gagal membuka form tambah pelanggan corporate: ' . $e->getMessage());
-
-            return redirect()->route('pelanggan_corporate.index')->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
-        }
-    }
-
-    /**
      * Cascading dropdown: cities by province.
      */
     public function getCities(string $provinceId)
@@ -247,160 +239,6 @@ class PelangganCorporateController extends Controller
             : collect();
 
         return response()->json(['success' => true, 'data' => $villages]);
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        try {
-            if (!auth()->user()->can('create-pelanggancorporate')) {
-                $this->logActivity(null, 'Gagal menambahkan pelanggan corporate: tidak memiliki izin');
-
-                return back()->with('error', 'Anda tidak memiliki izin untuk menambahkan pelanggan corporate');
-            }
-
-            $validator = Validator::make($request->all(), [
-                'nama_corporate' => 'required|string|max:255',
-                'kontak_corporate' => 'required|string|max:50',
-                'email_corporate' => 'required|email|max:255',
-                'npwp_corporate' => 'required|string|max:50',
-                'alamat_corporate' => 'required|string',
-                'provinsi_id' => 'nullable|exists:indonesia_provinces,id',
-                'kota_id' => 'nullable|exists:indonesia_cities,id',
-                'kecamatan_id' => 'nullable|exists:indonesia_districts,id',
-                'kelurahan_id' => 'nullable|exists:indonesia_villages,id',
-                'titik_koordinat' => 'nullable|string|max:100',
-                'cluster_id' => 'nullable|exists:master_clusters,id',
-                'wilayah_pelayanan_id' => 'nullable|exists:master_wilayah_pelayanan,zone_code',
-                'kode_agent' => 'required|string|max:50',
-                'syarat_bayar' => 'required|integer|in:7,15,25,30,60',
-                'bank' => 'required|string|max:100',
-                'no_va' => 'nullable|string|max:50',
-                'atas_nama' => 'nullable|string|max:255',
-                'form_order' => 'nullable|array',
-                'form_order.*' => 'file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
-                'lampiran' => 'nullable|array',
-                'lampiran.*.nama_lampiran' => 'required_with:lampiran.*.file|string|max:255',
-                'lampiran.*.file' => 'nullable|array',
-                'lampiran.*.file.*' => 'file|mimes:pdf,jpg,jpeg,png|max:5120',
-                'main_pic.nama' => 'required|string|max:255',
-                'main_pic.bagian' => 'nullable|string|max:255',
-                'main_pic.jabatan' => 'nullable|string|max:255',
-                'main_pic.email' => 'nullable|email|max:255',
-                'main_pic.kontak' => 'nullable|string|max:50',
-                'finance_pic.nama' => 'required|string|max:255',
-                'finance_pic.bagian' => 'nullable|string|max:255',
-                'finance_pic.jabatan' => 'nullable|string|max:255',
-                'finance_pic.email' => 'nullable|email|max:255',
-                'finance_pic.kontak' => 'nullable|string|max:50',
-                'teknis_pic.nama' => 'required|string|max:255',
-                'teknis_pic.bagian' => 'nullable|string|max:255',
-                'teknis_pic.jabatan' => 'nullable|string|max:255',
-                'teknis_pic.email' => 'nullable|email|max:255',
-                'teknis_pic.kontak' => 'nullable|string|max:50',
-                'service' => 'nullable|array',
-            ]);
-
-            if ($validator->fails()) {
-                $this->logActivity(null, 'Gagal menambahkan pelanggan corporate: validasi gagal', [
-                    'errors' => $validator->errors()->toArray(),
-                ]);
-
-                return redirect()->back()
-                    ->withErrors($validator)
-                    ->withInput();
-            }
-
-            DB::beginTransaction();
-
-            $pelanggan = PelangganCorporate::create([
-                'kode_corporate' => $this->generateKodeCorporate(),
-                'nama_corporate' => $request->nama_corporate,
-                'kontak_corporate' => $request->kontak_corporate,
-                'email_corporate' => $request->email_corporate,
-                'npwp_corporate' => $request->npwp_corporate,
-                'alamat_corporate' => $request->alamat_corporate,
-                'provinsi_id' => $request->provinsi_id,
-                'kota_id' => $request->kota_id,
-                'kecamatan_id' => $request->kecamatan_id,
-                'kelurahan_id' => $request->kelurahan_id,
-                'wilayah_pelayanan_id' => $request->wilayah_pelayanan_id,
-                'titik_koordinat' => $request->titik_koordinat,
-                'cluster_id' => $request->cluster_id,
-                'kode_agent' => $request->kode_agent,
-                'syarat_bayar' => $request->syarat_bayar,
-                'status_pelanggan' => 'prospek',
-                'status_progress' => 'admin',
-                'status_internet' => 'nonaktif',
-            ]);
-
-            // PIC: main, finance, teknis
-            foreach (['main', 'finance', 'teknis'] as $jenis_pic) {
-                $pic = $request->input($jenis_pic . '_pic', []);
-
-                if (!empty($pic['nama'])) {
-                    PelangganPIC::create([
-                        'pelanggan_corporate_id' => $pelanggan->id,
-                        'jenis_pic' => $jenis_pic,
-                        'nama' => $pic['nama'],
-                        'bagian' => $pic['bagian'] ?? null,
-                        'jabatan' => $pic['jabatan'] ?? null,
-                        'email' => $pic['email'] ?? null,
-                        'kontak' => $pic['kontak'] ?? null,
-                    ]);
-                }
-            }
-
-            // Form Order (bisa banyak file, tanpa nama custom)
-            if ($request->hasFile('form_order')) {
-                foreach ($request->file('form_order') as $file) {
-                    $path = $file->store('pelanggan_corporate/form_order', 'public');
-
-                    PelangganCorporateLampiran::create([
-                        'pelanggan_corporate_id' => $pelanggan->id,
-                        'kategori' => 'form_order',
-                        'nama_file' => $file->getClientOriginalName(),
-                        'path_file' => $path,
-                    ]);
-                }
-            }
-
-            // Lampiran (nama custom, bisa lebih dari satu file per nama, disimpan satu row per file)
-            foreach ($request->input('lampiran', []) as $index => $item) {
-                if (empty($item['nama_lampiran']) || !$request->hasFile("lampiran.$index.file")) {
-                    continue;
-                }
-
-                foreach ($request->file("lampiran.$index.file") as $file) {
-                    $path = $file->store('pelanggan_corporate/lampiran', 'public');
-
-                    PelangganCorporateLampiran::create([
-                        'pelanggan_corporate_id' => $pelanggan->id,
-                        'kategori' => 'lampiran',
-                        'nama_file' => $item['nama_lampiran'],
-                        'path_file' => $path,
-                    ]);
-                }
-            }
-
-            $this->logActivity($pelanggan, 'Menambahkan pelanggan corporate baru: ' . $pelanggan->nama_corporate, [
-                'attributes' => $pelanggan->toArray(),
-            ]);
-
-            DB::commit();
-
-            return redirect()->route('pelanggan_corporate.index')->with('success', 'Pelanggan corporate berhasil ditambahkan');
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            $this->logActivity(isset($pelanggan) ? $pelanggan : null, 'Gagal menambahkan pelanggan corporate: ' . $e->getMessage());
-
-            return redirect()->back()
-                ->withInput()
-                ->with('error', 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage());
-        }
     }
 
     /**
@@ -456,7 +294,9 @@ class PelangganCorporateController extends Controller
 
             $agents = $this->getAgents();
             $banks = Rekening::where('is_active', true)->orderBy('nomor_rekening')->get();
-            $services = Service::orderBy('nama_service')->get();
+            $services = Service::with('satuan')->orderBy('nama_service')->get();
+            $vendors = Vendor::orderBy('nama_vendor')->get();
+            $pelanggan_services = PelangganCorporateService::with('service.satuan')->where('pelanggan_id', $pelanggan->id)->get();
             $syarat_bayar_options = [7, 15, 25, 30, 60];
             $provinces = Province::orderBy('name')->get();
             $wilayah_pelayanans = WilayahPelayanan::where('zone_server', '!=', '')->orderBy('zone_name')->get();
@@ -481,6 +321,8 @@ class PelangganCorporateController extends Controller
                 'agents',
                 'banks',
                 'services',
+                'vendors',
+                'pelanggan_services',
                 'syarat_bayar_options',
                 'provinces',
                 'wilayah_pelayanans',
@@ -555,6 +397,10 @@ class PelangganCorporateController extends Controller
                 'teknis_pic.email' => 'nullable|email|max:255',
                 'teknis_pic.kontak' => 'nullable|string|max:50',
                 'service' => 'nullable|array',
+                'service.*.master_service_id' => 'nullable|exists:master_services,id',
+                'service.*.deskripsi' => 'nullable|string|max:255',
+                'service.*.vendor' => 'nullable|string|max:255',
+                'service.*.harga' => 'nullable|numeric|min:0',
             ]);
 
             if ($validator->fails()) {
@@ -647,6 +493,8 @@ class PelangganCorporateController extends Controller
                     ]);
                 }
             }
+
+            $this->saveServices($pelanggan, $request);
 
             $this->logActivity($pelanggan, 'Mengubah data pelanggan corporate: ' . $pelanggan->nama_corporate, [
                 'old' => $old_data,

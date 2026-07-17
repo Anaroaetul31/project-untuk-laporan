@@ -119,13 +119,8 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold text-primary-900 dark:text-white tracking-tight">Pelanggan Corporate</h1>
-            <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">Kelola daftar pelanggan corporate.</p>
+            <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">Kelola daftar pelanggan corporate yang sudah memiliki kode corporate.</p>
         </div>
-        
-        <a href="{{ route('pelanggan_corporate.create') }}" class="px-4 py-2.5 bg-primary-900 dark:bg-white text-white dark:text-primary-900 rounded-xl font-semibold shadow-md hover:bg-primary-800 dark:hover:bg-gray-100 transition-all flex items-center gap-2 text-[14px] w-fit cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
-            Tambah Pelanggan Corporate
-        </a>
     </div>
 
     {{-- <div id="customFilterWrapper" class="hidden flex-col sm:flex-row gap-3 w-full sm:w-auto">
@@ -255,7 +250,7 @@
                 },
                 {
                     data: 'customer_id',
-                    name: 'kode_corporate',
+                    name: 'kode_pelanggan_corporate',
                     className: 'py-4 px-4 font-bold text-primary-900 dark:text-white'
                 },
                 {

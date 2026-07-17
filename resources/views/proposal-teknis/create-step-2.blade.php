@@ -39,7 +39,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-y-6 gap-x-8">
             <div>
                 <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-1">SURVEY ID</p>
-                <p class="font-bold text-gray-900 text-base">{{ $proposal->pelangganCorporate->kode_corporate ?? '-' }}</p>
+                <p class="font-bold text-gray-900 text-base">{{ $proposal->pelangganCorporate->kode_pelanggan_corporate ?? '-' }}</p>
             </div>
             <div>
                 <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-1">NAMA PELANGGAN</p>

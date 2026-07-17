@@ -65,7 +65,7 @@
                 <div class="md:col-span-2">
                     <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">NAMA PELANGGAN</p>
                     <p class="font-bold text-gray-900 text-lg">{{ $proposal->pelangganCorporate->nama_corporate ?? '-' }}</p>
-                    <p class="text-sm text-gray-500 mt-1">Survey ID: <span class="font-semibold text-gray-700">{{ $proposal->pelangganCorporate->kode_corporate ?? '-' }}</span></p>
+                    <p class="text-sm text-gray-500 mt-1">Survey ID: <span class="font-semibold text-gray-700">{{ $proposal->pelangganCorporate->kode_pelanggan_corporate ?? '-' }}</span></p>
                 </div>
                 
                 <div>

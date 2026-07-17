@@ -22,7 +22,7 @@
         </a>
         <div>
             <h1 class="text-2xl font-bold text-primary-900 dark:text-white tracking-tight">Edit Pelanggan Corporate</h1>
-            <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">{{ $pelanggan->kode_corporate }} &middot; {{ $pelanggan->nama_corporate }}</p>
+            <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">{{ $pelanggan->kode_pelanggan_corporate }} &middot; {{ $pelanggan->nama_corporate }}</p>
         </div>
     </div>
 
@@ -189,19 +189,7 @@
             </div>
         </div>
 
-        <!-- Service -->
-        <div class="bg-white dark:bg-primary-900 p-6 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm">
-            <h3 class="text-lg font-bold text-primary-900 dark:text-white mb-1">Service</h3>
-            <p class="text-[12px] text-primary-400 mb-4">Pemilihan service belum tersimpan ke data pelanggan sebelumnya.</p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                @foreach($services as $service)
-                <label class="flex items-center gap-3 p-3 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-950 cursor-pointer transition-colors border border-primary-100 dark:border-primary-800">
-                    <input type="checkbox" name="service[]" value="{{ $service->id }}" class="w-4 h-4 text-accent bg-primary-100 dark:bg-primary-800 border-primary-300 dark:border-primary-700 rounded focus:ring-accent focus:ring-2 cursor-pointer">
-                    <span class="text-sm font-semibold text-primary-900 dark:text-white">{{ $service->nama_service }}</span>
-                </label>
-                @endforeach
-            </div>
-        </div>
+        @include('pelanggan_corporate._service_section', ['services' => $services, 'vendors' => $vendors, 'existingServices' => $pelanggan_services, 'editable' => true])
 
         <!-- PIC -->
         <div class="bg-white dark:bg-primary-900 p-6 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm">

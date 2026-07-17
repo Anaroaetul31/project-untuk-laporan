@@ -101,7 +101,7 @@
                 </div>
                 <div>
                     <h3 class="text-lg font-bold text-primary-900 dark:text-white">Pelanggan</h3>
-                    <p class="text-xs text-primary-500 dark:text-primary-400">{{ $wo->pelanggan->kode_corporate ?? '-' }}</p>
+                    <p class="text-xs text-primary-500 dark:text-primary-400">{{ $wo->pelanggan->kode_pelanggan_corporate ?? '-' }}</p>
                 </div>
             </div>
         </div>

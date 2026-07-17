@@ -36,7 +36,7 @@
                         <option value="">Pilih Survey...</option>
                         @foreach($surveys as $survey)
                             <option value="{{ $survey->id }}" {{ old('pelanggan_corporate_id') == $survey->id ? 'selected' : '' }}>
-                                {{ $survey->kode_corporate }} - {{ $survey->nama_corporate }}
+                                {{ $survey->kode_pelanggan_corporate }} - {{ $survey->nama_corporate }}
                             </option>
                         @endforeach
                     </select>

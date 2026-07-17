@@ -13,7 +13,7 @@
             </a>
             <div>
                 <h1 class="text-2xl font-bold text-primary-900 dark:text-white tracking-tight">{{ $pelanggan->nama_corporate }}</h1>
-                <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">{{ $pelanggan->kode_corporate }}</p>
+                <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">{{ $pelanggan->kode_pelanggan_corporate ?? '-' }}</p>
             </div>
         </div>
 
@@ -59,7 +59,7 @@
             <div class="bg-white dark:bg-primary-900 p-6 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm">
                 <h3 class="text-lg font-bold text-primary-900 dark:text-white mb-4">Data Perusahaan</h3>
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[14px]">
-                    <div><dt class="text-xs font-bold text-primary-400 uppercase mb-1">Kode Corporate</dt><dd class="text-primary-900 dark:text-white font-semibold">{{ $pelanggan->kode_corporate }}</dd></div>
+                    <div><dt class="text-xs font-bold text-primary-400 uppercase mb-1">Kode Pelanggan Corporate</dt><dd class="text-primary-900 dark:text-white font-semibold">{{ $pelanggan->kode_pelanggan_corporate ?? '-' }}</dd></div>
                     <div><dt class="text-xs font-bold text-primary-400 uppercase mb-1">Nama Perusahaan</dt><dd class="text-primary-900 dark:text-white font-semibold">{{ $pelanggan->nama_corporate }}</dd></div>
                     <div><dt class="text-xs font-bold text-primary-400 uppercase mb-1">Kontak</dt><dd class="text-primary-700 dark:text-primary-300">{{ $pelanggan->kontak_corporate ?? '-' }}</dd></div>
                     <div><dt class="text-xs font-bold text-primary-400 uppercase mb-1">Email</dt><dd class="text-primary-700 dark:text-primary-300">{{ $pelanggan->email_corporate ?? '-' }}</dd></div>

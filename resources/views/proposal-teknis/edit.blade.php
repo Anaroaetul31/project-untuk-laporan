@@ -38,7 +38,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label class="block text-[13px] font-semibold text-primary-700 dark:text-primary-300 mb-2">Survey ID / Pelanggan</label>
-                    <input type="text" class="w-full px-4 py-2.5 bg-primary-100 dark:bg-primary-950 border border-primary-200 dark:border-primary-800 text-primary-600 dark:text-primary-400 rounded-lg text-[13px] cursor-not-allowed" value="{{ $proposal->pelangganCorporate->kode_corporate ?? '-' }} - {{ $proposal->pelangganCorporate->nama_corporate ?? '-' }}" readonly>
+                    <input type="text" class="w-full px-4 py-2.5 bg-primary-100 dark:bg-primary-950 border border-primary-200 dark:border-primary-800 text-primary-600 dark:text-primary-400 rounded-lg text-[13px] cursor-not-allowed" value="{{ $proposal->pelangganCorporate->kode_pelanggan_corporate ?? '-' }} - {{ $proposal->pelangganCorporate->nama_corporate ?? '-' }}" readonly>
                     <input type="hidden" name="pelanggan_corporate_id" value="{{ $proposal->pelanggan_corporate_id }}">
                 </div>
                 <div>

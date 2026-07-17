@@ -27,14 +27,14 @@ class ProposalTeknisController extends Controller
                 'proposal_teknis.tanggal_dibuat', 
                 'proposal_teknis.masa_berlaku', 
                 'proposal_teknis.status',
-                'pelanggan_corporates.kode_corporate',
+                'pelanggan_corporates.kode_pelanggan_corporate',
                 'pelanggan_corporates.nama_corporate'
             ]);
 
         return DataTables::of($proposals)
             ->addIndexColumn()
             ->addColumn('survey_id', function ($row) {
-                return $row->kode_corporate ? $row->kode_corporate : '-';
+                return $row->kode_pelanggan_corporate ? $row->kode_pelanggan_corporate : '-';
             })
             ->addColumn('nama_pelanggan', function ($row) {
                 return $row->nama_corporate ? $row->nama_corporate : '-';
@@ -65,12 +65,12 @@ class ProposalTeknisController extends Controller
                 return $btn;
             })
             ->filterColumn('survey_id', function($query, $keyword) {
-                $query->where('pelanggan_corporates.kode_corporate', 'like', "%{$keyword}%");
+                $query->where('pelanggan_corporates.kode_pelanggan_corporate', 'like', "%{$keyword}%");
             })
             ->filterColumn('nama_pelanggan', function($query, $keyword) {
                 $query->where('pelanggan_corporates.nama_corporate', 'like', "%{$keyword}%");
             })
-            ->orderColumn('survey_id', 'pelanggan_corporates.kode_corporate $1')
+            ->orderColumn('survey_id', 'pelanggan_corporates.kode_pelanggan_corporate $1')
             ->orderColumn('nama_pelanggan', 'pelanggan_corporates.nama_corporate $1')
             ->rawColumns(['status', 'action'])
             ->make(true);

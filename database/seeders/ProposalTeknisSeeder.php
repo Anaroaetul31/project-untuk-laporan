@@ -35,7 +35,7 @@ class ProposalTeknisSeeder extends Seeder
 
         // 2. Buat Pelanggan Corporate Dummy (Ini akan muncul di dropdown Survey)
         $pelanggan1 = PelangganCorporate::create([
-            'kode_corporate' => 'CORP-' . time(),
+            'kode_pelanggan_corporate' => 'CORP-' . time(),
             'nama_corporate' => 'PT. Inovasi Teknologi Mandiri',
             'kontak_corporate' => '081234567890',
             'email_corporate' => 'info@inovasi.co.id',
@@ -44,7 +44,7 @@ class ProposalTeknisSeeder extends Seeder
         ]);
 
         $pelanggan2 = PelangganCorporate::create([
-            'kode_corporate' => 'CORP-' . (time() + 1),
+            'kode_pelanggan_corporate' => 'CORP-' . (time() + 1),
             'nama_corporate' => 'CV. Maju Jaya Selalu',
             'kontak_corporate' => '089876543210',
             'email_corporate' => 'admin@majujaya.com',

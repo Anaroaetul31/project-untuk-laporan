@@ -19,6 +19,7 @@ use App\Http\Controllers\DataMaster\PajakController;
 use App\Http\Controllers\DataMaster\SubKategoriTiketController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DataMaster\VendorController;
+use App\Http\Controllers\CalonPelangganCorporateController;
 use App\Http\Controllers\PelangganCorporateController;
 use App\Http\Controllers\ProposalTeknisController;
 use App\Http\Controllers\WorkOrderSurveiController;
@@ -38,12 +39,21 @@ Route::middleware('auth')->group(function () {
         return view('dashboard');
     })->name('dashboard');
 
+    // Calon Pelanggan Corporate Routes
+    Route::prefix('calon-pelanggan-corporate')->name('calon_pelanggan_corporate.')->group(function () {
+        Route::get('/', [CalonPelangganCorporateController::class, 'index'])->name('index');
+        Route::get('/get-data', [CalonPelangganCorporateController::class, 'getData'])->name('getData');
+        Route::get('/create', [CalonPelangganCorporateController::class, 'create'])->name('create');
+        Route::post('/', [CalonPelangganCorporateController::class, 'store'])->name('store');
+        Route::get('/{id}/edit', [CalonPelangganCorporateController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [CalonPelangganCorporateController::class, 'update'])->name('update');
+        Route::delete('/{id}', [CalonPelangganCorporateController::class, 'destroy'])->name('destroy');
+    });
+
     // Pelanggan Corporate Routes
     Route::prefix('pelanggan-corporate')->name('pelanggan_corporate.')->group(function () {
         Route::get('/', [PelangganCorporateController::class, 'index'])->name('index');
         Route::get('/get-data', [PelangganCorporateController::class, 'getData'])->name('getData');
-        Route::get('/create', [PelangganCorporateController::class, 'create'])->name('create');
-        Route::post('/', [PelangganCorporateController::class, 'store'])->name('store');
         Route::get('/get-cities/{provinceId}', [PelangganCorporateController::class, 'getCities'])->name('getCities');
         Route::get('/get-districts/{cityId}', [PelangganCorporateController::class, 'getDistricts'])->name('getDistricts');
         Route::get('/get-villages/{districtId}', [PelangganCorporateController::class, 'getVillages'])->name('getVillages');
