@@ -50,4 +50,14 @@ class WorkOrderSurvei extends Model
         preg_match('/(\d+)$/', $this->nomor_wo, $matches);
         return $matches[1] ?? '000';
     }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updater()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
 }

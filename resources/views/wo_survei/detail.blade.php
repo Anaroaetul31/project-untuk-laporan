@@ -81,7 +81,7 @@
                     </div>
                 </div>
                 @endif
-                @if($wo->jam_selesai)
+                @if($wo->status === 'selesai' && $wo->jam_selesai)
                 <div class="flex items-start gap-3">
                     <div class="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0 mt-0.5">
                         <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
@@ -108,6 +108,43 @@
                             $pr = $progressConfig[$wo->progress] ?? ['text' => ucfirst(str_replace('_', ' ', $wo->progress)), 'color' => 'gray'];
                         @endphp
                         <span class="px-3 py-1 text-[13px] font-bold rounded-full bg-{{ $pr['color'] }}-100 text-{{ $pr['color'] }}-700 dark:bg-{{ $pr['color'] }}-900/30 dark:text-{{ $pr['color'] }}-400 mt-0.5 inline-block">{{ $pr['text'] }}</span>
+                    </div>
+                </div>
+                @endif
+
+                @if($wo->creator)
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold text-primary-400 dark:text-primary-500 uppercase tracking-wide">Dibuat Oleh</p>
+                        <p class="text-sm font-bold text-primary-900 dark:text-white mt-0.5">{{ $wo->creator->name }}</p>
+                    </div>
+                </div>
+                @endif
+
+                @if($wo->updater)
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-orange-50 dark:bg-orange-900/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold text-primary-400 dark:text-primary-500 uppercase tracking-wide">Diperbarui Oleh</p>
+                        @php
+                            $updaterPegawai = \App\Models\Pegawai::where('user_id', $wo->updated_by)->first();
+                            $updaterRole = '';
+                            if ($updaterPegawai) {
+                                if ($updaterPegawai->id == $wo->teknisi_1) {
+                                    $updaterRole = ' (Teknisi 1)';
+                                } elseif (in_array($updaterPegawai->id, $wo->teknisi_2 ?? [])) {
+                                    $updaterRole = ' (Teknisi 2)';
+                                }
+                            }
+                        @endphp
+                        <p class="text-sm font-bold text-primary-900 dark:text-white mt-0.5">
+                            {{ $wo->updater->name }}{{ $updaterRole }}
+                        </p>
                     </div>
                 </div>
                 @endif
@@ -283,7 +320,7 @@
                             <th class="py-3 px-4">Nama Barang</th>
                             <th class="py-3 px-4">Satuan</th>
                             <th class="py-3 px-4">Keterangan</th>
-                            <th class="py-3 px-4 text-center">Jumlah</th>
+                            <th class="py-3 px-4 text-right">Jumlah</th>
                         </tr>
                     </thead>
                     <tbody class="text-[14px] text-primary-700 dark:text-primary-300">
@@ -293,7 +330,7 @@
                                 <td class="py-3 px-4 font-semibold">{{ $barangItem->barang->nama_barang ?? '-' }}</td>
                                 <td class="py-3 px-4">{{ $barangItem->satuan ?? '-' }}</td>
                                 <td class="py-3 px-4">{{ $barangItem->keterangan ?? '-' }}</td>
-                                <td class="py-3 px-4 text-center font-semibold">{{ $barangItem->jumlah }}</td>
+                                <td class="py-3 px-4 text-right font-semibold">{{ $barangItem->jumlah }}</td>
                             </tr>
                         @endforeach
                     </tbody>

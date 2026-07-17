@@ -69,7 +69,7 @@
                     <div><dt class="text-xs font-bold text-primary-400 uppercase mb-1">Kota/Kabupaten</dt><dd class="text-primary-700 dark:text-primary-300">{{ optional($pelanggan->kota)->name ?? '-' }}</dd></div>
                     <div><dt class="text-xs font-bold text-primary-400 uppercase mb-1">Kecamatan</dt><dd class="text-primary-700 dark:text-primary-300">{{ optional($pelanggan->kecamatan)->name ?? '-' }}</dd></div>
                     <div><dt class="text-xs font-bold text-primary-400 uppercase mb-1">Kelurahan</dt><dd class="text-primary-700 dark:text-primary-300">{{ optional($pelanggan->kelurahan)->name ?? '-' }}</dd></div>
-                    <div class="sm:col-span-2"><dt class="text-xs font-bold text-primary-400 uppercase mb-1">Wilayah Pelayanan</dt><dd class="text-primary-700 dark:text-primary-300">{{ $pelanggan->wilayahPelayanan ? $pelanggan->wilayahPelayanan->zone_name . ' (' . $pelanggan->wilayahPelayanan->zone_code . ')' : '-' }}</dd></div>
+                    <div><dt class="text-xs font-bold text-primary-400 uppercase mb-1">Wilayah Pelayanan</dt><dd class="text-primary-700 dark:text-primary-300">{{ $pelanggan->wilayahPelayanan ? $pelanggan->wilayahPelayanan->zone_name . ' (' . $pelanggan->wilayahPelayanan->zone_code . ')' : '-' }}</dd></div>
                 </dl>
             </div>
 

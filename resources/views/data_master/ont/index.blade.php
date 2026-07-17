@@ -141,7 +141,7 @@
     </div>
 </div>
 
-<x-modal id="ontModal" title="Tambah ONT" maxWidth="sm:max-w-md">
+<x-modal id="ontModal" title="Tambah ONT" maxWidth="500px">
     <form id="ontForm" method="POST" action="{{ route('data-master.ont.store') }}" class="space-y-4">
         @csrf
         <input type="hidden" name="_method" id="formMethod" value="POST">
