@@ -9,6 +9,8 @@ use Spatie\Permission\Models\Permission;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Crypt;
+use App\Models\Pegawai;
 
 class UserController extends Controller
 {
@@ -57,14 +59,38 @@ class UserController extends Controller
                         return '<x-badge type="' . $type . '">' . $user->status . '</x-badge>';
                     })
                     ->addColumn('aksi', function ($user) {
-                        $edit_url = route('user.edit', $user->id);
+
+                        $detail_url = route('user.show', $user->id);
+                        $edit_url   = route('user.edit', $user->id);
+
                         return '
                             <div class="flex items-center justify-center gap-2">
-                                <a href="' . $edit_url . '" title="Edit User" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+
+                                <a href="' . $detail_url . '" title="Detail User"
+                                    class="p-1.5 text-primary-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/>
+                                        <circle cx="12" cy="12" r="3"/>
                                     </svg>
+
                                 </a>
+
+                                <a href="' . $edit_url . '" title="Edit User"
+                                    class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white transition-colors">
+
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24" stroke-width="2">
+                                        <path stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586"/>
+                                    </svg>
+
+                                </a>
+
                             </div>
                         ';
                     })
@@ -118,7 +144,8 @@ class UserController extends Controller
                 'status' => 'required|in:Aktif,Nonaktif',
                 'role_id' => 'nullable|exists:roles,id',
                 'permissions' => 'nullable|array',
-                'permissions.*' => 'exists:permissions,id'
+                'permissions.*' => 'exists:permissions,id',
+                'password' => 'nullable|confirmed|min:6',
             ], [
                 'name.required' => 'Nama wajib diisi',
                 'username.required' => 'Username wajib diisi',
@@ -129,7 +156,9 @@ class UserController extends Controller
                 'status.required' => 'Status wajib diisi',
                 'status.in' => 'Status harus Aktif atau Nonaktif',
                 'role_id.exists' => 'Role tidak valid',
-                'permissions.*.exists' => 'Permission tidak valid'
+                'permissions.*.exists' => 'Permission tidak valid',
+                'password.min' => 'Password minimal 6 karakter',
+                'password.confirmed' => 'Konfirmasi password tidak sesuai',
             ]);
 
             if ($validator->fails()) {
@@ -143,12 +172,18 @@ class UserController extends Controller
             $old_data = $user->toArray();
 
             // Update user basic data
-            $user->update([
-                'name' => $request->name,
+            $data = [
+                'name'     => $request->name,
                 'username' => $request->username,
-                'email' => $request->email,
-                'status' => $request->status
-            ]);
+                'email'    => $request->email,
+                'status'   => $request->status,
+            ];
+
+            if ($request->filled('password')) {
+                $data['password'] = Crypt::encryptString($request->password);
+            }
+
+            $user->update($data);
 
             // Update role
             if ($request->has('role_id') && $request->role_id) {
@@ -156,6 +191,19 @@ class UserController extends Controller
                 $user->syncRoles([$role->name]);
             } else {
                 $user->syncRoles([]);
+            }
+
+            $pegawai = Pegawai::where('user_id', $user->id)->first();
+
+            if ($pegawai) {
+
+                $pegawai->nama = $request->name;
+
+                $pegawai->is_active = $request->status === 'Aktif';
+
+                $pegawai->jabatan = $request->role_id;
+
+                $pegawai->save();
             }
 
             // Sync direct permissions - get permission objects by IDs
@@ -205,6 +253,34 @@ class UserController extends Controller
                 'success' => false,
                 'message' => 'Terjadi kesalahan: ' . $e->getMessage()
             ], 500);
+        }
+    }
+
+    public function show($id)
+    {
+        try {
+
+            $user = User::with(['roles', 'permissions'])->findOrFail($id);
+
+            $password = null;
+
+            if (auth()->user()->hasRole('Super Admin')) {
+
+                try {
+
+                    $password = Crypt::decryptString($user->password);
+                } catch (\Exception $e) {
+
+                    $password = 'Password belum dimigrasikan';
+                }
+            }
+
+            return view('user.detail', compact('user', 'password'));
+        } catch (\Exception $e) {
+
+            return redirect()
+                ->route('user.index')
+                ->with('error', 'User tidak ditemukan');
         }
     }
 }

@@ -7,7 +7,7 @@ use App\Models\User;
 use App\Models\WilayahPelayanan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
@@ -111,6 +111,7 @@ class PegawaiController extends Controller
 
                                 </a>
 
+                                ' . ($row->is_active ? '
                                 <button
                                     onclick="deletePegawai(' . $row->id . ', \'' . e($row->nama) . '\')"
                                     class="p-1.5 text-primary-400 hover:text-red-500 cursor-pointer"
@@ -129,6 +130,7 @@ class PegawaiController extends Controller
                                     </svg>
 
                                 </button>
+                                ' : '') . '
 
                             </div>
                         ';
@@ -262,7 +264,7 @@ class PegawaiController extends Controller
                 'name'      => $request->nama,
                 'username'  => $request->username,
                 'email'     => $request->email,
-                'password'  => Hash::make($request->password),
+                'password'  => Crypt::encryptString($request->password),
                 'status'    => $userStatus,
             ]);
 

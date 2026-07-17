@@ -68,6 +68,61 @@
                         </div>
 
                         <div>
+                            <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">
+                                Password Baru
+                            </label>
+
+                            <div class="relative">
+
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    placeholder="Kosongkan jika tidak ingin diubah"
+                                    class="w-full px-4 pr-12 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl focus:outline-none focus:border-accent">
+
+                                <button
+                                    type="button"
+                                    id="togglePassword"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 hover:text-primary-600">
+
+                                    👁
+
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">
+                                Konfirmasi Password
+                            </label>
+
+                            <div class="relative">
+
+                                <input
+                                    type="password"
+                                    id="password_confirmation"
+                                    name="password_confirmation"
+                                    placeholder="Ulangi password"
+                                    class="w-full px-4 pr-12 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl focus:outline-none focus:border-accent">
+
+                                <button
+                                    type="button"
+                                    id="togglePasswordConfirmation"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 hover:text-primary-600">
+
+                                    👁
+
+                                </button>
+
+                            </div>
+
+                            <p class="text-xs text-primary-400 mt-1">
+                                Kosongkan apabila password tidak ingin diubah.
+                            </p>
+                        </div>
+
+                        <div>
                             <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Status <span class="text-red-500">*</span></label>
                             <select name="status" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent cursor-pointer text-[14px] @error('status') border-red-500 @enderror" required>
                                 <option value="Aktif" {{ old('status', $user->status) == 'Aktif' ? 'selected' : '' }}>Aktif</option>
@@ -240,5 +295,21 @@
             });
         }
     });
+
+    document.getElementById('togglePassword').onclick = function () {
+
+        const input = document.getElementById('password');
+
+        input.type = input.type === 'password' ? 'text' : 'password';
+
+    };
+
+    document.getElementById('togglePasswordConfirmation').onclick = function () {
+
+        const input = document.getElementById('password_confirmation');
+
+        input.type = input.type === 'password' ? 'text' : 'password';
+
+    };
 </script>
 @endsection

@@ -26,6 +26,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('user')->name('user.')->group(function () {
         Route::get('/', [UserController::class, 'index'])->name('index');
         Route::get('/get-data', [UserController::class, 'getData'])->name('getData');
+        Route::get('/{id}', [UserController::class, 'show'])->name('show');
         Route::get('/{id}/edit', [UserController::class, 'edit'])->name('edit');
         Route::put('/{id}', [UserController::class, 'update'])->name('update');
         Route::get('/role/{role_id}/permissions', [UserController::class, 'getRolePermissions'])->name('getRolePermissions');
@@ -78,10 +79,18 @@ Route::middleware('auth')->group(function () {
 
     // Menu Produk (Grup)
     Route::prefix('produk')->name('produk.')->group(function () {
-        Route::get('/daftar', function () { return view('produk.daftar'); })->name('daftar');
-        Route::get('/tambah', function () { return view('produk.tambah'); })->name('tambah');
-        Route::get('/kategori', function () { return view('produk.kategori'); })->name('kategori');
-        Route::get('/merek', function () { return view('produk.merek'); })->name('merek');
+        Route::get('/daftar', function () {
+            return view('produk.daftar');
+        })->name('daftar');
+        Route::get('/tambah', function () {
+            return view('produk.tambah');
+        })->name('tambah');
+        Route::get('/kategori', function () {
+            return view('produk.kategori');
+        })->name('kategori');
+        Route::get('/merek', function () {
+            return view('produk.merek');
+        })->name('merek');
     });
 
     Route::get('/produk/tambah', function () {
@@ -92,9 +101,8 @@ Route::middleware('auth')->group(function () {
         return view('paket.index');
     })->name('paket.index');
 
-    
+
 
     // route untuk logout
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-
 });
