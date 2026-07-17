@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DataMaster\ClusterController;
 use App\Http\Controllers\DataMaster\FlagController;
 use App\Http\Controllers\DataMaster\JabatanController;
 use App\Http\Controllers\DataMaster\KategoriTiketController;
@@ -111,6 +112,17 @@ Route::middleware('auth')->group(function () {
             Route::get('/get-data', [\App\Http\Controllers\DataMaster\WilayahPelayananController::class, 'getData'])->name('getData');
             Route::post('/sync', [\App\Http\Controllers\DataMaster\WilayahPelayananController::class, 'syncData'])->name('sync');
             Route::get('/test-api', [\App\Http\Controllers\DataMaster\WilayahPelayananController::class, 'testApi'])->name('testApi');
+        });
+
+        // Cluster Routes
+        Route::prefix('cluster')->name('cluster.')->group(function () {
+            Route::get('/', [ClusterController::class, 'index'])->name('index');
+            Route::get('/get-data', [ClusterController::class, 'getData'])->name('data');
+            Route::get('/create', [ClusterController::class, 'create'])->name('create');
+            Route::post('/', [ClusterController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [ClusterController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [ClusterController::class, 'update'])->name('update');
+            Route::delete('/{id}', [ClusterController::class, 'destroy'])->name('destroy');
         });
 
         // Satuan Routes

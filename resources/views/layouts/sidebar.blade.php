@@ -65,6 +65,7 @@
                             <div class="space-y-0.5 pl-1 border-l border-primary-800/50 ml-1.5">
                                 <a href="{{ route('data-master.jabatan.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.jabatan.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Jabatan</a>
                                 <a href="{{ route('data-master.wilayah_pelayanan.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.wilayah_pelayanan.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Wilayah Pelayanan</a>
+                                <a href="{{ route('data-master.cluster.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.cluster.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Cluster</a>
                         <a href="{{ route('data-master.permission.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.permission.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Permission</a>
                             </div>
                         </div>

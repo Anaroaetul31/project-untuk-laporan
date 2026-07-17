@@ -216,7 +216,7 @@
     const form = document.getElementById('satuanForm');
 
     function openCreateModal() {
-        document.querySelector('#satuanModal #modal-title').innerText = 'Tambah Satuan';
+        document.getElementById('satuanModal-title').innerText = 'Tambah Satuan';
         form.action = "{{ route('data-master.satuan.store') }}";
         document.getElementById('formMethod').value = 'POST';
         form.reset();
@@ -225,7 +225,7 @@
     }
 
     window.editSatuan = function(id, nama_satuan) {
-        document.querySelector('#satuanModal #modal-title').innerText = 'Edit Satuan';
+        document.getElementById('satuanModal-title').innerText = 'Edit Satuan';
         form.action = `/data-master/satuan/${id}`;
         document.getElementById('formMethod').value = 'PUT';
         
