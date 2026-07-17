@@ -3,116 +3,6 @@
 @section('title', 'Pelanggan Corporate')
 
 @section('content')
-<style>
-    .dark .dt-search input, .dark .dt-length select {
-        background-color: var(--color-primary-950) !important;
-        border-color: var(--color-primary-800) !important;
-        color: white !important;
-    }
-    .dt-search input:focus, .dt-length select:focus {
-        border-color: var(--color-accent) !important;
-        outline: none !important;
-        box-shadow: 0 0 0 1px var(--color-accent) !important;
-    }
-    div.dt-container .dt-paging .dt-paging-button.current {
-        background-color: var(--color-accent) !important;
-        color: white !important;
-        border-color: var(--color-accent) !important;
-        font-weight: bold;
-    }
-    .dark div.dt-container .dt-info, .dark div.dt-container .dt-length label, .dark div.dt-container .dt-search label {
-        color: var(--color-primary-400) !important;
-    }
-
-    .dark table.dataTable thead th,
-    .dark table.dataTable thead td {
-        color: var(--color-primary-300) !important;
-    }
-    .dark table.dataTable thead th:hover {
-        color: white !important;
-    }
-
-    div.dt-container > div.grid:first-of-type,
-    div.dt-container > div.grid:last-of-type {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 1rem !important;
-        width: 100% !important;
-    }
-    div.dt-container > div.grid:nth-of-type(2) {
-        display: block !important;
-        width: 100% !important;
-        overflow-x: auto !important;
-    }
-    div.dt-container > div.grid:first-of-type > div,
-    div.dt-container > div.grid:last-of-type > div {
-        display: flex !important;
-        flex-direction: column !important;
-        width: 100% !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 0.75rem !important;
-    }
-    div.dt-container > div.grid:last-of-type {
-        margin-top: 1rem !important;
-        padding-top: 1.5rem !important;
-        border-top: 1px solid var(--color-primary-100) !important;
-    }
-    .dark div.dt-container > div.grid:last-of-type {
-        border-top-color: var(--color-primary-800) !important;
-    }
-    .dt-search {
-        display: flex !important;
-        flex-direction: column !important;
-        width: 100% !important;
-        align-items: stretch !important;
-        gap: 0.75rem !important;
-    }
-    .dt-search input { 
-        width: 100% !important; 
-    }
-    .dt-search label { 
-        display: none !important; 
-    }
-
-    @media (min-width: 640px) {
-        div.dt-container > div.grid:first-of-type,
-        div.dt-container > div.grid:last-of-type {
-            flex-direction: row !important;
-            justify-content: space-between !important;
-        }
-        div.dt-container > div.grid:first-of-type > div,
-        div.dt-container > div.grid:last-of-type > div {
-            width: auto !important;
-            flex-direction: row !important;
-        }
-        div.dt-container > div.grid:last-of-type > div:first-child {
-            justify-content: flex-start !important;
-            margin-right: auto !important;
-            gap: 1.5rem !important;
-        }
-        div.dt-container > div.grid:last-of-type > div:last-child {
-            justify-content: flex-end !important;
-            margin-left: auto !important;
-        }
-        div.dt-container > div.grid:first-of-type > div#customFilterWrapper {
-            justify-content: flex-end !important;
-            margin-left: auto !important;
-        }
-        .dt-search {
-            flex-direction: row !important;
-            align-items: center !important;
-            width: auto !important;
-        }
-        .dt-search input { 
-            width: auto !important; 
-        }
-    }
-    .dt-info { 
-        padding-top: 0 !important; 
-        margin-top: 0 !important; 
-        }
-</style>
 
 <div class="flex flex-col gap-6">
 
@@ -297,7 +187,7 @@
                 },
                 {
                     data: 'progress',
-                    name: 'status_progress',
+                    name: 'progress',
                     className: 'py-4 px-4'
                 },
                 {

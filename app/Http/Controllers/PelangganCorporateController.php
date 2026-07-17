@@ -90,93 +90,93 @@ class PelangganCorporateController extends Controller
             if (!auth()->user()->can('read-pelanggancorporate')) {
                 $this->logActivity(null, 'Gagal melihat daftar pelanggan corporate: tidak memiliki izin');
 
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Anda tidak memiliki izin untuk melihat data pelanggan corporate'
-                ], 403);
-            }
-
-            if ($request->ajax()) {
-                $pelanggan = PelangganCorporate::with(['pics' => function ($query) {
-                    $query->where('jenis_pic', 'main');
-                }])->select('pelanggan_corporates.*');
-
-                $this->logActivity(null, 'Melihat daftar data pelanggan corporate');
-
-                return DataTables::of($pelanggan)
-                    ->addIndexColumn()
-                    ->addColumn('customer_id', function ($row) {
-                        return $row->kode_corporate;
+                return DataTables::of([])
+                    ->addColumn('error', function () {
+                        return 'Anda tidak memiliki izin untuk melihat data pelanggan corporate';
                     })
-                    ->addColumn('name', function ($row) {
-                        return $row->nama_corporate;
-                    })
-                    ->addColumn('kontak', function ($row) {
-                        return $row->kontak_corporate;
-                    })
-                    ->addColumn('email', function ($row) {
-                        return $row->email_corporate;
-                    })
-                    ->addColumn('main_pic', function ($row) {
-                        return optional($row->pics->first())->nama ?? '-';
-                    })
-                    ->addColumn('agent', function ($row) {
-                        return $row->kode_agent ?? '-';
-                    })
-                    ->addColumn('workorder', function ($row) {
-                        return $row->status_progress ?? '-';
-                    })
-                    ->addColumn('status', function ($row) {
-                        return $this->badgeHtml($row->status_pelanggan, [
-                            'aktif' => 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
-                            'prospek' => 'bg-primary-100 dark:bg-primary-800 text-primary-800 dark:text-primary-200',
-                        ], 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400');
-                    })
-                    ->addColumn('progress', function ($row) {
-                        return $this->badgeHtml($row->status_progress, [], 'bg-primary-100 dark:bg-primary-800 text-primary-800 dark:text-primary-200');
-                    })
-                    ->addColumn('status_internet', function ($row) {
-                        return $this->badgeHtml($row->status_internet, [
-                            'aktif' => 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
-                        ], 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400');
-                    })
-                    ->addColumn('aksi', function ($row) {
-                        $showUrl = route('pelanggan_corporate.show', $row->id);
-                        $html = '
-                            <div class="flex items-center justify-center gap-2">
-                                <a href="' . $showUrl . '" title="Lihat Detail" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer inline-flex">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                    </svg>
-                                </a>
-                        ';
-
-                        if (auth()->user()->can('update-pelanggancorporate')) {
-                            $editUrl = route('pelanggan_corporate.edit', $row->id);
-                            $html .= '
-                                <a href="' . $editUrl . '" title="Edit" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer inline-flex">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                </a>
-                            ';
-                        }
-
-                        $html .= '</div>';
-
-                        return $html;
-                    })
-                    ->rawColumns(['status', 'progress', 'status_internet', 'aksi'])
                     ->make(true);
             }
+
+            $pelanggan = PelangganCorporate::with(['pics' => function ($query) {
+                $query->where('jenis_pic', 'main');
+            }])->select('pelanggan_corporates.*');
+
+            $this->logActivity(null, 'Melihat daftar data pelanggan corporate');
+
+            return DataTables::of($pelanggan)
+                ->addIndexColumn()
+                ->addColumn('customer_id', function ($row) {
+                    return $row->kode_corporate;
+                })
+                ->addColumn('name', function ($row) {
+                    return $row->nama_corporate;
+                })
+                ->addColumn('kontak', function ($row) {
+                    return $row->kontak_corporate;
+                })
+                ->addColumn('email', function ($row) {
+                    return $row->email_corporate;
+                })
+                ->addColumn('main_pic', function ($row) {
+                    return optional($row->pics->first())->nama ?? '-';
+                })
+                ->addColumn('agent', function ($row) {
+                    return $row->kode_agent ?? '-';
+                })
+                ->addColumn('workorder', function ($row) {
+                    return $row->status_progress ?? '-';
+                })
+                ->addColumn('status', function ($row) {
+                    return $this->badgeHtml($row->status_pelanggan, [
+                        'aktif' => 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
+                        'prospek' => 'bg-primary-100 dark:bg-primary-800 text-primary-800 dark:text-primary-200',
+                    ], 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400');
+                })
+                ->addColumn('progress', function ($row) {
+                    return $this->badgeHtml($row->status_progress, [], 'bg-primary-100 dark:bg-primary-800 text-primary-800 dark:text-primary-200');
+                })
+                ->addColumn('status_internet', function ($row) {
+                    return $this->badgeHtml($row->status_internet, [
+                        'aktif' => 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
+                    ], 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400');
+                })
+                ->addColumn('aksi', function ($row) {
+                    $showUrl = route('pelanggan_corporate.show', $row->id);
+                    $html = '
+                        <div class="flex items-center justify-center gap-2">
+                            <a href="' . $showUrl . '" title="Lihat Detail" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer inline-flex">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </a>
+                    ';
+
+                    if (auth()->user()->can('update-pelanggancorporate')) {
+                        $editUrl = route('pelanggan_corporate.edit', $row->id);
+                        $html .= '
+                            <a href="' . $editUrl . '" title="Edit" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer inline-flex">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                            </a>
+                        ';
+                    }
+
+                    $html .= '</div>';
+
+                    return $html;
+                })
+                ->rawColumns(['status', 'progress', 'status_internet', 'aksi'])
+                ->make(true);
         } catch (\Exception $e) {
             $this->logActivity(null, 'Gagal mengambil data pelanggan corporate: ' . $e->getMessage());
 
-            return response()->json([
-                'success' => false,
-                'message' => 'Terjadi kesalahan saat mengambil data: ' . $e->getMessage()
-            ], 500);
+            return DataTables::of([])
+                ->with([
+                    'error' => 'Terjadi kesalahan: ' . $e->getMessage()
+                ])
+                ->make(true);
         }
     }
 
