@@ -7,6 +7,7 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 
 class UserSeeder extends Seeder
 {
@@ -33,5 +34,8 @@ class UserSeeder extends Seeder
         // Assign all permissions to user
         $all_permissions = Permission::all();
         $admin_user->givePermissionTo($all_permissions);
+
+        // Clear permission cache to ensure fresh data
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
     }
 }

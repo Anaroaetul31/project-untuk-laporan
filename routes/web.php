@@ -286,6 +286,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/{id}/detail', [WorkOrderSurveiController::class, 'detail'])->name('detail');
         Route::get('/{id}', [WorkOrderSurveiController::class, 'show'])->name('show');
         Route::post('/{id}/pilih-teknisi', [WorkOrderSurveiController::class, 'pilihTeknisi'])->name('pilih_teknisi');
+        Route::post('/{id}/mulai', [WorkOrderSurveiController::class, 'mulaiSurvei'])->name('mulai');
         Route::post('/{id}/store-lampiran', [WorkOrderSurveiController::class, 'storeLampiran'])->name('store_lampiran');
         Route::post('/{id}/store-barang', [WorkOrderSurveiController::class, 'storeBarang'])->name('store_barang');
         Route::post('/{id}/submit-survei', [WorkOrderSurveiController::class, 'submitSurvei'])->name('submit_survei');

@@ -111,6 +111,43 @@
                     </div>
                 </div>
                 @endif
+
+                @if($wo->creator)
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold text-primary-400 dark:text-primary-500 uppercase tracking-wide">Dibuat Oleh</p>
+                        <p class="text-sm font-bold text-primary-900 dark:text-white mt-0.5">{{ $wo->creator->name }}</p>
+                    </div>
+                </div>
+                @endif
+
+                @if($wo->updater)
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-orange-50 dark:bg-orange-900/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold text-primary-400 dark:text-primary-500 uppercase tracking-wide">Diperbarui Oleh</p>
+                        @php
+                            $updaterPegawai = \App\Models\Pegawai::where('user_id', $wo->updated_by)->first();
+                            $updaterRole = '';
+                            if ($updaterPegawai) {
+                                if ($updaterPegawai->id == $wo->teknisi_1) {
+                                    $updaterRole = ' (Teknisi 1)';
+                                } elseif (in_array($updaterPegawai->id, $wo->teknisi_2 ?? [])) {
+                                    $updaterRole = ' (Teknisi 2)';
+                                }
+                            }
+                        @endphp
+                        <p class="text-sm font-bold text-primary-900 dark:text-white mt-0.5">
+                            {{ $wo->updater->name }}{{ $updaterRole }}
+                        </p>
+                    </div>
+                </div>
+                @endif
             </div>
         </div>
     </div>
@@ -171,7 +208,6 @@
     </div>
 
     {{-- Teknisi Card --}}
-    @if($wo->teknisi1 || ($wo->teknisi_2 && count($wo->teknisi_2) > 0))
     <div class="bg-white dark:bg-primary-900 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800 bg-gradient-to-r from-indigo-50/50 to-transparent dark:from-indigo-900/10">
             <h3 class="text-lg font-bold text-primary-900 dark:text-white flex items-center gap-2">
@@ -182,6 +218,7 @@
             </h3>
         </div>
         <div class="px-6 py-5">
+            @if($wo->teknisi1 || ($wo->teknisi_2 && count($wo->teknisi_2) > 0))
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 @if($wo->teknisi1)
                 <div class="flex items-start gap-3">
@@ -190,7 +227,7 @@
                     </div>
                     <div>
                         <p class="text-[11px] font-semibold text-primary-400 dark:text-primary-500 uppercase tracking-wide">Teknisi 1</p>
-                        <p class="text-sm font-bold text-primary-900 dark:text-white mt-0.5">{{ $wo->teknisi1->name }}</p>
+                        <p class="text-sm font-bold text-primary-900 dark:text-white mt-0.5">{{ $wo->teknisi1->nama }}</p>
                     </div>
                 </div>
                 @endif
@@ -202,17 +239,19 @@
                     <div>
                         <p class="text-[11px] font-semibold text-primary-400 dark:text-primary-500 uppercase tracking-wide">Teknisi 2</p>
                         <p class="text-sm font-bold text-primary-900 dark:text-white mt-0.5">
-                            {{ implode(', ', array_map(fn($id) => \App\Models\Pegawai::find($id)?->name ?? '-', $wo->teknisi_2)) }}
+                            {{ implode(', ', array_map(fn($id) => \App\Models\Pegawai::find($id)?->nama ?? '-', $wo->teknisi_2)) }}
                         </p>
                     </div>
                 </div>
                 @endif
             </div>
+            @else
+            <p class="text-sm text-primary-400 dark:text-primary-500 italic">Belum ditugaskan</p>
+            @endif
         </div>
     </div>
-    @endif
 
-    {{-- Lampiran Survei (if any) --}}
+    {{-- Lampiran --}}
     @if($wo->lampirans->count() > 0)
     <div class="bg-white dark:bg-primary-900 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800 bg-gradient-to-r from-blue-50/50 to-transparent dark:from-blue-900/10">
@@ -220,7 +259,7 @@
                 <div class="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
                     <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>
                 </div>
-                Lampiran Survei
+                Lampiran
             </h3>
         </div>
         <div class="p-6 space-y-6">
@@ -244,9 +283,16 @@
                                     </div>
                                 @endif
                                 <div class="flex-1 min-w-0">
-                                    @if($lampiran->keterangan)
-                                        <p class="text-xs font-medium text-primary-700 dark:text-primary-300 truncate">{{ $lampiran->keterangan }}</p>
-                                    @endif
+                                    <div class="flex items-center gap-2 mb-1">
+                                        @if($lampiran->source === 'noc')
+                                            <span class="px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 rounded-full flex-shrink-0">NOC</span>
+                                        @else
+                                            <span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full flex-shrink-0">Survei</span>
+                                        @endif
+                                        @if($lampiran->keterangan)
+                                            <p class="text-xs font-medium text-primary-700 dark:text-primary-300 truncate">{{ $lampiran->keterangan }}</p>
+                                        @endif
+                                    </div>
                                     @if($lampiran->file)
                                         <a href="{{ asset('storage/' . $lampiran->file) }}" target="_blank" class="text-xs text-accent hover:underline inline-flex items-center gap-1 mt-1">
                                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
@@ -283,7 +329,9 @@
                             <th class="py-3 px-4">Nama Barang</th>
                             <th class="py-3 px-4">Satuan</th>
                             <th class="py-3 px-4">Keterangan</th>
-                            <th class="py-3 px-4 text-center">Jumlah</th>
+                            <th class="py-3 px-4 text-right">Jumlah</th>
+                            <th class="py-3 px-4">Created By</th>
+                            <th class="py-3 px-4">Updated By</th>
                         </tr>
                     </thead>
                     <tbody class="text-[14px] text-primary-700 dark:text-primary-300">
@@ -293,7 +341,9 @@
                                 <td class="py-3 px-4 font-semibold">{{ $barangItem->barang->nama_barang ?? '-' }}</td>
                                 <td class="py-3 px-4">{{ $barangItem->satuan ?? '-' }}</td>
                                 <td class="py-3 px-4">{{ $barangItem->keterangan ?? '-' }}</td>
-                                <td class="py-3 px-4 text-center font-semibold">{{ $barangItem->jumlah }}</td>
+                                <td class="py-3 px-4 text-right font-semibold">{{ $barangItem->jumlah }}</td>
+                                <td class="py-3 px-4 text-sm">{{ $barangItem->created_by ?? '-' }}</td>
+                                <td class="py-3 px-4 text-sm">{{ $barangItem->updated_by ?? '-' }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -303,25 +353,36 @@
     </div>
     @endif
 
-    {{-- Catatan (if any) --}}
-    @if($wo->catatan)
+    {{-- Catatan --}}
+    @if($wo->catatan || $wo->catatan_noc)
     <div class="bg-white dark:bg-primary-900 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm overflow-hidden">
-        <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800 bg-gradient-to-r from-green-50/50 to-transparent dark:from-green-900/10">
+        <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800 bg-gradient-to-r from-slate-50/50 to-transparent dark:from-slate-900/10">
             <h3 class="text-lg font-bold text-primary-900 dark:text-white flex items-center gap-2">
-                <div class="w-8 h-8 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                    <svg class="w-4 h-4 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-slate-600 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                 </div>
-                Catatan Survei
+                Catatan
             </h3>
         </div>
-        <div class="p-6">
-            <p class="text-sm text-primary-700 dark:text-primary-300 whitespace-pre-wrap">{{ $wo->catatan }}</p>
+        <div class="p-6 space-y-4">
+            @if($wo->catatan)
+                <div class="flex items-start gap-3 p-3 bg-primary-50 dark:bg-primary-950 rounded-lg border border-primary-100 dark:border-primary-800">
+                    <span class="px-2 py-0.5 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full flex-shrink-0 mt-0.5">Survei</span>
+                    <p class="text-sm text-primary-700 dark:text-primary-300 whitespace-pre-wrap">{{ $wo->catatan }}</p>
+                </div>
+            @endif
+            @if($wo->catatan_noc)
+                <div class="flex items-start gap-3 p-3 bg-primary-50 dark:bg-primary-950 rounded-lg border border-primary-100 dark:border-primary-800">
+                    <span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 rounded-full flex-shrink-0 mt-0.5">NOC</span>
+                    <p class="text-sm text-primary-700 dark:text-primary-300 whitespace-pre-wrap">{{ $wo->catatan_noc }}</p>
+                </div>
+            @endif
         </div>
     </div>
     @endif
 
     {{-- Empty State (if no survey data yet) --}}
-    @if($wo->lampirans->count() == 0 && $wo->barangs->count() == 0 && empty($wo->catatan))
+    @if($wo->lampirans->count() == 0 && $wo->barangs->count() == 0 && empty($wo->catatan) && empty($wo->catatan_noc))
     <div class="bg-white dark:bg-primary-900 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm overflow-hidden">
         <div class="p-8 text-center">
             <div class="w-16 h-16 mx-auto rounded-2xl bg-primary-100 dark:bg-primary-800 flex items-center justify-center mb-4">

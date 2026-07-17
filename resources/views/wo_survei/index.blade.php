@@ -227,7 +227,7 @@
                 { data: 'status_label', name: 'status_label', className: 'py-4 px-4 text-center' },
                 { data: 'action', name: 'action', orderable: false, searchable: false, className: 'py-4 px-4 text-center w-44' }
             ],
-            responsive: true,
+            responsive: false,
             language: {
                 search: "",
                 searchPlaceholder: "Cari data WO survei...",
@@ -411,6 +411,59 @@
                     },
                     error: function(xhr) {
                         Swal.fire({ icon: 'error', title: 'Oops...', text: 'Gagal menghapus data!', confirmButtonColor: '#ef4444', confirmButtonText: 'OK' });
+                    }
+                });
+            }
+        });
+    }
+
+    function mulaiSurvei(id) {
+        Swal.fire({
+            title: 'Mulai Survei?',
+            text: "Jam mulai akan tercatat saat Anda mengklik 'Ya, Mulai!'",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#10b981',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Ya, Mulai!',
+            cancelButtonText: 'Batal',
+            customClass: {
+                popup: 'bg-white dark:bg-primary-900 border border-primary-100 dark:border-primary-800 rounded-2xl',
+                title: 'text-primary-900 dark:text-white',
+                htmlContainer: 'text-primary-600 dark:text-primary-400',
+                confirmButton: 'rounded-xl font-semibold',
+                cancelButton: 'rounded-xl font-semibold'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: `/wo-survei/${id}/mulai`,
+                    type: 'POST',
+                    data: { "_token": "{{ csrf_token() }}" },
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Survei Dimulai!',
+                                text: response.message,
+                                confirmButtonColor: '#10b981',
+                                confirmButtonText: 'OK',
+                                timer: 2000,
+                                timerProgressBar: true
+                            }).then(() => {
+                                if (response.redirect) {
+                                    window.location.href = response.redirect;
+                                } else {
+                                    table.ajax.reload();
+                                }
+                            });
+                        } else {
+                            Swal.fire({ icon: 'error', title: 'Oops...', text: response.message, confirmButtonColor: '#ef4444', confirmButtonText: 'OK' });
+                        }
+                    },
+                    error: function(xhr) {
+                        const message = xhr.responseJSON?.message || 'Gagal memulai survei!';
+                        Swal.fire({ icon: 'error', title: 'Oops...', text: message, confirmButtonColor: '#ef4444', confirmButtonText: 'OK' });
                     }
                 });
             }
