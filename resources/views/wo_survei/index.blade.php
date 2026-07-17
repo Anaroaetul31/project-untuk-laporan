@@ -227,7 +227,7 @@
                 { data: 'status_label', name: 'status_label', className: 'py-4 px-4 text-center' },
                 { data: 'action', name: 'action', orderable: false, searchable: false, className: 'py-4 px-4 text-center w-44' }
             ],
-            responsive: true,
+            responsive: false,
             language: {
                 search: "",
                 searchPlaceholder: "Cari data WO survei...",
