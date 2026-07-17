@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cluster;
+use App\Models\Pegawai;
 use App\Models\PelangganCorporate;
 use App\Models\PelangganCorporateLampiran;
 use App\Models\PelangganPIC;
@@ -21,15 +23,13 @@ use Yajra\DataTables\Facades\DataTables;
 class PelangganCorporateController extends Controller
 {
     /**
-     * Dummy master data (pegawai table not built yet).
+     * List of active pegawai to use as agent options.
      */
-    private function dummyAgents(): array
+    private function getAgents()
     {
-        return [
-            ['kode' => 'AG001', 'nama' => 'Budi Santoso'],
-            ['kode' => 'AG002', 'nama' => 'Siti Aminah'],
-            ['kode' => 'AG003', 'nama' => 'Andi Wijaya'],
-        ];
+        return Pegawai::where('is_active', true)
+            ->orderBy('nama')
+            ->get(['nip as kode', 'nama']);
     }
 
     private function badgeHtml(?string $value, array $classMap, string $defaultClass): string
@@ -192,16 +192,17 @@ class PelangganCorporateController extends Controller
                 return back()->with('error', 'Anda tidak memiliki izin untuk menambahkan pelanggan corporate');
             }
 
-            $agents = $this->dummyAgents();
+            $agents = $this->getAgents();
             $banks = Rekening::where('is_active', true)->orderBy('nomor_rekening')->get();
             $services = Service::orderBy('nama_service')->get();
             $syarat_bayar_options = [7, 15, 25, 30, 60];
             $provinces = Province::orderBy('name')->get();
             $wilayah_pelayanans = WilayahPelayanan::where('zone_server', '!=', '')->orderBy('zone_name')->get();
+            $clusters = Cluster::orderBy('nama')->get();
 
             $this->logActivity(null, 'Membuka form tambah pelanggan corporate');
 
-            return view('pelanggan_corporate.create', compact('agents', 'banks', 'services', 'syarat_bayar_options', 'provinces', 'wilayah_pelayanans'));
+            return view('pelanggan_corporate.create', compact('agents', 'banks', 'services', 'syarat_bayar_options', 'provinces', 'wilayah_pelayanans', 'clusters'));
         } catch (\Exception $e) {
             $this->logActivity(null, 'Gagal membuka form tambah pelanggan corporate: ' . $e->getMessage());
 
@@ -270,6 +271,8 @@ class PelangganCorporateController extends Controller
                 'kota_id' => 'nullable|exists:indonesia_cities,id',
                 'kecamatan_id' => 'nullable|exists:indonesia_districts,id',
                 'kelurahan_id' => 'nullable|exists:indonesia_villages,id',
+                'titik_koordinat' => 'nullable|string|max:100',
+                'cluster_id' => 'nullable|exists:master_clusters,id',
                 'wilayah_pelayanan_id' => 'nullable|exists:master_wilayah_pelayanan,zone_code',
                 'kode_agent' => 'required|string|max:50',
                 'syarat_bayar' => 'required|integer|in:7,15,25,30,60',
@@ -324,6 +327,8 @@ class PelangganCorporateController extends Controller
                 'kecamatan_id' => $request->kecamatan_id,
                 'kelurahan_id' => $request->kelurahan_id,
                 'wilayah_pelayanan_id' => $request->wilayah_pelayanan_id,
+                'titik_koordinat' => $request->titik_koordinat,
+                'cluster_id' => $request->cluster_id,
                 'kode_agent' => $request->kode_agent,
                 'syarat_bayar' => $request->syarat_bayar,
                 'status_pelanggan' => 'prospek',
@@ -410,6 +415,7 @@ class PelangganCorporateController extends Controller
                 'kecamatan',
                 'kelurahan',
                 'wilayahPelayanan',
+                'cluster',
                 'pics',
                 'lampiran',
             ])->findOrFail($id);
@@ -448,12 +454,13 @@ class PelangganCorporateController extends Controller
                 return back()->with('error', 'Anda tidak memiliki izin untuk mengedit pelanggan corporate');
             }
 
-            $agents = $this->dummyAgents();
+            $agents = $this->getAgents();
             $banks = Rekening::where('is_active', true)->orderBy('nomor_rekening')->get();
             $services = Service::orderBy('nama_service')->get();
             $syarat_bayar_options = [7, 15, 25, 30, 60];
             $provinces = Province::orderBy('name')->get();
             $wilayah_pelayanans = WilayahPelayanan::where('zone_server', '!=', '')->orderBy('zone_name')->get();
+            $clusters = Cluster::orderBy('nama')->get();
 
             $province = $pelanggan->provinsi_id ? Province::find($pelanggan->provinsi_id) : null;
             $city = $pelanggan->kota_id ? City::find($pelanggan->kota_id) : null;
@@ -477,6 +484,7 @@ class PelangganCorporateController extends Controller
                 'syarat_bayar_options',
                 'provinces',
                 'wilayah_pelayanans',
+                'clusters',
                 'cities',
                 'districts',
                 'villages',
@@ -517,6 +525,8 @@ class PelangganCorporateController extends Controller
                 'kelurahan_id' => 'nullable|exists:indonesia_villages,id',
                 'wilayah_pelayanan_id' => 'nullable|exists:master_wilayah_pelayanan,zone_code',
                 'kode_agent' => 'required|string|max:50',
+                'titik_koordinat' => 'nullable|string|max:100',
+                'cluster_id' => 'nullable|exists:master_clusters,id',
                 'syarat_bayar' => 'required|integer|in:7,15,25,30,60',
                 'bank' => 'required|string|max:100',
                 'no_va' => 'nullable|string|max:50',
@@ -572,6 +582,8 @@ class PelangganCorporateController extends Controller
                 'kecamatan_id' => $request->kecamatan_id,
                 'kelurahan_id' => $request->kelurahan_id,
                 'wilayah_pelayanan_id' => $request->wilayah_pelayanan_id,
+                'titik_koordinat' => $request->titik_koordinat,
+                'cluster_id' => $request->cluster_id,
                 'kode_agent' => $request->kode_agent,
                 'syarat_bayar' => $request->syarat_bayar,
             ]);

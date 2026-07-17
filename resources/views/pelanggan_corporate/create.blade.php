@@ -106,6 +106,28 @@
                     </select>
                     @error('wilayah_pelayanan_id')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                 </div>
+                <div>
+                    <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Cluster</label>
+                    <select name="cluster_id" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent cursor-pointer text-[14px] @error('cluster_id') border-red-500 @enderror">
+                        <option value="">-- Pilih Cluster --</option>
+                        @foreach($clusters as $cluster)
+                        <option value="{{ $cluster->id }}" {{ old('cluster_id') == $cluster->id ? 'selected' : '' }}>{{ $cluster->nama }}</option>
+                        @endforeach
+                    </select>
+                    @error('cluster_id')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Titik Koordinat</label>
+                    <div class="flex items-center gap-2">
+                        <input type="text" name="titik_koordinat" id="titik_koordinat_input" value="{{ old('titik_koordinat') }}" placeholder="Contoh: -6.200000, 106.816666" class="flex-1 px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent text-[14px] @error('titik_koordinat') border-red-500 @enderror">
+                        <button type="button" id="ambil_lokasi_btn" class="shrink-0 px-4 py-2.5 bg-primary-100 dark:bg-primary-800 text-primary-900 dark:text-white rounded-xl text-[13px] font-semibold hover:bg-primary-200 dark:hover:bg-primary-700 transition-colors flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            Ambil Lokasi
+                        </button>
+                    </div>
+                    <p id="titik_koordinat_status" class="text-[11px] text-primary-400 mt-1">Bisa diketik manual atau klik "Ambil Lokasi" untuk mengambil koordinat dari device.</p>
+                    @error('titik_koordinat')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                </div>
             </div>
         </div>
 
@@ -241,6 +263,32 @@
 </div>
 
 <script>
+    // Ambil titik koordinat otomatis dari device
+    document.getElementById('ambil_lokasi_btn').addEventListener('click', function() {
+        let statusEl = document.getElementById('titik_koordinat_status');
+        let btn = this;
+
+        if (!navigator.geolocation) {
+            statusEl.textContent = 'Geolocation tidak didukung oleh browser ini.';
+            statusEl.classList.add('text-red-500');
+            return;
+        }
+
+        btn.disabled = true;
+        statusEl.classList.remove('text-red-500');
+        statusEl.textContent = 'Mengambil lokasi...';
+
+        navigator.geolocation.getCurrentPosition(function(position) {
+            document.getElementById('titik_koordinat_input').value = position.coords.latitude + ', ' + position.coords.longitude;
+            statusEl.textContent = 'Lokasi berhasil diambil.';
+            btn.disabled = false;
+        }, function(error) {
+            statusEl.textContent = 'Gagal mengambil lokasi: ' + error.message;
+            statusEl.classList.add('text-red-500');
+            btn.disabled = false;
+        });
+    });
+
     // Auto-fill No VA & Acc Name dari pilihan bank (dummy)
     document.getElementById('bank_select').addEventListener('change', function() {
         let selected = this.options[this.selectedIndex];

@@ -23,6 +23,7 @@ class PelangganCorporate extends Model
         'kelurahan_id',
         'alamat_corporate',
         'titik_koordinat',
+        'cluster_id',
         'kode_agent',
         'syarat_bayar',
         'tipe_pelanggan',
@@ -77,6 +78,11 @@ class PelangganCorporate extends Model
     public function wilayahPelayanan()
     {
         return $this->belongsTo(WilayahPelayanan::class, 'wilayah_pelayanan_id', 'zone_code');
+    }
+
+    public function cluster()
+    {
+        return $this->belongsTo(Cluster::class, 'cluster_id');
     }
 
     public function lampiran()
