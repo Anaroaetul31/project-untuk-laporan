@@ -573,7 +573,7 @@
                                         @endif
                                     </div>
                                 </div>
-                                <div class="qty-display text-right flex-shrink-0 min-w-[80px]">
+                                <div class="qty-display flex-shrink-0 min-w-[80px]" style="text-align:center">
                                     <p class="text-[11px] text-primary-500 dark:text-primary-400 uppercase tracking-wide font-semibold mb-0.5">Jumlah</p>
                                     <p class="text-xl font-bold text-amber-600 dark:text-amber-400 barang-jumlah">{{ $barangItem->jumlah }}</p>
                                 </div>
@@ -1233,6 +1233,58 @@
 
     function saveBarang() {
         const form = document.getElementById('barangForm');
+        
+        // Frontend validation
+        const rows = form.querySelectorAll('.barang-row');
+        let valid = true;
+        let selectedCount = 0;
+        
+        rows.forEach(row => {
+            const barangSelect = row.querySelector('.barang-select');
+            const jumlahInput = row.querySelector('input[name="jumlah[]"]');
+            
+            const barangVal = $(barangSelect).val();
+            const jumlahVal = jumlahInput ? jumlahInput.value.trim() : '';
+            
+            if (barangVal) {
+                selectedCount++;
+                if (!jumlahVal || parseInt(jumlahVal) <= 0) {
+                    valid = false;
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Peringatan',
+                        text: 'Jumlah barang harus lebih besar dari 0!',
+                        confirmButtonColor: '#f59e0b',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            } else {
+                valid = false;
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Peringatan',
+                    text: 'Harap pilih barang terlebih dahulu!',
+                    confirmButtonColor: '#f59e0b',
+                    confirmButtonText: 'OK'
+                });
+            }
+        });
+        
+        if (!valid) {
+            return;
+        }
+        
+        if (selectedCount === 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Peringatan',
+                text: 'Harap pilih minimal satu barang!',
+                confirmButtonColor: '#f59e0b',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
         const btnSubmit = document.getElementById('btnSaveBarang');
         const formData = new FormData(form);
         btnSubmit.disabled = true;
@@ -1249,8 +1301,20 @@
                 }
             },
             error: function(xhr) {
-                const message = xhr.responseJSON?.message || 'Terjadi kesalahan saat menyimpan barang';
-                Swal.fire({ icon: 'error', title: 'Oops...', text: message, confirmButtonColor: '#ef4444', confirmButtonText: 'OK' });
+                let message = 'Terjadi kesalahan saat menyimpan barang';
+                if (xhr.responseJSON?.errors) {
+                    const errors = xhr.responseJSON.errors;
+                    message = Object.values(errors).map(err => err.join('<br>')).join('<br>');
+                } else if (xhr.responseJSON?.message) {
+                    message = xhr.responseJSON.message;
+                }
+                Swal.fire({ 
+                    icon: 'error', 
+                    title: 'Validasi Gagal', 
+                    html: message, 
+                    confirmButtonColor: '#ef4444', 
+                    confirmButtonText: 'OK' 
+                });
             },
             complete: function() {
                 btnSubmit.disabled = false;

@@ -120,7 +120,7 @@
                     <tr class="text-xs font-bold text-primary-400 dark:text-primary-500 uppercase tracking-wider border-b border-primary-100 dark:border-primary-800">
                         <th class="py-3 px-4">No</th>
                         <th class="py-3 px-4">Nama Barang</th>
-                        <th class="py-3 px-4 text-center">Jumlah</th>
+                        <th class="py-3 px-4 text-right">Jumlah</th>
                         <th class="py-3 px-4 text-right">Harga</th>
                         <th class="py-3 px-4 text-right">Subtotal</th>
                     </tr>
@@ -130,7 +130,7 @@
                         <tr class="border-b border-primary-50 dark:border-primary-800">
                             <td class="py-3 px-4 font-semibold">{{ $index + 1 }}</td>
                             <td class="py-3 px-4">{{ $item->barang->nama_barang ?? '-' }}</td>
-                            <td class="py-3 px-4 text-center font-semibold">{{ $item->jumlah }}</td>
+                            <td class="py-3 px-4 text-right font-semibold">{{ $item->jumlah }}</td>
                             <td class="py-3 px-4 text-right">Rp {{ number_format($item->harga, 0, ',', '.') }}</td>
                             <td class="py-3 px-4 text-right font-semibold">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
                         </tr>

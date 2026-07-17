@@ -60,7 +60,7 @@
 @endsection
 
 @push('modals')
-<x-modal id="modalTambahService" title="Tambah Service Baru" maxWidth="sm:max-w-2xl">
+<x-modal id="modalTambahService" title="Tambah Service Baru" maxWidth="680px">
     <form id="serviceForm" method="POST" class="space-y-4">
         @csrf
         <input type="hidden" name="_method" id="formMethod" value="POST">

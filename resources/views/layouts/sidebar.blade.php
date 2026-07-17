@@ -44,7 +44,7 @@
                         <span class="sidebar-text text-[15px]">Pegawai</span>
                     </div>
                 </a>
-                @php $isDataMasterActive = request()->is('data-master*'); @endphp
+                @php $isDataMasterActive = request()->is('data-master*') && !request()->is('data-master/barang*'); @endphp
                 <div>
                     <button onclick="toggleSubmenu('submenuDataMaster', 'arrowDataMaster')" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl font-medium transition-colors group {{ $isDataMasterActive ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
                         <div class="nav-icon-wrapper flex items-center gap-3">
@@ -64,8 +64,8 @@
                             </div>
                             <div class="space-y-0.5 pl-1 border-l border-primary-800/50 ml-1.5">
                                 <a href="{{ route('data-master.jabatan.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.jabatan.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Jabatan</a>
-                                <a href="{{ route('data-master.wilayah_pelayanan.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.wilayah_pelayanan.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Wilayah Pelayanan</a>
-                        <a href="{{ route('data-master.permission.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.permission.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Permission</a>
+                                <a href="{{ route('data-master.wilayah_pelayanan.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.wilayah_pelayanan.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Wilayah Pelayanan</a>
+                                <a href="{{ route('data-master.permission.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.permission.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Permission</a>
                             </div>
                         </div>
 

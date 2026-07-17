@@ -126,7 +126,10 @@ class WorkOrderSurveiController extends Controller
                 'pelanggan_id' => $request->pelanggan_id,
                 'nomor_wo' => $nomorWo,
                 'tanggal' => $request->tanggal,
+                'jam_mulai' => now()->format('H:i:s'),
                 'status' => 'menunggu_penunjukan_teknisi',
+                'created_by' => auth()->id(),
+                'updated_by' => auth()->id(),
             ]);
 
             if (function_exists('activity')) {
@@ -228,9 +231,9 @@ class WorkOrderSurveiController extends Controller
             $wo->update([
                 'teknisi_1' => $request->teknisi_1,
                 'teknisi_2' => $request->teknisi_2,
-                'jam_mulai' => now()->format('H:i'),
                 'progress' => 'ss_teknisi',
                 'status' => 'menunggu_teknisi',
+                'updated_by' => auth()->id(),
             ]);
 
             if (function_exists('activity')) {
@@ -367,6 +370,8 @@ class WorkOrderSurveiController extends Controller
                 }
             }
 
+            $wo->update(['updated_by' => auth()->id()]);
+
             if (function_exists('activity')) {
                 activity()
                     ->performedOn($wo)
@@ -401,17 +406,22 @@ class WorkOrderSurveiController extends Controller
     public function storeBarang(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
-            'barang_id' => 'nullable|array',
-            'barang_id.*' => 'nullable|exists:master_barangs,id',
-            'jumlah' => 'nullable|array',
-            'jumlah.*' => 'nullable|integer|min:0',
+            'barang_id' => 'required|array|min:1',
+            'barang_id.*' => 'required|exists:master_barangs,id',
+            'jumlah' => 'required|array|min:1',
+            'jumlah.*' => 'required|integer|min:1',
             'satuan' => 'nullable|array',
             'satuan.*' => 'nullable|string|max:50',
             'keterangan' => 'nullable|array',
             'keterangan.*' => 'nullable|string|max:255',
         ], [
-            'barang_id.*.exists' => 'Barang tidak valid',
-            'jumlah.*.integer' => 'Jumlah harus berupa angka',
+            'barang_id.required' => 'Harap pilih minimal satu barang.',
+            'barang_id.*.required' => 'Nama barang wajib dipilih.',
+            'barang_id.*.exists' => 'Barang tidak valid.',
+            'jumlah.required' => 'Jumlah barang wajib diisi.',
+            'jumlah.*.required' => 'Jumlah barang wajib diisi.',
+            'jumlah.*.integer' => 'Jumlah harus berupa angka.',
+            'jumlah.*.min' => 'Jumlah barang harus lebih besar dari 0.',
         ]);
 
         if ($validator->fails()) {
@@ -445,6 +455,8 @@ class WorkOrderSurveiController extends Controller
                     ]);
                 }
             }
+
+            $wo->update(['updated_by' => auth()->id()]);
 
             if (function_exists('activity')) {
                 activity()
@@ -507,6 +519,7 @@ class WorkOrderSurveiController extends Controller
                 'catatan' => $request->catatan,
                 'status' => 'menunggu_noc',
                 'progress' => 'teknisi',
+                'updated_by' => auth()->id(),
             ];
 
             if ($request->hasFile('file')) {
@@ -822,6 +835,7 @@ class WorkOrderSurveiController extends Controller
                 'status' => 'menunggu_konfirmasi_kepala_cabang',
                 'progress' => 'kepala_cabang',
                 'catatan_noc' => $request->catatan_noc ?? null,
+                'updated_by' => auth()->id(),
             ]);
 
             if (function_exists('activity')) {
@@ -863,6 +877,7 @@ class WorkOrderSurveiController extends Controller
             $wo = WorkOrderSurvei::findOrFail($id);
             $wo->update([
                 'status' => 'selesai',
+                'updated_by' => auth()->id(),
             ]);
 
             if (function_exists('activity')) {

@@ -106,7 +106,7 @@
                     </select>
                     @error('kelurahan_id')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                 </div>
-                <div class="md:col-span-2">
+                <div>
                     <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Wilayah Pelayanan</label>
                     <select name="wilayah_pelayanan_id" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent cursor-pointer text-[14px] @error('wilayah_pelayanan_id') border-red-500 @enderror">
                         <option value="">-- Pilih Wilayah Pelayanan --</option>

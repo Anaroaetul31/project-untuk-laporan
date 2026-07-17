@@ -210,8 +210,61 @@
     }
 
     function submitBarang() {
+        const form = document.getElementById('barangForm');
+        
+        // Frontend validation
+        const rows = form.querySelectorAll('.barang-row');
+        let valid = true;
+        let selectedCount = 0;
+        
+        rows.forEach(row => {
+            const barangSelect = row.querySelector('.barang-select');
+            const jumlahInput = row.querySelector('.barang-jumlah');
+            
+            const barangVal = barangSelect.value;
+            const jumlahVal = jumlahInput ? jumlahInput.value.trim() : '';
+            
+            if (barangVal) {
+                selectedCount++;
+                if (!jumlahVal || parseInt(jumlahVal) <= 0) {
+                    valid = false;
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Peringatan',
+                        text: 'Jumlah barang harus lebih besar dari 0!',
+                        confirmButtonColor: '#f59e0b',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            } else {
+                valid = false;
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Peringatan',
+                    text: 'Harap pilih barang terlebih dahulu!',
+                    confirmButtonColor: '#f59e0b',
+                    confirmButtonText: 'OK'
+                });
+            }
+        });
+        
+        if (!valid) {
+            return;
+        }
+        
+        if (selectedCount === 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Peringatan',
+                text: 'Harap pilih minimal satu barang!',
+                confirmButtonColor: '#f59e0b',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
         const btnSubmit = document.getElementById('btnSubmitBarang');
-        const formData = new FormData(document.getElementById('barangForm'));
+        const formData = new FormData(form);
 
         btnSubmit.disabled = true;
         btnSubmit.textContent = 'Menyimpan...';
@@ -242,8 +295,20 @@
                 }
             },
             error: function(xhr) {
-                const message = xhr.responseJSON?.message || 'Terjadi kesalahan saat menyimpan data';
-                Swal.fire({ icon: 'error', title: 'Oops...', text: message, confirmButtonColor: '#ef4444', confirmButtonText: 'OK' });
+                let message = 'Terjadi kesalahan saat menyimpan data';
+                if (xhr.responseJSON?.errors) {
+                    const errors = xhr.responseJSON.errors;
+                    message = Object.values(errors).map(err => err.join('<br>')).join('<br>');
+                } else if (xhr.responseJSON?.message) {
+                    message = xhr.responseJSON.message;
+                }
+                Swal.fire({ 
+                    icon: 'error', 
+                    title: 'Validasi Gagal', 
+                    html: message, 
+                    confirmButtonColor: '#ef4444', 
+                    confirmButtonText: 'OK' 
+                });
             },
             complete: function() {
                 btnSubmit.disabled = false;

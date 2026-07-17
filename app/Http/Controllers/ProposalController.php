@@ -188,16 +188,24 @@ class ProposalController extends Controller
     public function storeBarang(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
-            'barang_id' => 'nullable|array',
-            'barang_id.*' => 'nullable|exists:master_barangs,id',
-            'jumlah' => 'nullable|array',
-            'jumlah.*' => 'nullable|integer|min:0',
-            'harga' => 'nullable|array',
-            'harga.*' => 'nullable|numeric|min:0',
+            'barang_id' => 'required|array|min:1',
+            'barang_id.*' => 'required|exists:master_barangs,id',
+            'jumlah' => 'required|array|min:1',
+            'jumlah.*' => 'required|integer|min:1',
+            'harga' => 'required|array|min:1',
+            'harga.*' => 'required|numeric|min:0',
         ], [
-            'barang_id.*.exists' => 'Barang tidak valid',
-            'jumlah.*.integer' => 'Jumlah harus berupa angka',
-            'harga.*.numeric' => 'Harga harus berupa angka',
+            'barang_id.required' => 'Harap pilih minimal satu barang.',
+            'barang_id.*.required' => 'Nama barang wajib dipilih.',
+            'barang_id.*.exists' => 'Barang tidak valid.',
+            'jumlah.required' => 'Jumlah barang wajib diisi.',
+            'jumlah.*.required' => 'Jumlah barang wajib diisi.',
+            'jumlah.*.integer' => 'Jumlah harus berupa angka.',
+            'jumlah.*.min' => 'Jumlah barang harus lebih besar dari 0.',
+            'harga.required' => 'Harga wajib diisi.',
+            'harga.*.required' => 'Harga wajib diisi.',
+            'harga.*.numeric' => 'Harga harus berupa angka.',
+            'harga.*.min' => 'Harga tidak boleh kurang dari 0.',
         ]);
 
         if ($validator->fails()) {
