@@ -26,7 +26,7 @@
         </div>
     </div>
 
-    <form action="{{ route('calon_pelanggan_corporate.update', $pelanggan->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-6">
+    <form id="calonEditForm" action="{{ route('calon_pelanggan_corporate.update', $pelanggan->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-6">
         @csrf
         @method('PUT')
 
@@ -319,7 +319,7 @@
         </div>
 
         <div class="flex items-center gap-3">
-            <button type="submit" class="px-6 py-2.5 bg-accent text-white rounded-xl font-semibold shadow-md hover:bg-opacity-90 transition-all flex items-center gap-2 text-[14px]">
+            <button type="button" onclick="konfirmasiSimpanCalon()" class="px-6 py-2.5 bg-accent text-white rounded-xl font-semibold shadow-md hover:bg-opacity-90 transition-all flex items-center gap-2 text-[14px]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                 Lengkapi & Simpan
             </button>
@@ -477,6 +477,24 @@
             </button>
         `;
         document.getElementById('lampiranList').appendChild(wrapper);
+    }
+
+    // Konfirmasi sebelum menyimpan: data tidak bisa diubah lagi setelah disimpan
+    function konfirmasiSimpanCalon() {
+        Swal.fire({
+            title: 'Simpan Perubahan?',
+            text: 'Setelah disimpan, data calon pelanggan ini tidak bisa diubah lagi. Pastikan semua data sudah benar.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: 'var(--color-accent)',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Ya, Simpan',
+            cancelButtonText: 'Periksa Lagi'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('calonEditForm').submit();
+            }
+        });
     }
 </script>
 @endsection

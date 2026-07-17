@@ -203,7 +203,7 @@ class CalonPelangganCorporateController extends Controller
                     ->addColumn('aksi', function ($row) {
                         $html = '<div class="flex items-center justify-center gap-2">';
 
-                        if (auth()->user()->can('update-pelanggancorporate')) {
+                        if (auth()->user()->can('update-pelanggancorporate') && $row->status_progress === 'admin') {
                             $editUrl = route('calon_pelanggan_corporate.edit', $row->id);
                             $html .= '
                                 <a href="' . $editUrl . '" title="Lengkapi Data" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer inline-flex">
@@ -447,6 +447,12 @@ class CalonPelangganCorporateController extends Controller
                 return back()->with('error', 'Anda tidak memiliki izin untuk mengedit calon pelanggan corporate');
             }
 
+            if ($pelanggan->status_progress !== 'admin') {
+                $this->logActivity($pelanggan, 'Gagal membuka form edit calon pelanggan corporate: data sudah tidak bisa diubah');
+
+                return redirect()->route('calon_pelanggan_corporate.index')->with('error', 'Data calon pelanggan ini sudah dilengkapi dan tidak bisa diubah lagi');
+            }
+
             $agents = $this->getAgents();
             $banks = Rekening::where('is_active', true)->orderBy('nomor_rekening')->get();
             $services = Service::with('satuan')->orderBy('nama_service')->get();
@@ -512,6 +518,12 @@ class CalonPelangganCorporateController extends Controller
                 $this->logActivity($pelanggan, 'Gagal memperbarui calon pelanggan corporate: tidak memiliki izin');
 
                 return back()->with('error', 'Anda tidak memiliki izin untuk mengedit calon pelanggan corporate');
+            }
+
+            if ($pelanggan->status_progress !== 'admin') {
+                $this->logActivity($pelanggan, 'Gagal memperbarui calon pelanggan corporate: data sudah tidak bisa diubah');
+
+                return redirect()->route('calon_pelanggan_corporate.index')->with('error', 'Data calon pelanggan ini sudah dilengkapi dan tidak bisa diubah lagi');
             }
 
             $validator = Validator::make($request->all(), [
