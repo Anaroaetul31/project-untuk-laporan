@@ -11,7 +11,7 @@ use App\Http\Controllers\DataMaster\ServiceController;
 use App\Http\Controllers\DataMaster\BarangController;
 use App\Http\Controllers\DataMaster\KategoriBarangController;
 use App\Http\Controllers\DataMaster\SubKategoriTiketController;
-use App\Http\Controllers\DataMaster\UserController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\DataMaster\VendorController;
 use App\Http\Controllers\PelangganCorporateController;
 use App\Http\Controllers\ProposalTeknisController;
