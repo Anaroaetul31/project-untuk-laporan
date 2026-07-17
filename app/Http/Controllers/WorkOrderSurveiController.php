@@ -167,7 +167,21 @@ class WorkOrderSurveiController extends Controller
             $barangs = Barang::orderBy('nama_barang')->get();
             $satuans = \App\Models\Satuan::orderBy('nama_satuan')->get();
             $lampiransGrouped = $wo->lampirans->groupBy('jenis_lampiran');
-            return view('wo_survei.show', compact('wo', 'barangs', 'satuans', 'lampiransGrouped'));
+
+            $currentStep = 1;
+            if ($wo->status === 'menunggu_teknisi') {
+                if (in_array(request('step'), [1, 2, 3])) {
+                    $currentStep = (int) request('step');
+                } else {
+                    if ($wo->lampirans->count() > 0 && $wo->barangs->count() == 0) {
+                        $currentStep = 2;
+                    } elseif ($wo->lampirans->count() > 0 && $wo->barangs->count() > 0) {
+                        $currentStep = 3;
+                    }
+                }
+            }
+
+            return view('wo_survei.show', compact('wo', 'barangs', 'satuans', 'lampiransGrouped', 'currentStep'));
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
@@ -260,6 +274,9 @@ class WorkOrderSurveiController extends Controller
             'lampiran_file.*.*' => 'nullable|file|max:10240',
             'lampiran_keterangan' => 'nullable|array',
             'lampiran_keterangan.*' => 'nullable|string|max:255',
+            'lampiran_existing_file' => 'nullable|array',
+            'lampiran_existing_file.*' => 'nullable|array',
+            'lampiran_existing_file.*.*' => 'nullable|string|max:500',
         ]);
 
         if ($validator->fails()) {
@@ -278,9 +295,25 @@ class WorkOrderSurveiController extends Controller
 
             $wo = WorkOrderSurvei::findOrFail($id);
 
+            // Collect existing files that will be reused (from lampiran_existing_file hidden fields)
+            $existingFilesAll = $request->lampiran_existing_file ?? [];
+            $reusedFiles = [];
+            foreach ($existingFilesAll as $rowFiles) {
+                if (is_array($rowFiles)) {
+                    foreach ($rowFiles as $f) {
+                        if (!empty($f)) $reusedFiles[] = $f;
+                    }
+                } elseif (!empty($rowFiles)) {
+                    $reusedFiles[] = $rowFiles;
+                }
+            }
+
+            // Delete only files that are NOT being reused
             foreach ($wo->lampirans as $lampiran) {
-                if ($lampiran->file && Storage::disk('public')->exists($lampiran->file)) {
-                    Storage::disk('public')->delete($lampiran->file);
+                if ($lampiran->file && !in_array($lampiran->file, $reusedFiles)) {
+                    if (Storage::disk('public')->exists($lampiran->file)) {
+                        Storage::disk('public')->delete($lampiran->file);
+                    }
                 }
             }
             $wo->lampirans()->delete();
@@ -289,6 +322,9 @@ class WorkOrderSurveiController extends Controller
                 foreach ($request->lampiran_jenis as $index => $jenis) {
                     if (empty($jenis)) continue;
 
+                    $keterangan = $request->lampiran_keterangan[$index] ?? null;
+
+                    // Create records for new uploaded files
                     if ($request->hasFile("lampiran_file.{$index}")) {
                         $files = $request->file("lampiran_file.{$index}");
                         if (is_array($files)) {
@@ -298,7 +334,8 @@ class WorkOrderSurveiController extends Controller
                                     'workorder_survei_id' => $wo->id,
                                     'jenis_lampiran' => $jenis,
                                     'file' => $filePath,
-                                    'keterangan' => $request->lampiran_keterangan[$index] ?? null,
+                                    'keterangan' => $keterangan,
+                                    'source' => 'survei',
                                 ]);
                             }
                         } else {
@@ -307,16 +344,25 @@ class WorkOrderSurveiController extends Controller
                                 'workorder_survei_id' => $wo->id,
                                 'jenis_lampiran' => $jenis,
                                 'file' => $filePath,
-                                'keterangan' => $request->lampiran_keterangan[$index] ?? null,
+                                'keterangan' => $keterangan,
+                                'source' => 'survei',
                             ]);
                         }
-                    } else {
-                        WorkOrderSurveiLampiran::create([
-                            'workorder_survei_id' => $wo->id,
-                            'jenis_lampiran' => $jenis,
-                            'file' => null,
-                            'keterangan' => $request->lampiran_keterangan[$index] ?? null,
-                        ]);
+                    }
+
+                    // Create records for kept existing files
+                    $existingForRow = $request->lampiran_existing_file[$index] ?? [];
+                    if (!is_array($existingForRow)) $existingForRow = array_filter([$existingForRow]);
+                    foreach ($existingForRow as $existingFile) {
+                        if (!empty($existingFile)) {
+                            WorkOrderSurveiLampiran::create([
+                                'workorder_survei_id' => $wo->id,
+                                'jenis_lampiran' => $jenis,
+                                'file' => $existingFile,
+                                'keterangan' => $keterangan,
+                                'source' => 'survei',
+                            ]);
+                        }
                     }
                 }
             }
@@ -395,6 +441,7 @@ class WorkOrderSurveiController extends Controller
                         'jumlah' => $request->jumlah[$index] ?? 0,
                         'satuan' => $request->satuan[$index] ?? null,
                         'keterangan' => $request->keterangan[$index] ?? null,
+                        'created_by' => auth()->user()->name,
                     ]);
                 }
             }
@@ -591,7 +638,10 @@ class WorkOrderSurveiController extends Controller
             foreach ($request->barang_id as $index => $barangId) {
                 WorkOrderSurveiBarang::where('workorder_survei_id', $wo->id)
                     ->where('barang_id', $barangId)
-                    ->update(['jumlah' => $request->jumlah[$index] ?? 0]);
+                    ->update([
+                        'jumlah' => $request->jumlah[$index] ?? 0,
+                        'updated_by' => auth()->user()->name,
+                    ]);
             }
 
             if (function_exists('activity')) {
@@ -631,8 +681,7 @@ class WorkOrderSurveiController extends Controller
             'noc_lampiran_jenis' => 'nullable|array',
             'noc_lampiran_jenis.*' => 'nullable|string|max:255',
             'noc_lampiran_file' => 'nullable|array',
-            'noc_lampiran_file.*' => 'nullable|array',
-            'noc_lampiran_file.*.*' => 'nullable|file|max:10240',
+            'noc_lampiran_file.*' => 'nullable|file|max:10240',
             'noc_lampiran_keterangan' => 'nullable|array',
             'noc_lampiran_keterangan.*' => 'nullable|string|max:255',
         ]);
@@ -662,6 +711,7 @@ class WorkOrderSurveiController extends Controller
                                     'jenis_lampiran' => $jenis,
                                     'file' => $filePath,
                                     'keterangan' => $request->noc_lampiran_keterangan[$index] ?? null,
+                                    'source' => 'noc',
                                 ]);
                             }
                         } else {
@@ -671,6 +721,7 @@ class WorkOrderSurveiController extends Controller
                                 'jenis_lampiran' => $jenis,
                                 'file' => $filePath,
                                 'keterangan' => $request->noc_lampiran_keterangan[$index] ?? null,
+                                'source' => 'noc',
                             ]);
                         }
                     } else {
@@ -679,6 +730,7 @@ class WorkOrderSurveiController extends Controller
                             'jenis_lampiran' => $jenis,
                             'file' => null,
                             'keterangan' => $request->noc_lampiran_keterangan[$index] ?? null,
+                            'source' => 'noc',
                         ]);
                     }
                 }
@@ -726,6 +778,7 @@ class WorkOrderSurveiController extends Controller
                 'barang_id' => $request->barang_id,
                 'jumlah' => $request->jumlah,
                 'keterangan' => $request->keterangan ?? null,
+                'created_by' => auth()->user()->name,
             ]);
 
             if ($request->ajax()) {
@@ -768,6 +821,7 @@ class WorkOrderSurveiController extends Controller
             $wo->update([
                 'status' => 'menunggu_konfirmasi_kepala_cabang',
                 'progress' => 'kepala_cabang',
+                'catatan_noc' => $request->catatan_noc ?? null,
             ]);
 
             if (function_exists('activity')) {

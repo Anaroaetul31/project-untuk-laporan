@@ -21,7 +21,7 @@
     @if($wo->status !== 'menunggu_teknisi')
         @php
             $steps = ['Isi Survei', 'NOC', 'Kepala Cabang', 'Selesai'];
-            $currentStep = match($wo->status) {
+            $mainCurrentStep = match($wo->status) {
                 'menunggu_penunjukan_teknisi' => 0,
                 'menunggu_teknisi' => 0,
                 'menunggu_noc' => 1,
@@ -35,17 +35,17 @@
                 @foreach($steps as $index => $step)
                     <div class="flex items-center {{ $index < count($steps) - 1 ? 'flex-1' : '' }}">
                         <div class="flex flex-col items-center">
-                            <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold {{ $index <= $currentStep ? 'bg-accent text-white' : 'bg-primary-100 dark:bg-primary-800 text-primary-400' }}">
-                                @if($index < $currentStep)
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold {{ $index <= $mainCurrentStep ? 'bg-accent text-white' : 'bg-primary-100 dark:bg-primary-800 text-primary-400' }}">
+                                @if($index < $mainCurrentStep)
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
                                 @else
                                     {{ $index + 1 }}
                                 @endif
                             </div>
-                            <span class="text-[11px] mt-1 font-semibold {{ $index <= $currentStep ? 'text-accent' : 'text-primary-400' }} text-center whitespace-nowrap">{{ $step }}</span>
+                            <span class="text-[11px] mt-1 font-semibold {{ $index <= $mainCurrentStep ? 'text-accent' : 'text-primary-400' }} text-center whitespace-nowrap">{{ $step }}</span>
                         </div>
                         @if($index < count($steps) - 1)
-                            <div class="flex-1 h-0.5 mx-2 {{ $index < $currentStep ? 'bg-accent' : 'bg-primary-100 dark:bg-primary-800' }}"></div>
+                            <div class="flex-1 h-0.5 mx-2 {{ $index < $mainCurrentStep ? 'bg-accent' : 'bg-primary-100 dark:bg-primary-800' }}"></div>
                         @endif
                     </div>
                 @endforeach
@@ -57,13 +57,8 @@
     @if($wo->status === 'menunggu_teknisi')
         @php
             $detailSteps = ['Isi Lampiran', 'Isi Barang', 'Catatan', 'Selesai'];
-            $detailCurrentStep = 0;
-            
-            if ($wo->lampirans->count() > 0 && $wo->barangs->count() == 0) {
-                $detailCurrentStep = 1;
-            } elseif ($wo->lampirans->count() > 0 && $wo->barangs->count() > 0 && empty($wo->jam_selesai)) {
-                $detailCurrentStep = 2;
-            } elseif (!empty($wo->jam_selesai)) {
+            $detailCurrentStep = $currentStep - 1;
+            if (!empty($wo->jam_selesai)) {
                 $detailCurrentStep = 3;
             }
         @endphp
@@ -165,7 +160,7 @@
     @elseif($wo->status === 'menunggu_teknisi')
 
         {{-- Step 1: Lampiran --}}
-        @if($wo->lampirans->count() == 0)
+        @if($currentStep == 1)
             {{-- Lampiran Form --}}
             <div class="bg-white dark:bg-primary-900 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800 bg-gradient-to-r from-blue-50/50 to-transparent dark:from-blue-900/10">
@@ -189,42 +184,103 @@
                     <form id="lampiranForm">
                         @csrf
                         <div id="lampiranContainer" class="space-y-4">
-                            <div class="lampiran-row bg-white dark:bg-primary-900 rounded-xl border-2 border-blue-100 dark:border-blue-900/50 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-800 transition-all p-5" data-row-id="row_initial_0">
-                                <div class="flex items-start gap-4">
-                                    <div class="flex-1 space-y-4">
-                                        <div>
-                                            <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
-                                                <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
-                                                Jenis Lampiran <span class="text-red-500">*</span>
-                                            </label>
-                                            <input type="text" name="lampiran_jenis[]" class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" placeholder="Contoh: Foto Gedung Depan, Denah Lokasi" required>
-                                        </div>
-                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            @if($lampiransGrouped->count() > 0)
+                                @foreach($lampiransGrouped as $jenis => $lampiranGroup)
+                                <div class="lampiran-row bg-white dark:bg-primary-900 rounded-xl border-2 border-blue-100 dark:border-blue-900/50 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-800 transition-all p-5" data-row-id="row_existing_{{ $loop->index }}">
+                                    <div class="flex items-start gap-4">
+                                        <div class="flex-1 space-y-4">
                                             <div>
                                                 <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
-                                                    <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                                                    File Gambar <span class="text-red-500">*</span>
+                                                    <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
+                                                    Jenis Lampiran <span class="text-red-500">*</span>
                                                 </label>
-                                                <input type="file" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" onchange="previewImages(this, 'row_initial_0')" multiple class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[13px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white file:cursor-pointer file:hover:bg-blue-700 file:transition-colors" required>
-                                                <p class="text-[11px] text-primary-400 mt-1.5">Format: JPG, PNG, GIF, WEBP (max 10MB per file)</p>
-                                                <div class="image-preview-container mt-3 flex flex-wrap gap-3"></div>
+                                                <input type="text" name="lampiran_jenis[]" value="{{ $jenis }}" class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" placeholder="Contoh: Foto Gedung Depan, Denah Lokasi" required>
                                             </div>
-                                            <div>
-                                                <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
-                                                    <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" /></svg>
-                                                    Keterangan
-                                                </label>
-                                                <input type="text" name="lampiran_keterangan[]" class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" placeholder="Deskripsi tambahan (opsional)">
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
+                                                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                                                        File Gambar <span class="text-red-500">*</span>
+                                                    </label>
+                                                    @foreach($lampiranGroup as $lampiran)
+                                                        @if($lampiran->file)
+                                                            <div class="file-preview-strip flex items-center gap-2 mb-2 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                                                                @if(Str::endsWith(strtolower($lampiran->file), ['.jpg', '.jpeg', '.png', '.gif', '.webp']))
+                                                                    <img src="{{ asset('storage/' . $lampiran->file) }}" alt="" class="w-10 h-10 rounded object-cover flex-shrink-0">
+                                                                @else
+                                                                    <div class="w-10 h-10 rounded bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
+                                                                        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                                                    </div>
+                                                                @endif
+                                                                <div class="flex-1 min-w-0">
+                                                                    <p class="text-xs text-primary-600 dark:text-primary-400 truncate">{{ basename($lampiran->file) }}</p>
+                                                                    <a href="{{ asset('storage/' . $lampiran->file) }}" target="_blank" class="text-[11px] text-accent hover:underline">Lihat file</a>
+                                                                </div>
+                                                                <button type="button" onclick="removeExistingFile(this)" class="p-1.5 text-red-400 hover:text-white hover:bg-red-500 rounded-lg transition-all flex-shrink-0" title="Hapus file ini">
+                                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                                                                </button>
+                                                            </div>
+                                                            <input type="hidden" name="lampiran_existing_file[{{ $loop->parent->index }}][]" value="{{ $lampiran->file }}">
+                                                        @endif
+                                                    @endforeach
+                                                    <input type="file" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" onchange="previewImages(this, 'row_existing_{{ $loop->index }}')" multiple class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[13px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white file:cursor-pointer file:hover:bg-blue-700 file:transition-colors">
+                                                    <p class="text-[11px] text-primary-400 mt-1.5">Format: JPG, PNG, GIF, WEBP (max 10MB per file)</p>
+                                                    <div class="image-preview-container mt-3 flex flex-wrap gap-3"></div>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
+                                                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" /></svg>
+                                                        Keterangan
+                                                    </label>
+                                                    <input type="text" name="lampiran_keterangan[]" value="{{ $lampiranGroup->first()->keterangan ?? '' }}" class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" placeholder="Deskripsi tambahan (opsional)">
+                                                </div>
                                             </div>
                                         </div>
+                                        <button type="button" onclick="removeLampiranRow(this)" class="mt-8 p-2.5 text-red-500 hover:text-white hover:bg-red-500 rounded-lg transition-all flex-shrink-0" title="Hapus baris">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                        </button>
                                     </div>
-                                    <button type="button" onclick="removeLampiranRow(this)" class="mt-8 p-2.5 text-red-500 hover:text-white hover:bg-red-500 rounded-lg transition-all flex-shrink-0" title="Hapus baris">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                                    </button>
                                 </div>
-                            </div>
+                                @endforeach
+                            @else
+                                <div class="lampiran-row bg-white dark:bg-primary-900 rounded-xl border-2 border-blue-100 dark:border-blue-900/50 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-800 transition-all p-5" data-row-id="row_initial_0">
+                                    <div class="flex items-start gap-4">
+                                        <div class="flex-1 space-y-4">
+                                            <div>
+                                                <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
+                                                    <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
+                                                    Jenis Lampiran <span class="text-red-500">*</span>
+                                                </label>
+                                                <input type="text" name="lampiran_jenis[]" class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" placeholder="Contoh: Foto Gedung Depan, Denah Lokasi" required>
+                                            </div>
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
+                                                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                                                        File Gambar <span class="text-red-500">*</span>
+                                                    </label>
+                                                    <input type="file" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" onchange="previewImages(this, 'row_initial_0')" multiple class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[13px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white file:cursor-pointer file:hover:bg-blue-700 file:transition-colors" required>
+                                                    <p class="text-[11px] text-primary-400 mt-1.5">Format: JPG, PNG, GIF, WEBP (max 10MB per file)</p>
+                                                    <div class="image-preview-container mt-3 flex flex-wrap gap-3"></div>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
+                                                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" /></svg>
+                                                        Keterangan
+                                                    </label>
+                                                    <input type="text" name="lampiran_keterangan[]" class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" placeholder="Deskripsi tambahan (opsional)">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button type="button" onclick="removeLampiranRow(this)" class="mt-8 p-2.5 text-red-500 hover:text-white hover:bg-red-500 rounded-lg transition-all flex-shrink-0" title="Hapus baris">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            @endif
                         </div>
-                        <div class="flex justify-end mt-6">
+                        <div class="flex justify-end gap-3 mt-6">
+                            <a href="{{ route('wo_survei.index') }}" class="px-6 py-2.5 text-[14px] font-bold text-primary-600 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-800 rounded-lg transition-colors">Kembali</a>
                             <button type="button" onclick="saveLampiran()" id="btnSaveLampiran" class="px-8 py-3 text-[15px] font-bold text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 rounded-lg shadow-lg hover:shadow-xl transition-all cursor-pointer flex items-center gap-2">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
                                 Simpan Lampiran
@@ -236,7 +292,7 @@
         @endif
 
         {{-- Step 2: Barang --}}
-        @if($wo->lampirans->count() > 0 && $wo->barangs->count() == 0)
+        @if($currentStep == 2)
             {{-- Barang Form --}}
             <div class="bg-white dark:bg-primary-900 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm overflow-hidden mt-6">
                 <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800 bg-gradient-to-r from-amber-50/50 to-transparent dark:from-amber-900/10">
@@ -260,45 +316,88 @@
                     <form id="barangForm">
                         @csrf
                         <div id="barangContainer" class="space-y-4">
-                            <div class="barang-row bg-white dark:bg-primary-900 rounded-xl border-2 border-amber-100 dark:border-amber-900/50 shadow-sm hover:shadow-md hover:border-amber-300 dark:hover:border-amber-800 transition-all p-5">
-                                <div class="flex items-start gap-4">
-                                    <div class="flex-1 space-y-4">
-                                        <div>
-                                            <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
-                                                <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
-                                                Nama Barang <span class="text-red-500">*</span>
-                                            </label>
-                                            <select name="barang_id[]" class="barang-select w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all" required>
-                                                <option value="">-- Pilih Barang --</option>
-                                                @foreach($barangs as $b)
-                                                    <option value="{{ $b->id }}">{{ $b->nama_barang }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            @if($wo->barangs->count() > 0)
+                                @foreach($wo->barangs as $barangItem)
+                                <div class="barang-row bg-white dark:bg-primary-900 rounded-xl border-2 border-amber-100 dark:border-amber-900/50 shadow-sm hover:shadow-md hover:border-amber-300 dark:hover:border-amber-800 transition-all p-5">
+                                    <div class="flex items-start gap-4">
+                                        <div class="flex-1 space-y-4">
                                             <div>
                                                 <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
-                                                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" /></svg>
-                                                    Jumlah <span class="text-red-500">*</span>
+                                                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+                                                    Nama Barang <span class="text-red-500">*</span>
                                                 </label>
-                                                <input type="number" name="jumlah[]" min="0" class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all" placeholder="Masukkan jumlah" required>
+                                                <select name="barang_id[]" class="barang-select w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all" required>
+                                                    <option value="">-- Pilih Barang --</option>
+                                                    @foreach($barangs as $b)
+                                                        <option value="{{ $b->id }}" {{ $b->id == $barangItem->barang_id ? 'selected' : '' }}>{{ $b->nama_barang }}</option>
+                                                    @endforeach
+                                                </select>
                                             </div>
-                                            <div>
-                                                <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
-                                                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" /></svg>
-                                                    Keterangan
-                                                </label>
-                                                <input type="text" name="keterangan[]" class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all" placeholder="Keterangan barang (opsional)">
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
+                                                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" /></svg>
+                                                        Jumlah <span class="text-red-500">*</span>
+                                                    </label>
+                                                    <input type="number" name="jumlah[]" min="0" value="{{ $barangItem->jumlah }}" class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all" placeholder="Masukkan jumlah" required>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
+                                                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" /></svg>
+                                                        Keterangan
+                                                    </label>
+                                                    <input type="text" name="keterangan[]" value="{{ $barangItem->keterangan ?? '' }}" class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all" placeholder="Keterangan barang (opsional)">
+                                                </div>
                                             </div>
                                         </div>
+                                        <button type="button" onclick="removeBarangRow(this)" class="mt-8 p-2.5 text-red-500 hover:text-white hover:bg-red-500 rounded-lg transition-all flex-shrink-0" title="Hapus baris">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                        </button>
                                     </div>
-                                    <button type="button" onclick="removeBarangRow(this)" class="mt-8 p-2.5 text-red-500 hover:text-white hover:bg-red-500 rounded-lg transition-all flex-shrink-0" title="Hapus baris">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                                    </button>
                                 </div>
-                            </div>
+                                @endforeach
+                            @else
+                                <div class="barang-row bg-white dark:bg-primary-900 rounded-xl border-2 border-amber-100 dark:border-amber-900/50 shadow-sm hover:shadow-md hover:border-amber-300 dark:hover:border-amber-800 transition-all p-5">
+                                    <div class="flex items-start gap-4">
+                                        <div class="flex-1 space-y-4">
+                                            <div>
+                                                <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
+                                                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+                                                    Nama Barang <span class="text-red-500">*</span>
+                                                </label>
+                                                <select name="barang_id[]" class="barang-select w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all" required>
+                                                    <option value="">-- Pilih Barang --</option>
+                                                    @foreach($barangs as $b)
+                                                        <option value="{{ $b->id }}">{{ $b->nama_barang }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
+                                                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" /></svg>
+                                                        Jumlah <span class="text-red-500">*</span>
+                                                    </label>
+                                                    <input type="number" name="jumlah[]" min="0" class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all" placeholder="Masukkan jumlah" required>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2 flex items-center gap-2">
+                                                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" /></svg>
+                                                        Keterangan
+                                                    </label>
+                                                    <input type="text" name="keterangan[]" class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all" placeholder="Keterangan barang (opsional)">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button type="button" onclick="removeBarangRow(this)" class="mt-8 p-2.5 text-red-500 hover:text-white hover:bg-red-500 rounded-lg transition-all flex-shrink-0" title="Hapus baris">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            @endif
                         </div>
-                        <div class="flex justify-end mt-6">
+                        <div class="flex justify-end gap-3 mt-6">
+                            <a href="?step=1" class="px-6 py-2.5 text-[14px] font-bold text-primary-600 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-800 rounded-lg transition-colors">Kembali</a>
                             <button type="button" onclick="saveBarang()" id="btnSaveBarang" class="px-8 py-3 text-[15px] font-bold text-white bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 rounded-lg shadow-lg hover:shadow-xl transition-all cursor-pointer flex items-center gap-2">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
                                 Simpan Barang
@@ -310,7 +409,7 @@
         @endif
 
         {{-- Step 3: Catatan & Submit --}}
-        @if($wo->lampirans->count() > 0 && $wo->barangs->count() > 0)
+        @if($currentStep == 3)
             <div class="bg-white dark:bg-primary-900 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm overflow-hidden mt-6">
                 <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800 bg-gradient-to-r from-emerald-50/50 to-transparent dark:from-emerald-900/10">
                     <div>
@@ -337,7 +436,7 @@
                             </div>
                         </div>
                         <div class="flex justify-end gap-3 mt-6">
-                            <a href="{{ route('wo_survei.index') }}" class="px-6 py-2.5 text-[14px] font-bold text-primary-600 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-800 rounded-lg transition-colors">Kembali</a>
+                            <a href="?step=2" class="px-6 py-2.5 text-[14px] font-bold text-primary-600 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-800 rounded-lg transition-colors">Kembali</a>
                             <button type="button" onclick="submitSurvei()" id="btnSubmitSurvei" class="px-8 py-3 text-[15px] font-bold text-white bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 rounded-lg shadow-lg hover:shadow-xl transition-all cursor-pointer flex items-center gap-2">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                                 Submit Survei
@@ -350,12 +449,12 @@
 
     {{-- Status: menunggu_noc --}}
     @elseif($wo->status === 'menunggu_noc')
-        {{-- Lampiran Survei --}}
+        {{-- Lampiran --}}
         <div class="bg-white dark:bg-primary-900 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm overflow-hidden">
             <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800 bg-gradient-to-r from-blue-50/50 to-transparent dark:from-blue-900/10 flex items-center justify-between">
                 <h3 class="text-lg font-bold text-primary-900 dark:text-white flex items-center gap-2">
                     <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>
-                    Lampiran Survei
+                    Lampiran
                 </h3>
                 <button type="button" onclick="openModalAddLampiran()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[13px] font-semibold transition-all flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
@@ -384,9 +483,16 @@
                                             </div>
                                         @endif
                                         <div class="flex-1 min-w-0">
-                                            @if($lampiran->keterangan)
-                                                <p class="text-xs font-medium text-primary-700 dark:text-primary-300 truncate">{{ $lampiran->keterangan }}</p>
-                                            @endif
+                                            <div class="flex items-center gap-2 mb-1">
+                                                @if($lampiran->source === 'noc')
+                                                    <span class="px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 rounded-full flex-shrink-0">NOC</span>
+                                                @else
+                                                    <span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full flex-shrink-0">Survei</span>
+                                                @endif
+                                                @if($lampiran->keterangan)
+                                                    <p class="text-xs font-medium text-primary-700 dark:text-primary-300 truncate">{{ $lampiran->keterangan }}</p>
+                                                @endif
+                                            </div>
                                             @if($lampiran->file)
                                                 <a href="{{ asset('storage/' . $lampiran->file) }}" target="_blank" class="text-xs text-accent hover:underline inline-flex items-center gap-1 mt-1">
                                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
@@ -458,6 +564,14 @@
                                     @if($barangItem->keterangan)
                                         <p class="text-[13px] text-primary-600 dark:text-primary-400">{{ $barangItem->keterangan }}</p>
                                     @endif
+                                    <div class="flex items-center gap-3 mt-1">
+                                        @if($barangItem->created_by)
+                                            <span class="text-[11px] text-primary-400 dark:text-primary-500">Dibuat: <span class="font-semibold text-primary-600 dark:text-primary-300">{{ $barangItem->created_by }}</span></span>
+                                        @endif
+                                        @if($barangItem->updated_by)
+                                            <span class="text-[11px] text-primary-400 dark:text-primary-500">Diubah: <span class="font-semibold text-amber-600 dark:text-amber-400">{{ $barangItem->updated_by }}</span></span>
+                                        @endif
+                                    </div>
                                 </div>
                                 <div class="qty-display text-right flex-shrink-0 min-w-[80px]">
                                     <p class="text-[11px] text-primary-500 dark:text-primary-400 uppercase tracking-wide font-semibold mb-0.5">Jumlah</p>
@@ -492,16 +606,25 @@
             </div>
         </div>
 
-        @if($wo->catatan)
+        @if($wo->catatan || true)
             <div class="bg-white dark:bg-primary-900 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800 bg-gradient-to-r from-blue-50/50 to-transparent dark:from-blue-900/10">
+                <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800 bg-gradient-to-r from-slate-50/50 to-transparent dark:from-slate-900/10">
                     <h3 class="text-lg font-bold text-primary-900 dark:text-white flex items-center gap-2">
-                        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                         Catatan
                     </h3>
                 </div>
-                <div class="p-6">
-                    <p class="text-sm text-primary-700 dark:text-primary-300 whitespace-pre-wrap">{{ $wo->catatan }}</p>
+                <div class="p-6 space-y-4">
+                    @if($wo->catatan)
+                        <div class="flex items-start gap-3 p-3 bg-primary-50 dark:bg-primary-950 rounded-lg border border-primary-100 dark:border-primary-800">
+                            <span class="px-2 py-0.5 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full flex-shrink-0 mt-0.5">Survei</span>
+                            <p class="text-sm text-primary-700 dark:text-primary-300 whitespace-pre-wrap">{{ $wo->catatan }}</p>
+                        </div>
+                    @endif
+                    <div class="flex items-start gap-3 p-3 bg-primary-50 dark:bg-primary-950 rounded-lg border border-primary-100 dark:border-primary-800">
+                        <span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 rounded-full flex-shrink-0 mt-0.5">NOC</span>
+                        <textarea id="catatanNocInput" class="flex-1 min-w-0 px-3 py-2 bg-white dark:bg-primary-900 border border-primary-200 dark:border-primary-700 rounded-lg text-[14px] text-primary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all resize-none" rows="3" placeholder="Tulis catatan NOC di sini...">{{ $wo->catatan_noc ?? '' }}</textarea>
+                    </div>
                 </div>
             </div>
         @endif
@@ -531,7 +654,7 @@
                             </div>
                             <div>
                                 <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-2">File Gambar <span class="text-red-500">*</span></label>
-                                <input type="file" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" onchange="previewModalImages(this)" multiple class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[13px] file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white file:cursor-pointer file:hover:bg-blue-700" required>
+                                <input type="file" name="noc_lampiran_file[]" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" onchange="previewModalImages(this)" multiple class="w-full px-4 py-3 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg text-[13px] file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white file:cursor-pointer file:hover:bg-blue-700" required>
                                 <p class="text-[11px] text-primary-400 mt-1.5">Format: JPG, PNG, GIF, WEBP (max 10MB per file)</p>
                                 <div id="modalImagePreview" class="mt-3 flex flex-wrap gap-3"></div>
                             </div>
@@ -556,7 +679,7 @@
                 <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800 bg-gradient-to-r from-blue-50/50 to-transparent dark:from-blue-900/10">
                     <h3 class="text-lg font-bold text-primary-900 dark:text-white flex items-center gap-2">
                         <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>
-                        Lampiran Survei
+                        Lampiran
                     </h3>
                 </div>
                 <div class="p-6 space-y-4">
@@ -580,9 +703,16 @@
                                             </div>
                                         @endif
                                         <div class="flex-1 min-w-0">
-                                            @if($lampiran->keterangan)
-                                                <p class="text-xs font-medium text-primary-700 dark:text-primary-300 truncate">{{ $lampiran->keterangan }}</p>
-                                            @endif
+                                            <div class="flex items-center gap-2 mb-1">
+                                                @if($lampiran->source === 'noc')
+                                                    <span class="px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 rounded-full flex-shrink-0">NOC</span>
+                                                @else
+                                                    <span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full flex-shrink-0">Survei</span>
+                                                @endif
+                                                @if($lampiran->keterangan)
+                                                    <p class="text-xs font-medium text-primary-700 dark:text-primary-300 truncate">{{ $lampiran->keterangan }}</p>
+                                                @endif
+                                            </div>
                                             @if($lampiran->file)
                                                 <a href="{{ asset('storage/' . $lampiran->file) }}" target="_blank" class="text-xs text-accent hover:underline inline-flex items-center gap-1 mt-1">
                                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
@@ -616,6 +746,8 @@
                                     <th class="py-3 px-4">Nama Barang</th>
                                     <th class="py-3 px-4">Keterangan</th>
                                     <th class="py-3 px-4 text-center">Jumlah</th>
+                                    <th class="py-3 px-4">Diisi Oleh</th>
+                                    <th class="py-3 px-4">Diubah Oleh</th>
                                 </tr>
                             </thead>
                             <tbody class="text-[14px] text-primary-700 dark:text-primary-300">
@@ -625,6 +757,8 @@
                                         <td class="py-3 px-4 font-semibold">{{ $barangItem->barang->nama_barang ?? '-' }}</td>
                                         <td class="py-3 px-4">{{ $barangItem->keterangan ?? '-' }}</td>
                                         <td class="py-3 px-4 text-center font-semibold">{{ $barangItem->jumlah }}</td>
+                                        <td class="py-3 px-4 text-sm">{{ $barangItem->created_by ?? '-' }}</td>
+                                        <td class="py-3 px-4 text-sm">{{ $barangItem->updated_by ?? '-' }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -634,16 +768,27 @@
             </div>
         @endif
 
-        @if($wo->catatan)
+        @if($wo->catatan || $wo->catatan_noc)
             <div class="bg-white dark:bg-primary-900 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800 bg-gradient-to-r from-blue-50/50 to-transparent dark:from-blue-900/10">
+                <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800 bg-gradient-to-r from-slate-50/50 to-transparent dark:from-slate-900/10">
                     <h3 class="text-lg font-bold text-primary-900 dark:text-white flex items-center gap-2">
-                        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                         Catatan
                     </h3>
                 </div>
-                <div class="p-6">
-                    <p class="text-sm text-primary-700 dark:text-primary-300 whitespace-pre-wrap">{{ $wo->catatan }}</p>
+                <div class="p-6 space-y-4">
+                    @if($wo->catatan)
+                        <div class="flex items-start gap-3 p-3 bg-primary-50 dark:bg-primary-950 rounded-lg border border-primary-100 dark:border-primary-800">
+                            <span class="px-2 py-0.5 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full flex-shrink-0 mt-0.5">Survei</span>
+                            <p class="text-sm text-primary-700 dark:text-primary-300 whitespace-pre-wrap">{{ $wo->catatan }}</p>
+                        </div>
+                    @endif
+                    @if($wo->catatan_noc)
+                        <div class="flex items-start gap-3 p-3 bg-primary-50 dark:bg-primary-950 rounded-lg border border-primary-100 dark:border-primary-800">
+                            <span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 rounded-full flex-shrink-0 mt-0.5">NOC</span>
+                            <p class="text-sm text-primary-700 dark:text-primary-300 whitespace-pre-wrap">{{ $wo->catatan_noc }}</p>
+                        </div>
+                    @endif
                 </div>
             </div>
         @endif
@@ -674,7 +819,7 @@
                 <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800">
                     <h3 class="text-lg font-bold text-primary-900 dark:text-white flex items-center gap-2">
                         <svg class="w-5 h-5 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>
-                        Lampiran Survei
+                        Lampiran
                     </h3>
                 </div>
                 <div class="p-6 space-y-2">
@@ -684,10 +829,17 @@
                                 <svg class="w-4 h-4 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                             </div>
                             <div class="flex-1">
-                                <span class="text-sm font-semibold text-primary-900 dark:text-white">{{ $lampiran->jenis_lampiran }}</span>
-                                @if($lampiran->keterangan)
-                                    <span class="text-xs text-primary-400 dark:text-primary-500 ml-2">- {{ $lampiran->keterangan }}</span>
-                                @endif
+                                <div class="flex items-center gap-2">
+                                    @if($lampiran->source === 'noc')
+                                        <span class="px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 rounded-full flex-shrink-0">NOC</span>
+                                    @else
+                                        <span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full flex-shrink-0">Survei</span>
+                                    @endif
+                                    <span class="text-sm font-semibold text-primary-900 dark:text-white">{{ $lampiran->jenis_lampiran }}</span>
+                                    @if($lampiran->keterangan)
+                                        <span class="text-xs text-primary-400 dark:text-primary-500">- {{ $lampiran->keterangan }}</span>
+                                    @endif
+                                </div>
                             </div>
                             @if($lampiran->file)
                                 <a href="{{ Storage::disk('public')->url($lampiran->file) }}" target="_blank" class="text-xs text-accent hover:underline flex-shrink-0">Lihat File</a>
@@ -715,6 +867,8 @@
                                     <th class="py-3 px-4">Nama Barang</th>
                                     <th class="py-3 px-4">Keterangan</th>
                                     <th class="py-3 px-4 text-center">Jumlah</th>
+                                    <th class="py-3 px-4">Diisi Oleh</th>
+                                    <th class="py-3 px-4">Diubah Oleh</th>
                                 </tr>
                             </thead>
                             <tbody class="text-[14px] text-primary-700 dark:text-primary-300">
@@ -724,6 +878,8 @@
                                         <td class="py-3 px-4 font-semibold">{{ $barangItem->barang->nama_barang ?? '-' }}</td>
                                         <td class="py-3 px-4">{{ $barangItem->keterangan ?? '-' }}</td>
                                         <td class="py-3 px-4 text-center font-semibold">{{ $barangItem->jumlah }}</td>
+                                        <td class="py-3 px-4 text-sm">{{ $barangItem->created_by ?? '-' }}</td>
+                                        <td class="py-3 px-4 text-sm">{{ $barangItem->updated_by ?? '-' }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -733,16 +889,27 @@
             </div>
         @endif
 
-        @if($wo->catatan)
+        @if($wo->catatan || $wo->catatan_noc)
             <div class="bg-white dark:bg-primary-900 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800">
+                <div class="px-6 py-4 border-b border-primary-100 dark:border-primary-800 bg-gradient-to-r from-slate-50/50 to-transparent dark:from-slate-900/10">
                     <h3 class="text-lg font-bold text-primary-900 dark:text-white flex items-center gap-2">
-                        <svg class="w-5 h-5 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                         Catatan
                     </h3>
                 </div>
-                <div class="p-6">
-                    <p class="text-sm text-primary-700 dark:text-primary-300 whitespace-pre-wrap">{{ $wo->catatan }}</p>
+                <div class="p-6 space-y-4">
+                    @if($wo->catatan)
+                        <div class="flex items-start gap-3 p-3 bg-primary-50 dark:bg-primary-950 rounded-lg border border-primary-100 dark:border-primary-800">
+                            <span class="px-2 py-0.5 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full flex-shrink-0 mt-0.5">Survei</span>
+                            <p class="text-sm text-primary-700 dark:text-primary-300 whitespace-pre-wrap">{{ $wo->catatan }}</p>
+                        </div>
+                    @endif
+                    @if($wo->catatan_noc)
+                        <div class="flex items-start gap-3 p-3 bg-primary-50 dark:bg-primary-950 rounded-lg border border-primary-100 dark:border-primary-800">
+                            <span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 rounded-full flex-shrink-0 mt-0.5">NOC</span>
+                            <p class="text-sm text-primary-700 dark:text-primary-300 whitespace-pre-wrap">{{ $wo->catatan_noc }}</p>
+                        </div>
+                    @endif
                 </div>
             </div>
         @endif
@@ -751,7 +918,6 @@
             <a href="{{ route('wo_survei.index') }}" class="px-6 py-2.5 text-[14px] font-bold text-primary-600 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-800 rounded-lg transition-colors">Kembali</a>
         </div>
     @endif
-</div>
 @endsection
 
 @push('scripts')
@@ -846,6 +1012,45 @@
         }
     }
 
+    function removeExistingFile(btn) {
+        const row = btn.closest('.lampiran-row');
+        if (!row) return;
+        const strip = btn.closest('.file-preview-strip');
+        if (!strip) return;
+
+        const link = strip.querySelector('a[href*="storage/"]');
+        const filePath = link ? link.getAttribute('href').split('/storage/')[1] : null;
+
+        if (filePath) {
+            const allHidden = row.querySelectorAll('input[name^="lampiran_existing_file"]');
+            allHidden.forEach(hidden => {
+                if (hidden.value === filePath) hidden.remove();
+            });
+        }
+
+        strip.remove();
+
+        const remaining = row.querySelectorAll('.file-preview-strip');
+        const remainingHidden = row.querySelectorAll('input[name^="lampiran_existing_file"]');
+        if (remaining.length === 0 && remainingHidden.length === 0) {
+            const fileInput = row.querySelector('input[type="file"]');
+            if (fileInput) fileInput.setAttribute('required', 'required');
+        }
+
+        const note = row.querySelector('.file-removed-note');
+        if (!note) {
+            const p = document.createElement('p');
+            p.className = 'file-removed-note text-[11px] text-red-500 mt-1.5 font-semibold';
+            p.textContent = 'File lama akan dihapus saat disimpan';
+            const fileInput = row.querySelector('input[type="file"]');
+            if (fileInput && fileInput.nextElementSibling) {
+                fileInput.parentNode.insertBefore(p, fileInput.nextElementSibling.nextSibling);
+            } else if (fileInput) {
+                fileInput.parentNode.appendChild(p);
+            }
+        }
+    }
+
     function previewImages(input, rowId) {
         if (!rowId) {
             const row = input.closest('.lampiran-row');
@@ -915,7 +1120,6 @@
     }
 
     function saveLampiran() {
-        const form = document.getElementById('lampiranForm');
         const btnSubmit = document.getElementById('btnSaveLampiran');
         const formData = new FormData();
         
@@ -939,6 +1143,12 @@
                         formData.append(`lampiran_file[${rowIndex}][]`, file);
                     });
                 }
+
+                const existingHiddenInputs = row.querySelectorAll('input[name^="lampiran_existing_file"]');
+                existingHiddenInputs.forEach(hidden => {
+                    formData.append(`lampiran_existing_file[${rowIndex}][]`, hidden.value);
+                });
+
                 rowIndex++;
             }
         });
@@ -953,7 +1163,7 @@
             contentType: false,
             success: function(response) {
                 if (response.success) {
-                    Swal.fire({ icon: 'success', title: 'Berhasil!', text: response.message, confirmButtonColor: '#10b981', confirmButtonText: 'OK', timer: 3000, timerProgressBar: true }).then(() => { window.location.reload(); });
+                    Swal.fire({ icon: 'success', title: 'Berhasil!', text: response.message, confirmButtonColor: '#10b981', confirmButtonText: 'OK', timer: 3000, timerProgressBar: true }).then(() => { window.location.href = "{{ route('wo_survei.show', $wo->id) }}?step=2"; });
                 }
             },
             error: function(xhr) {
@@ -1035,7 +1245,7 @@
             contentType: false,
             success: function(response) {
                 if (response.success) {
-                    Swal.fire({ icon: 'success', title: 'Berhasil!', text: response.message, confirmButtonColor: '#10b981', confirmButtonText: 'OK', timer: 3000, timerProgressBar: true }).then(() => { window.location.reload(); });
+                    Swal.fire({ icon: 'success', title: 'Berhasil!', text: response.message, confirmButtonColor: '#10b981', confirmButtonText: 'OK', timer: 3000, timerProgressBar: true }).then(() => { window.location.href = "{{ route('wo_survei.show', $wo->id) }}?step=3"; });
                 }
             },
             error: function(xhr) {
@@ -1312,7 +1522,7 @@
                 $.ajax({
                     url: "{{ route('wo_survei.konfirmasi_noc', $wo->id) }}",
                     type: 'POST',
-                    data: { _token: "{{ csrf_token() }}" },
+                    data: { _token: "{{ csrf_token() }}", catatan_noc: document.getElementById('catatanNocInput').value },
                     success: function(response) {
                         if (response.success) {
                             Swal.fire({ icon: 'success', title: 'Berhasil!', text: response.message, confirmButtonColor: '#10b981', confirmButtonText: 'OK', timer: 3000, timerProgressBar: true }).then(() => { window.location.href = "{{ route('wo_survei.index') }}"; });
