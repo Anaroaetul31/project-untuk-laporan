@@ -108,9 +108,9 @@
             <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">Manajemen data dan dokumen Proposal Teknis.</p>
         </div>
         
-        <a href="{{ route('proposal-teknis.create') }}" class="px-4 py-2.5 bg-primary-900 dark:bg-white text-white dark:text-primary-900 rounded-xl font-semibold shadow-md hover:bg-primary-800 dark:hover:bg-gray-100 transition-all flex items-center gap-2 text-[14px] w-fit cursor-pointer">
+        <a href="{{ route('proposal-teknis.create') }}" class="px-4 py-2.5 bg-[#e91e63] hover:bg-[#c2185b] text-white rounded-xl font-semibold shadow-md transition-all flex items-center gap-2 text-[14px] w-fit cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
-            Review Admin
+            Tambah Proposal
         </a>
     </div>
 

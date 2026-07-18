@@ -167,17 +167,17 @@ $(document).ready(function() {
         calculateTotal();
     });
 
-    $('#btn-add-item').click(function() {
+    function addBoqRow(namaBarang = '', qty = 1) {
         let newRow = `
             <tr class="item-row bg-white">
                 <td class="p-3">
-                    <input type="text" name="items[${rowIdx}][nama_barang]" class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-gray-400 focus:border-gray-400 block p-2.5" placeholder="Contoh: Konektor" required>
+                    <input type="text" name="items[${rowIdx}][nama_barang]" value="${namaBarang}" class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-gray-400 focus:border-gray-400 block p-2.5" placeholder="Contoh: Konektor" required>
                 </td>
                 <td class="p-3">
                     <input type="number" name="items[${rowIdx}][harga]" class="harga-input w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-gray-400 focus:border-gray-400 block p-2.5" value="0" min="0" required>
                 </td>
                 <td class="p-3">
-                    <input type="number" name="items[${rowIdx}][qty]" class="qty-input w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-gray-400 focus:border-gray-400 block p-2.5" value="1" min="1" required>
+                    <input type="number" name="items[${rowIdx}][qty]" class="qty-input w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-gray-400 focus:border-gray-400 block p-2.5" value="${qty}" min="1" required>
                 </td>
                 <td class="p-3">
                     <input type="number" name="items[${rowIdx}][subtotal]" class="subtotal-input w-full bg-gray-100 border border-gray-200 text-gray-900 text-sm rounded-lg font-bold block p-2.5 cursor-not-allowed" value="0" readonly>
@@ -191,6 +191,10 @@ $(document).ready(function() {
         `;
         $('#boq-body').append(newRow);
         rowIdx++;
+    }
+
+    $('#btn-add-item').click(function() {
+        addBoqRow('', 1);
     });
 
     $(document).on('click', '.btn-remove-item', function() {
@@ -202,7 +206,7 @@ $(document).ready(function() {
                 icon: 'warning',
                 title: 'Tidak Bisa Dihapus',
                 text: 'Minimal harus ada 1 baris material!',
-                confirmButtonColor: '#00BFA6'
+                confirmButtonColor: '#e91e63'
             });
         }
     });
@@ -224,6 +228,19 @@ $(document).ready(function() {
             success: function(res) {
                 $('#info-nama').val(res.nama_corporate);
                 $('#info-email').val(res.email_corporate || '-');
+
+                // Clear and repopulate BOQ table with work order survey items
+                $('#boq-body').empty();
+                rowIdx = 0;
+
+                if (res.items && res.items.length > 0) {
+                    res.items.forEach(function(item) {
+                        addBoqRow(item.nama_barang, item.jumlah);
+                    });
+                } else {
+                    addBoqRow('', 1);
+                }
+                calculateTotal();
             },
             error: function() {
                 $('#info-nama').val('Gagal memuat');

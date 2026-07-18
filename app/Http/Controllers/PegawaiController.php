@@ -20,7 +20,7 @@ class PegawaiController extends Controller
     public function index()
     {
         try {
-            $jabatans = Pegawai::select('jabatan')->whereNotNull('jabatan')->where('jabatan', '!=', '')->distinct()->orderBy('jabatan')->pluck('jabatan');
+            $jabatans = Role::where('name', '!=', 'super_admin')->pluck('name');
             $roles = Role::where('name', '!=', 'super_admin')->get();
             $grades = Grade::all();
             return view('data_master.pegawai.index', compact('jabatans', 'roles', 'grades'));
@@ -33,7 +33,7 @@ class PegawaiController extends Controller
     {
         try {
             if ($request->ajax()) {
-                $pegawais = Pegawai::with(['user', 'marketing.grade'])->select('pegawais.*');
+                $pegawais = Pegawai::with(['user', 'marketing.grade', 'jabatan'])->select('pegawais.*');
 
                 return DataTables::of($pegawais)
                     ->addIndexColumn()
@@ -53,7 +53,7 @@ class PegawaiController extends Controller
                     })
                     ->addColumn('jabatan', function ($pegawai) {
                         if ($pegawai->jabatan) {
-                            return '<x-badge type="primary">' . $pegawai->jabatan . '</x-badge>';
+                            return '<x-badge type="primary">' . $pegawai->jabatan->name . '</x-badge>';
                         }
                         return '<x-badge type="gray">Belum ada Jabatan</x-badge>';
                     })
@@ -161,7 +161,7 @@ class PegawaiController extends Controller
                 'user_id' => $user->id,
                 'nip' => $request->nip,
                 'nama' => $request->nama,
-                'jabatan' => $request->role_name,
+                'jabatan_id' => $role->id,
                 'wilayah_pelayanan' => $request->wilayah_pelayanan,
                 'no_hp' => $request->no_hp,
                 'alamat' => $request->alamat,
@@ -261,7 +261,7 @@ class PegawaiController extends Controller
             $pegawai->update([
                 'nip' => $request->nip,
                 'nama' => $request->nama,
-                'jabatan' => $request->role_name,
+                'jabatan_id' => $role->id,
                 'wilayah_pelayanan' => $request->wilayah_pelayanan,
                 'no_hp' => $request->no_hp,
                 'alamat' => $request->alamat,

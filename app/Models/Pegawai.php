@@ -31,6 +31,11 @@ class Pegawai extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function jabatan()
+    {
+        return $this->belongsTo(\Spatie\Permission\Models\Role::class, 'jabatan_id');
+    }
+
     public function wilayah()
     {
         return $this->belongsTo(
@@ -38,5 +43,10 @@ class Pegawai extends Model
             'wilayah_pelayanan',
             'zone_code'
         );
+    }
+
+    public function marketing()
+    {
+        return $this->hasOne(Marketing::class, 'pegawai_id');
     }
 }

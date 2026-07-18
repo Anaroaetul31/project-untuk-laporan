@@ -27,7 +27,7 @@
     </div>
     @endif
 
-    <form action="{{ route('proposal-teknis.update', $proposal->id) }}" method="POST" class="bg-white dark:bg-primary-900 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm p-6 lg:p-8 space-y-8">
+    <form id="proposal-edit-form" action="{{ route('proposal-teknis.update', $proposal->id) }}" method="POST" class="bg-white dark:bg-primary-900 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm p-6 lg:p-8 space-y-8">
         @csrf
         @method('PUT')
         
@@ -194,13 +194,37 @@
         </div>
 
         <div class="pt-6 border-t border-primary-100 dark:border-primary-800 flex justify-end gap-3">
+            <a href="{{ route('proposal-teknis.downloadPdfPelanggan', $proposal->id) }}" style="background-color: #e91e63; color: #ffffff;" class="px-5 py-2.5 text-[14px] font-bold rounded-xl shadow-md hover:opacity-90 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Pratinjau PDF Pelanggan
+            </a>
+            <a href="{{ route('proposal-teknis.downloadPdfInternal', $proposal->id) }}" style="background-color: #2563eb; color: #ffffff;" class="px-5 py-2.5 text-[14px] font-bold rounded-xl shadow-md hover:opacity-90 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Pratinjau PDF Internal
+            </a>
             <a href="{{ route('proposal-teknis.index') }}" class="px-5 py-2.5 text-[14px] font-semibold text-primary-700 dark:text-primary-300 bg-white dark:bg-primary-900 border border-primary-200 dark:border-primary-700 rounded-xl hover:bg-primary-50 dark:hover:bg-primary-800 transition-colors">
                 Batal
             </a>
-            <button type="submit" class="px-5 py-2.5 text-[14px] font-semibold text-white bg-accent rounded-xl hover:bg-accent/90 shadow-sm shadow-accent/20 transition-all flex items-center gap-2">
-                Simpan & Teruskan ke Finance
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-            </button>
+            @if($proposal->status == 'Menunggu Kepala Cabang')
+                <input type="hidden" name="status" id="status-input" value="">
+                <button type="button" onclick="submitWithStatus('Approved')" class="px-5 py-2.5 text-[14px] font-semibold text-white bg-green-600 hover:bg-green-700 rounded-xl shadow-sm transition-all flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                    Setujui
+                </button>
+                <button type="button" onclick="submitWithStatus('Rejected')" class="px-5 py-2.5 text-[14px] font-semibold text-red-600 bg-white border border-red-200 hover:bg-red-50 rounded-xl shadow-sm transition-all flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    Tidak Disetujui
+                </button>
+            @else
+                <button type="submit" class="px-5 py-2.5 text-[14px] font-semibold text-white bg-[#e91e63] rounded-xl hover:bg-[#c2185b] shadow-sm shadow-accent/20 transition-all flex items-center gap-2">
+                    @if($proposal->status == 'Review Admin' || $proposal->status == 'Review Finance')
+                        Simpan & Kirim ke Finance
+                    @else
+                        Simpan Perubahan
+                    @endif
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </button>
+            @endif
         </div>
     </form>
 </div>
@@ -344,5 +368,33 @@ $(document).ready(function() {
 
     calculateTotal();
 });
+
+function submitWithStatus(statusValue) {
+    const actionLabel = statusValue === 'Approved' ? 'Setujui' : 'Tidak Disetujui';
+    const actionText = statusValue === 'Approved' ? 'Proposal ini akan disetujui.' : 'Proposal ini akan ditolak.';
+    
+    Swal.fire({
+        title: actionLabel + ' Proposal?',
+        text: actionText,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: statusValue === 'Approved' ? '#16a34a' : '#ef4444',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, ' + actionLabel,
+        cancelButtonText: 'Batal',
+        customClass: {
+            popup: 'bg-white dark:bg-primary-900 border border-primary-100 dark:border-primary-800 rounded-2xl',
+            title: 'text-primary-900 dark:text-white',
+            htmlContainer: 'text-primary-600 dark:text-primary-400',
+            confirmButton: 'rounded-xl font-semibold',
+            cancelButton: 'rounded-xl font-semibold'
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $('#status-input').val(statusValue);
+            $('#proposal-edit-form').submit();
+        }
+    });
+}
 </script>
 @endpush

@@ -277,6 +277,8 @@ Route::middleware('auth')->group(function () {
         Route::put('/{id}', [ProposalTeknisController::class, 'update'])->name('update');
         Route::get('/{id}', [ProposalTeknisController::class, 'show'])->name('show');
         Route::post('/{id}/update-status', [ProposalTeknisController::class, 'updateStatus'])->name('updateStatus');
+        Route::get('/{id}/download-pdf-pelanggan', [ProposalTeknisController::class, 'downloadPdfPelanggan'])->name('downloadPdfPelanggan');
+        Route::get('/{id}/download-pdf-internal', [ProposalTeknisController::class, 'downloadPdfInternal'])->name('downloadPdfInternal');
         Route::delete('/{id}', [ProposalTeknisController::class, 'destroy'])->name('destroy');
     });
 

@@ -51,7 +51,16 @@
             </div>
             <div>
                 <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-1">TANGGAL DIBUAT</p>
-                <p class="font-bold text-gray-900 text-base">{{ \Carbon\Carbon::parse($proposal->tanggal_dibuat)->translatedFormat('d M Y') }}</p>
+                @php
+                    $bulanIndo = [
+                        1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
+                        5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu',
+                        9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'
+                    ];
+                    $tanggal = \Carbon\Carbon::parse($proposal->tanggal_dibuat);
+                    $tanggalIndo = $tanggal->format('d') . ' ' . $bulanIndo[(int)$tanggal->format('m')] . ' ' . $tanggal->format('Y');
+                @endphp
+                <p class="font-bold text-gray-900 text-base">{{ $tanggalIndo }}</p>
             </div>
             <div>
                 <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-1">MASA BERLAKU</p>

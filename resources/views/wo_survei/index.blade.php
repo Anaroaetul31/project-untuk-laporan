@@ -442,21 +442,21 @@
                     data: { "_token": "{{ csrf_token() }}" },
                     success: function(response) {
                         if (response.success) {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Survei Dimulai!',
-                                text: response.message,
-                                confirmButtonColor: '#10b981',
-                                confirmButtonText: 'OK',
-                                timer: 2000,
-                                timerProgressBar: true
-                            }).then(() => {
-                                if (response.redirect) {
-                                    window.location.href = response.redirect;
-                                } else {
+                            if (response.redirect) {
+                                window.location.href = response.redirect;
+                            } else {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Survei Dimulai!',
+                                    text: response.message,
+                                    confirmButtonColor: '#10b981',
+                                    confirmButtonText: 'OK',
+                                    timer: 1500,
+                                    timerProgressBar: true
+                                }).then(() => {
                                     table.ajax.reload();
-                                }
-                            });
+                                });
+                            }
                         } else {
                             Swal.fire({ icon: 'error', title: 'Oops...', text: response.message, confirmButtonColor: '#ef4444', confirmButtonText: 'OK' });
                         }

@@ -185,7 +185,7 @@
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
                 { data: 'profil', name: 'nama', className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
-                { data: 'jabatan', name: 'jabatan', className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
+                { data: 'jabatan', name: 'jabatan.name', className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
                 { data: 'kontak', name: 'no_hp', className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
                 { data: 'status', name: 'is_active', className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' },
                 { data: 'aksi', name: 'aksi', orderable: false, searchable: false, className: 'py-4 px-4  font-bold text-primary-900 dark:text-white' }

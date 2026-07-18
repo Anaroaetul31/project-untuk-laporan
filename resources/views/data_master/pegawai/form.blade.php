@@ -53,21 +53,27 @@
                     
                     <div>
                         <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2">Foto Profil (Opsional)</label>
-                        <input type="file" name="foto" accept="image/*"
-                            class="w-full max-w-full overflow-hidden text-ellipsis px-4 py-2 bg-white dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-accent/10 file:text-accent hover:file:bg-accent/20 transition-all">
-                        @if(isset($pegawai) && $pegawai->foto)
-                            <p class="mt-2 text-xs text-primary-500">Berkas saat ini: <a href="{{ asset('storage/' . $pegawai->foto) }}" target="_blank" class="text-accent hover:underline">Lihat Foto</a></p>
-                        @endif
+                        <div class="flex items-center gap-4 mb-2">
+                            <div id="preview-foto-wrapper" class="w-16 h-16 rounded-xl border border-primary-200 dark:border-primary-700 bg-primary-50 dark:bg-primary-950 overflow-hidden flex items-center justify-center shrink-0 shadow-inner {{ isset($pegawai) && $pegawai->foto ? '' : 'hidden' }}">
+                                <img id="preview-foto" src="{{ isset($pegawai) && $pegawai->foto ? asset('storage/' . $pegawai->foto) : '' }}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1">
+                                <input type="file" name="foto" id="input-foto" accept="image/*"
+                                    class="w-full max-w-full overflow-hidden text-ellipsis px-4 py-2 bg-white dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-accent/10 file:text-accent hover:file:bg-accent/20 transition-all">
+                            </div>
+                        </div>
                         @error('foto') <p class="mt-1 text-sm text-red-500">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2">Foto Tanda Tangan (Opsional)</label>
-                        <input type="file" name="ttd" accept="image/*"
-                            class="w-full max-w-full overflow-hidden text-ellipsis px-4 py-2 bg-white dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-accent/10 file:text-accent hover:file:bg-accent/20 transition-all">
-                        @if(isset($pegawai) && $pegawai->ttd)
-                            <p class="mt-2 text-xs text-primary-500">Berkas saat ini: <a href="{{ asset('storage/' . $pegawai->ttd) }}" target="_blank" class="text-accent hover:underline">Lihat TTD</a></p>
-                        @endif
+                        <div class="flex flex-col gap-2">
+                            <div id="preview-ttd-wrapper" class="w-full max-w-[280px] h-28 rounded-xl border border-primary-200 dark:border-primary-700 bg-primary-50 dark:bg-primary-950 overflow-hidden flex items-center justify-center shadow-inner relative {{ isset($pegawai) && $pegawai->ttd ? '' : 'hidden' }}">
+                                <img id="preview-ttd" src="{{ isset($pegawai) && $pegawai->ttd ? asset('storage/' . $pegawai->ttd) : '' }}" class="max-w-full max-h-full object-contain p-2">
+                            </div>
+                            <input type="file" name="ttd" id="input-ttd" accept="image/*"
+                                class="w-full max-w-full overflow-hidden text-ellipsis px-4 py-2 bg-white dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-accent/10 file:text-accent hover:file:bg-accent/20 transition-all">
+                        </div>
                         @error('ttd') <p class="mt-1 text-sm text-red-500">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -110,7 +116,7 @@
 
                     <div>
                         <label class="block text-sm font-semibold text-primary-900 dark:text-white mb-2">Jabatan (Role) <span class="text-red-500">*</span></label>
-                        <input list="roleList" name="role_name" id="roleSelect" required value="{{ old('role_name', $pegawai->jabatan ?? '') }}"
+                        <input list="roleList" name="role_name" id="roleSelect" required value="{{ old('role_name', isset($pegawai) && $pegawai->jabatan ? $pegawai->jabatan->name : '') }}"
                             placeholder="Pilih atau ketik jabatan baru" autocomplete="off"
                             class="w-full px-4 py-2.5 bg-white dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:ring-2 focus:ring-accent focus:border-accent transition-all">
                         <datalist id="roleList">
@@ -175,6 +181,32 @@
 
         // Bind on input (since it's a datalist/text input now)
         roleSelect.on('input', toggleGradeVisibility);
+
+        // Preview Profile Photo
+        $('#input-foto').on('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#preview-foto').attr('src', e.target.result);
+                    $('#preview-foto-wrapper').removeClass('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Preview TTD
+        $('#input-ttd').on('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#preview-ttd').attr('src', e.target.result);
+                    $('#preview-ttd-wrapper').removeClass('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        });
     });
 </script>
 @endsection

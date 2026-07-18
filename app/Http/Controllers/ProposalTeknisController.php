@@ -44,10 +44,12 @@ class ProposalTeknisController extends Controller
                     return '<span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-lg text-xs font-medium">Review Admin</span>';
                 } else if ($row->status == 'Review Finance') {
                     return '<span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-lg text-xs font-medium">Review Finance</span>';
+                } else if ($row->status == 'Menunggu Kepala Cabang') {
+                    return '<span class="px-2 py-1 bg-purple-100 text-purple-700 rounded-lg text-xs font-medium">Menunggu Kepala Cabang</span>';
                 } else if ($row->status == 'Approved') {
-                    return '<span class="px-2 py-1 bg-green-100 text-green-700 rounded-lg text-xs font-medium">Approved</span>';
+                    return '<span class="px-2 py-1 bg-green-100 text-green-700 rounded-lg text-xs font-medium">Disetujui</span>';
                 } else {
-                    return '<span class="px-2 py-1 bg-red-100 text-red-700 rounded-lg text-xs font-medium">Rejected</span>';
+                    return '<span class="px-2 py-1 bg-red-100 text-red-700 rounded-lg text-xs font-medium">Tidak Disetujui</span>';
                 }
             })
             ->addColumn('action', function ($row) {
@@ -58,6 +60,7 @@ class ProposalTeknisController extends Controller
                 $btn .= '<a href="' . route('proposal-teknis.show', $row->id) . '" class="text-white bg-yellow-400 hover:bg-yellow-500 focus:ring-4 focus:ring-yellow-200 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center dark:focus:ring-yellow-900 transition-colors tooltip" data-tip="Detail">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                         </a>';
+
                 $btn .= '<button type="button" onclick="deleteProposal(' . $row->id . ')" class="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900 transition-colors tooltip" data-tip="Hapus">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                         </button>';
@@ -110,10 +113,22 @@ class ProposalTeknisController extends Controller
             ->select('pelanggan_corporate_services.*', 'master_services.nama_service')
             ->get();
 
+        // Get items/barangs from corresponding WorkOrderSurvei
+        $wo = \App\Models\WorkOrderSurvei::where('pelanggan_id', $id)->first();
+        $items = [];
+        if ($wo) {
+            $items = DB::table('workorder_survei_barangs')
+                ->join('master_barangs', 'workorder_survei_barangs.barang_id', '=', 'master_barangs.id')
+                ->where('workorder_survei_id', $wo->id)
+                ->select('workorder_survei_barangs.jumlah', 'master_barangs.nama_barang')
+                ->get();
+        }
+
         return response()->json([
             'nama_corporate' => $pelanggan->nama_corporate,
             'email_corporate' => $pelanggan->email_corporate,
-            'services' => $services
+            'services' => $services,
+            'items' => $items
         ]);
     }
 
@@ -268,17 +283,30 @@ class ProposalTeknisController extends Controller
             'tanggal_dibuat' => 'required|date',
             'masa_berlaku' => 'required|integer|min:1',
             'estimasi_installasi' => 'required|integer|min:1',
+            'status' => 'nullable|in:Approved,Rejected'
         ]);
 
         try {
             DB::beginTransaction();
 
             $proposal = ProposalTeknis::findOrFail($id);
+            
+            $newStatus = $proposal->status;
+            if ($request->filled('status') && in_array($request->status, ['Approved', 'Rejected'])) {
+                $newStatus = $request->status;
+            } else {
+                if ($proposal->status === 'Review Admin') {
+                    $newStatus = 'Review Finance';
+                } elseif ($proposal->status === 'Review Finance') {
+                    $newStatus = 'Menunggu Kepala Cabang';
+                }
+            }
+
             $proposal->update([
                 'tanggal_dibuat' => $request->tanggal_dibuat,
                 'masa_berlaku' => $request->masa_berlaku,
                 'estimasi_installasi' => $request->estimasi_installasi,
-                'status' => 'Review Finance'
+                'status' => $newStatus
             ]);
 
             // Sync Service Costs
@@ -334,14 +362,27 @@ class ProposalTeknisController extends Controller
             }
 
             if (function_exists('activity')) {
+                $statusLog = ($newStatus !== $proposal->status) ? " dan mengubah status ke {$newStatus}" : "";
                 activity()
                     ->performedOn($proposal)
                     ->causedBy(auth()->user())
-                    ->log('Memperbarui data Proposal Teknis ID: ' . $proposal->id . ' dan otomatis mengubah status ke Review Finance');
+                    ->log('Memperbarui data Proposal Teknis ID: ' . $proposal->id . $statusLog);
             }
 
             DB::commit();
-            return redirect()->route('proposal-teknis.index')->with('success', 'Data Proposal berhasil diperbarui dan status menjadi Review Finance.');
+
+            $message = 'Data Proposal berhasil diperbarui.';
+            if ($newStatus === 'Review Finance') {
+                $message = 'Data Proposal berhasil disimpan dan diteruskan ke Finance.';
+            } elseif ($newStatus === 'Menunggu Kepala Cabang') {
+                $message = 'Data Proposal berhasil disimpan dan diteruskan ke Kepala Cabang.';
+            } elseif ($newStatus === 'Approved') {
+                $message = 'Data Proposal berhasil disimpan dan disetujui.';
+            } elseif ($newStatus === 'Rejected') {
+                $message = 'Data Proposal berhasil disimpan dan tidak disetujui.';
+            }
+
+            return redirect()->route('proposal-teknis.index')->with('success', $message);
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
@@ -351,25 +392,51 @@ class ProposalTeknisController extends Controller
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:Approved,Rejected,Review Finance'
+            'status' => 'required|in:Approved,Rejected,Review Finance,Menunggu Kepala Cabang'
         ]);
 
         try {
             DB::beginTransaction();
 
             $proposal = ProposalTeknis::findOrFail($id);
-            $proposal->update(['status' => $request->status]);
+            
+            $newStatus = $request->status;
+            if ($request->status === 'Approved') {
+                if ($proposal->status === 'Review Finance') {
+                    $newStatus = 'Menunggu Kepala Cabang';
+                }
+            }
+
+            $proposal->update(['status' => $newStatus]);
 
             if (function_exists('activity')) {
-                $statusText = $request->status == 'Approved' ? 'Menyetujui' : ($request->status == 'Review Finance' ? 'Meneruskan ke Finance' : 'Menolak');
+                if ($newStatus == 'Approved') {
+                    $statusText = 'Menyetujui';
+                } elseif ($newStatus == 'Menunggu Kepala Cabang') {
+                    $statusText = 'Meneruskan ke Kepala Cabang (Finance Approved)';
+                } elseif ($newStatus == 'Review Finance') {
+                    $statusText = 'Meneruskan ke Finance (Admin Approved)';
+                } else {
+                    $statusText = 'Menolak';
+                }
+
                 activity()
                     ->performedOn($proposal)
                     ->causedBy(auth()->user())
                     ->log("{$statusText} Proposal Teknis ID: {$proposal->id}");
             }
 
+            $statusLabel = match($newStatus) {
+                'Review Admin' => 'Review Admin',
+                'Review Finance' => 'Review Finance',
+                'Menunggu Kepala Cabang' => 'Menunggu Kepala Cabang',
+                'Approved' => 'Disetujui',
+                'Rejected' => 'Tidak Disetujui',
+                default => $newStatus,
+            };
+
             DB::commit();
-            return redirect()->back()->with('success', 'Status Proposal berhasil diperbarui menjadi ' . $request->status);
+            return redirect()->back()->with('success', 'Status Proposal berhasil diperbarui menjadi ' . $statusLabel);
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
@@ -415,5 +482,103 @@ class ProposalTeknisController extends Controller
             }
             return redirect()->back()->with('error', 'Terjadi kesalahan saat membatalkan proposal.');
         }
+    }
+
+    public function downloadPdfPelanggan($id)
+    {
+        \Carbon\Carbon::setLocale('id');
+        $proposal = ProposalTeknis::with(['pelangganCorporate', 'serviceCosts', 'itemCosts'])->findOrFail($id);
+
+
+
+        // Fetch signature and details of logged-in user (Account Manager / Pegawai)
+        $amName = 'Account Manager';
+        $amTitle = 'Divisi Corporate Sales';
+        $amTtdData = '';
+
+        if (auth()->check()) {
+            $currentPegawai = \App\Models\Pegawai::where('user_id', auth()->id())->first();
+            if ($currentPegawai) {
+                $amName = $currentPegawai->nama;
+                $amTitle = $currentPegawai->jabatan ? $currentPegawai->jabatan->name : 'Account Manager';
+                if ($currentPegawai->ttd) {
+                    $ttdPath = storage_path('app/public/' . $currentPegawai->ttd);
+                    if (file_exists($ttdPath)) {
+                        $amTtdData = base64_encode(file_get_contents($ttdPath));
+                    }
+                }
+            }
+        }
+
+        $options = new \Dompdf\Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isRemoteEnabled', true);
+        $options->set('defaultFont', 'Helvetica');
+
+        $dompdf = new \Dompdf\Dompdf($options);
+
+        // Generate proposal number
+        $proposalNumber = 'PRP/' . date('Y/m', strtotime($proposal->tanggal_dibuat)) . '/' . str_pad($proposal->id, 4, '0', STR_PAD_LEFT);
+
+        $rekenings = \App\Models\Rekening::where('is_active', 1)->get();
+
+        $html = view('proposal-teknis.pdf-pelanggan', compact('proposal', 'proposalNumber', 'amName', 'amTitle', 'amTtdData', 'rekenings'))->render();
+        
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        return response($dompdf->output(), 200)
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'attachment; filename="proposal-teknis-pelanggan-' . str_replace('/', '-', $proposalNumber) . '.pdf"');
+    }
+
+    public function downloadPdfInternal($id)
+    {
+        \Carbon\Carbon::setLocale('id');
+        $proposal = ProposalTeknis::with(['pelangganCorporate', 'serviceCosts', 'itemCosts'])->findOrFail($id);
+
+
+
+        // Fetch signature and details of logged-in user (Account Manager / Pegawai)
+        $amName = 'Account Manager';
+        $amTitle = 'Divisi Corporate Sales';
+        $amTtdData = '';
+
+        if (auth()->check()) {
+            $currentPegawai = \App\Models\Pegawai::where('user_id', auth()->id())->first();
+            if ($currentPegawai) {
+                $amName = $currentPegawai->nama;
+                $amTitle = $currentPegawai->jabatan ? $currentPegawai->jabatan->name : 'Account Manager';
+                if ($currentPegawai->ttd) {
+                    $ttdPath = storage_path('app/public/' . $currentPegawai->ttd);
+                    if (file_exists($ttdPath)) {
+                        $amTtdData = base64_encode(file_get_contents($ttdPath));
+                    }
+                }
+            }
+        }
+
+        $options = new \Dompdf\Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isRemoteEnabled', true);
+        $options->set('defaultFont', 'Helvetica');
+
+        $dompdf = new \Dompdf\Dompdf($options);
+
+        // Generate proposal number
+        $proposalNumber = 'PRP/' . date('Y/m', strtotime($proposal->tanggal_dibuat)) . '/' . str_pad($proposal->id, 4, '0', STR_PAD_LEFT);
+
+        $rekenings = \App\Models\Rekening::where('is_active', 1)->get();
+
+        $html = view('proposal-teknis.pdf-internal', compact('proposal', 'proposalNumber', 'amName', 'amTitle', 'amTtdData', 'rekenings'))->render();
+        
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        return response($dompdf->output(), 200)
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'attachment; filename="proposal-teknis-internal-' . str_replace('/', '-', $proposalNumber) . '.pdf"');
     }
 }

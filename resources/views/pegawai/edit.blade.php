@@ -341,7 +341,7 @@
 
                         <img
                             id="previewFoto"
-                            src="{{ $pegawai->foto ? asset('storage/'.$pegawai->foto) : 'https://placehold.co/300x250?text=Foto' }}"
+                            src="{{ $pegawai->foto ? asset('storage/'.$pegawai->foto) : 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'-4 -4 32 32\' stroke=\'%2394a3b8\' stroke-width=\'1.5\'%3E%3Cpath stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z\'/%3E%3C/svg%3E' }}"
                             class="w-full h-64 object-cover rounded-xl border border-primary-200 mb-4">
 
                             <div id="uploadFoto"
@@ -378,7 +378,7 @@
 
                         <img
                             id="previewTtd"
-                            src="{{ $pegawai->ttd ? asset('storage/'.$pegawai->ttd) : 'https://placehold.co/300x150?text=TTD' }}"
+                            src="{{ $pegawai->ttd ? asset('storage/'.$pegawai->ttd) : 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'-4 -4 32 32\' stroke=\'%2394a3b8\' stroke-width=\'1.5\'%3E%3Cpath stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125\'/%3E%3C/svg%3E' }}"
                             class="w-full h-40 object-contain rounded-xl border border-primary-200 mb-4 bg-white">
 
                             <div id="uploadTtd"

@@ -17,10 +17,20 @@
         </div>
         
         <div class="flex items-center gap-2">
-            @if($proposal->status == 'Review Admin' || $proposal->status == 'Review Finance')
-                <div class="px-4 py-2 {{ $proposal->status == 'Review Admin' ? 'bg-yellow-50 border-yellow-200 text-yellow-700' : 'bg-blue-50 border-blue-200 text-blue-700' }} border rounded-lg font-bold text-sm flex items-center gap-2 shadow-sm mr-2">
-                    <span class="w-2 h-2 rounded-full {{ $proposal->status == 'Review Admin' ? 'bg-yellow-500' : 'bg-blue-500' }} animate-pulse"></span>
-                    Menunggu {{ $proposal->status }}
+            <!-- Cetak PDF Buttons (Selalu tampil untuk semua status) -->
+            <a href="{{ route('proposal-teknis.downloadPdfPelanggan', $proposal->id) }}" style="background-color: #e91e63; color: #ffffff;" class="px-4 py-2.5 hover:opacity-90 rounded-xl font-bold text-sm shadow-md transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Cetak PDF Pelanggan
+            </a>
+            <a href="{{ route('proposal-teknis.downloadPdfInternal', $proposal->id) }}" style="background-color: #2563eb; color: #ffffff;" class="px-4 py-2.5 hover:opacity-90 rounded-xl font-bold text-sm shadow-md transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Cetak PDF Internal
+            </a>
+
+            @if($proposal->status == 'Review Admin' || $proposal->status == 'Review Finance' || $proposal->status == 'Menunggu Kepala Cabang')
+                <div class="px-4 py-2 {{ $proposal->status == 'Review Admin' ? 'bg-yellow-50 border-yellow-200 text-yellow-700' : ($proposal->status == 'Review Finance' ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-purple-50 border-purple-200 text-purple-700') }} border rounded-lg font-bold text-sm flex items-center gap-2 shadow-sm mr-2">
+                    <span class="w-2 h-2 rounded-full {{ $proposal->status == 'Review Admin' ? 'bg-yellow-500' : ($proposal->status == 'Review Finance' ? 'bg-blue-500' : 'bg-purple-500') }} animate-pulse"></span>
+                    {{ $proposal->status == 'Menunggu Kepala Cabang' ? 'Menunggu Kepala Cabang' : 'Menunggu ' . $proposal->status }}
                 </div>
                 
                 <form action="{{ route('proposal-teknis.updateStatus', $proposal->id) }}" method="POST" class="inline">
@@ -35,9 +45,9 @@
                 <form action="{{ route('proposal-teknis.updateStatus', $proposal->id) }}" method="POST" class="inline">
                     @csrf
                     <input type="hidden" name="status" value="Rejected">
-                    <button type="button" onclick="confirmStatus(this.form, 'Tolak', 'Proposal ini akan ditolak secara permanen.')" class="px-4 py-2 bg-white border border-red-200 hover:bg-red-50 text-red-600 rounded-lg font-bold text-sm shadow-sm transition-colors flex items-center gap-2">
+                    <button type="button" onclick="confirmStatus(this.form, 'Tidak Disetujui', 'Proposal ini akan ditolak.')" class="px-4 py-2 bg-white border border-red-200 hover:bg-red-50 text-red-600 rounded-lg font-bold text-sm shadow-sm transition-colors flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-                        Tolak
+                        Tidak Disetujui
                     </button>
                 </form>
             @elseif($proposal->status == 'Approved')
@@ -48,7 +58,7 @@
             @else
                 <div class="px-4 py-2 bg-red-50 border border-red-200 text-red-700 rounded-lg font-bold text-sm flex items-center gap-2 shadow-sm">
                     <span class="w-2 h-2 rounded-full bg-red-500"></span>
-                    Ditolak
+                    Tidak Disetujui
                 </div>
             @endif
         </div>
@@ -65,12 +75,20 @@
                 <div class="md:col-span-2">
                     <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">NAMA PELANGGAN</p>
                     <p class="font-bold text-gray-900 text-lg">{{ $proposal->pelangganCorporate->nama_corporate ?? '-' }}</p>
-                    <p class="text-sm text-gray-500 mt-1">Survey ID: <span class="font-semibold text-gray-700">{{ $proposal->pelangganCorporate->kode_pelanggan_corporate ?? '-' }}</span></p>
                 </div>
                 
                 <div>
                     <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">TANGGAL DIBUAT</p>
-                    <p class="font-semibold text-gray-900">{{ \Carbon\Carbon::parse($proposal->tanggal_dibuat)->translatedFormat('d F Y') }}</p>
+                    @php
+                        $bulanIndo = [
+                            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                        ];
+                        $tanggal = \Carbon\Carbon::parse($proposal->tanggal_dibuat);
+                        $tanggalIndo = $tanggal->format('d') . ' ' . $bulanIndo[(int)$tanggal->format('m')] . ' ' . $tanggal->format('Y');
+                    @endphp
+                    <p class="font-semibold text-gray-900">{{ $tanggalIndo }}</p>
                 </div>
 
                 <div>
@@ -263,7 +281,16 @@
                     <!-- Card -->
                     <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border border-gray-100 bg-white shadow-sm hover:shadow-md transition-shadow">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-1">
-                            <span class="text-xs font-bold text-gray-400 mb-1 sm:mb-0">{{ $activity->created_at->translatedFormat('d M Y, H:i') }}</span>
+                            @php
+                                $bulanSingkat = [
+                                    1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
+                                    5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu',
+                                    9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'
+                                ];
+                                $actTanggal = $activity->created_at;
+                                $actTanggalIndo = $actTanggal->format('d') . ' ' . $bulanSingkat[(int)$actTanggal->format('m')] . ' ' . $actTanggal->format('Y') . ', ' . $actTanggal->format('H:i');
+                            @endphp
+                            <span class="text-xs font-bold text-gray-400 mb-1 sm:mb-0">{{ $actTanggalIndo }}</span>
                             @if($activity->causer)
                             <div class="flex items-center gap-2">
                                 <span class="text-xs font-semibold text-gray-700 bg-gray-100 px-2 py-0.5 rounded-md">{{ $activity->causer->name ?? 'Sistem' }}</span>
