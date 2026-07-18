@@ -45,6 +45,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/get-data', [CalonPelangganCorporateController::class, 'getData'])->name('getData');
         Route::get('/create', [CalonPelangganCorporateController::class, 'create'])->name('create');
         Route::post('/', [CalonPelangganCorporateController::class, 'store'])->name('store');
+        Route::get('/{id}', [CalonPelangganCorporateController::class, 'show'])->name('show');
         Route::get('/{id}/edit', [CalonPelangganCorporateController::class, 'edit'])->name('edit');
         Route::put('/{id}', [CalonPelangganCorporateController::class, 'update'])->name('update');
         Route::delete('/{id}', [CalonPelangganCorporateController::class, 'destroy'])->name('destroy');

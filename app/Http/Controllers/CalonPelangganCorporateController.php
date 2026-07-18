@@ -204,7 +204,15 @@ class CalonPelangganCorporateController extends Controller
                         return $this->badgeHtml($row->status_progress, [], 'bg-primary-100 dark:bg-primary-800 text-primary-800 dark:text-primary-200');
                     })
                     ->addColumn('aksi', function ($row) {
-                        $html = '<div class="flex items-center justify-center gap-2">';
+                        $showUrl = route('calon_pelanggan_corporate.show', $row->id);
+                        $html = '<div class="flex items-center justify-center gap-2">
+                            <a href="' . $showUrl . '" title="Lihat Detail" class="p-1.5 text-primary-400 hover:text-primary-900 dark:hover:text-white cursor-pointer inline-flex">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </a>
+                        ';
 
                         if (auth()->user()->can('update-pelanggancorporate') && $row->status_progress === 'admin') {
                             $editUrl = route('calon_pelanggan_corporate.edit', $row->id);
@@ -433,6 +441,44 @@ class CalonPelangganCorporateController extends Controller
             return redirect()->back()
                 ->withInput()
                 ->with('error', 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        try {
+            $pelanggan = PelangganCorporate::with([
+                'provinsi',
+                'kota',
+                'kecamatan',
+                'kelurahan',
+                'wilayahPelayanan',
+                'cluster',
+                'rekening',
+                'pics',
+                'lampiran',
+            ])->whereNull('kode_pelanggan_corporate')->findOrFail($id);
+
+            if (!auth()->user()->can('read-pelanggancorporate')) {
+                $this->logActivity($pelanggan, 'Gagal melihat detail calon pelanggan corporate: tidak memiliki izin');
+
+                return back()->with('error', 'Anda tidak memiliki izin untuk melihat detail calon pelanggan corporate');
+            }
+
+            $pics_by_jenis = $pelanggan->pics->keyBy('jenis_pic');
+            $form_orders = $pelanggan->lampiran->where('kategori', 'form_order');
+            $lampiran_groups = $pelanggan->lampiran->where('kategori', 'lampiran')->groupBy('nama_file');
+
+            $this->logActivity($pelanggan, 'Melihat detail calon pelanggan corporate: ' . $pelanggan->nama_corporate);
+
+            return view('calon_pelanggan_corporate.show', compact('pelanggan', 'pics_by_jenis', 'form_orders', 'lampiran_groups'));
+        } catch (\Exception $e) {
+            $this->logActivity(isset($pelanggan) ? $pelanggan : null, 'Gagal melihat detail calon pelanggan corporate: ' . $e->getMessage());
+
+            return redirect()->route('calon_pelanggan_corporate.index')->with('error', 'Data calon pelanggan corporate tidak ditemukan');
         }
     }
 
