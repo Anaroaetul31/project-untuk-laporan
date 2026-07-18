@@ -471,10 +471,11 @@ class CalonPelangganCorporateController extends Controller
             $pics_by_jenis = $pelanggan->pics->keyBy('jenis_pic');
             $form_orders = $pelanggan->lampiran->where('kategori', 'form_order');
             $lampiran_groups = $pelanggan->lampiran->where('kategori', 'lampiran')->groupBy('nama_file');
+            $pelanggan_services = PelangganCorporateService::with('service.satuan')->where('pelanggan_id', $pelanggan->id)->get();
 
             $this->logActivity($pelanggan, 'Melihat detail calon pelanggan corporate: ' . $pelanggan->nama_corporate);
 
-            return view('calon_pelanggan_corporate.show', compact('pelanggan', 'pics_by_jenis', 'form_orders', 'lampiran_groups'));
+            return view('calon_pelanggan_corporate.show', compact('pelanggan', 'pics_by_jenis', 'form_orders', 'lampiran_groups', 'pelanggan_services'));
         } catch (\Exception $e) {
             $this->logActivity(isset($pelanggan) ? $pelanggan : null, 'Gagal melihat detail calon pelanggan corporate: ' . $e->getMessage());
 
