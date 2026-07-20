@@ -17,15 +17,17 @@
         </div>
         
         <div class="flex items-center gap-2">
-            <!-- Cetak PDF Buttons (Selalu tampil untuk semua status) -->
-            <a href="{{ route('proposal-teknis.downloadPdfPelanggan', $proposal->id) }}" style="background-color: #e91e63; color: #ffffff;" class="px-4 py-2.5 hover:opacity-90 rounded-xl font-bold text-sm shadow-md transition-all flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                Cetak PDF Pelanggan
-            </a>
-            <a href="{{ route('proposal-teknis.downloadPdfInternal', $proposal->id) }}" style="background-color: #2563eb; color: #ffffff;" class="px-4 py-2.5 hover:opacity-90 rounded-xl font-bold text-sm shadow-md transition-all flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                Cetak PDF Internal
-            </a>
+            <!-- Cetak PDF Buttons (Hanya tampil jika sudah disetujui Kepala Cabang / Approved) -->
+            @if($proposal->status == 'Approved')
+                <a target="_blank" href="{{ route('proposal-teknis.downloadPdfPelanggan', $proposal->id) }}" style="background-color: #e91e63; color: #ffffff;" class="px-4 py-2.5 hover:opacity-90 rounded-xl font-bold text-sm shadow-md transition-all flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    Cetak PDF Pelanggan
+                </a>
+                <a target="_blank" href="{{ route('proposal-teknis.downloadPdfInternal', $proposal->id) }}" style="background-color: #2563eb; color: #ffffff;" class="px-4 py-2.5 hover:opacity-90 rounded-xl font-bold text-sm shadow-md transition-all flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    Cetak PDF Internal
+                </a>
+            @endif
 
             @if($proposal->status == 'Review Admin' || $proposal->status == 'Review Finance' || $proposal->status == 'Menunggu Kepala Cabang')
                 <div class="px-4 py-2 {{ $proposal->status == 'Review Admin' ? 'bg-yellow-50 border-yellow-200 text-yellow-700' : ($proposal->status == 'Review Finance' ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-purple-50 border-purple-200 text-purple-700') }} border rounded-lg font-bold text-sm flex items-center gap-2 shadow-sm mr-2">

@@ -161,7 +161,7 @@
     </div>
 </div>
 
-<x-modal id="modalHapusPegawai" title="Konfirmasi Nonaktifkan Pegawai" maxWidth="sm:max-w-sm">
+<x-modal id="modalHapusPegawai" title="Konfirmasi Nonaktifkan Pegawai" maxWidth="400px">
     <form id="formHapusPegawai">
         @csrf
         @method('DELETE')

@@ -78,7 +78,7 @@
 
                 </a>
 
-                @php $isDataMasterActive = request()->is('data-master*'); @endphp
+                @php $isDataMasterActive = request()->is('data-master*') && !request()->is('data-master/barang*'); @endphp
                 <div>
                     <button onclick="toggleSubmenu('submenuDataMaster', 'arrowDataMaster')" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl font-medium transition-colors group {{ $isDataMasterActive ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
                         <div class="nav-icon-wrapper flex items-center gap-3">

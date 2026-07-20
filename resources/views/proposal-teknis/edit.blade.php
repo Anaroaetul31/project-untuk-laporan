@@ -30,6 +30,7 @@
     <form id="proposal-edit-form" action="{{ route('proposal-teknis.update', $proposal->id) }}" method="POST" class="bg-white dark:bg-primary-900 rounded-2xl border border-primary-100 dark:border-primary-800 shadow-sm p-6 lg:p-8 space-y-8">
         @csrf
         @method('PUT')
+        <fieldset @if($proposal->status == 'Approved') disabled @endif>
         
         <!-- Data Pelanggan -->
         <div class="space-y-6">
@@ -98,7 +99,7 @@
                                     <input type="number" name="items[{{ $index }}][qty]" class="qty-input w-full px-3 py-2 bg-white dark:bg-primary-950 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent text-[13px]" value="{{ $item->qty }}" min="1" required>
                                 </td>
                                 <td class="px-5 py-3">
-                                    <input type="number" name="items[{{ $index }}][subtotal]" class="subtotal-input w-full px-3 py-2 bg-primary-50 dark:bg-primary-900 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg text-[13px] font-bold cursor-not-allowed" value="{{ $item->subtotal }}" readonly>
+                                    <input type="text" name="items[{{ $index }}][subtotal]" class="subtotal-input w-full px-3 py-2 bg-primary-50 dark:bg-primary-900 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg text-[13px] font-bold cursor-not-allowed" value="{{ number_format($item->subtotal, 0, ',', '.') }}" readonly>
                                 </td>
                                 <td class="px-5 py-3 text-center">
                                     <button type="button" class="btn-remove-item text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/20 p-1.5 rounded-lg transition-colors tooltip" data-tip="Hapus Baris">
@@ -193,15 +194,18 @@
             </div>
         </div>
 
+        </fieldset>
         <div class="pt-6 border-t border-primary-100 dark:border-primary-800 flex justify-end gap-3">
-            <a href="{{ route('proposal-teknis.downloadPdfPelanggan', $proposal->id) }}" style="background-color: #e91e63; color: #ffffff;" class="px-5 py-2.5 text-[14px] font-bold rounded-xl shadow-md hover:opacity-90 transition-all flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                Pratinjau PDF Pelanggan
-            </a>
-            <a href="{{ route('proposal-teknis.downloadPdfInternal', $proposal->id) }}" style="background-color: #2563eb; color: #ffffff;" class="px-5 py-2.5 text-[14px] font-bold rounded-xl shadow-md hover:opacity-90 transition-all flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                Pratinjau PDF Internal
-            </a>
+            @if($proposal->status == 'Approved')
+                <a target="_blank" href="{{ route('proposal-teknis.downloadPdfPelanggan', $proposal->id) }}" style="background-color: #e91e63; color: #ffffff;" class="px-5 py-2.5 text-[14px] font-bold rounded-xl shadow-md hover:opacity-90 transition-all flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    Cetak PDF Pelanggan
+                </a>
+                <a target="_blank" href="{{ route('proposal-teknis.downloadPdfInternal', $proposal->id) }}" style="background-color: #2563eb; color: #ffffff;" class="px-5 py-2.5 text-[14px] font-bold rounded-xl shadow-md hover:opacity-90 transition-all flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    Cetak PDF Internal
+                </a>
+            @endif
             <a href="{{ route('proposal-teknis.index') }}" class="px-5 py-2.5 text-[14px] font-semibold text-primary-700 dark:text-primary-300 bg-white dark:bg-primary-900 border border-primary-200 dark:border-primary-700 rounded-xl hover:bg-primary-50 dark:hover:bg-primary-800 transition-colors">
                 Batal
             </a>
@@ -215,10 +219,12 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                     Tidak Disetujui
                 </button>
-            @else
+            @elseif($proposal->status != 'Approved')
                 <button type="submit" class="px-5 py-2.5 text-[14px] font-semibold text-white bg-[#e91e63] rounded-xl hover:bg-[#c2185b] shadow-sm shadow-accent/20 transition-all flex items-center gap-2">
-                    @if($proposal->status == 'Review Admin' || $proposal->status == 'Review Finance')
+                    @if($proposal->status == 'Review Admin')
                         Simpan & Kirim ke Finance
+                    @elseif($proposal->status == 'Review Finance')
+                        Simpan & Kirim ke Kepala Cabang
                     @else
                         Simpan Perubahan
                     @endif
@@ -250,7 +256,7 @@ $(document).ready(function() {
             
             let subtotal = harga * qty;
             
-            $(this).find('.subtotal-input').val(subtotal);
+            $(this).find('.subtotal-input').val(formatRupiah(subtotal));
             grandTotal += subtotal;
         });
         
@@ -274,7 +280,7 @@ $(document).ready(function() {
                     <input type="number" name="items[${rowIdx}][qty]" class="qty-input w-full px-3 py-2 bg-white dark:bg-primary-950 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg focus:ring-2 focus:ring-accent/20 focus:border-accent text-[13px]" value="1" min="1" required>
                 </td>
                 <td class="px-5 py-3">
-                    <input type="number" name="items[${rowIdx}][subtotal]" class="subtotal-input w-full px-3 py-2 bg-primary-50 dark:bg-primary-900 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg text-[13px] font-bold cursor-not-allowed" value="0" readonly>
+                    <input type="text" name="items[${rowIdx}][subtotal]" class="subtotal-input w-full px-3 py-2 bg-primary-50 dark:bg-primary-900 border border-primary-200 dark:border-primary-800 text-primary-900 dark:text-white rounded-lg text-[13px] font-bold cursor-not-allowed" value="0" readonly>
                 </td>
                 <td class="px-5 py-3 text-center">
                     <button type="button" class="btn-remove-item text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/20 p-1.5 rounded-lg transition-colors tooltip" data-tip="Hapus Baris">

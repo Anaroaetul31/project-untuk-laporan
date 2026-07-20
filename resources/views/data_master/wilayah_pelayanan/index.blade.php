@@ -241,7 +241,7 @@
     </x-slot>
 </x-modal> --}}
 
-{{-- <x-modal id="modalHapusPermission" title="Konfirmasi Hapus" maxWidth="sm:max-w-sm">
+{{-- <x-modal id="modalHapusPermission" title="Konfirmasi Hapus" maxWidth="400px">
     <form id="formHapusPermission">
         @csrf
         @method('DELETE')

@@ -139,29 +139,25 @@
             border-top: 1.5px solid #cbd5e1;
         }
 
-        /* Syarat & Ketentuan */
         .terms-box {
-            background-color: #fef9c3; /* Soft Yellow background */
-            border-left: 3px solid #eab308; /* Yellow border */
-            padding: 8px 10px;
             margin-top: 15px;
-            margin-bottom: 15px;
+            margin-bottom: 20px;
         }
         .terms-title {
             font-weight: bold;
-            color: #854d0e;
-            font-size: 9px;
-            text-transform: uppercase;
-            margin-bottom: 4px;
+            color: #1e293b;
+            font-size: 11px;
+            text-decoration: underline;
+            margin-bottom: 5px;
         }
-        .terms-box ul {
+        .terms-box ol {
             margin: 0;
             padding-left: 15px;
-            color: #713f12;
+            color: #334155;
         }
         .terms-box li {
-            margin-bottom: 3px;
-            font-size: 9px;
+            margin-bottom: 4px;
+            font-size: 11px;
         }
 
         /* Signatures */
@@ -199,9 +195,85 @@
             color: #16a34a !important;
             font-weight: bold;
         }
+        @page {
+            margin: 120px 50px 80px 50px;
+        }
+        header {
+            position: fixed;
+            top: -90px;
+            left: 0px;
+            right: 0px;
+            height: 70px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        footer {
+            position: fixed;
+            bottom: -50px;
+            left: 0px;
+            right: 0px;
+            height: 30px;
+            text-align: right;
+            font-size: 10px;
+            color: #94a3b8;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+        }
+        .pagenum:before {
+            content: counter(page);
+        }
+        .pagecount:before {
+            content: counter(pages);
+        }
+        .watermark {
+            position: fixed;
+            top: 25%;
+            left: 15%;
+            width: 70%;
+            opacity: 0.05;
+            z-index: -1000;
+            text-align: center;
+        }
+        .watermark img {
+            width: 100%;
+        }
     </style>
 </head>
 <body>
+    <header>
+        <table style="width: 100%; border: none;">
+            <tr>
+                <td style="width: 50%; vertical-align: middle;">
+                    <?php 
+                        $logoPath = public_path('images/fbt.png');
+                        $logoData = file_exists($logoPath) ? base64_encode(file_get_contents($logoPath)) : '';
+                    ?>
+                    @if(!empty($logoData))
+                        <img src="data:image/png;base64,{{ $logoData }}" style="height: 45px;">
+                    @else
+                        <h2 style="margin: 0; color: #1e293b;">PT. FIBER TRUST</h2>
+                    @endif
+                </td>
+                <td style="width: 50%; text-align: right; vertical-align: middle; font-size: 9px; color: #64748b; line-height: 1.4;">
+                    <strong>PT. FIBER TRUST</strong><br>
+                    Graha ADI Lt. 3, Jl. Raya Kebayoran Lama No. 12, Jakarta Selatan 12210<br>
+                    Email: info@fibertrust.net.id | Web: www.fibertrust.net.id
+                </td>
+            </tr>
+        </table>
+    </header>
+
+    <footer>
+        <i>Dokumen resmi diterbitkan oleh PT. FIBER TRUST</i> &nbsp;|&nbsp; Halaman <span class="pagenum"></span> dari <span class="pagecount"></span>
+    </footer>
+
+    <div class="watermark">
+        @if(!empty($logoData))
+            <img src="data:image/png;base64,{{ $logoData }}">
+        @endif
+    </div>
+
+    <main>
 
     <!-- Header / Kop Surat -->
     @php
@@ -211,29 +283,6 @@
             $clientName = 'PT. ' . substr($clientName, 3);
         }
     @endphp
-
-    <div class="header-container">
-        <div class="logo-box" style="margin-top: 5px;">
-            @php
-                $logoPath = public_path('images/fbt.png');
-                $logoData = '';
-                if (file_exists($logoPath)) {
-                    $logoData = base64_encode(file_get_contents($logoPath));
-                }
-            @endphp
-            @if($logoData)
-                <img src="data:image/png;base64,{{ $logoData }}" style="height: 35px;">
-            @else
-                <div style="font-size: 22px; font-weight: bold; color: #1e293b;">fiber<span style="color: #e91e63;">trust</span> <span style="font-size: 10px; color: #64748b;">(INTERNAL)</span></div>
-            @endif
-        </div>
-        <div class="info-box">
-            <strong>{{ $companyName }} - INTERNAL USE ONLY</strong><br>
-            Graha ADI Lt. 3, Jl. Raya Kebayoran Lama No. 12, Jakarta Selatan, DKI Jakarta 12210<br>
-            Email: info@fibertrust.net.id | Website: www.fibertrust.net.id
-        </div>
-        <div class="clear"></div>
-    </div>
 
     <!-- Document Info Header -->
     <div class="doc-title">
@@ -282,9 +331,9 @@
         </tr>
     </table>
 
-    <!-- Intro Memo Block -->
-    <div style="font-size: 11px; line-height: 1.6; margin-bottom: 20px; color: #334155;">
-        Melalui memo ini disampaikan analisis kelayakan bisnis dan proposal harga internal untuk rencana penyediaan layanan internet dan infrastruktur jaringan bagi calon pelanggan <strong>{{ $clientName }}</strong> dengan rincian HPP, tarif jual, dan estimasi margin sebagai berikut:
+    <!-- Intro Letter Block -->
+    <div style="font-size: 11px; line-height: 1.7; margin-top: 25px; margin-bottom: 20px; color: #334155;">
+        Berikut ini adalah rincian perhitungan dan Harga Pokok Penjualan (HPP) untuk penyediaan infrastruktur dan layanan jaringan internet bagi perusahaan pelanggan:
     </div>
 
     <!-- BoQ / Barang Section -->
@@ -306,9 +355,9 @@
                 <tr>
                     <td class="text-center">{{ $key + 1 }}</td>
                     <td>{{ $item->nama_barang }}</td>
-                    <td class="text-right">{{ number_format($item->harga, 2, ',', '.') }}</td>
+                    <td class="text-right">{{ number_format($item->harga, 0, ',', '.') }}</td>
                     <td class="text-center">{{ $item->qty }}</td>
-                    <td class="text-right">{{ number_format($item->subtotal, 2, ',', '.') }}</td>
+                    <td class="text-right">{{ number_format($item->subtotal, 0, ',', '.') }}</td>
                 </tr>
             @empty
                 <tr>
@@ -317,7 +366,7 @@
             @endforelse
             <tr>
                 <td colspan="4" class="total-label">Total Penjualan Barang (One-Time) :</td>
-                <td class="total-amount">{{ number_format($totalBarang, 2, ',', '.') }}</td>
+                <td class="total-amount">{{ number_format($totalBarang, 0, ',', '.') }}</td>
             </tr>
         </tbody>
     </table>
@@ -360,10 +409,10 @@
                     <td class="text-center">{{ $key + 1 }}</td>
                     <td>{{ $service->deskripsi }}</td>
                     <td>{{ $service->vendor ?? '-' }}</td>
-                    <td class="text-right">{{ number_format($serviceHpp, 2, ',', '.') }}</td>
-                    <td class="text-right">{{ number_format($service->harga, 2, ',', '.') }}</td>
+                    <td class="text-right">{{ number_format($serviceHpp, 0, ',', '.') }}</td>
+                    <td class="text-right">{{ number_format($service->harga, 0, ',', '.') }}</td>
                     <td class="text-center">{{ $service->ppn > 0 ? 'Ya ('.$service->ppn.'%)' : 'Tidak' }}</td>
-                    <td class="text-right {{ $margin < 0 ? 'text-rose-600' : 'text-green-600' }}">{{ number_format($margin, 2, ',', '.') }}</td>
+                    <td class="text-right {{ $margin < 0 ? 'text-rose-600' : 'text-green-600' }}">{{ number_format($margin, 0, ',', '.') }}</td>
                 </tr>
             @empty
                 <tr>
@@ -372,36 +421,36 @@
             @endforelse
             <tr>
                 <td colspan="4" class="total-label">Total HPP / Modal Bulanan :</td>
-                <td colspan="3" class="total-amount" style="text-align: left; padding-left: 8px;">{{ number_format($totalHpp, 2, ',', '.') }}</td>
+                <td colspan="3" class="total-amount" style="text-align: left; padding-left: 8px;">{{ number_format($totalHpp, 0, ',', '.') }}</td>
             </tr>
             <tr>
                 <td colspan="4" class="total-label">Total Tarif Jual Bulanan (Excl. PPN) :</td>
-                <td colspan="3" class="total-amount" style="text-align: left; padding-left: 8px;">{{ number_format($proposal->serviceCosts->sum('harga'), 2, ',', '.') }}</td>
+                <td colspan="3" class="total-amount" style="text-align: left; padding-left: 8px;">{{ number_format($proposal->serviceCosts->sum('harga'), 0, ',', '.') }}</td>
             </tr>
             <tr>
                 <td colspan="4" class="total-label">Total Estimasi Keuntungan / Margin Bulanan :</td>
-                <td colspan="3" class="total-amount {{ $totalMargin < 0 ? 'text-rose-600' : 'text-green-600' }}" style="text-align: left; padding-left: 8px;">{{ number_format($totalMargin, 2, ',', '.') }}</td>
+                <td colspan="3" class="total-amount {{ $totalMargin < 0 ? 'text-rose-600' : 'text-green-600' }}" style="text-align: left; padding-left: 8px;">{{ number_format($totalMargin, 0, ',', '.') }}</td>
             </tr>
         </tbody>
     </table>
 
     <!-- Syarat & Ketentuan (Internal Notes) -->
     <div class="terms-box">
-        <div class="terms-title">Catatan Penggunaan Dokumen (Internal)</div>
-        <ul>
-            <li>Dokumen ini memuat data rahasia perusahaan termasuk struktur HPP (Harga Pokok Penjualan) dan margin profit.</li>
-            <li>Dilarang keras menyebarluaskan versi dokumen internal ini kepada pihak luar, termasuk klien/pelanggan.</li>
-            <li>Status persetujuan proposal saat ini adalah <strong>{{ $proposal->status }}</strong>.</li>
+        <div class="terms-title">Catatan Penggunaan Dokumen (Internal):</div>
+        <ol>
+            <li>Dokumen ini memuat data rahasia perusahaan termasuk struktur HPP (Harga Pokok Penjualan) dan estimasi margin keuntungan.</li>
+            <li><strong>Dilarang keras menyebarluaskan versi dokumen internal ini kepada pihak luar (termasuk klien/pelanggan).</strong></li>
+            <li>Status persetujuan proposal saat ini adalah: <strong>{{ $proposal->status }}</strong>.</li>
             <li>Rekening pembayaran resmi perusahaan yang terdaftar:
-                <ul style="margin-top: 5px; list-style-type: square; padding-left: 15px; color: #713f12;">
+                <ul style="margin-top: 3px; padding-left: 10px; list-style-type: none;">
                     @forelse($rekenings as $rek)
-                        <li><strong>{{ $rek->tipe }}</strong> - A/N {{ $rek->atas_nama }} (No. Rek: {{ $rek->nomor_rekening }})</li>
+                        <li>- <strong>{{ $rek->tipe }}</strong> a/n {{ $rek->atas_nama }} (No. Rek: {{ $rek->nomor_rekening }})</li>
                     @empty
-                        <li>Bank Mandiri - A/N PT. FIBER TRUST (No. Rek: 123-00-1234567-8)</li>
+                        <li>- Bank Mandiri a/n PT. FIBER TRUST (No. Rek: 123-00-1234567-8)</li>
                     @endforelse
                 </ul>
             </li>
-        </ul>
+        </ol>
     </div>
 
     <!-- Signatures (Internal Approval Flow) -->
@@ -410,13 +459,13 @@
             <td class="signature-col" style="width: 33%;">
                 <div>Disiapkan Oleh,</div>
                 <div class="font-bold" style="color: #1e293b; margin-top: 2px;">Account Manager</div>
-                <div class="signature-space">
-                    @if(!empty($amTtdData))
-                        <img src="data:image/png;base64,{{ $amTtdData }}" style="height: 45px; margin-top: 2px; margin-bottom: 3px;">
-                    @else
-                        <div style="height: 50px;"></div>
-                    @endif
-                </div>
+                @if(!empty($amTtdData))
+                    <div style="text-align: center;">
+                        <img src="data:image/png;base64,{{ $amTtdData }}" style="max-height: 55px; margin-top: 10px; margin-bottom: 5px;">
+                    </div>
+                @else
+                    <div style="height: 70px;"></div>
+                @endif
                 <div class="signature-line"></div>
                 <div class="signature-name">{{ $amName }}</div>
                 <div class="signature-title">{{ $amTitle }}</div>
@@ -424,7 +473,7 @@
             <td class="signature-col" style="width: 33%;">
                 <div>Diketahui Oleh,</div>
                 <div class="font-bold" style="color: #1e293b; margin-top: 2px;">Finance</div>
-                <div class="signature-space"></div>
+                <div style="height: 70px;"></div>
                 <div class="signature-line"></div>
                 <div class="signature-name">______________________</div>
                 <div class="signature-title">Divisi Finance</div>
@@ -432,7 +481,7 @@
             <td class="signature-col" style="width: 33%;">
                 <div>Disetujui Oleh,</div>
                 <div class="font-bold" style="color: #1e293b; margin-top: 2px;">Kepala Cabang</div>
-                <div class="signature-space"></div>
+                <div style="height: 70px;"></div>
                 <div class="signature-line"></div>
                 <div class="signature-name">______________________</div>
                 <div class="signature-title">Kepala Cabang {{ $companyName }}</div>
@@ -440,5 +489,6 @@
         </tr>
     </table>
 
+</main>
 </body>
 </html>

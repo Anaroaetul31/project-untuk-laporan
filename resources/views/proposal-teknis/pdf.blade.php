@@ -270,9 +270,9 @@
                 <tr>
                     <td class="text-center">{{ $key + 1 }}</td>
                     <td>{{ $item->nama_barang }}</td>
-                    <td class="text-right">{{ number_format($item->harga, 2, ',', '.') }}</td>
+                    <td class="text-right">{{ number_format($item->harga, 0, ',', '.') }}</td>
                     <td class="text-center">{{ $item->qty }}</td>
-                    <td class="text-right">{{ number_format($item->subtotal, 2, ',', '.') }}</td>
+                    <td class="text-right">{{ number_format($item->subtotal, 0, ',', '.') }}</td>
                 </tr>
             @empty
                 <tr>
@@ -281,7 +281,7 @@
             @endforelse
             <tr>
                 <td colspan="4" class="total-label">Total Biaya Pengadaan Barang (One-Time Cost) :</td>
-                <td class="total-amount">{{ number_format($totalBarang, 2, ',', '.') }}</td>
+                <td class="total-amount">{{ number_format($totalBarang, 0, ',', '.') }}</td>
             </tr>
         </tbody>
     </table>
@@ -307,9 +307,9 @@
                     <td class="text-center">{{ $key + 1 }}</td>
                     <td>{{ $service->deskripsi }}</td>
                     <td>{{ $service->vendor ?? '-' }}</td>
-                    <td class="text-right">{{ number_format($service->harga, 2, ',', '.') }}</td>
+                    <td class="text-right">{{ number_format($service->harga, 0, ',', '.') }}</td>
                     <td class="text-center">{{ $service->ppn > 0 ? 'Ya ('.$service->ppn.'%)' : 'Tidak' }}</td>
-                    <td class="text-right">{{ number_format($service->total_harga, 2, ',', '.') }}</td>
+                    <td class="text-right">{{ number_format($service->total_harga, 0, ',', '.') }}</td>
                 </tr>
             @empty
                 <tr>
@@ -318,7 +318,7 @@
             @endforelse
             <tr>
                 <td colspan="5" class="total-label">Total Biaya Layanan Bulanan (Recurring Cost) :</td>
-                <td class="total-amount">{{ number_format($totalLayanan, 2, ',', '.') }}</td>
+                <td class="total-amount">{{ number_format($totalLayanan, 0, ',', '.') }}</td>
             </tr>
         </tbody>
     </table>

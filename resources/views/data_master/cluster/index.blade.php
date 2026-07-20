@@ -140,7 +140,7 @@
     </div>
 </div>
 
-<x-modal id="clusterModal" title="Tambah Cluster" maxWidth="sm:max-w-md">
+<x-modal id="clusterModal" title="Tambah Cluster" maxWidth="450px">
     <form id="clusterForm" method="POST" action="{{ route('data-master.cluster.store') }}" class="space-y-4">
         @csrf
         <input type="hidden" name="_method" id="formMethod" value="POST">

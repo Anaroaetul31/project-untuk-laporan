@@ -371,7 +371,7 @@
     function tambahLampiran() {
         let index = lampiranIndex++;
         let wrapper = document.createElement('div');
-        wrapper.className = 'lampiran-row grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 items-end p-3 bg-primary-50 dark:bg-primary-950 rounded-xl border border-primary-100 dark:border-primary-800';
+        wrapper.className = 'lampiran-row grid grid-cols-1 md:grid-cols-[1fr_2fr_auto] gap-3 items-start p-3 bg-primary-50 dark:bg-primary-950 rounded-xl border border-primary-100 dark:border-primary-800';
         wrapper.innerHTML = `
             <div>
                 <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Nama Lampiran</label>
@@ -382,7 +382,7 @@
                 <input type="file" name="lampiran[${index}][file][]" multiple accept=".pdf,.jpg,.jpeg,.png" class="w-full px-4 py-2.5 bg-white dark:bg-primary-900 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent text-[14px] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-accent file:text-white file:font-semibold file:cursor-pointer">
                 <p class="text-[11px] text-primary-400 mt-1">Bisa pilih lebih dari satu file untuk lampiran ini.</p>
             </div>
-            <button type="button" onclick="this.closest('.lampiran-row').remove()" class="p-2.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors">
+            <button type="button" onclick="this.closest('.lampiran-row').remove()" class="p-2.5 mt-7 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-16v1a3 3 0 01-6 0V4m6 0h1.5m-9 0H5" /></svg>
             </button>
         `;

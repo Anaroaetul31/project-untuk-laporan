@@ -347,7 +347,7 @@ class ProposalTeknisController extends Controller
                         $harga = $item['harga'];
                         $ppn = 0;
                         $qty = $item['qty'] ?? 1;
-                        $subtotal = $item['subtotal'] ?? ($harga * $qty);
+                        $subtotal = $harga * $qty;
 
                         ProposalItemCost::create([
                             'proposal_teknis_id' => $proposal->id,
@@ -530,7 +530,7 @@ class ProposalTeknisController extends Controller
 
         return response($dompdf->output(), 200)
             ->header('Content-Type', 'application/pdf')
-            ->header('Content-Disposition', 'attachment; filename="proposal-teknis-pelanggan-' . str_replace('/', '-', $proposalNumber) . '.pdf"');
+            ->header('Content-Disposition', 'inline; filename="proposal-teknis-pelanggan-' . str_replace('/', '-', $proposalNumber) . '.pdf"');
     }
 
     public function downloadPdfInternal($id)
@@ -579,6 +579,6 @@ class ProposalTeknisController extends Controller
 
         return response($dompdf->output(), 200)
             ->header('Content-Type', 'application/pdf')
-            ->header('Content-Disposition', 'attachment; filename="proposal-teknis-internal-' . str_replace('/', '-', $proposalNumber) . '.pdf"');
+            ->header('Content-Disposition', 'inline; filename="proposal-teknis-internal-' . str_replace('/', '-', $proposalNumber) . '.pdf"');
     }
 }

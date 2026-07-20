@@ -106,7 +106,7 @@
                                     <input type="number" name="items[0][qty]" class="qty-input w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-gray-400 focus:border-gray-400 block p-2.5" value="1" min="1" required>
                                 </td>
                                 <td class="p-3">
-                                    <input type="number" name="items[0][subtotal]" class="subtotal-input w-full bg-gray-100 border border-gray-200 text-gray-900 text-sm rounded-lg font-bold block p-2.5 cursor-not-allowed" value="0" readonly>
+                                    <input type="text" name="items[0][subtotal]" class="subtotal-input w-full bg-gray-100 border border-gray-200 text-gray-900 text-sm rounded-lg font-bold block p-2.5 cursor-not-allowed" value="0" readonly>
                                 </td>
                                 <td class="p-3 text-center">
                                     <button type="button" class="btn-remove-item text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors tooltip" data-tip="Hapus Baris">
@@ -156,7 +156,7 @@ $(document).ready(function() {
             
             let subtotal = harga * qty;
             
-            $(this).find('.subtotal-input').val(subtotal);
+            $(this).find('.subtotal-input').val(formatRupiah(subtotal));
             grandTotal += subtotal;
         });
         
@@ -180,7 +180,7 @@ $(document).ready(function() {
                     <input type="number" name="items[${rowIdx}][qty]" class="qty-input w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-1 focus:ring-gray-400 focus:border-gray-400 block p-2.5" value="${qty}" min="1" required>
                 </td>
                 <td class="p-3">
-                    <input type="number" name="items[${rowIdx}][subtotal]" class="subtotal-input w-full bg-gray-100 border border-gray-200 text-gray-900 text-sm rounded-lg font-bold block p-2.5 cursor-not-allowed" value="0" readonly>
+                    <input type="text" name="items[${rowIdx}][subtotal]" class="subtotal-input w-full bg-gray-100 border border-gray-200 text-gray-900 text-sm rounded-lg font-bold block p-2.5 cursor-not-allowed" value="0" readonly>
                 </td>
                 <td class="p-3 text-center">
                     <button type="button" class="btn-remove-item text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors tooltip" data-tip="Hapus Baris">

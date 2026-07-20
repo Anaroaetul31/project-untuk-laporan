@@ -771,6 +771,17 @@ class CalonPelangganCorporateController extends Controller
                 'success' => true,
                 'message' => 'Calon pelanggan corporate berhasil dihapus'
             ]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Data tidak dapat dihapus karena sedang digunakan di dokumen lain (seperti WO Survei atau Proposal).'
+                ], 400);
+            }
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan database saat menghapus data.'
+            ], 500);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
