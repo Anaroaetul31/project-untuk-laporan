@@ -185,6 +185,61 @@
             border-color: rgba(239, 68, 68, 0.4);
         }
 
+        /* Size Selector Sub-Header Bar */
+        .size-toolbar {
+            background: #090d16;
+            border-bottom: 1px solid #1e293b;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .size-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .size-buttons {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #1e293b;
+            padding: 3px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .size-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            white-space: nowrap;
+        }
+
+        .size-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .size-btn.active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+        }
+
         /* Canvas Workspace Area */
         .studio-canvas {
             flex: 1;
@@ -453,6 +508,22 @@
         </div>
     </header>
 
+    <!-- Size Selector Sub-Header Bar -->
+    <div class="size-toolbar no-print">
+        <span class="size-title"><i class="fa-solid fa-ruler-combined text-emerald-400"></i> Ukuran Stiker:</span>
+        <div class="size-buttons">
+            <button type="button" class="size-btn active" onclick="changeFormat('standard', this)">
+                Standard (60x40)
+            </button>
+            <button type="button" class="size-btn" onclick="changeFormat('compact', this)">
+                Ringkas (50x30)
+            </button>
+            <button type="button" class="size-btn" onclick="changeFormat('large', this)">
+                Besar (75x50)
+            </button>
+        </div>
+    </div>
+
     <!-- Studio Workspace Canvas -->
     <main class="studio-canvas">
         <div class="canvas-notice no-print">
@@ -527,13 +598,19 @@
             }
         }
 
-        function changeFormat(format) {
+        function changeFormat(format, btnElement) {
+            if (btnElement) {
+                var btns = document.querySelectorAll('.size-btn');
+                btns.forEach(function(b) { b.classList.remove('active'); });
+                btnElement.classList.add('active');
+            }
+
             var cards = document.querySelectorAll('.sticker-card');
             cards.forEach(function(card) {
                 if (format === 'compact') {
-                    card.style.width = '200px';
+                    card.style.width = '195px';
                 } else if (format === 'large') {
-                    card.style.width = '280px';
+                    card.style.width = '285px';
                 } else {
                     card.style.width = '240px';
                 }
