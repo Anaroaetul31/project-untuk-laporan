@@ -974,7 +974,7 @@
 
                 iconElem.className = 'fa-solid ' + iconClass;
 
-                if (type === 'danger') {
+                if (type === 'danger' || type === 'red') {
                     iconWrap.style.background = '#fef2f2';
                     iconElem.style.color = '#ef4444';
                     okBtn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
@@ -982,14 +982,11 @@
                     iconWrap.style.background = '#fffbeb';
                     iconElem.style.color = '#d97706';
                     okBtn.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
-                } else if (type === 'sky' || type === 'blue' || type === 'info') {
-                    iconWrap.style.background = '#f0f9ff';
-                    iconElem.style.color = '#0284c7';
-                    okBtn.style.background = 'linear-gradient(135deg, #0284c7, #0369a1)';
                 } else {
-                    iconWrap.style.background = '#eef2ff';
-                    iconElem.style.color = '#6366f1';
-                    okBtn.style.background = 'linear-gradient(135deg, #6366f1, #4f46e5)';
+                    // Emerald Green for penarikan aset, pelunasan, success & info modals
+                    iconWrap.style.background = '#ecfdf5';
+                    iconElem.style.color = '#059669';
+                    okBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
                 }
 
                 currentOnOk = options.onOk || null;
@@ -1041,14 +1038,14 @@
                     var title = customTitle || 'Konfirmasi Aksi';
                     var okText = customOk || 'Ya, Lanjutkan';
                     var icon = customIcon || 'fa-circle-question';
-                    var type = customType || 'info';
+                    var type = customType || 'emerald';
 
                     if (!customTitle || !customOk) {
                         if (lowerMsg.includes('tarik') || lowerMsg.includes('kembali') || actionAttr.includes('kembalikan')) {
                             title = customTitle || 'Konfirmasi Penarikan Aset';
                             okText = customOk || 'Ya, Tarik Aset';
                             icon = customIcon || 'fa-arrow-rotate-left';
-                            type = customType || 'sky';
+                            type = customType || 'emerald';
                         } else if (lowerMsg.includes('rusak') || actionAttr.includes('rusak')) {
                             title = customTitle || 'Konfirmasi Status Rusak';
                             okText = customOk || 'Ya, Tandai Rusak';
@@ -1063,7 +1060,7 @@
                             title = customTitle || 'Konfirmasi Pelunasan';
                             okText = customOk || 'Ya, Konfirmasi Lunas';
                             icon = customIcon || 'fa-credit-card';
-                            type = customType || 'sky';
+                            type = customType || 'emerald';
                         }
                     }
 
