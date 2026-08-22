@@ -496,9 +496,9 @@
                 </select>
             </div>
 
-            <button type="button" class="btn-action btn-print" onclick="window.print()" title="Cetak Label Sekarang (Ctrl+P)">
+            <button type="button" class="btn-action btn-print" onclick="window.print()" title="Cetak Kode QR Sekarang (Ctrl+P)">
                 <i class="fa-solid fa-print"></i>
-                <span>Cetak Label ({{ count($asets) }})</span>
+                <span>Cetak Kode QR ({{ count($asets) }})</span>
             </button>
 
             <button type="button" class="btn-action btn-close" onclick="closeStudio()" title="Tutup Studio">
@@ -527,7 +527,7 @@
     <main class="studio-canvas">
         <div class="canvas-notice no-print">
             <i class="fa-solid fa-circle-check"></i>
-            <span>{{ count($asets) }} Stiker Siap Dicetak. Siapkan Kertas Label Termal / HVS lalu tekan <strong>Cetak Label</strong>.</span>
+            <span>{{ count($asets) }} QR Code Siap Dicetak. Siapkan Kertas Termal / HVS lalu tekan <strong>Cetak Kode QR</strong>.</span>
         </div>
 
         <!-- Label Container Sheet -->
