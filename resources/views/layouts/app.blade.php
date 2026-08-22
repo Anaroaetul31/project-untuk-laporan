@@ -90,8 +90,20 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         
-        /* Fixed Sidebar Styling */
-        #app-sidebar { overflow-y: auto; }
+        /* Smooth Sidebar Show / Hide Slide Transition */
+        #app-sidebar {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+        }
+        #app-sidebar.sidebar-closed {
+            margin-left: -16rem !important;
+        }
+        #app-topbar, #app-main {
+            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #app-topbar.sidebar-closed, #app-main.sidebar-closed {
+            margin-left: 0 !important;
+        }
 
         @media print {
             .no-print { display: none !important; }
@@ -504,11 +516,42 @@
     <!-- Scripts -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script>
-        // Sidebar Submenu Dropdown Accordion (Standard Fixed Layout)
+        // Sidebar Show / Hide Toggle & Submenu Accordion
         (function() {
+            var sidebar = document.getElementById('app-sidebar');
+            var topbar  = document.getElementById('app-topbar');
+            var main    = document.getElementById('app-main');
+            var btn     = document.getElementById('btnToggleSidebar');
+
             // Remove legacy collapse state from localStorage
             localStorage.removeItem('sidebarCollapsed');
             localStorage.removeItem('sidebar_collapsed');
+
+            // Toggle Sidebar Show / Hide on Hamburger Button Click
+            if (sidebar && btn) {
+                var isClosed = localStorage.getItem('sidebarClosedState') === 'true';
+                if (isClosed) {
+                    sidebar.classList.add('sidebar-closed');
+                    if (topbar) topbar.classList.add('sidebar-closed');
+                    if (main) main.classList.add('sidebar-closed');
+                }
+
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    var currentlyClosed = sidebar.classList.contains('sidebar-closed');
+                    if (currentlyClosed) {
+                        sidebar.classList.remove('sidebar-closed');
+                        if (topbar) topbar.classList.remove('sidebar-closed');
+                        if (main) main.classList.remove('sidebar-closed');
+                        localStorage.setItem('sidebarClosedState', 'false');
+                    } else {
+                        sidebar.classList.add('sidebar-closed');
+                        if (topbar) topbar.classList.add('sidebar-closed');
+                        if (main) main.classList.add('sidebar-closed');
+                        localStorage.setItem('sidebarClosedState', 'true');
+                    }
+                });
+            }
 
             // Restore Submenu Dropdown States from localStorage (Master Data, Pengadaan, Aset Lapangan)
             document.querySelectorAll('.sidebar-menu-group').forEach(function(group) {
