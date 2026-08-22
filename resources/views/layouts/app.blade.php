@@ -90,19 +90,53 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         
-        /* Smooth Sidebar Show / Hide Slide Transition */
+        /* Smooth Sidebar Collapse / Mini Mode Transition */
         #app-sidebar {
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             overflow-y: auto;
-        }
-        #app-sidebar.sidebar-closed {
-            margin-left: -16rem !important;
+            overflow-x: hidden;
         }
         #app-topbar, #app-main {
             transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        #app-topbar.sidebar-closed, #app-main.sidebar-closed {
-            margin-left: 0 !important;
+
+        /* Collapsed / Mini Mode (Icon-Only Mode) Styles */
+        #app-sidebar.collapsed {
+            width: 4rem !important;
+        }
+        #app-topbar.collapsed, #app-main.collapsed {
+            margin-left: 4rem !important;
+        }
+
+        /* Hide labels, logo full, chevrons, and submenus when collapsed */
+        #app-sidebar.collapsed .sidebar-label,
+        #app-sidebar.collapsed .dropdown-chevron,
+        #app-sidebar.collapsed .sidebar-submenu,
+        #app-sidebar.collapsed .sidebar-bottom {
+            display: none !important;
+        }
+
+        /* Center brand icon when collapsed */
+        #app-sidebar.collapsed #sidebarLogoFull { display: none !important; }
+        #app-sidebar.collapsed #sidebarLogoIcon { display: block !important; margin: 0 auto; }
+
+        /* Center main nav item icons when collapsed */
+        #app-sidebar.collapsed nav {
+            padding-left: 0.5rem !important;
+            padding-right: 0.5rem !important;
+        }
+        #app-sidebar.collapsed nav a,
+        #app-sidebar.collapsed nav button {
+            justify-content: center !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            gap: 0 !important;
+        }
+        #app-sidebar.collapsed nav a i,
+        #app-sidebar.collapsed nav button i {
+            margin: 0 !important;
+            width: 1.25rem;
+            text-align: center;
         }
 
         @media print {
@@ -516,42 +550,45 @@
     <!-- Scripts -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script>
-        // Sidebar Show / Hide Toggle & Submenu Accordion
+        // Sidebar Mini/Expanded Collapse & Submenu Dropdowns
         (function() {
-            var sidebar = document.getElementById('app-sidebar');
-            var topbar  = document.getElementById('app-topbar');
-            var main    = document.getElementById('app-main');
-            var btn     = document.getElementById('btnToggleSidebar');
+            var sidebar  = document.getElementById('app-sidebar');
+            var topbar   = document.getElementById('app-topbar');
+            var main     = document.getElementById('app-main');
+            var btn      = document.getElementById('btnToggleSidebar');
+            var logoFull = document.getElementById('sidebarLogoFull');
+            var logoIcon = document.getElementById('sidebarLogoIcon');
 
-            // Remove legacy collapse state from localStorage
-            localStorage.removeItem('sidebarCollapsed');
-            localStorage.removeItem('sidebar_collapsed');
+            if (!sidebar || !btn) return;
 
-            // Toggle Sidebar Show / Hide on Hamburger Button Click
-            if (sidebar && btn) {
-                var isClosed = localStorage.getItem('sidebarClosedState') === 'true';
-                if (isClosed) {
-                    sidebar.classList.add('sidebar-closed');
-                    if (topbar) topbar.classList.add('sidebar-closed');
-                    if (main) main.classList.add('sidebar-closed');
+            function setSidebarState(isCollapsed) {
+                if (isCollapsed) {
+                    sidebar.classList.add('collapsed');
+                    if (topbar) topbar.classList.add('collapsed');
+                    if (main) main.classList.add('collapsed');
+                    if (logoFull) logoFull.classList.add('hidden');
+                    if (logoIcon) logoIcon.classList.remove('hidden');
+                    localStorage.setItem('sidebarCollapsedState', 'true');
+                } else {
+                    sidebar.classList.remove('collapsed');
+                    if (topbar) topbar.classList.remove('collapsed');
+                    if (main) main.classList.remove('collapsed');
+                    if (logoFull) logoFull.classList.remove('hidden');
+                    if (logoIcon) logoIcon.classList.add('hidden');
+                    localStorage.setItem('sidebarCollapsedState', 'false');
                 }
-
-                btn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    var currentlyClosed = sidebar.classList.contains('sidebar-closed');
-                    if (currentlyClosed) {
-                        sidebar.classList.remove('sidebar-closed');
-                        if (topbar) topbar.classList.remove('sidebar-closed');
-                        if (main) main.classList.remove('sidebar-closed');
-                        localStorage.setItem('sidebarClosedState', 'false');
-                    } else {
-                        sidebar.classList.add('sidebar-closed');
-                        if (topbar) topbar.classList.add('sidebar-closed');
-                        if (main) main.classList.add('sidebar-closed');
-                        localStorage.setItem('sidebarClosedState', 'true');
-                    }
-                });
             }
+
+            // Restore state on load (Default to EXPANDED if not explicitly collapsed)
+            var savedState = localStorage.getItem('sidebarCollapsedState') === 'true';
+            setSidebarState(savedState);
+
+            // Toggle Sidebar on Hamburger Button Click
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                var currentlyCollapsed = sidebar.classList.contains('collapsed');
+                setSidebarState(!currentlyCollapsed);
+            });
 
             // Restore Submenu Dropdown States from localStorage (Master Data, Pengadaan, Aset Lapangan)
             document.querySelectorAll('.sidebar-menu-group').forEach(function(group) {
@@ -575,6 +612,10 @@
             document.querySelectorAll('.sidebar-dropdown-toggle').forEach(function(toggleBtn) {
                 toggleBtn.addEventListener('click', function(e) {
                     e.preventDefault();
+                    // If currently collapsed, auto-expand first so user can see submenus clearly
+                    if (sidebar.classList.contains('collapsed')) {
+                        setSidebarState(false);
+                    }
                     var group = this.closest('.sidebar-menu-group');
                     if (group) {
                         var menuId = group.getAttribute('data-menu-id');
