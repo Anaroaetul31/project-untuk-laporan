@@ -29,7 +29,7 @@
             </a>
             <button type="button" id="btnCetakSelectedQr" class="px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl flex items-center gap-2 border border-slate-200 shadow-xs transition-all cursor-pointer">
                 <i class="fa-solid fa-print text-xs text-slate-500"></i>
-                <span>Cetak Label QR (Selected)</span>
+                <span id="btnCetakSelectedQrText">Cetak QR Terpilih</span>
             </button>
         </x-slot:actions>
     </x-page-header>
@@ -354,9 +354,25 @@ $(document.body).ready(function() {
         }
     });
 
+    function updateSelectedQrCount() {
+        let count = $('.check-aset-item:checked').length;
+        if (count > 0) {
+            $('#btnCetakSelectedQrText').html('Cetak QR Terpilih <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full ml-1 font-bold">' + count + '</span>');
+            $('#btnCetakSelectedQr').addClass('border-emerald-300 bg-emerald-50/50 text-emerald-800').removeClass('text-slate-700 bg-white');
+        } else {
+            $('#btnCetakSelectedQrText').html('Cetak QR Terpilih');
+            $('#btnCetakSelectedQr').removeClass('border-emerald-300 bg-emerald-50/50 text-emerald-800').addClass('text-slate-700 bg-white');
+        }
+    }
+
     // Check all checkbox handler
     $('#checkAllAset').on('change', function() {
         $('.check-aset-item').prop('checked', $(this).prop('checked'));
+        updateSelectedQrCount();
+    });
+
+    $(document).on('change', '.check-aset-item', function() {
+        updateSelectedQrCount();
     });
 
     // Header Batch Print Button Handler
@@ -367,8 +383,26 @@ $(document.body).ready(function() {
             selectedIds.push($(this).val());
         });
 
+        if (selectedIds.length === 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Perhatian',
+                text: 'Silakan centang minimal satu aset terlebih dahulu pada tabel.',
+                width: '310px',
+                confirmButtonColor: '#059669',
+                confirmButtonText: 'Mengerti',
+                customClass: {
+                    popup: 'rounded-2xl p-3',
+                    title: 'text-sm font-bold text-slate-800',
+                    htmlContainer: 'text-xs text-slate-600',
+                    confirmButton: 'rounded-lg text-xs font-bold px-4 py-1.5'
+                }
+            });
+            return;
+        }
+
         let baseUrl = "{{ route('aset.cetak_qr') }}";
-        let finalUrl = selectedIds.length > 0 ? baseUrl + "?ids=" + selectedIds.join(',') : baseUrl;
+        let finalUrl = baseUrl + "?ids=" + selectedIds.join(',');
         openQrStudioModal(finalUrl);
     });
 

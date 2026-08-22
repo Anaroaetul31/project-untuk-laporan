@@ -538,7 +538,7 @@
     </div>
 
     <!-- ===== GLOBAL IN-APP QR LABEL STUDIO MODAL ===== -->
-    <div id="modalQrStudio" class="fixed inset-0 z-[999999] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
+    <div id="modalQrStudio" class="fixed inset-0 z-[999999] bg-slate-950/80 flex items-center justify-center p-3 sm:p-4 hidden overscroll-contain">
         <div class="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-[380px] sm:max-w-[480px] h-[425px] sm:h-[435px] max-h-[92vh] flex flex-col overflow-hidden relative">
             <iframe id="iframeQrStudioModal" src="" width="100%" height="100%" frameborder="0" style="border:0;" allowfullscreen></iframe>
         </div>
@@ -555,22 +555,28 @@
     </script>
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         // Global QR Label Studio Modal Handlers
         window.openQrStudioModal = function(url) {
             $('#iframeQrStudioModal').attr('src', url);
             $('#modalQrStudio').removeClass('hidden');
+            document.body.classList.add('overflow-hidden');
         };
 
-        $(document).on('click', '#btnCloseQrStudioModal', function() {
+        function closeQrStudioModalGlobal() {
             $('#modalQrStudio').addClass('hidden');
             $('#iframeQrStudioModal').attr('src', '');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        $(document).on('click', '#btnCloseQrStudioModal', function() {
+            closeQrStudioModalGlobal();
         });
 
         window.addEventListener('message', function(event) {
             if (event.data === 'closeQrModal') {
-                $('#modalQrStudio').addClass('hidden');
-                $('#iframeQrStudioModal').attr('src', '');
+                closeQrStudioModalGlobal();
             }
         });
 

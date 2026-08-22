@@ -27,15 +27,19 @@
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         }
 
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
         body {
             background-color: #f8fafc;
-            background-image: 
-                radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.05) 0%, transparent 60%);
-            min-height: 100vh;
             color: #0f172a;
             display: flex;
             flex-direction: column;
-            overflow-x: hidden;
+            height: 100vh;
         }
 
         /* Hide horizontal scrollbars */
@@ -55,9 +59,7 @@
 
         /* Top Header Control Toolbar */
         .studio-header {
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            flex-shrink: 0;
             background: #ffffff;
             border-bottom: 1px solid #e2e8f0;
             padding: 10px 14px;
@@ -186,6 +188,7 @@
 
         /* Size Selector Sub-Header Bar */
         .size-toolbar {
+            flex-shrink: 0;
             background: #ffffff;
             border-bottom: 1px solid #e2e8f0;
             padding: 8px 12px;
@@ -242,26 +245,18 @@
         /* Canvas Workspace Area */
         .studio-canvas {
             flex: 1;
-            padding: 12px 12px 14px 12px;
+            min-height: 0;
+            padding: 14px 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: flex-start;
             overflow-y: auto;
-        }
-
-        .canvas-notice {
-            margin-bottom: 10px;
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #047857;
-            padding: 6px 14px;
-            border-radius: 30px;
-            font-size: 11px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            overflow-x: hidden;
+            touch-action: pan-y;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
         }
 
         /* Label Grid Layout */
@@ -269,10 +264,9 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 24px;
+            gap: 20px;
             max-width: 1100px;
             width: 100%;
-            transition: transform 0.2s ease;
         }
 
         /* Industrial Asset Sticker Badge */
@@ -282,18 +276,17 @@
             width: 240px;
             border-radius: 12px;
             border: 2px solid #1e293b;
-            box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.12);
             overflow: hidden;
             display: flex;
             flex-direction: column;
             position: relative;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transform: translateZ(0);
             page-break-inside: avoid;
         }
 
         .sticker-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 25px 35px -10px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(16, 185, 129, 0.6);
+            box-shadow: 0 6px 16px -2px rgba(15, 23, 42, 0.18);
         }
 
         .sticker-header {
