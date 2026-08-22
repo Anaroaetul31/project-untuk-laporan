@@ -91,7 +91,8 @@
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         
         /* Sidebar Collapse Transition */
-        #app-sidebar { transition: width 0.3s cubic-bezier(0.4,0,0.2,1); overflow: hidden; }
+        #app-sidebar { transition: width 0.3s cubic-bezier(0.4,0,0.2,1); }
+        #app-sidebar.collapsed { overflow: visible !important; }
         #app-topbar, #app-main { transition: margin-left 0.3s cubic-bezier(0.4,0,0.2,1); }
 
         /* Mini sidebar collapsed state */
@@ -105,27 +106,46 @@
         #app-sidebar.collapsed > div:first-child > div:first-child > div:last-child { display: none; }
 
         /* Center semua nav link/button dan hapus gap saat collapsed */
-        #app-sidebar.collapsed nav { padding-left: 8px; padding-right: 8px; }
+        #app-sidebar.collapsed nav { padding-left: 8px; padding-right: 8px; overflow: visible !important; }
         #app-sidebar.collapsed nav a, #app-sidebar.collapsed nav button { justify-content: center !important; padding-left: 0 !important; padding-right: 0 !important; gap: 0 !important; }
         #app-sidebar.collapsed nav > div > a, #app-sidebar.collapsed nav > div > button { justify-content: center !important; padding-left: 0 !important; padding-right: 0 !important; gap: 0 !important; }
         #app-sidebar.collapsed nav a > div, #app-sidebar.collapsed nav button > div { justify-content: center !important; gap: 0 !important; }
         #app-sidebar.collapsed nav a i, #app-sidebar.collapsed nav button i { margin: 0 !important; width: 1.25rem; text-align: center; }
 
-        /* When collapsed, display submenu items cleanly aligned as icon buttons */
+        /* When collapsed, make menu groups relative for flyout popups */
+        #app-sidebar.collapsed .sidebar-menu-group { position: relative !important; }
+
+        /* Floating Flyout Submenu Card when sidebar is collapsed */
         #app-sidebar.collapsed .sidebar-submenu {
-            margin-left: 0 !important;
-            padding-left: 0 !important;
+            position: absolute !important;
+            left: 3.6rem !important;
+            top: -0.25rem !important;
+            width: 13.5rem !important;
+            margin: 0 !important;
+            padding: 0.5rem !important;
             border-left: none !important;
-            margin-top: 4px;
-            margin-bottom: 4px;
+            background-color: #0F172A !important;
+            border: 1px solid rgba(51, 65, 85, 0.9) !important;
+            border-radius: 0.875rem !important;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.5) !important;
+            z-index: 9999 !important;
         }
+
         #app-sidebar.collapsed .sidebar-submenu a {
-            justify-content: center !important;
-            padding: 6px 0 !important;
-            border-radius: 8px;
+            justify-content: flex-start !important;
+            padding: 0.5rem 0.75rem !important;
+            gap: 0.625rem !important;
+            border-radius: 0.5rem !important;
         }
+
         #app-sidebar.collapsed .sidebar-submenu a span {
-            display: none !important;
+            display: inline-block !important;
+            font-size: 0.75rem !important;
+            font-weight: 500 !important;
+            color: #cbd5e1 !important;
+        }
+        #app-sidebar.collapsed .sidebar-submenu a:hover span {
+            color: #ffffff !important;
         }
 
         @media print {
@@ -605,21 +625,37 @@
             // Restore Submenu Dropdown States from localStorage (Master Data, Pengadaan, etc.)
             document.querySelectorAll('.sidebar-menu-group').forEach(function(group) {
                 var menuId = group.getAttribute('data-menu-id');
-                if (!menuId) return;
-
                 var submenu = group.querySelector('.sidebar-submenu');
                 var chevron = group.querySelector('.dropdown-chevron');
-                if (!submenu) return;
 
-                var savedState = localStorage.getItem('sidebarSubmenu_' + menuId);
-
-                if (savedState === 'open') {
-                    submenu.classList.remove('hidden');
-                    if (chevron) chevron.classList.remove('-rotate-90');
-                } else if (savedState === 'closed') {
-                    submenu.classList.add('hidden');
-                    if (chevron) chevron.classList.add('-rotate-90');
+                if (menuId && submenu) {
+                    var savedState = localStorage.getItem('sidebarSubmenu_' + menuId);
+                    if (savedState === 'open') {
+                        submenu.classList.remove('hidden');
+                        if (chevron) chevron.classList.remove('-rotate-90');
+                    } else if (savedState === 'closed') {
+                        submenu.classList.add('hidden');
+                        if (chevron) chevron.classList.add('-rotate-90');
+                    }
                 }
+
+                // Flyout hover support for mini sidebar mode
+                group.addEventListener('mouseenter', function() {
+                    if (sidebar.classList.contains('collapsed')) {
+                        if (submenu) {
+                            submenu.classList.remove('hidden');
+                            if (chevron) chevron.classList.remove('-rotate-90');
+                        }
+                    }
+                });
+                group.addEventListener('mouseleave', function() {
+                    if (sidebar.classList.contains('collapsed')) {
+                        if (submenu) {
+                            submenu.classList.add('hidden');
+                            if (chevron) chevron.classList.add('-rotate-90');
+                        }
+                    }
+                });
             });
 
             // Submenu Dropdown Toggles (Master Data, Pengadaan, Aset Lapangan)
