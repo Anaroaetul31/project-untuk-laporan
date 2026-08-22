@@ -242,7 +242,7 @@
         /* Canvas Workspace Area */
         .studio-canvas {
             flex: 1;
-            padding: 16px 12px;
+            padding: 12px 12px 14px 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -251,17 +251,17 @@
         }
 
         .canvas-notice {
-            margin-bottom: 14px;
+            margin-bottom: 10px;
             background: #ecfdf5;
             border: 1px solid #a7f3d0;
             color: #047857;
-            padding: 8px 16px;
+            padding: 6px 14px;
             border-radius: 30px;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         /* Label Grid Layout */
