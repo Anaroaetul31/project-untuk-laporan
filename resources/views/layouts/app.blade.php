@@ -554,19 +554,21 @@
                 }
             }
 
-            // Restore state on load (Default to EXPANDED if not explicitly collapsed)
-            var savedState = localStorage.getItem('sidebarCollapsed');
-            if (savedState === 'true') {
-                setSidebarState(true);
-            } else {
-                setSidebarState(false);
-            }
+            // Always default to EXPANDED on load so menu text labels are fully visible
+            setSidebarState(false);
 
             // Toggle Sidebar on Hamburger Button Click
             btn.addEventListener('click', function(e) {
                 e.preventDefault();
                 var isCurrentlyCollapsed = sidebar.classList.contains('collapsed');
                 setSidebarState(!isCurrentlyCollapsed);
+            });
+
+            // Auto-expand sidebar if user clicks anywhere on the sidebar while collapsed
+            sidebar.addEventListener('click', function(e) {
+                if (sidebar.classList.contains('collapsed')) {
+                    setSidebarState(false);
+                }
             });
 
             // Restore Submenu Dropdown States from localStorage (Master Data, Pengadaan, etc.)
