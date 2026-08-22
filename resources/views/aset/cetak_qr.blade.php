@@ -36,6 +36,22 @@
             color: #f1f5f9;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Hide horizontal scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 0px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
         }
 
         /* Top Header Control Toolbar */
