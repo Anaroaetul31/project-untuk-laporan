@@ -587,35 +587,19 @@ $(document).ready(function() {
 
     // PPN rupiah value manual input → user is overriding the calculated value
     $('#inputNilaiPPN').on('input', function() {
-        let rawVal = $(this).val() || '0';
-        let num = parseFloat(rawVal.toString().replace(/\D/g, '')) || 0;
-        $(this).val(formatRupiahNumber(num));
         ppnManualEdit = true; // mark as manual edit
         hitungkanSemua();
     });
 
     // Diskon input change
     $('#inputDiskon').on('input', function() {
-        let rawVal = $(this).val() || '0';
-        let num = parseFloat(rawVal.toString().replace(/\D/g, '')) || 0;
-        $(this).val(formatRupiahNumber(num));
         ppnManualEdit = false; // recalc PPN when diskon changes
         hitungkanSemua();
     });
 
     // Ongkir input change
     $('#inputOngkir').on('input', function() {
-        let rawVal = $(this).val() || '0';
-        let num = parseFloat(rawVal.toString().replace(/\D/g, '')) || 0;
-        $(this).val(formatRupiahNumber(num));
         hitungkanSemua();
-    });
-
-    // Format rupiah input on dynamic typing
-    $(document).on('input', '.input-harga', function() {
-        let rawVal = $(this).val() || '0';
-        let num = parseFloat(rawVal.toString().replace(/\D/g, '')) || 0;
-        $(this).val(formatRupiahNumber(num));
     });
 
     // Auto set harga when selecting a barang

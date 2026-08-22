@@ -324,12 +324,6 @@
                     </div>
                 </div>
 
-                <!-- Transaksi Gudang -->
-                <a href="{{ route('transaksi_gudang.index') }}" title="Transaksi Gudang" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('transaksi_gudang.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
-                    <i class="fa-solid fa-right-left text-sm w-4 text-center {{ request()->routeIs('transaksi_gudang.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
-                    <span class="sidebar-label">Transaksi Gudang</span>
-                </a>
-
                 <!-- Manajemen Aset Lapangan Menu Group -->
                 <div class="sidebar-menu-group space-y-1" data-menu-id="aset_lapangan">
                     <button type="button" title="Aset Lapangan" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('aset.*') ? 'text-white font-bold bg-slate-800/70 border border-slate-700/50' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
@@ -352,6 +346,12 @@
                         </a>
                     </div>
                 </div>
+
+                <!-- Transaksi Gudang -->
+                <a href="{{ route('transaksi_gudang.index') }}" title="Transaksi Gudang" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('transaksi_gudang.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                    <i class="fa-solid fa-right-left text-sm w-4 text-center {{ request()->routeIs('transaksi_gudang.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
+                    <span class="sidebar-label">Transaksi Gudang</span>
+                </a>
             </nav>
         </div>
 
@@ -578,6 +578,12 @@
 
         window.addEventListener('message', function(event) {
             if (event.data === 'closeQrModal') {
+                closeQrStudioModalGlobal();
+            }
+        });
+
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape' && !$('#modalQrStudio').hasClass('hidden')) {
                 closeQrStudioModalGlobal();
             }
         });
@@ -1238,14 +1244,21 @@
                 } catch(e) {}
             };
 
-            // Event listener universal untuk semua input harga rupiah
-            $(document).on('input', '.input-rupiah, input[name="harga_beli"], input[name="harga_satuan[]"], input[data-mask="rupiah"]', function() {
+            // Event listener universal untuk semua input harga rupiah (termasuk .input-harga)
+            $(document).on('input', '.input-rupiah, .input-harga, input[name="harga_beli"], input[name="harga_satuan[]"], input[data-mask="rupiah"]', function() {
                 formatRupiahInput(this);
+            });
+
+            // Auto-select isi input saat fokus jika nilainya '0' agar ketikan angka baru tidak terbalik/tertumpuk
+            $(document).on('focus', '.input-rupiah, .input-harga, input[name="harga_beli"], input[name="harga_satuan[]"], input[data-mask="rupiah"]', function() {
+                if (this.value === '0' || this.value === '0.00') {
+                    this.select();
+                }
             });
 
             // Otomatis hilangkan titik pada form submit agar backend menerima angka murni
             $(document).on('submit', 'form', function() {
-                $(this).find('.input-rupiah, input[name="harga_beli"], input[name="harga_satuan[]"], input[data-mask="rupiah"]').each(function() {
+                $(this).find('.input-rupiah, .input-harga, input[name="harga_beli"], input[name="harga_satuan[]"], input[data-mask="rupiah"]').each(function() {
                     let raw = $(this).val().replace(/\D/g, '');
                     $(this).val(raw);
                 });
