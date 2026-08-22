@@ -15,7 +15,7 @@
 
     <style>
         :root {
-            --bg-canvas: #0b0f19;
+            --bg-canvas: #f8fafc;
             --brand-emerald: #10b981;
             --brand-emerald-dark: #059669;
         }
@@ -28,12 +28,11 @@
         }
 
         body {
-            background-color: var(--bg-canvas);
+            background-color: #f8fafc;
             background-image: 
-                radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.08) 0%, transparent 60%),
-                radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.5) 0%, rgba(11, 15, 25, 1) 100%);
+                radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.05) 0%, transparent 60%);
             min-height: 100vh;
-            color: #f1f5f9;
+            color: #0f172a;
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
@@ -46,11 +45,11 @@
         }
 
         ::-webkit-scrollbar-track {
-            background: #0f172a;
+            background: #f1f5f9;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #334155;
+            background: #cbd5e1;
             border-radius: 4px;
         }
 
@@ -59,8 +58,8 @@
             position: sticky;
             top: 0;
             z-index: 100;
-            background: #0f172a;
-            border-bottom: 1px solid #1e293b;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
             padding: 10px 14px;
             display: flex;
             align-items: center;
@@ -78,21 +77,21 @@
             width: 34px;
             height: 34px;
             border-radius: 8px;
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.4));
-            border: 1px solid rgba(16, 185, 129, 0.4);
-            color: #10b981;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #059669;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 15px;
-            shrink: 0;
+            flex-shrink: 0;
         }
 
         .brand-text h1 {
             font-size: 13px;
             font-weight: 800;
             letter-spacing: -0.2px;
-            color: #ffffff;
+            color: #0f172a;
             display: flex;
             align-items: center;
             gap: 6px;
@@ -100,7 +99,7 @@
 
         .brand-text p {
             font-size: 10px;
-            color: #94a3b8;
+            color: #64748b;
             font-weight: 500;
         }
 
@@ -119,8 +118,8 @@
                 display: flex;
                 align-items: center;
                 gap: 6px;
-                background: rgba(30, 41, 59, 0.7);
-                border: 1px solid rgba(51, 65, 85, 0.8);
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
                 padding: 4px 8px;
                 border-radius: 8px;
             }
@@ -129,14 +128,14 @@
         .control-group label {
             font-size: 10px;
             font-weight: 600;
-            color: #94a3b8;
+            color: #64748b;
             text-transform: uppercase;
         }
 
         .control-select {
             background: transparent;
             border: none;
-            color: #f8fafc;
+            color: #0f172a;
             font-size: 11px;
             font-weight: 600;
             outline: none;
@@ -144,8 +143,8 @@
         }
 
         .control-select option {
-            background: #0f172a;
-            color: #ffffff;
+            background: #ffffff;
+            color: #0f172a;
         }
 
         .btn-action {
@@ -164,31 +163,31 @@
         .btn-print {
             background: linear-gradient(135deg, #10b981, #059669);
             color: #ffffff;
-            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25);
         }
 
         .btn-print:hover {
             transform: translateY(-1px);
-            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
         }
 
         .btn-close {
-            background: rgba(255, 255, 255, 0.08);
-            color: #cbd5e1;
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #f1f5f9;
+            color: #64748b;
+            border: 1px solid #cbd5e1;
             padding: 7px 10px;
         }
 
         .btn-close:hover {
-            background: rgba(239, 68, 68, 0.2);
-            color: #f87171;
-            border-color: rgba(239, 68, 68, 0.4);
+            background: #fef2f2;
+            color: #ef4444;
+            border-color: #fecdd3;
         }
 
         /* Size Selector Sub-Header Bar */
         .size-toolbar {
-            background: #090d16;
-            border-bottom: 1px solid #1e293b;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
             padding: 8px 12px;
             display: flex;
             align-items: center;
@@ -199,7 +198,7 @@
         .size-title {
             font-size: 11px;
             font-weight: 700;
-            color: #94a3b8;
+            color: #475569;
             display: flex;
             align-items: center;
             gap: 5px;
@@ -210,16 +209,16 @@
             display: flex;
             align-items: center;
             gap: 4px;
-            background: #1e293b;
+            background: #f1f5f9;
             padding: 3px;
             border-radius: 9px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid #e2e8f0;
         }
 
         .size-btn {
             background: transparent;
             border: none;
-            color: #94a3b8;
+            color: #64748b;
             padding: 4px 10px;
             border-radius: 6px;
             font-size: 11px;
@@ -230,14 +229,14 @@
         }
 
         .size-btn:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.06);
+            color: #0f172a;
+            background: rgba(255, 255, 255, 0.7);
         }
 
         .size-btn.active {
             background: linear-gradient(135deg, #10b981, #059669);
             color: #ffffff;
-            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
         }
 
         /* Canvas Workspace Area */
@@ -253,9 +252,9 @@
 
         .canvas-notice {
             margin-bottom: 14px;
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.25);
-            color: #34d399;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #047857;
             padding: 8px 16px;
             border-radius: 30px;
             font-size: 12px;
@@ -471,14 +470,14 @@
                 <i class="fa-solid fa-qrcode"></i>
             </div>
             <div class="brand-text">
-                <h1>Stoknesia QR Label Studio <span style="font-size:10px; padding: 2px 6px; border-radius:99px; background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.3);">PRO</span></h1>
+                <h1>Stoknesia QR Label Studio <span style="font-size:10px; padding: 2px 6px; border-radius:99px; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0;">PRO</span></h1>
                 <p>Cetak stiker barcode & QR Code aset resolusi tinggi</p>
             </div>
         </div>
 
         <div class="header-controls">
             <div class="control-group">
-                <i class="fa-solid fa-sliders text-emerald-400 text-xs"></i>
+                <i class="fa-solid fa-sliders text-emerald-600 text-xs"></i>
                 <label for="formatSelect">Format Stiker:</label>
                 <select id="formatSelect" class="control-select" onchange="changeFormat(this.value)">
                     <option value="standard">Stiker Termal Standard (60x40 mm)</option>
@@ -488,7 +487,7 @@
             </div>
 
             <div class="control-group">
-                <i class="fa-solid fa-eye text-emerald-400 text-xs"></i>
+                <i class="fa-solid fa-eye text-emerald-600 text-xs"></i>
                 <label for="zoomSelect">Zoom Preview:</label>
                 <select id="zoomSelect" class="control-select" onchange="changeZoom(this.value)">
                     <option value="100">100% (Ukuran Asli)</option>
@@ -510,7 +509,7 @@
 
     <!-- Size Selector Sub-Header Bar -->
     <div class="size-toolbar no-print">
-        <span class="size-title"><i class="fa-solid fa-ruler-combined text-emerald-400"></i> Ukuran Stiker:</span>
+        <span class="size-title"><i class="fa-solid fa-ruler-combined text-emerald-600"></i> Ukuran Stiker:</span>
         <div class="size-buttons">
             <button type="button" class="size-btn active" onclick="changeFormat('standard', this)">
                 Standard (60x40)
