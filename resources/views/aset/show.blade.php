@@ -229,8 +229,8 @@
         </div>
     </div>
 
-    <!-- Modal In-App QR Label Studio (Compact Fit Sized to QR Card with Deep Backdrop Blur) -->
-    <div id="modalQrStudio" class="fixed inset-0 z-[9999] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
+    <!-- Modal In-App QR Label Studio (Compact Fit Sized to QR Card with Deep Uniform Backdrop Blur) -->
+    <div id="modalQrStudio" class="fixed inset-0 z-[99999] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
         <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-2xl w-full max-w-[360px] sm:max-w-[440px] h-[525px] max-h-[92vh] flex flex-col overflow-hidden relative">
             <iframe id="iframeQrStudioModal" src="" width="100%" height="100%" frameborder="0" style="border:0;" allowfullscreen></iframe>
         </div>
