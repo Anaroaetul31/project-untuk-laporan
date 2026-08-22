@@ -525,10 +525,6 @@
 
     <!-- Studio Workspace Canvas -->
     <main class="studio-canvas">
-        <div class="canvas-notice no-print">
-            <i class="fa-solid fa-circle-check"></i>
-            <span>{{ count($asets) }} QR Code Siap Dicetak.</span>
-        </div>
 
         <!-- Label Container Sheet -->
         <div class="label-container" id="labelSheet">
