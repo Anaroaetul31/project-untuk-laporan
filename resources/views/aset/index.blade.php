@@ -549,9 +549,9 @@ $(document.body).ready(function() {
                         <p style="margin: 4px 0 0 0; font-size: 11px; color: #475569;"><strong>Pelanggan:</strong> ${item.nama_pelanggan || '-'}</p>
                         <p style="margin: 2px 0 2px 0; font-size: 11px; color: #475569;"><strong>Alamat:</strong> ${item.alamat_pemasangan || '-'}</p>
                         <div style="margin-top: 8px; border-top: 1px solid #e2e8f0; padding-top: 6px;">
-                            <button type="button" onclick="bukaModalStreetView('${lat}', '${lng}', '${item.kode_aset}', '${item.nama_pelanggan || ''}')" style="display: block; width: 100%; text-align: center; background-color: #0f172a; color: #ffffff; padding: 6px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; border: none; cursor: pointer;">
+                            <a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" style="display: block; width: 100%; text-align: center; background-color: #0f172a; color: #ffffff; padding: 6px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; border: none; cursor: pointer; text-decoration: none;">
                                 <i class="fa-solid fa-map-location-dot" style="margin-right: 4px;"></i> Peta Lokasi Interaktif
-                            </button>
+                            </a>
                         </div>
                     </div>
                 `;
@@ -593,11 +593,8 @@ $(document.body).ready(function() {
     }
 
     window.bukaModalStreetView = function(lat, lng, kode, pelanggan) {
-        let embedUrl = `https://maps.google.com/maps?q=${lat},${lng}&hl=id&z=18&t=k&output=embed`;
-        $('#iframeModalStreetView').attr('src', embedUrl);
-        $('#modalStreetViewTitle').text(`Peta Lokasi — ${kode}`);
-        $('#modalStreetViewSub').text(`Pelanggan: ${pelanggan || '-'}`);
-        $('#modalStreetView360').removeClass('hidden');
+        let routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+        window.open(routeUrl, '_blank');
     };
 
     $('#btnCloseStreetViewModal').on('click', function() {

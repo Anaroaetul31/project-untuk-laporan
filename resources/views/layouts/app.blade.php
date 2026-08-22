@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" href="{{ asset('images/laravel-logomark.svg') }}" type="image/svg+xml">
+    <link rel="shortcut icon" href="{{ asset('images/laravel-logomark.svg') }}" type="image/svg+xml">
     <title>@yield('title', 'Stoknesia — Sistem Inventoris & Gudang Enterprise')</title>
 
     <!-- Google Fonts: Plus Jakarta Sans & Inter (Exact font from Daftar Barang) -->
