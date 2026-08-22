@@ -43,49 +43,47 @@
             position: sticky;
             top: 0;
             z-index: 100;
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(51, 65, 85, 0.6);
-            padding: 12px 24px;
+            background: #0f172a;
+            border-bottom: 1px solid #1e293b;
+            padding: 10px 14px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 20px;
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            gap: 10px;
         }
 
         .header-brand {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 10px;
         }
 
         .brand-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
             background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.4));
             border: 1px solid rgba(16, 185, 129, 0.4);
             color: #10b981;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
-            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+            font-size: 15px;
+            shrink: 0;
         }
 
         .brand-text h1 {
-            font-size: 16px;
+            font-size: 13px;
             font-weight: 800;
-            letter-spacing: -0.3px;
+            letter-spacing: -0.2px;
             color: #ffffff;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         .brand-text p {
-            font-size: 12px;
+            font-size: 10px;
             color: #94a3b8;
             font-weight: 500;
         }
@@ -93,32 +91,37 @@
         .header-controls {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 8px;
         }
 
         .control-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(30, 41, 59, 0.7);
-            border: 1px solid rgba(51, 65, 85, 0.8);
-            padding: 6px 12px;
-            border-radius: 10px;
+            display: none;
+        }
+
+        @media (min-width: 640px) {
+            .control-group {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                background: rgba(30, 41, 59, 0.7);
+                border: 1px solid rgba(51, 65, 85, 0.8);
+                padding: 4px 8px;
+                border-radius: 8px;
+            }
         }
 
         .control-group label {
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 600;
             color: #94a3b8;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
         }
 
         .control-select {
             background: transparent;
             border: none;
             color: #f8fafc;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
             outline: none;
             cursor: pointer;
@@ -132,31 +135,32 @@
         .btn-action {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 9px 18px;
-            border-radius: 10px;
-            font-size: 13px;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.2s ease;
             border: none;
         }
 
         .btn-print {
             background: linear-gradient(135deg, #10b981, #059669);
             color: #ffffff;
-            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
         }
 
         .btn-print:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45);
         }
 
         .btn-close {
             background: rgba(255, 255, 255, 0.08);
             color: #cbd5e1;
             border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 7px 10px;
         }
 
         .btn-close:hover {
@@ -168,7 +172,7 @@
         /* Canvas Workspace Area */
         .studio-canvas {
             flex: 1;
-            padding: 40px 20px;
+            padding: 16px 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -177,7 +181,7 @@
         }
 
         .canvas-notice {
-            margin-bottom: 24px;
+            margin-bottom: 14px;
             background: rgba(16, 185, 129, 0.1);
             border: 1px solid rgba(16, 185, 129, 0.25);
             color: #34d399;
