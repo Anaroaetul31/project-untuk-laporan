@@ -90,63 +90,8 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         
-        /* Sidebar Collapse Transition */
-        #app-sidebar { transition: width 0.3s cubic-bezier(0.4,0,0.2,1); }
-        #app-sidebar.collapsed { overflow: visible !important; }
-        #app-topbar, #app-main { transition: margin-left 0.3s cubic-bezier(0.4,0,0.2,1); }
-
-        /* Mini sidebar collapsed state */
-        #app-sidebar.collapsed span.sidebar-label,
-        #app-sidebar.collapsed div.sidebar-label,
-        #app-sidebar.collapsed i.sidebar-label { display: none !important; }
-        #app-sidebar.collapsed .sidebar-bottom { display: none !important; }
-
-        /* Center brand icon saat collapsed */
-        #app-sidebar.collapsed > div:first-child > div:first-child { padding-left: 0; padding-right: 0; justify-content: center; }
-        #app-sidebar.collapsed > div:first-child > div:first-child > div:last-child { display: none; }
-
-        /* Center semua nav link/button dan hapus gap saat collapsed */
-        #app-sidebar.collapsed nav { padding-left: 8px; padding-right: 8px; overflow: visible !important; }
-        #app-sidebar.collapsed nav a, #app-sidebar.collapsed nav button { justify-content: center !important; padding-left: 0 !important; padding-right: 0 !important; gap: 0 !important; }
-        #app-sidebar.collapsed nav > div > a, #app-sidebar.collapsed nav > div > button { justify-content: center !important; padding-left: 0 !important; padding-right: 0 !important; gap: 0 !important; }
-        #app-sidebar.collapsed nav a > div, #app-sidebar.collapsed nav button > div { justify-content: center !important; gap: 0 !important; }
-        #app-sidebar.collapsed nav a i, #app-sidebar.collapsed nav button i { margin: 0 !important; width: 1.25rem; text-align: center; }
-
-        /* When collapsed, make menu groups relative for flyout popups */
-        #app-sidebar.collapsed .sidebar-menu-group { position: relative !important; }
-
-        /* Floating Flyout Submenu Card when sidebar is collapsed */
-        #app-sidebar.collapsed .sidebar-submenu {
-            position: absolute !important;
-            left: 3.6rem !important;
-            top: -0.25rem !important;
-            width: 13.5rem !important;
-            margin: 0 !important;
-            padding: 0.5rem !important;
-            border-left: none !important;
-            background-color: #0F172A !important;
-            border: 1px solid rgba(51, 65, 85, 0.9) !important;
-            border-radius: 0.875rem !important;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.5) !important;
-            z-index: 9999 !important;
-        }
-
-        #app-sidebar.collapsed .sidebar-submenu a {
-            justify-content: flex-start !important;
-            padding: 0.5rem 0.75rem !important;
-            gap: 0.625rem !important;
-            border-radius: 0.5rem !important;
-        }
-
-        #app-sidebar.collapsed .sidebar-submenu a span {
-            display: inline-block !important;
-            font-size: 0.75rem !important;
-            font-weight: 500 !important;
-            color: #cbd5e1 !important;
-        }
-        #app-sidebar.collapsed .sidebar-submenu a:hover span {
-            color: #ffffff !important;
-        }
+        /* Fixed Sidebar Styling */
+        #app-sidebar { overflow-y: auto; }
 
         @media print {
             .no-print { display: none !important; }
@@ -559,70 +504,13 @@
     <!-- Scripts -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script>
-        // Sidebar Toggle (Mini/Full Mode & Submenu Dropdowns)
+        // Sidebar Submenu Dropdown Accordion (Standard Fixed Layout)
         (function() {
-            var sidebar  = document.getElementById('app-sidebar');
-            var topbar   = document.getElementById('app-topbar');
-            var main     = document.getElementById('app-main');
-            var btn      = document.getElementById('btnToggleSidebar');
-            var logoFull = document.getElementById('sidebarLogoFull');
-            var logoIcon = document.getElementById('sidebarLogoIcon');
+            // Remove legacy collapse state from localStorage
+            localStorage.removeItem('sidebarCollapsed');
+            localStorage.removeItem('sidebar_collapsed');
 
-            if (!sidebar || !btn) return;
-
-            var FULL = '16rem';
-            var MINI = '4rem';
-
-            function setSidebarState(isCollapsed) {
-                if (isCollapsed) {
-                    sidebar.style.width = MINI;
-                    if (topbar) topbar.style.marginLeft = MINI;
-                    if (main) main.style.marginLeft = MINI;
-                    sidebar.classList.add('collapsed');
-                    if (logoFull) logoFull.classList.add('hidden');
-                    if (logoIcon) logoIcon.classList.remove('hidden');
-                    localStorage.setItem('sidebarCollapsed', 'true');
-                } else {
-                    sidebar.style.width = FULL;
-                    sidebar.classList.remove('w-20');
-                    sidebar.classList.add('w-64');
-                    if (topbar) {
-                        topbar.style.marginLeft = FULL;
-                        topbar.classList.remove('ml-20');
-                        topbar.classList.add('ml-64');
-                    }
-                    if (main) {
-                        main.style.marginLeft = FULL;
-                        main.classList.remove('ml-20');
-                        main.classList.add('ml-64');
-                    }
-                    sidebar.classList.remove('collapsed');
-                    if (logoFull) logoFull.classList.remove('hidden');
-                    if (logoIcon) logoIcon.classList.add('hidden');
-                    document.querySelectorAll('.sidebar-label').forEach(function(el) {
-                        el.classList.remove('hidden');
-                    });
-                    localStorage.setItem('sidebarCollapsed', 'false');
-                    localStorage.removeItem('sidebar_collapsed');
-                }
-            }
-
-            // Restore state on load (Default to EXPANDED if not explicitly collapsed)
-            var savedState = localStorage.getItem('sidebarCollapsed');
-            if (savedState === 'true') {
-                setSidebarState(true);
-            } else {
-                setSidebarState(false);
-            }
-
-            // Toggle Sidebar on Hamburger Button Click
-            btn.addEventListener('click', function(e) {
-                e.preventDefault();
-                var isCurrentlyCollapsed = sidebar.classList.contains('collapsed');
-                setSidebarState(!isCurrentlyCollapsed);
-            });
-
-            // Restore Submenu Dropdown States from localStorage (Master Data, Pengadaan, etc.)
+            // Restore Submenu Dropdown States from localStorage (Master Data, Pengadaan, Aset Lapangan)
             document.querySelectorAll('.sidebar-menu-group').forEach(function(group) {
                 var menuId = group.getAttribute('data-menu-id');
                 var submenu = group.querySelector('.sidebar-submenu');
@@ -638,27 +526,9 @@
                         if (chevron) chevron.classList.add('-rotate-90');
                     }
                 }
-
-                // Flyout hover support for mini sidebar mode
-                group.addEventListener('mouseenter', function() {
-                    if (sidebar.classList.contains('collapsed')) {
-                        if (submenu) {
-                            submenu.classList.remove('hidden');
-                            if (chevron) chevron.classList.remove('-rotate-90');
-                        }
-                    }
-                });
-                group.addEventListener('mouseleave', function() {
-                    if (sidebar.classList.contains('collapsed')) {
-                        if (submenu) {
-                            submenu.classList.add('hidden');
-                            if (chevron) chevron.classList.add('-rotate-90');
-                        }
-                    }
-                });
             });
 
-            // Submenu Dropdown Toggles (Master Data, Pengadaan, Aset Lapangan)
+            // Submenu Dropdown Toggle Handler
             document.querySelectorAll('.sidebar-dropdown-toggle').forEach(function(toggleBtn) {
                 toggleBtn.addEventListener('click', function(e) {
                     e.preventDefault();
