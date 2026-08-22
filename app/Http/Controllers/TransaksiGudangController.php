@@ -1,0 +1,271 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Barang;
+use App\Models\Gudang;
+use App\Models\GudangBarang;
+use App\Models\TransaksiGudang;
+use App\Models\DetailTransaksiGudang;
+use App\Services\LayananKodeOtomatis;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class TransaksiGudangController extends Controller
+{
+    public function index()
+    {
+        $transaksiGudang = TransaksiGudang::with(['gudang', 'gudangTujuan', 'detailItems.barang', 'purchaseOrder', 'fakturPemasok'])
+            ->latest('tanggal_transaksi')
+            ->paginate(15);
+
+        $gudangList = Gudang::with('barangs')->orderBy('nama_gudang', 'asc')->get();
+        $barangList = Barang::orderBy('nama_barang', 'asc')->get();
+
+        // Calculate summary metrics across all gudangs
+        $totalStok = GudangBarang::sum('stok');
+        // Low stock: count items with stok > 0 AND stok <= stok_minimum
+        $stokMenipisCount = GudangBarang::where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum')->count();
+
+        $mutasiMasukHariIni = DetailTransaksiGudang::whereHas('transaksiGudang', function($q) {
+            $q->whereDate('tanggal_transaksi', now()->today())
+              ->where('jenis_transaksi', 'MASUK');
+        })->sum('jumlah');
+
+        $mutasiKeluarHariIni = DetailTransaksiGudang::whereHas('transaksiGudang', function($q) {
+            $q->whereDate('tanggal_transaksi', now()->today())
+              ->where('jenis_transaksi', 'KELUAR');
+        })->sum('jumlah');
+
+        $mutasiPindahHariIni = DetailTransaksiGudang::whereHas('transaksiGudang', function($q) {
+            $q->whereDate('tanggal_transaksi', now()->today())
+              ->where('jenis_transaksi', 'PINDAH');
+        })->sum('jumlah');
+
+        $nextKodeWT = LayananKodeOtomatis::buatKodeWT();
+
+        return view('transaksi_gudang.index', compact(
+            'transaksiGudang',
+            'gudangList',
+            'barangList',
+            'totalStok',
+            'stokMenipisCount',
+            'mutasiMasukHariIni',
+            'mutasiKeluarHariIni',
+            'mutasiPindahHariIni',
+            'nextKodeWT'
+        ));
+    }
+
+    public function show($id)
+    {
+        $transaksi = TransaksiGudang::with(['gudang', 'gudangTujuan', 'detailItems.barang'])->findOrFail($id);
+        return view('transaksi_gudang.show', compact('transaksi'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'gudang_id' => 'required|exists:gudangs,id',
+            'gudang_tujuan_id' => 'required_if:jenis_transaksi,PINDAH|nullable|different:gudang_id|exists:gudangs,id',
+            'jenis_transaksi' => 'required|in:MASUK,KELUAR,PINDAH',
+            'tanggal_transaksi' => 'required|date',
+            'keterangan' => 'nullable|string',
+            'barang_id' => 'required|array|min:1',
+            'barang_id.*' => 'required|exists:barang,id',
+            'jumlah' => 'required|array|min:1',
+            'jumlah.*' => 'required|integer|min:1',
+            'keterangan_item' => 'nullable|array',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $gudangId = $request->gudang_id;
+            $gudangTujuanId = $request->gudang_tujuan_id;
+            $jenisTrx = $request->jenis_transaksi;
+            $kodeWT = LayananKodeOtomatis::buatKodeWT();
+
+            $gudangAsal = Gudang::find($gudangId);
+            $gudangTujuan = $gudangTujuanId ? Gudang::find($gudangTujuanId) : null;
+
+            if ($jenisTrx === 'PINDAH') {
+                $userKet = $request->keterangan ?: ("Pindah Stok: " . ($gudangAsal->nama_gudang ?? 'Gudang Asal') . " -> " . ($gudangTujuan->nama_gudang ?? 'Gudang Tujuan'));
+
+                // Single clean transaction record for transfer
+                $trxPindah = TransaksiGudang::create([
+                    'kode_transaksi' => $kodeWT,
+                    'gudang_id' => $gudangId,
+                    'gudang_tujuan_id' => $gudangTujuanId,
+                    'jenis_transaksi' => 'PINDAH',
+                    'tanggal_transaksi' => $request->tanggal_transaksi,
+                    'keterangan' => $userKet,
+                ]);
+
+                foreach ($request->barang_id as $index => $bId) {
+                    $qty = (int) $request->jumlah[$index];
+                    $itemKet = $request->keterangan_item[$index] ?? null;
+
+                    // Source warehouse stock check
+                    $gbAsal = GudangBarang::firstOrCreate(
+                        ['gudang_id' => $gudangId, 'barang_id' => $bId],
+                        ['stok_awal' => 0, 'stok' => 0, 'stok_minimum' => 5, 'harga_beli' => 0]
+                    );
+
+                    if ($gbAsal->stok < $qty) {
+                        $bName = Barang::find($bId)->nama_barang ?? 'Barang';
+                        DB::rollBack();
+                        return redirect()->back()->with('error', "Gagal Pindah! Stok {$bName} di " . ($gudangAsal->nama_gudang ?? 'Gudang Asal') . " ({$gbAsal->stok}) tidak mencukupi untuk dipindahkan sebanyak ({$qty}).")->withInput();
+                    }
+
+                    // Destination warehouse stock check
+                    $gbTujuan = GudangBarang::firstOrCreate(
+                        ['gudang_id' => $gudangTujuanId, 'barang_id' => $bId],
+                        ['stok_awal' => 0, 'stok' => 0, 'stok_minimum' => 5, 'harga_beli' => $gbAsal->harga_beli]
+                    );
+
+                    // Create 1 detail item for this transfer transaction
+                    DetailTransaksiGudang::create([
+                        'transaksi_gudang_id' => $trxPindah->id,
+                        'barang_id' => $bId,
+                        'jumlah' => $qty,
+                        'keterangan_item' => $itemKet,
+                    ]);
+
+                    // Deduct from Source, Add to Destination
+                    $gbAsal->decrement('stok', $qty);
+                    $gbTujuan->increment('stok', $qty);
+
+                    // Sync main barang total stock across all warehouses
+                    $barang = Barang::find($bId);
+                    if ($barang) {
+                        $totalStok = GudangBarang::where('barang_id', $bId)->sum('stok');
+                        $barang->update(['stok' => $totalStok]);
+                    }
+                }
+
+                DB::commit();
+                return redirect()->route('transaksi_gudang.index')->with('success', "Berhasil memindahkan barang dari " . ($gudangAsal->nama_gudang ?? 'Gudang Asal') . " ke " . ($gudangTujuan->nama_gudang ?? 'Gudang Tujuan') . " dengan Kode: {$kodeWT}");
+            } else {
+                // Standard MASUK or KELUAR transaction
+                $trx = TransaksiGudang::create([
+                    'kode_transaksi' => $kodeWT,
+                    'gudang_id' => $gudangId,
+                    'jenis_transaksi' => $jenisTrx,
+                    'tanggal_transaksi' => $request->tanggal_transaksi,
+                    'keterangan' => $request->keterangan ?? ('Transaksi Gudang ' . $jenisTrx),
+                ]);
+
+                foreach ($request->barang_id as $index => $bId) {
+                    $qty = (int) $request->jumlah[$index];
+                    $itemKet = $request->keterangan_item[$index] ?? null;
+
+                    $gb = GudangBarang::firstOrCreate(
+                        ['gudang_id' => $gudangId, 'barang_id' => $bId],
+                        ['stok_awal' => 0, 'stok' => 0, 'stok_minimum' => 5, 'harga_beli' => 0]
+                    );
+
+                    if ($jenisTrx === 'KELUAR' && $gb->stok < $qty) {
+                        $bName = Barang::find($bId)->nama_barang ?? 'Barang';
+                        DB::rollBack();
+                        return redirect()->back()->with('error', "Gagal! Stok {$bName} di gudang ini ({$gb->stok}) tidak mencukupi untuk dikeluarkan sebanyak ({$qty}).")->withInput();
+                    }
+
+                    DetailTransaksiGudang::create([
+                        'transaksi_gudang_id' => $trx->id,
+                        'barang_id' => $bId,
+                        'jumlah' => $qty,
+                        'keterangan_item' => $itemKet,
+                    ]);
+
+                    if ($jenisTrx === 'MASUK') {
+                        $gb->increment('stok', $qty);
+                    } else {
+                        $gb->decrement('stok', $qty);
+                    }
+
+                    $barang = Barang::find($bId);
+                    if ($barang) {
+                        $totalStok = GudangBarang::where('barang_id', $bId)->sum('stok');
+                        $barang->update(['stok' => $totalStok]);
+                    }
+                }
+
+                DB::commit();
+                return redirect()->route('transaksi_gudang.index')->with('success', "Catatan barang ({$jenisTrx}) berhasil disimpan dengan Kode: {$kodeWT}");
+            }
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Gagal memproses transaksi gudang: ' . $e->getMessage())->withInput();
+        }
+    }
+
+    public function destroy($id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $transaksi = TransaksiGudang::with('detailItems')->findOrFail($id);
+            $gudangId = $transaksi->gudang_id;
+            $gudangTujuanId = $transaksi->gudang_tujuan_id;
+            $jenisTrx = $transaksi->jenis_transaksi;
+            $kodeWT = $transaksi->kode_transaksi;
+
+            // Rollback stock changes for each detail item
+            foreach ($transaksi->detailItems as $detail) {
+                if ($jenisTrx === 'PINDAH') {
+                    // Restore stock to source warehouse
+                    $gbAsal = GudangBarang::where('gudang_id', $gudangId)
+                        ->where('barang_id', $detail->barang_id)
+                        ->first();
+                    if ($gbAsal) {
+                        $gbAsal->increment('stok', $detail->jumlah);
+                    }
+
+                    // Deduct stock from destination warehouse
+                    if ($gudangTujuanId) {
+                        $gbTujuan = GudangBarang::where('gudang_id', $gudangTujuanId)
+                            ->where('barang_id', $detail->barang_id)
+                            ->first();
+                        if ($gbTujuan) {
+                            $stokKurang = min($gbTujuan->stok, $detail->jumlah);
+                            $gbTujuan->decrement('stok', $stokKurang);
+                        }
+                    }
+                } else {
+                    $gb = GudangBarang::where('gudang_id', $gudangId)
+                        ->where('barang_id', $detail->barang_id)
+                        ->first();
+
+                    if ($gb) {
+                        if ($jenisTrx === 'MASUK') {
+                            // Revert incoming stock by subtracting
+                            $stokKurang = min($gb->stok, $detail->jumlah);
+                            $gb->decrement('stok', $stokKurang);
+                        } else {
+                            // Revert outgoing stock by adding back
+                            $gb->increment('stok', $detail->jumlah);
+                        }
+                    }
+                }
+
+                // Sync main Barang total stock
+                $barang = Barang::find($detail->barang_id);
+                if ($barang) {
+                    $totalStok = GudangBarang::where('barang_id', $detail->barang_id)->sum('stok');
+                    $barang->update(['stok' => $totalStok]);
+                }
+            }
+
+            // Delete detail items & main transaction
+            $transaksi->detailItems()->delete();
+            $transaksi->delete();
+
+            DB::commit();
+            return redirect()->route('transaksi_gudang.index')->with('success', "Transaksi gudang ({$kodeWT}) berhasil dihapus dan stok barang telah disesuaikan!");
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Gagal menghapus transaksi gudang: ' . $e->getMessage());
+        }
+    }
+}

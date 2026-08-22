@@ -1,0 +1,105 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\BarangController;
+use App\Http\Controllers\PemasokController;
+use App\Http\Controllers\GudangController;
+use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\FakturPemasokController;
+use App\Http\Controllers\TransaksiGudangController;
+use App\Http\Controllers\AsetController;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes - Stoknesia Purchase Order Application
+|--------------------------------------------------------------------------
+*/
+
+// Redirect Root to Dashboard
+Route::get('/', function () {
+    return redirect()->route('dashboard');
+});
+
+// Authentication Routes
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Dashboard & Export Routes
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/dashboard/export-excel', [DashboardController::class, 'exportCsv'])->name('dashboard.export_csv');
+Route::get('/dashboard/export-pdf', [DashboardController::class, 'exportPdf'])->name('dashboard.export_pdf');
+
+// Barang (Master Items & Stok) Routes
+Route::get('/barang', [BarangController::class, 'index'])->name('barang.index');
+Route::get('/barang/stok', [BarangController::class, 'stok'])->name('barang.stok');
+Route::post('/barang', [BarangController::class, 'store'])->name('barang.store');
+Route::get('/barang/{id}', [BarangController::class, 'show'])->name('barang.show');
+Route::put('/barang/{id}', [BarangController::class, 'update'])->name('barang.update');
+Route::delete('/barang/{id}', [BarangController::class, 'destroy'])->name('barang.destroy');
+
+// Pemasok / Supplier Routes
+Route::get('/pemasok', [PemasokController::class, 'index'])->name('pemasok.index');
+Route::post('/pemasok', [PemasokController::class, 'store'])->name('pemasok.store');
+Route::get('/pemasok/{id}', [PemasokController::class, 'show'])->name('pemasok.show');
+Route::put('/pemasok/{id}', [PemasokController::class, 'update'])->name('pemasok.update');
+Route::delete('/pemasok/{id}', [PemasokController::class, 'destroy'])->name('pemasok.destroy');
+
+// Gudang / Warehouse Routes
+Route::get('/gudang', [GudangController::class, 'index'])->name('gudang.index');
+Route::post('/gudang', [GudangController::class, 'store'])->name('gudang.store');
+Route::get('/gudang/{id}', [GudangController::class, 'show'])->name('gudang.show');
+Route::put('/gudang/{id}', [GudangController::class, 'update'])->name('gudang.update');
+Route::delete('/gudang/{id}', [GudangController::class, 'destroy'])->name('gudang.destroy');
+Route::post('/gudang/{gudang_id}/barang', [GudangController::class, 'addBarang'])->name('gudang.add_barang');
+Route::put('/gudang/{gudang_id}/barang/{barang_id}', [GudangController::class, 'updateBarang'])->name('gudang.update_barang');
+Route::delete('/gudang/{gudang_id}/barang/{barang_id}', [GudangController::class, 'removeBarang'])->name('gudang.remove_barang');
+
+// Purchase Order Routes
+Route::get('/purchase_order', [PurchaseOrderController::class, 'index'])->name('purchase_order.index');
+Route::get('/purchase_order/create', [PurchaseOrderController::class, 'create'])->name('purchase_order.create');
+Route::post('/purchase_order', [PurchaseOrderController::class, 'store'])->name('purchase_order.store');
+Route::get('/purchase_order/{id}', [PurchaseOrderController::class, 'show'])->name('purchase_order.show');
+Route::get('/purchase_order/{id}/pdf', [PurchaseOrderController::class, 'exportPdf'])->name('purchase_order.export_pdf');
+Route::match(['post', 'patch'], '/purchase_order/{id}/status', [PurchaseOrderController::class, 'updateStatus'])->name('purchase_order.update_status');
+Route::delete('/purchase_order/{id}', [PurchaseOrderController::class, 'destroy'])->name('purchase_order.destroy');
+
+// Faktur Pemasok / Supplier Invoice Routes
+Route::get('/faktur_pemasok', [FakturPemasokController::class, 'index'])->name('faktur_pemasok.index');
+Route::get('/faktur_pemasok/create', [FakturPemasokController::class, 'create'])->name('faktur_pemasok.create');
+Route::post('/faktur_pemasok', [FakturPemasokController::class, 'store'])->name('faktur_pemasok.store');
+Route::get('/faktur_pemasok/detail-po/{id}', [FakturPemasokController::class, 'getDetailPo'])->name('faktur_pemasok.detail_po');
+Route::get('/faktur_pemasok/po_details/{id}', [FakturPemasokController::class, 'getDetailPo']);
+Route::get('/faktur_pemasok/{id}/pdf', [FakturPemasokController::class, 'exportPdf'])->name('faktur_pemasok.export_pdf');
+Route::get('/faktur_pemasok/{id}', [FakturPemasokController::class, 'show'])->name('faktur_pemasok.show');
+Route::match(['post', 'patch'], '/faktur_pemasok/{id}/lunasi', [FakturPemasokController::class, 'lunasi'])->name('faktur_pemasok.lunasi');
+Route::match(['post', 'patch'], '/faktur_pemasok/{id}/terima-barang', [FakturPemasokController::class, 'terimaBarang'])->name('faktur_pemasok.terima_barang');
+Route::delete('/faktur_pemasok/{id}', [FakturPemasokController::class, 'destroy'])->name('faktur_pemasok.destroy');
+
+// Transaksi Gudang Routes
+Route::get('/transaksi_gudang', [TransaksiGudangController::class, 'index'])->name('transaksi_gudang.index');
+Route::post('/transaksi_gudang', [TransaksiGudangController::class, 'store'])->name('transaksi_gudang.store');
+Route::get('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'show'])->name('transaksi_gudang.show');
+Route::delete('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'destroy'])->name('transaksi_gudang.destroy');
+
+// Pengaturan & Bantuan Routes
+// Manajemen Aset Lapangan Routes
+Route::get('/aset', [AsetController::class, 'index'])->name('aset.index');
+Route::get('/aset/pemasangan', [AsetController::class, 'pemasangan'])->name('aset.pemasangan');
+Route::post('/aset/pemasangan', [AsetController::class, 'storePemasangan'])->name('aset.store_pemasangan');
+Route::post('/aset/{id}/kembalikan', [AsetController::class, 'kembalikan'])->name('aset.kembalikan');
+Route::post('/aset/{id}/tandai-rusak', [AsetController::class, 'tandaiRusak'])->name('aset.tandai_rusak');
+Route::get('/aset/scan-qr', [AsetController::class, 'scanQr'])->name('aset.scan_qr');
+Route::get('/aset/cetak-qr', [AsetController::class, 'cetakQr'])->name('aset.cetak_qr');
+Route::get('/aset/{id}', [AsetController::class, 'show'])->name('aset.show');
+
+Route::get('/pengaturan', function () {
+    return view('pengaturan.index');
+})->name('pengaturan.index');
+
+Route::get('/bantuan', function () {
+    return view('bantuan.index');
+})->name('bantuan.index');
+

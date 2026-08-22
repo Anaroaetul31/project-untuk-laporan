@@ -1,0 +1,229 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Gudang;
+use App\Models\Barang;
+use App\Models\GudangBarang;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class GudangController extends Controller
+{
+    /**
+     * Display a listing of all warehouses.
+     */
+    public function index()
+    {
+        $gudangs = Gudang::with('barangs')->orderBy('created_at', 'desc')->get();
+        $totalGudang = $gudangs->count();
+        $totalItemTerkelola = GudangBarang::count();
+        $totalStokFisikSemuaGudang = GudangBarang::sum('stok');
+
+        return view('gudang.index', compact(
+            'gudangs',
+            'totalGudang',
+            'totalItemTerkelola',
+            'totalStokFisikSemuaGudang'
+        ));
+    }
+
+    /**
+     * Store a newly created warehouse in storage.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'nama_gudang' => 'required|string|max:255',
+            'alamat_lokasi' => 'nullable|string|max:255',
+            'keterangan' => 'nullable|string',
+        ]);
+
+        // Auto-generate Kode Gudang if empty (e.g., GDG-001)
+        $nextId = (Gudang::max('id') ?? 0) + 1;
+        $kodeGudang = 'GDG-' . str_pad($nextId, 3, '0', STR_PAD_LEFT);
+
+        Gudang::create([
+            'kode_gudang' => $kodeGudang,
+            'nama_gudang' => $request->nama_gudang,
+            'alamat_lokasi' => $request->alamat_lokasi,
+            'keterangan' => $request->keterangan,
+        ]);
+
+        return redirect()->route('gudang.index')->with('success', 'Gudang baru berhasil ditambahkan!');
+    }
+
+    /**
+     * Display the specified warehouse details and its items.
+     */
+    public function show($id)
+    {
+        $gudang = Gudang::with(['barangs'])->findOrFail($id);
+        $allBarangs = Barang::orderBy('nama_barang', 'asc')->get();
+
+        // Calculate summary for this specific warehouse
+        $totalBarangInGudang = $gudang->barangs->count();
+        $totalStokInGudang = $gudang->barangs->sum('pivot.stok');
+        $stokMenipisCount = $gudang->barangs->filter(function($b) {
+            return $b->pivot->stok > 0 && $b->pivot->stok <= $b->pivot->stok_minimum;
+        })->count();
+        $totalNilaiGudang = $gudang->barangs->sum(function($b) {
+            return $b->pivot->stok * $b->pivot->harga_beli;
+        });
+
+        return view('gudang.show', compact(
+            'gudang',
+            'allBarangs',
+            'totalBarangInGudang',
+            'totalStokInGudang',
+            'stokMenipisCount',
+            'totalNilaiGudang'
+        ));
+    }
+
+    /**
+     * Attach / Allocate a item to a specific warehouse.
+     */
+    public function addBarang(Request $request, $gudang_id)
+    {
+        $request->validate([
+            'barang_id'     => 'required|exists:barang,id',
+            'stok_awal'     => 'required|integer|min:0',
+            'stok_minimum'  => 'required|integer|min:0',
+            'harga_beli'    => 'required|numeric|min:0',
+            'lokasi_rak'    => 'nullable|string|max:100',
+        ]);
+
+        $gudang = Gudang::findOrFail($gudang_id);
+        $barang = Barang::findOrFail($request->barang_id);
+
+        // Check if barang already allocated to this gudang
+        $existing = GudangBarang::where('gudang_id', $gudang_id)
+                                ->where('barang_id', $request->barang_id)
+                                ->first();
+
+        if ($existing) {
+            return redirect()->back()->with('error', "Barang '{$barang->nama_barang}' sudah terdaftar di gudang ini! Silakan edit data stok yang sudah ada.");
+        }
+
+        $stokAwal = (int) $request->stok_awal;
+
+        // Validasi: stok_awal tidak boleh melebihi sisa stok yang belum dialokasikan
+        $totalDiterima  = \App\Models\DetailFakturPemasok::where('barang_id', $barang->id)->sum('jumlah');
+        $totalDiGudang  = GudangBarang::where('barang_id', $barang->id)->sum('stok');
+        $sisaBelumMasuk = max(0, $totalDiterima - $totalDiGudang);
+
+        if ($totalDiterima > 0 && $stokAwal > $sisaBelumMasuk) {
+            $satuanErr = $barang->satuan ?: 'Unit';
+            return redirect()->back()->with('error',
+                "Gagal! Stok awal ({$stokAwal} {$satuanErr}) melebihi sisa stok yang belum dialokasikan. " .
+                "Maksimal yang bisa dialokasikan: {$sisaBelumMasuk} {$satuanErr}."
+            )->withInput();
+        }
+
+        GudangBarang::create([
+            'gudang_id'     => $gudang_id,
+            'barang_id'     => $request->barang_id,
+            'stok_awal'     => $stokAwal,
+            'stok'          => $stokAwal,
+            'stok_minimum'  => (int) $request->stok_minimum,
+            'harga_beli'    => (float) $request->harga_beli,
+            'lokasi_rak'    => $request->lokasi_rak,
+        ]);
+
+        // Sync main Barang total stock
+        $totalStok = GudangBarang::where('barang_id', $barang->id)->sum('stok');
+        $barang->update(['stok' => $totalStok]);
+
+        $satuanText = $barang->satuan ? " {$barang->satuan}" : " Unit";
+
+        return redirect()->route('gudang.show', $gudang_id)->with('success', "Barang '{$barang->nama_barang}' (Stok Awal: {$stokAwal}{$satuanText}) berhasil dialokasikan ke gudang ini!");
+    }
+
+    /**
+     * Update item parameters in a specific warehouse.
+     */
+    public function updateBarang(Request $request, $gudang_id, $barang_id)
+    {
+        $gb = GudangBarang::where('gudang_id', $gudang_id)
+                          ->where('barang_id', $barang_id)
+                          ->firstOrFail();
+
+        $stokSekarang = $gb->stok;
+        $barang = Barang::findOrFail($barang_id);
+
+        $request->validate([
+            'stok' => [
+                'required',
+                'integer',
+                'min:0',
+                'max:' . $stokSekarang,
+            ],
+            'stok_minimum' => 'required|integer|min:0',
+            'harga_beli' => 'required|numeric|min:0',
+            'lokasi_rak' => 'nullable|string|max:100',
+        ], [
+            'stok.max' => "Stok tidak boleh melebihi stok saat ini ({$stokSekarang} {$barang->satuan}). Gunakan Transaksi MASUK untuk menambah stok.",
+        ]);
+
+        $gb->update([
+            'stok' => (int) $request->stok,
+            'stok_minimum' => (int) $request->stok_minimum,
+            'harga_beli' => (float) $request->harga_beli,
+            'lokasi_rak' => $request->lokasi_rak,
+        ]);
+
+        // Sync main Barang total stock
+        $totalStok = GudangBarang::where('barang_id', $barang->id)->sum('stok');
+        $barang->update(['stok' => $totalStok]);
+
+        return redirect()->route('gudang.show', $gudang_id)->with('success', 'Data barang di gudang berhasil diperbarui!');
+    }
+
+    /**
+     * Remove item from a specific warehouse.
+     */
+    public function removeBarang($gudang_id, $barang_id)
+    {
+        GudangBarang::where('gudang_id', $gudang_id)
+                    ->where('barang_id', $barang_id)
+                    ->delete();
+
+        // Sync main Barang total stock
+        $barang = Barang::find($barang_id);
+        if ($barang) {
+            $totalStok = GudangBarang::where('barang_id', $barang->id)->sum('stok');
+            $barang->update(['stok' => $totalStok]);
+        }
+
+        return redirect()->route('gudang.show', $gudang_id)->with('success', 'Barang berhasil dihapus dari gudang ini!');
+    }
+
+    /**
+     * Update warehouse details.
+     */
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'nama_gudang' => 'required|string|max:255',
+            'alamat_lokasi' => 'nullable|string|max:255',
+            'keterangan' => 'nullable|string',
+        ]);
+
+        $gudang = Gudang::findOrFail($id);
+        $gudang->update($request->only(['nama_gudang', 'alamat_lokasi', 'keterangan']));
+
+        return redirect()->route('gudang.index')->with('success', 'Data gudang berhasil diperbarui!');
+    }
+
+    /**
+     * Remove the specified warehouse from storage.
+     */
+    public function destroy($id)
+    {
+        $gudang = Gudang::findOrFail($id);
+        $gudang->delete();
+
+        return redirect()->route('gudang.index')->with('success', 'Gudang berhasil dihapus!');
+    }
+}

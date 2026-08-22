@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Purchase Order {{ $po->kode_po }}</title>
+    <style>
+        @page {
+            margin: 12mm 15mm 15mm 15mm;
+        }
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 8.5pt;
+            color: #1e293b;
+            line-height: 1.35;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            vertical-align: middle;
+        }
+
+        /* Kop Surat Corporate Formal */
+        .kop-table {
+            width: 100%;
+            border-bottom: 3px double #1e293b;
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+        }
+        .company-name {
+            font-size: 15pt;
+            font-weight: bold;
+            color: #0f172a;
+            letter-spacing: 0.5px;
+        }
+        .company-dept {
+            font-size: 8pt;
+            color: #475569;
+            margin-top: 1px;
+        }
+        .doc-title {
+            font-size: 13pt;
+            font-weight: bold;
+            color: #0f172a;
+            text-align: right;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .doc-meta {
+            font-size: 8pt;
+            color: #475569;
+            text-align: right;
+            margin-top: 2px;
+        }
+
+        /* Informasi Vendor & PO Meta Table */
+        .info-table {
+            width: 100%;
+            margin-bottom: 14px;
+            border: 1px solid #cbd5e1;
+        }
+        .info-table td {
+            padding: 6px 10px;
+            font-size: 8.5pt;
+            vertical-align: top;
+        }
+        .info-box-title {
+            font-size: 8pt;
+            font-weight: bold;
+            color: #475569;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 2px;
+        }
+
+        /* Tabel Data Barang PO */
+        .data-table {
+            width: 100%;
+            margin-bottom: 12px;
+            border: 1px solid #cbd5e1;
+        }
+        .data-table th {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-size: 8pt;
+            font-weight: bold;
+            text-align: center;
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            border-bottom: 2px solid #334155;
+        }
+        .data-table td {
+            font-size: 8pt;
+            padding: 5px 6px;
+            border: 1px solid #cbd5e1;
+        }
+        .row-even { background-color: #ffffff; }
+        .row-odd { background-color: #f8fafc; }
+
+        /* Summary Total Block */
+        .total-table {
+            width: 45%;
+            float: right;
+            margin-bottom: 14px;
+            border: 1px solid #cbd5e1;
+        }
+        .total-table td {
+            padding: 4px 8px;
+            font-size: 8.5pt;
+            border: 1px solid #cbd5e1;
+        }
+
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-left { text-align: left; }
+        .font-bold { font-weight: bold; }
+        .nowrap { white-space: nowrap; }
+
+        .clear { clear: both; }
+
+        /* Block Tanda Tangan Formal */
+        .signature-table {
+            width: 100%;
+            margin-top: 30px;
+            margin-bottom: 10px;
+        }
+        .signature-table td {
+            vertical-align: top;
+            font-size: 8pt;
+        }
+
+        .footer {
+            margin-top: 15px;
+            font-size: 7.5pt;
+            color: #64748b;
+            border-top: 1px solid #cbd5e1;
+            padding-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Kop Surat Formal -->
+    <table class="kop-table">
+        <tr>
+            <td style="width: 55%;">
+                <div class="company-name">STOKNESIA LOGISTIK</div>
+                <div class="company-dept">Departemen Pengadaan & Logistik Gudang</div>
+            </td>
+            <td style="width: 45%;">
+                <div class="doc-title">PURCHASE ORDER</div>
+                <div class="doc-meta">No. PO: <strong>{{ $po->kode_po }}</strong></div>
+                <div class="doc-meta">Tanggal: {{ $po->tanggal_po ? \Carbon\Carbon::parse($po->tanggal_po)->locale('id')->translatedFormat('d F Y') : \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y') }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- Info Pemasok & Meta PO -->
+    <table class="info-table">
+        <tr>
+            <td style="width: 50%; border-right: 1px solid #cbd5e1;">
+                <div class="info-box-title">DITUJUKAN KEPADA (SUPPLIER / TOKO):</div>
+                <strong style="font-size: 10pt; color: #0f172a;">{{ $po->pemasok->nama_pemasok ?? '-' }}</strong><br>
+                <span>Kontak: {{ $po->pemasok->telepon ?? '-' }} &bull; {{ $po->pemasok->email ?? '-' }}</span><br>
+                <span>Alamat: {{ $po->pemasok->alamat ?? '-' }}</span>
+            </td>
+            <td style="width: 50%;">
+                <div class="info-box-title">INFORMASI PEMESANAN:</div>
+                <table style="width: 100%;">
+                    <tr>
+                        <td style="padding: 1px 0; color: #475569;">Gudang Penerima:</td>
+                        <td style="padding: 1px 0; text-align: right;" class="font-bold">
+                            {{ $po->gudang ? ucwords(strtolower($po->gudang->nama_gudang)) : '-' }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1px 0; color: #475569;">Alamat Gudang:</td>
+                        <td style="padding: 1px 0; text-align: right;">
+                            {{ $po->gudang ? ($po->gudang->alamat_lokasi ?? $po->gudang->alamat ?? '-') : '-' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding: 1px 0; color: #475569;">Metode Pembayaran:</td>
+                        <td style="padding: 1px 0; text-align: right;" class="font-bold">
+                            @php
+                                $metodeNames = [
+                                    'cash' => 'Cash / Tunai',
+                                    'transfer' => 'Transfer Bank',
+                                    'ewallet' => 'E-Wallet / QRIS',
+                                    'bca_va' => 'BCA Virtual Account',
+                                    'bni_va' => 'BNI Virtual Account',
+                                    'bri_va' => 'BRI Virtual Account',
+                                    'echannel' => 'Mandiri Bill',
+                                    'gopay' => 'GoPay',
+                                    'shopeepay' => 'ShopeePay',
+                                    'qris' => 'QRIS',
+                                ];
+                                $name = $metodeNames[$po->metode_pembayaran] ?? strtoupper($po->metode_pembayaran ?? 'Transfer Bank');
+                            @endphp
+                            {{ $name }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1px 0; color: #475569;">Pencetakan Dokumen:</td>
+                        <td style="padding: 1px 0; text-align: right;">{{ date('d/m/Y H:i') }} WIB</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <!-- Tabel Rincian Item PO -->
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 4%;">No</th>
+                <th style="width: 18%;">Kode Barang</th>
+                <th style="width: 36%;">Nama Barang</th>
+                <th style="width: 10%;">Qty</th>
+                <th style="width: 8%;">Satuan</th>
+                <th style="width: 12%;">Harga Satuan</th>
+                <th style="width: 12%;">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($po->detailItems as $idx => $item)
+                <tr class="{{ $idx % 2 == 0 ? 'row-even' : 'row-odd' }}">
+                    <td class="text-center">{{ $idx + 1 }}</td>
+                    <td class="text-center font-bold nowrap">{{ $item->barang->kode_barang ?? '-' }}</td>
+                    <td>{{ $item->barang->nama_barang ?? '-' }}</td>
+                    <td class="text-center font-bold">{{ number_format($item->jumlah, 0, ',', '.') }}</td>
+                    <td class="text-center">{{ $item->barang->satuan ?? 'Pcs' }}</td>
+                    <td class="text-right nowrap">Rp {{ number_format($item->harga_satuan, 0, ',', '.') }}</td>
+                    <td class="text-right font-bold nowrap">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="7" class="text-center" style="color: #64748b; font-style: italic; padding: 10px;">
+                        Tidak ada rincian item barang pada Purchase Order ini.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    <!-- Ringkasan Total Harga -->
+    <table class="total-table">
+        <tr>
+            <td style="color: #475569;">Subtotal Barang</td>
+            <td class="text-right font-bold">Rp {{ number_format($po->subtotal ?? 0, 0, ',', '.') }}</td>
+        </tr>
+        @if($po->kena_ppn)
+        <tr>
+            <td style="color: #475569;">PPN ({{ number_format($po->persen_ppn ?? 11, 0) }}%)</td>
+            <td class="text-right font-bold">Rp {{ number_format($po->nilai_ppn ?? 0, 0, ',', '.') }}</td>
+        </tr>
+        @endif
+        @if(($po->diskon ?? 0) > 0)
+        <tr>
+            <td style="color: #475569;">Diskon</td>
+            <td class="text-right font-bold" style="color: #b91c1c;">- Rp {{ number_format($po->diskon, 0, ',', '.') }}</td>
+        </tr>
+        @endif
+        @if(($po->ongkir ?? 0) > 0)
+        <tr>
+            <td style="color: #475569;">Ongkos Kirim</td>
+            <td class="text-right font-bold" style="color: #0284c7;">Rp {{ number_format($po->ongkir, 0, ',', '.') }}</td>
+        </tr>
+        @endif
+        <tr style="background-color: #f1f5f9;">
+            <td class="font-bold" style="color: #0f172a;">GRAND TOTAL</td>
+            <td class="text-right font-bold" style="color: #047857; font-size: 9.5pt;">Rp {{ number_format($po->total_harga ?? 0, 0, ',', '.') }}</td>
+        </tr>
+    </table>
+
+    <div class="clear"></div>
+
+    @if($po->catatan)
+        <div style="margin-top: 6px; padding: 8px 10px; background-color: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 4px; font-size: 8pt;">
+            <strong style="color: #475569;">Catatan / Instruksi Pengiriman:</strong><br>
+            <span>{{ $po->catatan }}</span>
+        </div>
+    @endif
+
+    <!-- Signature Block (Sentuhan Manusia Formal) -->
+    <table class="signature-table">
+        <tr>
+            <td style="width: 50%;">
+                Dibuat & Diterbitkan oleh,<br>
+                <strong>Departemen Pengadaan (Procurement)</strong><br><br><br><br><br>
+                ( ___________________________ )
+            </td>
+            <td style="width: 50%; text-align: right;">
+                Disetujui / Diterima oleh,<br>
+                <strong>Pemasok / Vendor Resmi</strong><br><br><br><br><br>
+                ( ___________________________ )
+            </td>
+        </tr>
+    </table>
+
+    <!-- Footer -->
+    <div class="footer">
+        Dokumen Purchase Order Resmi &bull; Stoknesia Procurement System &bull; Dicetak otomatis pada {{ date('d/m/Y H:i') }} WIB
+    </div>
+
+</body>
+</html>

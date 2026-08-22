@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class PurchaseOrder extends Model
+{
+    use HasFactory;
+
+    protected $table = 'purchase_orders';
+
+    protected $fillable = [
+        'kode_po',
+        'pemasok_id',
+        'gudang_id',
+        'tanggal_po',
+        'kena_ppn',
+        'subtotal',
+        'diskon',
+        'ongkir',
+        'nilai_ppn',
+        'persen_ppn',
+        'total_harga',
+        'metode_pembayaran',
+        'catatan',
+        'status',
+    ];
+
+    protected $casts = [
+        'kena_ppn' => 'boolean',
+        'tanggal_po' => 'date',
+    ];
+
+    public function pemasok()
+    {
+        return $this->belongsTo(Pemasok::class, 'pemasok_id');
+    }
+
+    public function gudang()
+    {
+        return $this->belongsTo(Gudang::class, 'gudang_id');
+    }
+
+    public function detailItems()
+    {
+        return $this->hasMany(DetailPurchaseOrder::class, 'purchase_order_id');
+    }
+
+    public function fakturPemasok()
+    {
+        return $this->hasOne(FakturPemasok::class, 'purchase_order_id');
+    }
+
+    public function transaksiGudang()
+    {
+        return $this->hasMany(TransaksiGudang::class, 'purchase_order_id');
+    }
+}

@@ -1,0 +1,276 @@
+<?php
+
+namespace App\Models; // Check imports
+namespace App\Http\Controllers;
+
+use App\Models\Aset;
+use App\Models\RiwayatAset;
+use App\Models\Barang;
+use App\Models\Gudang;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+
+class AsetController extends Controller
+{
+    /**
+     * Sub-Menu 1: Data & Peta Aset (Unified Table, GIS Leaflet Map & Batch Print QR)
+     */
+    public function index(Request $request)
+    {
+        $query = Aset::with(['barang', 'purchaseOrder', 'gudang', 'fakturPemasok']);
+
+        // Filter status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Search query
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('kode_aset', 'like', "%{$search}%")
+                  ->orWhere('qr_code', 'like', "%{$search}%")
+                  ->orWhere('nama_aset', 'like', "%{$search}%")
+                  ->orWhere('nama_pelanggan', 'like', "%{$search}%")
+                  ->orWhere('alamat_pemasangan', 'like', "%{$search}%");
+            });
+        }
+
+        $asets = $query->latest()->paginate(20)->withQueryString();
+
+        // Data aset dengan koordinat untuk Peta GIS (Terfilter sesuai status & pencarian)
+        $mapQuery = Aset::whereNotNull('latitude')->whereNotNull('longitude');
+
+        if ($request->filled('status')) {
+            $mapQuery->where('status', $request->status);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $mapQuery->where(function ($q) use ($search) {
+                $q->where('kode_aset', 'like', "%{$search}%")
+                  ->orWhere('qr_code', 'like', "%{$search}%")
+                  ->orWhere('nama_aset', 'like', "%{$search}%")
+                  ->orWhere('nama_pelanggan', 'like', "%{$search}%")
+                  ->orWhere('alamat_pemasangan', 'like', "%{$search}%");
+            });
+        }
+
+        $mapAsets = $mapQuery->get();
+
+        // Ringkasan Statistik
+        $totalAset = Aset::count();
+        $totalTersedia = Aset::where('status', 'tersedia')->count();
+        $totalTerpasang = Aset::where('status', 'terpasang')->count();
+        $totalRusak = Aset::where('status', 'rusak')->count();
+
+        return view('aset.index', compact(
+            'asets',
+            'mapAsets',
+            'totalAset',
+            'totalTersedia',
+            'totalTerpasang',
+            'totalRusak'
+        ));
+    }
+
+    /**
+     * Sub-Menu 2: Pemasangan & Penarikan Aset (Scan QR & Transaksi Mutasi)
+     */
+    public function pemasangan(Request $request)
+    {
+        $selectedAset = null;
+        if ($request->filled('qr_code')) {
+            $selectedAset = Aset::with(['barang', 'gudang', 'riwayat.user'])
+                ->where('qr_code', $request->qr_code)
+                ->orWhere('kode_aset', $request->qr_code)
+                ->first();
+        }
+
+        $riwayats = RiwayatAset::with(['aset', 'user'])
+            ->latest('created_at')
+            ->limit(20)
+            ->get();
+
+        return view('aset.pemasangan', compact('selectedAset', 'riwayats'));
+    }
+
+    /**
+     * Process Pemasangan Aset ke Pelanggan
+     */
+    public function storePemasangan(Request $request)
+    {
+        $request->validate([
+            'aset_id' => 'required|exists:asets,id',
+            'nama_pelanggan' => 'required|string|max:255',
+            'telepon_pelanggan' => 'nullable|string|max:50',
+            'alamat_pemasangan' => 'required|string',
+            'latitude' => 'nullable|numeric',
+            'longitude' => 'nullable|numeric',
+            'catatan' => 'nullable|string',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $aset = Aset::findOrFail($request->aset_id);
+
+            $aset->update([
+                'status' => 'terpasang',
+                'nama_pelanggan' => $request->nama_pelanggan,
+                'telepon_pelanggan' => $request->telepon_pelanggan,
+                'alamat_pemasangan' => $request->alamat_pemasangan,
+                'latitude' => $request->latitude,
+                'longitude' => $request->longitude,
+                'tanggal_pemasangan' => now(),
+                'catatan' => $request->catatan,
+            ]);
+
+            RiwayatAset::create([
+                'aset_id' => $aset->id,
+                'aksi' => 'terpasang',
+                'keterangan' => 'Terpasang pada pelanggan ' . $request->nama_pelanggan . ' (' . $request->alamat_pemasangan . ')',
+                'latitude' => $request->latitude,
+                'longitude' => $request->longitude,
+                'user_id' => Auth::id(),
+            ]);
+
+            DB::commit();
+            return redirect()->route('aset.pemasangan', ['qr_code' => $aset->qr_code])
+                ->with('success', 'Aset ' . $aset->kode_aset . ' berhasil dipasang pada pelanggan ' . $request->nama_pelanggan . '!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Gagal memproses pemasangan: ' . $e->getMessage())->withInput();
+        }
+    }
+
+    /**
+     * Process Penarikan Aset Kembali ke Gudang
+     */
+    public function kembalikan(Request $request, $id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $aset = Aset::findOrFail($id);
+
+            $pelangganLama = $aset->nama_pelanggan ?: 'Pelanggan';
+
+            $aset->update([
+                'status' => 'tersedia',
+                'nama_pelanggan' => null,
+                'telepon_pelanggan' => null,
+                'alamat_pemasangan' => null,
+                'latitude' => null,
+                'longitude' => null,
+                'tanggal_pemasangan' => null,
+            ]);
+
+            RiwayatAset::create([
+                'aset_id' => $aset->id,
+                'aksi' => 'ditarik',
+                'keterangan' => 'Penarikan aset dari ' . $pelangganLama . ' kembali ke gudang.',
+                'user_id' => Auth::id(),
+            ]);
+
+            DB::commit();
+            return redirect()->route('aset.pemasangan', ['qr_code' => $aset->qr_code])
+                ->with('success', 'Aset ' . $aset->kode_aset . ' berhasil ditarik kembali ke gudang.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Gagal memproses penarikan aset: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Process Tandai Rusak / Maintenance
+     */
+    public function tandaiRusak(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:rusak,maintenance',
+            'catatan' => 'nullable|string',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $aset = Aset::findOrFail($id);
+            $newStatus = $request->status;
+
+            $aset->update([
+                'status' => $newStatus,
+                'catatan' => $request->catatan ?: $aset->catatan,
+            ]);
+
+            RiwayatAset::create([
+                'aset_id' => $aset->id,
+                'aksi' => $newStatus === 'rusak' ? 'rusak' : 'maintenance',
+                'keterangan' => 'Status aset diubah menjadi ' . strtoupper($newStatus) . '. Catatan: ' . ($request->catatan ?: '-'),
+                'user_id' => Auth::id(),
+            ]);
+
+            DB::commit();
+            return redirect()->back()->with('success', 'Status Aset ' . $aset->kode_aset . ' berhasil diperbarui menjadi ' . strtoupper($newStatus) . '.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Gagal mengubah status aset: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * API JSON Search Aset via QR Code
+     */
+    public function scanQr(Request $request)
+    {
+        $code = trim($request->get('code', ''));
+        if (!$code) {
+            return response()->json(['success' => false, 'message' => 'Kode QR kosong'], 400);
+        }
+
+        $aset = Aset::with(['barang', 'gudang'])
+            ->where('qr_code', $code)
+            ->orWhere('kode_aset', $code)
+            ->first();
+
+        if (!$aset) {
+            return response()->json(['success' => false, 'message' => 'Data Aset tidak ditemukan untuk kode: ' . $code], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $aset
+        ]);
+    }
+
+    /**
+     * Cetak Label QR Code Massal (Batch Print View)
+     */
+    public function cetakQr(Request $request)
+    {
+        $ids = $request->input('ids', []);
+        if (is_string($ids)) {
+            $ids = explode(',', $ids);
+        }
+
+        if (!empty($ids)) {
+            $asets = Aset::whereIn('id', $ids)->get();
+        } else {
+            $asets = Aset::latest()->limit(20)->get();
+        }
+
+        return view('aset.cetak_qr', compact('asets'));
+    }
+
+    /**
+     * Detail Halaman Aset (Non-Popup Dedicated Detail View)
+     */
+    public function show($id)
+    {
+        $aset = Aset::with(['barang', 'purchaseOrder', 'gudang', 'fakturPemasok', 'riwayat.user'])
+            ->findOrFail($id);
+
+        return view('aset.show', compact('aset'));
+    }
+}
