@@ -137,10 +137,28 @@ class BarangController extends Controller
             DB::beginTransaction();
 
             $barang = Barang::findOrFail($id);
+
+            // Cek apakah barang memiliki unit aset yang sedang TERPASANG di pelanggan
+            $terpasangCount = \App\Models\Aset::where(function($q) use ($barang) {
+                $q->where('barang_id', $barang->id)
+                  ->orWhere('nama_aset', $barang->nama_barang);
+            })->where('status', 'terpasang')->count();
+
+            if ($terpasangCount > 0) {
+                DB::rollBack();
+                return redirect()->back()->with('error', 'Barang "' . $barang->nama_barang . '" tidak dapat dihapus karena masih ada ' . $terpasangCount . ' unit aset yang sedang TERPASANG di pelanggan.');
+            }
+
+            // Hapus unit aset non-terpasang (tersedia/rusak/maintenance) agar Data Aset tetap bersih & sinkron
+            \App\Models\Aset::where(function($q) use ($barang) {
+                $q->where('barang_id', $barang->id)
+                  ->orWhere('nama_aset', $barang->nama_barang);
+            })->delete();
+
             $barang->delete();
 
             DB::commit();
-            return redirect()->route('barang.index')->with('success', 'Barang berhasil dihapus!');
+            return redirect()->route('barang.index')->with('success', 'Barang "' . $barang->nama_barang . '" berhasil dihapus!');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Gagal menghapus barang: ' . $e->getMessage());

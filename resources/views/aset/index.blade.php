@@ -372,6 +372,9 @@ $(document.body).ready(function() {
     });
 
     $(document).on('change', '.check-aset-item', function() {
+        let totalItems = $('.check-aset-item').length;
+        let checkedItems = $('.check-aset-item:checked').length;
+        $('#checkAllAset').prop('checked', totalItems > 0 && totalItems === checkedItems);
         updateSelectedQrCount();
     });
 

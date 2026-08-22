@@ -409,8 +409,8 @@
             </tr>
         @empty
             <tr>
-                <td colspan="5" class="px-5 py-12 text-center">
-                    <div class="max-w-xs mx-auto text-center space-y-2">
+                <td colspan="8" class="px-5 py-12 text-center">
+                    <div class="max-w-xs mx-auto text-center space-y-2 flex flex-col items-center justify-center">
                         <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mx-auto text-xl">
                             <i class="fa-solid fa-boxes-stacked"></i>
                         </div>
