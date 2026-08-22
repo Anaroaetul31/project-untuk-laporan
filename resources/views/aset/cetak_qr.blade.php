@@ -471,7 +471,7 @@
             </div>
             <div class="brand-text">
                 <h1>Stoknesia QR Label Studio <span style="font-size:10px; padding: 2px 6px; border-radius:99px; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0;">PRO</span></h1>
-                <p>Cetak stiker barcode & QR Code aset resolusi tinggi</p>
+                <p>Cetak QR Code Aset</p>
             </div>
         </div>
 
