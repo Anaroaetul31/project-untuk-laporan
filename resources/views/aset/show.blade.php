@@ -18,7 +18,7 @@
                     <i class="fa-solid fa-arrow-left text-xs text-slate-500"></i>
                     <span>Kembali</span>
                 </a>
-                <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" target="_blank" class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl flex items-center gap-2 border border-slate-200 shadow-xs transition-all cursor-pointer">
+                <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="btn-cetak-single-qr px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl flex items-center gap-2 border border-slate-200 shadow-xs transition-all cursor-pointer">
                     <i class="fa-solid fa-print text-xs text-slate-500"></i>
                     <span>Cetak Label QR</span>
                 </a>
@@ -229,5 +229,57 @@
         </div>
     </div>
 
+    <!-- Modal In-App QR Label Studio -->
+    <div id="modalQrStudio" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 hidden">
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-2xl w-full max-w-6xl h-[92vh] flex flex-col overflow-hidden relative">
+            <div class="p-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <div>
+                        <span class="font-heading font-extrabold text-sm text-white block leading-none">Stoknesia QR Label Studio</span>
+                        <span class="text-[11px] text-slate-400 font-medium mt-0.5 block">Cetak stiker barcode & QR Code langsung tanpa pindah tab.</span>
+                    </div>
+                </div>
+                <button type="button" id="btnCloseQrStudioModal" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 font-bold text-xs flex items-center justify-center cursor-pointer transition-all">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <div class="flex-1 bg-slate-950 overflow-hidden">
+                <iframe id="iframeQrStudioModal" src="" width="100%" height="100%" frameborder="0" style="border:0;" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
 </div>
+@endsection
+
+@section('scripts')
+<script>
+$(document.body).ready(function() {
+    window.openQrStudioModal = function(url) {
+        $('#iframeQrStudioModal').attr('src', url);
+        $('#modalQrStudio').removeClass('hidden');
+    };
+
+    $('#btnCloseQrStudioModal').on('click', function() {
+        $('#modalQrStudio').addClass('hidden');
+        $('#iframeQrStudioModal').attr('src', '');
+    });
+
+    window.addEventListener('message', function(event) {
+        if (event.data === 'closeQrModal') {
+            $('#modalQrStudio').addClass('hidden');
+            $('#iframeQrStudioModal').attr('src', '');
+        }
+    });
+
+    $(document).on('click', '.btn-cetak-single-qr', function(e) {
+        e.preventDefault();
+        let url = $(this).attr('href');
+        openQrStudioModal(url);
+    });
+});
+</script>
 @endsection

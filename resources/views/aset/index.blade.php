@@ -232,7 +232,7 @@
                                         <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Detail</span>
                                     </a>
                                     <!-- Print Barcode Single Button -->
-                                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" target="_blank" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Cetak QR Code">
+                                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="btn-cetak-single-qr group inline-flex items-center h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Cetak QR Code">
                                         <i class="fa-solid fa-print text-xs shrink-0"></i>
                                         <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Cetak</span>
                                     </a>
@@ -323,6 +323,29 @@
         </div>
     </div>
 
+    <!-- Modal In-App QR Label Studio -->
+    <div id="modalQrStudio" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 hidden">
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-2xl w-full max-w-6xl h-[92vh] flex flex-col overflow-hidden relative">
+            <div class="p-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <div>
+                        <span class="font-heading font-extrabold text-sm text-white block leading-none">Stoknesia QR Label Studio</span>
+                        <span class="text-[11px] text-slate-400 font-medium mt-0.5 block">Cetak stiker barcode & QR Code langsung tanpa pindah tab.</span>
+                    </div>
+                </div>
+                <button type="button" id="btnCloseQrStudioModal" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 font-bold text-xs flex items-center justify-center cursor-pointer transition-all">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <div class="flex-1 bg-slate-950 overflow-hidden">
+                <iframe id="iframeQrStudioModal" src="" width="100%" height="100%" frameborder="0" style="border:0;" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
 </div>
 @endsection
 
@@ -332,6 +355,50 @@
 
 <script>
 $(document.body).ready(function() {
+
+    // Helper to open QR Studio in-page modal
+    window.openQrStudioModal = function(url) {
+        $('#iframeQrStudioModal').attr('src', url);
+        $('#modalQrStudio').removeClass('hidden');
+    };
+
+    $('#btnCloseQrStudioModal').on('click', function() {
+        $('#modalQrStudio').addClass('hidden');
+        $('#iframeQrStudioModal').attr('src', '');
+    });
+
+    // Close on iframe postMessage
+    window.addEventListener('message', function(event) {
+        if (event.data === 'closeQrModal') {
+            $('#modalQrStudio').addClass('hidden');
+            $('#iframeQrStudioModal').attr('src', '');
+        }
+    });
+
+    // Check all checkbox handler
+    $('#checkAllAset').on('change', function() {
+        $('.check-aset-item').prop('checked', $(this).prop('checked'));
+    });
+
+    // Header Batch Print Button Handler
+    $('#btnCetakSelectedQr').on('click', function(e) {
+        e.preventDefault();
+        let selectedIds = [];
+        $('.check-aset-item:checked').each(function() {
+            selectedIds.push($(this).val());
+        });
+
+        let baseUrl = "{{ route('aset.cetak_qr') }}";
+        let finalUrl = selectedIds.length > 0 ? baseUrl + "?ids=" + selectedIds.join(',') : baseUrl;
+        openQrStudioModal(finalUrl);
+    });
+
+    // Single Row Print Button Handler
+    $(document).on('click', '.btn-cetak-single-qr', function(e) {
+        e.preventDefault();
+        let url = $(this).attr('href');
+        openQrStudioModal(url);
+    });
 
     // Leaflet Map Initialization
     let mapInitialized = false;

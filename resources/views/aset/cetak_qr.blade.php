@@ -427,7 +427,7 @@
                 <span>Cetak Label ({{ count($asets) }})</span>
             </button>
 
-            <button type="button" class="btn-action btn-close" onclick="window.close()" title="Tutup Studio">
+            <button type="button" class="btn-action btn-close" onclick="closeStudio()" title="Tutup Studio">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -490,6 +490,14 @@
             // Default zoom preview
             changeZoom("115");
         });
+
+        function closeStudio() {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage('closeQrModal', '*');
+            } else {
+                window.close();
+            }
+        }
 
         function changeZoom(value) {
             var sheet = document.getElementById('labelSheet');
