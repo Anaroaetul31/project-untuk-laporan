@@ -545,12 +545,26 @@
                     localStorage.setItem('sidebarCollapsed', 'true');
                 } else {
                     sidebar.style.width = FULL;
-                    if (topbar) topbar.style.marginLeft = FULL;
-                    if (main) main.style.marginLeft = FULL;
+                    sidebar.classList.remove('w-20');
+                    sidebar.classList.add('w-64');
+                    if (topbar) {
+                        topbar.style.marginLeft = FULL;
+                        topbar.classList.remove('ml-20');
+                        topbar.classList.add('ml-64');
+                    }
+                    if (main) {
+                        main.style.marginLeft = FULL;
+                        main.classList.remove('ml-20');
+                        main.classList.add('ml-64');
+                    }
                     sidebar.classList.remove('collapsed');
                     if (logoFull) logoFull.classList.remove('hidden');
                     if (logoIcon) logoIcon.classList.add('hidden');
+                    document.querySelectorAll('.sidebar-label').forEach(function(el) {
+                        el.classList.remove('hidden');
+                    });
                     localStorage.setItem('sidebarCollapsed', 'false');
+                    localStorage.removeItem('sidebar_collapsed');
                 }
             }
 
@@ -1078,46 +1092,9 @@
                 }
             });
 
-            // Toggle Sidebar Collapse (Icon Only when collapsed)
-            $(document).on('click', '#btnToggleSidebar', function(e) {
-                e.preventDefault();
-                var $sidebar = $('#app-sidebar');
-                var $topbar = $('#app-topbar');
-                var $content = $('main');
-                var isCollapsed = $sidebar.hasClass('w-20');
-
-                if (isCollapsed) {
-                    // Expand Sidebar to Full Width (256px)
-                    $sidebar.removeClass('w-20').addClass('w-64');
-                    $topbar.removeClass('ml-20').addClass('ml-64');
-                    $content.removeClass('ml-20').addClass('ml-64');
-                    $('.sidebar-label').removeClass('hidden');
-                    $('#sidebarLogoFull').removeClass('hidden');
-                    $('#sidebarLogoIcon').addClass('hidden');
-                    localStorage.setItem('sidebar_collapsed', 'false');
-                } else {
-                    // Collapse Sidebar to Compact Width (80px)
-                    $sidebar.removeClass('w-64').addClass('w-20');
-                    $topbar.removeClass('ml-64').addClass('ml-20');
-                    $content.removeClass('ml-64').addClass('ml-20');
-                    $('.sidebar-label').addClass('hidden');
-                    $('.sidebar-submenu').addClass('hidden');
-                    $('#sidebarLogoFull').addClass('hidden');
-                    $('#sidebarLogoIcon').removeClass('hidden');
-                    localStorage.setItem('sidebar_collapsed', 'true');
-                }
-            });
-
-            // Restore collapsed state on page load
-            if (localStorage.getItem('sidebar_collapsed') === 'true') {
-                $('#app-sidebar').removeClass('w-64').addClass('w-20');
-                $('#app-topbar').removeClass('ml-64').addClass('ml-20');
-                $('main').removeClass('ml-64').addClass('ml-20');
-                $('.sidebar-label').addClass('hidden');
-                $('.sidebar-submenu').addClass('hidden');
-                $('#sidebarLogoFull').addClass('hidden');
-                $('#sidebarLogoIcon').removeClass('hidden');
-            }
+            // Clear stale collapse storage to ensure sidebar remains expanded with all text labels visible
+            localStorage.removeItem('sidebar_collapsed');
+            localStorage.removeItem('sidebarCollapsed');
 
             // Sidebar Submenu Dropdown Accordion Toggle Handler
             $(document).on('click', '.sidebar-dropdown-toggle', function(e) {
