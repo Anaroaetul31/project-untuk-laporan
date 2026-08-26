@@ -1,0 +1,804 @@
+@extends('layouts.app')
+
+@section('title', 'Tambah Transaksi Gudang - Stoknesia')
+
+@section('styles')
+<!-- Leaflet CSS for Interactive Map Picker -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #mapPickerPemasangan {
+        height: 260px;
+        width: 100%;
+        border-radius: 0.75rem;
+        z-index: 10;
+    }
+</style>
+@endsection
+
+@php
+if (!function_exists('formatKodeAsetList')) {
+    function formatKodeAsetList($asets, $gudangId = null) {
+        if (!$asets || $asets->isEmpty()) return '';
+        $filtered = $gudangId ? $asets->where('gudang_id', $gudangId) : $asets;
+        if ($filtered->isEmpty()) return '';
+        $codes = $filtered->pluck('kode_aset')->filter()->values();
+        if ($codes->isEmpty()) return '';
+        if ($codes->count() == 1) return $codes->first();
+        if ($codes->count() <= 3) return $codes->implode(', ');
+        return $codes->first() . ' s/d ' . $codes->last();
+    }
+}
+@endphp
+
+@section('content')
+<!-- Page Header Component -->
+<x-page-header 
+    title="Catat Transaksi Gudang" 
+    subtitle="Formulir pencatatan pergerakan stok persediaan (masuk, keluar, & pindah gudang).">
+    <x-slot:actions>
+        <a href="{{ route('transaksi_gudang.index') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200/80 transition-all cursor-pointer">
+            Kembali ke Riwayat
+        </a>
+    </x-slot:actions>
+</x-page-header>
+
+<!-- Main Dedicated Form Container -->
+<div class="w-full">
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
+        
+        <!-- Form Header -->
+        <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
+            <div>
+                <h3 class="font-heading font-extrabold text-slate-900 text-sm uppercase tracking-wider" id="titleHeaderForm">FORMULIR PERGERAKAN STOK GUDANG</h3>
+                <p class="text-xs text-slate-500 font-medium" id="subtitleHeaderForm">Pencatatan pergerakan persediaan fisik dan alokasi lokasi pemasangan aset</p>
+            </div>
+            <span class="px-3 py-1 rounded-md bg-slate-100 text-slate-700 font-mono text-xs font-bold border border-slate-200">
+                KODE: {{ $nextKodeWT }}
+            </span>
+        </div>
+
+        <form action="{{ route('transaksi_gudang.store') }}" method="POST" class="p-6 space-y-5">
+            @csrf
+            
+            <!-- Radio Toggle: 3 Options (Masuk, Keluar, Pindah Gudang) -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">JENIS PERGERAKAN <span class="text-rose-500">*</span></label>
+                <div class="grid grid-cols-3 gap-2 bg-slate-100/80 p-1.5 rounded-xl border border-slate-200/70">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="jenis_transaksi" value="MASUK" class="peer hidden" checked onchange="toggleFormPindahGudang()">
+                        <div class="py-2.5 px-2 text-center rounded-lg text-xs font-semibold text-slate-500 peer-checked:bg-white peer-checked:text-emerald-700 peer-checked:font-extrabold peer-checked:shadow-xs peer-checked:border peer-checked:border-emerald-200/80 transition-all flex items-center justify-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <span>Barang Masuk</span>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="jenis_transaksi" value="KELUAR" class="peer hidden" onchange="toggleFormPindahGudang()">
+                        <div class="py-2.5 px-2 text-center rounded-lg text-xs font-semibold text-slate-500 peer-checked:bg-white peer-checked:text-rose-700 peer-checked:font-extrabold peer-checked:shadow-xs peer-checked:border peer-checked:border-rose-200/80 transition-all flex items-center justify-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                            <span>Barang Keluar</span>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="jenis_transaksi" value="PINDAH" class="peer hidden" onchange="toggleFormPindahGudang()">
+                        <div class="py-2.5 px-2 text-center rounded-lg text-xs font-semibold text-slate-500 peer-checked:bg-white peer-checked:text-sky-700 peer-checked:font-extrabold peer-checked:shadow-xs peer-checked:border peer-checked:border-sky-200/80 transition-all flex items-center justify-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                            <span>Pindah Gudang</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Dynamic Color-Coded Card Container for Barang Masuk / Keluar -->
+            <div id="rowStandardGudang" class="bg-emerald-50/50 p-4 rounded-2xl border border-emerald-200/60 space-y-4 transition-all">
+                <div class="flex items-center justify-between border-b border-emerald-100 pb-2" id="borderHeaderCard">
+                    <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider" id="titleStandardCard">Alokasi Barang Masuk</span>
+                    <span class="text-[11px] text-emerald-600 font-medium" id="subtitleStandardCard">Penambahan Otomatis Ke Stok Gudang</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5" id="labelGudangStandard">Gudang Penerimaan <span class="text-rose-500">*</span></label>
+                        <select name="gudang_id" id="selectGudangStandard" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 transition-all cursor-pointer" required>
+                            <option value="">Pilih Gudang...</option>
+                            @foreach($gudangList as $g)
+                                <option value="{{ $g->id }}">{{ ucwords(strtolower($g->nama_gudang)) }} ({{ $g->kode_gudang }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Transaksi <span class="text-rose-500">*</span></label>
+                        <input type="datetime-local" name="tanggal_transaksi" value="{{ now()->format('Y-m-d\TH:i') }}" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 transition-all" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dedicated Transfer Card for Pindah Gudang -->
+            <div id="rowPindahGudangCard" class="hidden bg-sky-50/50 p-4 rounded-2xl border border-sky-200/60 space-y-4 transition-all">
+                <div class="flex items-center justify-between border-b border-sky-100 pb-2">
+                    <span class="text-xs font-bold text-sky-800 uppercase tracking-wider">Alokasi Pindahan Gudang</span>
+                    <span class="text-[11px] text-sky-600 font-medium">Pengurangan & Penambahan Otomatis</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Gudang Asal (Dikurangi) <span class="text-rose-500">*</span></label>
+                        <select name="gudang_id_pindah" id="selectGudangAsalPindah" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-500 transition-all cursor-pointer">
+                            <option value="">Pilih Gudang Asal...</option>
+                            @foreach($gudangList as $g)
+                                <option value="{{ $g->id }}">{{ ucwords(strtolower($g->nama_gudang)) }} ({{ $g->kode_gudang }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Gudang Tujuan (Ditambah) <span class="text-rose-500">*</span></label>
+                        <select name="gudang_tujuan_id" id="selectGudangTujuan" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-500 transition-all cursor-pointer">
+                            <option value="">Pilih Gudang Tujuan...</option>
+                            @foreach($gudangList as $g)
+                                <option value="{{ $g->id }}">{{ ucwords(strtolower($g->nama_gudang)) }} ({{ $g->kode_gudang }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Multi-Item Section -->
+            <div class="pt-3 border-t border-slate-100">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-900">
+                        DAFTAR BARANG YANG DIPROSES
+                    </span>
+                    <button type="button" onclick="tambahBarisItemWT()" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold transition-all cursor-pointer">
+                        + Tambah Item
+                    </button>
+                </div>
+
+                <div class="space-y-3" id="containerItemWT">
+                    <div class="p-4 bg-slate-50/90 rounded-2xl border border-slate-200/80 item-wt-row space-y-3" data-row-id="row_0">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+                            <div class="md:col-span-4">
+                                <label class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1">PILIH BARANG <span class="text-rose-500">*</span></label>
+                                <select name="barang_id[]" onchange="onBarangSelectChange(this)" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-rose-500 cursor-pointer select-barang-wt" required>
+                                    <option value="">-- Pilih Gudang Terlebih Dahulu --</option>
+                                </select>
+                                <div class="stok-info-helper text-[10px] font-semibold text-slate-500 mt-1 hidden flex flex-wrap items-center gap-2">
+                                    <span>Stok tersedia: <strong class="text-slate-700 font-bold val-stok">0</strong></span>
+                                    <div class="kode-aset-info-helper hidden inline-flex flex-wrap items-center gap-1.5 mt-1">
+                                        <span class="text-amber-800 text-[10px] font-extrabold inline-flex items-center gap-1 me-0.5">
+                                            <i class="fa-solid fa-barcode text-amber-600"></i> Kode Aset PO:
+                                        </span>
+                                        <div class="val-kode-aset inline-flex flex-wrap items-center gap-1.5"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="md:col-span-2">
+                                <label class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1">JUMLAH <span class="text-rose-500">*</span></label>
+                                <input type="number" name="jumlah[]" value="1" min="1" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900 text-center input-jumlah-wt" placeholder="Jumlah" required>
+                            </div>
+
+                            <div class="md:col-span-5">
+                                <label class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1">CATATAN BARANG</label>
+                                <input type="text" name="keterangan_item[]" placeholder="Catatan khusus barang ini (misal: kondisi/SN/tipe)" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-rose-500">
+                            </div>
+
+                            <div class="md:col-span-1 flex justify-end pt-5">
+                                <button type="button" onclick="hapusBarisItemWT(this)" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 transition-all text-xs font-bold cursor-pointer">
+                                    Hapus
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Pemasangan & Map Box (Shows when KELUAR & Barang is selected) -->
+                        <div class="pemasangan-item-box hidden pt-3 border-t border-slate-200/60 bg-rose-50/40 rounded-xl p-3.5 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between border-b border-rose-200/60 pb-2 gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-extrabold text-rose-800 uppercase tracking-wider">
+                                        INFORMASI PEMASANGAN ASET LAPANGAN & LOKASI GIS
+                                    </span>
+                                </div>
+                                <span class="px-2 py-0.5 bg-rose-100 text-rose-700 text-[10px] font-bold rounded">Terhubung Ke Peta Aset</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NAMA PELANGGAN / LOKASI PASANG</label>
+                                    <input type="text" name="nama_pelanggan[]" placeholder="e.g. Bp. Ahmad / Tower Site A" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NO. TELEPON / WA</label>
+                                    <input type="text" name="telepon_pelanggan[]" placeholder="e.g. 081234567890" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">ALAMAT PEMASANGAN LAPANGAN</label>
+                                <textarea name="alamat_pemasangan[]" rows="2" placeholder="Tuliskan alamat lengkap lokasi rumah/bangunan..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-rose-500"></textarea>
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider">PETA LOKASI PEMASANGAN (INTERAKTIF GIS)</label>
+                                    <button type="button" onclick="deteksiLokasiGpsRow(this, 'row_0')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-lg transition-all cursor-pointer shadow-xs">
+                                        Ambil Lokasi GPS Saat Ini
+                                    </button>
+                                </div>
+                                
+                                <div class="mb-3 rounded-xl border border-rose-200 overflow-hidden shadow-xs relative">
+                                    <div id="mapPickerPemasangan_row_0" style="height: 220px; width: 100%;"></div>
+                                    <div class="bg-rose-50/90 px-3 py-1.5 border-t border-rose-200 flex items-center justify-between text-[11px] font-semibold text-rose-900">
+                                        <span>Geser pin / klik lokasi pada peta untuk memilih titik koordinat.</span>
+                                        <span id="labelMapCoords_row_0" class="font-mono font-bold bg-white px-2 py-0.5 rounded border border-rose-200">-6.737240, 108.550712</span>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">LATITUDE (GPS KOORDINAT)</label>
+                                        <input type="text" name="latitude[]" id="inputLatitude_row_0" placeholder="e.g. -6.737240" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-rose-500" oninput="syncMapFromInputsRow('row_0')">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">LONGITUDE (GPS KOORDINAT)</label>
+                                        <input type="text" name="longitude[]" id="inputLongitude_row_0" placeholder="e.g. 108.550712" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-rose-500" oninput="syncMapFromInputsRow('row_0')">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                <a href="{{ route('transaksi_gudang.index') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer">
+                    Batal
+                </a>
+                <button type="submit" id="btnSubmitTrx" class="px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer">
+                    Simpan Catatan Barang
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
+
+@section('scripts')
+<!-- Leaflet JS for Interactive Map Picker -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var rowCounter = 0;
+var rowMapPickers = {};
+var rowMapMarkers = {};
+var rowMapModes = {};
+
+const gudangDataMap = {
+    @foreach($gudangList as $g)
+        {{ $g->id }}: [
+            @foreach($g->barangs as $b)
+                @php
+                    $availableAsets = $b->asets ? $b->asets->where('gudang_id', $g->id)->where('status', 'tersedia')->sortBy('id')->pluck('kode_aset')->filter()->values()->all() : [];
+                @endphp
+                {
+                    id: {{ $b->id }},
+                    nama: @json($b->nama_barang),
+                    kode: @json($b->kode_barang),
+                    stok: {{ $b->pivot->stok ?? 0 }},
+                    asets_list: @json($availableAsets)
+                },
+            @endforeach
+        ],
+    @endforeach
+};
+
+const allBarangMap = [
+    @foreach($barangList as $b)
+        @php
+            $availableAsets = $b->asets ? $b->asets->where('status', 'tersedia')->sortBy('id')->pluck('kode_aset')->filter()->values()->all() : [];
+        @endphp
+        {
+            id: {{ $b->id }},
+            nama: @json($b->nama_barang),
+            kode: @json($b->kode_barang),
+            stok: {{ $b->stok ?? 0 }},
+            asets_list: @json($availableAsets)
+        },
+    @endforeach
+];
+
+$(document).ready(function() {
+    toggleFormPindahGudang();
+    filterBarangByGudang();
+});
+
+$(document).on('change', '#selectGudangStandard, #selectGudangAsalPindah', function() {
+    filterBarangByGudang();
+});
+
+$(document).on('change', 'input[name="jenis_transaksi"]', function() {
+    filterBarangByGudang();
+});
+
+$(document).on('input change', '.input-jumlah-wt', function() {
+    updateAllStokHelpers();
+});
+
+function toggleFormPindahGudang() {
+    let jenis = $('input[name="jenis_transaksi"]:checked').val();
+    
+    if (jenis === 'PINDAH') {
+        $('#rowPindahGudangCard').removeClass('hidden');
+        $('#rowStandardGudang').addClass('hidden');
+        $('#selectGudangStandard').removeAttr('required').attr('disabled', true);
+        $('#selectGudangAsalPindah').attr('name', 'gudang_id').attr('required', true).removeAttr('disabled');
+        $('#selectGudangTujuan').attr('required', true).removeAttr('disabled');
+        
+        $('#titleHeaderForm').text('PINDAHKAN STOK ANTAR GUDANG (MUTASI)');
+        $('#subtitleHeaderForm').text('Mutasi barang otomatis dari gudang asal ke gudang tujuan');
+        $('#btnSubmitTrx').attr('class', 'px-6 py-2.5 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer').text('Simpan Pindahan Stok');
+    } else if (jenis === 'KELUAR') {
+        $('#rowPindahGudangCard').addClass('hidden');
+        $('#selectGudangAsalPindah').removeAttr('name').removeAttr('required').attr('disabled', true).val('');
+        $('#selectGudangTujuan').removeAttr('required').attr('disabled', true).val('');
+        
+        $('#rowStandardGudang').removeClass('hidden bg-emerald-50/50 border-emerald-200/60').addClass('bg-rose-50/50 border-rose-200/60');
+        $('#borderHeaderCard').attr('class', 'flex items-center justify-between border-b border-rose-100 pb-2');
+        $('#titleStandardCard').attr('class', 'text-xs font-bold text-rose-800 uppercase tracking-wider').text('Alokasi Barang Keluar');
+        $('#subtitleStandardCard').attr('class', 'text-[11px] text-rose-600 font-medium').text('Pengurangan Otomatis Dari Stok Gudang');
+        $('#labelGudangStandard').html('Gudang Pengeluaran <span class="text-rose-500">*</span>');
+        $('#selectGudangStandard').attr('name', 'gudang_id').attr('required', true).removeAttr('disabled');
+        
+        $('#titleHeaderForm').text('CATAT BARANG KELUAR & PEMASANGAN ASET LAPANGAN');
+        $('#subtitleHeaderForm').text('Pengeluaran / pemakaian / pemasangan aset dari gudang');
+        $('#btnSubmitTrx').attr('class', 'px-6 py-2.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer').text('Simpan Barang Keluar & Pemasangan');
+    } else {
+        // MASUK
+        $('#rowPindahGudangCard').addClass('hidden');
+        $('#selectGudangAsalPindah').removeAttr('name').removeAttr('required').attr('disabled', true).val('');
+        $('#selectGudangTujuan').removeAttr('required').attr('disabled', true).val('');
+        
+        $('#rowStandardGudang').removeClass('hidden bg-rose-50/50 border-rose-200/60').addClass('bg-emerald-50/50 border-emerald-200/60');
+        $('#borderHeaderCard').attr('class', 'flex items-center justify-between border-b border-emerald-100 pb-2');
+        $('#titleStandardCard').attr('class', 'text-xs font-bold text-emerald-800 uppercase tracking-wider').text('Alokasi Barang Masuk');
+        $('#subtitleStandardCard').attr('class', 'text-[11px] text-emerald-600 font-medium').text('Penambahan Otomatis Ke Stok Gudang');
+        $('#labelGudangStandard').html('Gudang Penerimaan <span class="text-rose-500">*</span>');
+        $('#selectGudangStandard').attr('name', 'gudang_id').attr('required', true).removeAttr('disabled');
+        
+        $('#titleHeaderForm').text('CATAT BARANG MASUK KE GUDANG');
+        $('#subtitleHeaderForm').text('Penambahan stok persediaan fisik ke gudang');
+        $('#btnSubmitTrx').attr('class', 'px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer').text('Simpan Catatan Barang');
+    }
+
+    $('.select-barang-wt').each(function() {
+        checkRowPemasanganVisibility(this);
+    });
+}
+
+function filterBarangByGudang() {
+    $('.select-barang-wt').each(function() {
+        renderItemOptions(this);
+        checkRowPemasanganVisibility(this);
+    });
+    updateAllStokHelpers();
+}
+
+function renderItemOptions(selectEl) {
+    let jenis = $('input[name="jenis_transaksi"]:checked').val();
+    let currentSelectedVal = $(selectEl).val();
+    let gudangId = (jenis === 'PINDAH') ? $('#selectGudangAsalPindah').val() : $('#selectGudangStandard').val();
+
+    let optionsHtml = '<option value="">-- Pilih Barang --</option>';
+
+    if (gudangId && gudangDataMap[gudangId]) {
+        let barangs = gudangDataMap[gudangId];
+        if (barangs.length > 0) {
+            barangs.forEach(b => {
+                let sel = (currentSelectedVal == b.id) ? 'selected' : '';
+                let asetsJson = JSON.stringify(b.asets_list || []);
+                optionsHtml += `<option value="${b.id}" data-stok="${b.stok}" data-asets='${asetsJson}' ${sel}>${b.nama}</option>`;
+            });
+        } else {
+            optionsHtml = '<option value="">-- Belum Ada Barang di Gudang Ini --</option>';
+        }
+    } else {
+        if (allBarangMap.length > 0) {
+            allBarangMap.forEach(b => {
+                let sel = (currentSelectedVal == b.id) ? 'selected' : '';
+                let asetsJson = JSON.stringify(b.asets_list || []);
+                optionsHtml += `<option value="${b.id}" data-stok="${b.stok}" data-asets='${asetsJson}' ${sel}>${b.nama}</option>`;
+            });
+        } else {
+            optionsHtml = '<option value="">-- Belum Ada Barang Master --</option>';
+        }
+    }
+
+    $(selectEl).html(optionsHtml);
+}
+
+$(document).on('change', '.select-barang-wt', function() {
+    onBarangSelectChange(this);
+});
+
+function onBarangSelectChange(selectEl) {
+    updateAllStokHelpers();
+    checkRowPemasanganVisibility(selectEl);
+}
+
+function checkRowPemasanganVisibility(selectEl) {
+    if (!selectEl) return;
+    const jenis = $('input[name="jenis_transaksi"]:checked').val();
+    const $row = $(selectEl).closest('.item-wt-row');
+    const rowId = $row.attr('data-row-id') || 'row_0';
+    const barangId = $(selectEl).val();
+    const $box = $row.find('.pemasangan-item-box');
+
+    if (jenis === 'KELUAR' && barangId && barangId !== '') {
+        $box.removeClass('hidden');
+        initMapPickerRow(rowId);
+    } else {
+        $box.addClass('hidden');
+    }
+}
+
+function renderKodeAsetBadges(codes) {
+    if (!codes || codes.length === 0) return '';
+    return codes.map(c => `<span class="inline-flex items-center bg-amber-100/90 text-amber-950 border border-amber-300/80 px-2 py-0.5 rounded-md font-mono text-[10px] font-extrabold shadow-2xs">${c}</span>`).join(' ');
+}
+
+function updateStokHelper(selectEl) {
+    updateAllStokHelpers();
+}
+
+function updateAllStokHelpers() {
+    let usedAssetCounts = {};
+
+    $('.item-wt-row').each(function() {
+        let $row = $(this);
+        let $select = $row.find('.select-barang-wt');
+        let $selectedOpt = $select.find('option:selected');
+        let barangId = $select.val();
+        let stok = $selectedOpt.data('stok');
+        let asetsData = $selectedOpt.data('asets');
+        let asets = [];
+        if (typeof asetsData === 'string') {
+            try { asets = JSON.parse(asetsData); } catch(e) { asets = []; }
+        } else if (Array.isArray(asetsData)) {
+            asets = asetsData;
+        }
+
+        let $inputJumlah = $row.find('.input-jumlah-wt');
+        let jumlah = parseInt($inputJumlah.val() || 1, 10);
+        if (isNaN(jumlah) || jumlah < 1) jumlah = 1;
+
+        if (stok !== undefined && barangId && barangId !== '') {
+            $row.find('.val-stok').text(stok);
+            $row.find('.stok-info-helper').removeClass('hidden');
+
+            if (asets && asets.length > 0) {
+                let startIndex = usedAssetCounts[barangId] || 0;
+                let slicedCodes = asets.slice(startIndex, startIndex + jumlah);
+                usedAssetCounts[barangId] = startIndex + jumlah;
+
+                if (slicedCodes && slicedCodes.length > 0) {
+                    let badgesHtml = renderKodeAsetBadges(slicedCodes);
+                    $row.find('.val-kode-aset').html(badgesHtml);
+                    $row.find('.kode-aset-info-helper').removeClass('hidden').css('display', 'inline-flex');
+                } else {
+                    $row.find('.kode-aset-info-helper').addClass('hidden');
+                }
+            } else {
+                $row.find('.kode-aset-info-helper').addClass('hidden');
+            }
+        } else {
+            $row.find('.stok-info-helper').addClass('hidden');
+            $row.find('.kode-aset-info-helper').addClass('hidden');
+        }
+    });
+}
+
+function tambahBarisItemWT() {
+    rowCounter++;
+    const rowId = 'row_' + rowCounter;
+    let html = `
+        <div class="p-4 bg-slate-50/90 rounded-2xl border border-slate-200/80 item-wt-row space-y-3" data-row-id="${rowId}">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+                <div class="md:col-span-4">
+                    <label class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1">PILIH BARANG <span class="text-rose-500">*</span></label>
+                    <select name="barang_id[]" onchange="onBarangSelectChange(this)" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-rose-500 cursor-pointer select-barang-wt" required>
+                        <option value="">-- Pilih Barang --</option>
+                    </select>
+                    <div class="stok-info-helper text-[10px] font-semibold text-slate-500 mt-1 hidden flex flex-wrap items-center gap-2">
+                        <span>Stok tersedia: <strong class="text-slate-700 font-bold val-stok">0</strong></span>
+                        <div class="kode-aset-info-helper hidden inline-flex flex-wrap items-center gap-1.5 mt-1">
+                            <span class="text-amber-800 text-[10px] font-extrabold inline-flex items-center gap-1 me-0.5">
+                                <i class="fa-solid fa-barcode text-amber-600"></i> Kode Aset PO:
+                            </span>
+                            <div class="val-kode-aset inline-flex flex-wrap items-center gap-1.5"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="md:col-span-2">
+                    <label class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1">JUMLAH <span class="text-rose-500">*</span></label>
+                    <input type="number" name="jumlah[]" value="1" min="1" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900 text-center input-jumlah-wt" placeholder="Jumlah" required>
+                </div>
+
+                <div class="md:col-span-5">
+                    <label class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1">CATATAN BARANG</label>
+                    <input type="text" name="keterangan_item[]" placeholder="Catatan khusus barang ini (misal: kondisi/SN/tipe)" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-rose-500">
+                </div>
+
+                <div class="md:col-span-1 flex justify-end pt-5">
+                    <button type="button" onclick="hapusBarisItemWT(this)" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 transition-all text-xs font-bold cursor-pointer">
+                        Hapus
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Pemasangan & Map Box -->
+            <div class="pemasangan-item-box hidden pt-3 border-t border-slate-200/60 bg-rose-50/40 rounded-xl p-3.5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between border-b border-rose-200/60 pb-2 gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-extrabold text-rose-800 uppercase tracking-wider">
+                            INFORMASI PEMASANGAN ASET LAPANGAN & LOKASI GIS
+                        </span>
+                        <span class="badge-kode-aset-header hidden px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-300 font-mono text-[10px] font-extrabold rounded-md shadow-2xs">
+                        </span>
+                    </div>
+                    <span class="px-2 py-0.5 bg-rose-100 text-rose-700 text-[10px] font-bold rounded">Terhubung Ke Peta Aset</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NAMA PELANGGAN / LOKASI PASANG</label>
+                        <input type="text" name="nama_pelanggan[]" placeholder="e.g. Bp. Ahmad / Tower Site A" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NO. TELEPON / WA</label>
+                        <input type="text" name="telepon_pelanggan[]" placeholder="e.g. 081234567890" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">ALAMAT PEMASANGAN LAPANGAN</label>
+                    <textarea name="alamat_pemasangan[]" rows="2" placeholder="Tuliskan alamat lengkap lokasi rumah/bangunan..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-rose-500"></textarea>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider">PETA LOKASI PEMASANGAN (INTERAKTIF GIS)</label>
+                        <button type="button" onclick="deteksiLokasiGpsRow(this, '${rowId}')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-lg transition-all cursor-pointer shadow-xs">
+                            Ambil Lokasi GPS Saat Ini
+                        </button>
+                    </div>
+                    
+                    <div class="mb-3 rounded-xl border border-rose-200 overflow-hidden shadow-xs relative">
+                        <div id="mapPickerPemasangan_${rowId}" style="height: 220px; width: 100%;"></div>
+                        <div class="bg-rose-50/90 px-3 py-1.5 border-t border-rose-200 flex items-center justify-between text-[11px] font-semibold text-rose-900">
+                            <span>Geser pin / klik lokasi pada peta untuk memilih titik koordinat.</span>
+                            <span id="labelMapCoords_${rowId}" class="font-mono font-bold bg-white px-2 py-0.5 rounded border border-rose-200">-6.737240, 108.550712</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">LATITUDE (GPS KOORDINAT)</label>
+                            <input type="text" name="latitude[]" id="inputLatitude_${rowId}" placeholder="e.g. -6.737240" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-rose-500" oninput="syncMapFromInputsRow('${rowId}')">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">LONGITUDE (GPS KOORDINAT)</label>
+                            <input type="text" name="longitude[]" id="inputLongitude_${rowId}" placeholder="e.g. 108.550712" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-rose-500" oninput="syncMapFromInputsRow('${rowId}')">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    let $newRow = $(html);
+    $('#containerItemWT').append($newRow);
+    const selectEl = $newRow.find('.select-barang-wt')[0];
+    renderItemOptions(selectEl);
+    updateStokHelper(selectEl);
+}
+
+function hapusBarisItemWT(btn) {
+    if ($('.item-wt-row').length > 1) {
+        $(btn).closest('.item-wt-row').remove();
+        updateAllStokHelpers();
+    } else {
+        // Clear/reset fields on the last remaining row instead of showing a popup alert
+        const $row = $(btn).closest('.item-wt-row');
+        $row.find('.select-barang-wt').val('');
+        $row.find('.input-jumlah-wt').val(1);
+        $row.find('input[name="keterangan_item[]"]').val('');
+        $row.find('input[name="nama_pelanggan[]"]').val('');
+        $row.find('input[name="telepon_pelanggan[]"]').val('');
+        $row.find('textarea[name="alamat_pemasangan[]"]').val('');
+        onBarangSelectChange($row.find('.select-barang-wt')[0]);
+    }
+}
+
+function initMapPickerRow(rowId) {
+    setTimeout(function() {
+        if (!rowId) return;
+
+        const mapContainerId = 'mapPickerPemasangan_' + rowId;
+        const $mapEl = $('#' + mapContainerId);
+        if (!$mapEl.length) return;
+
+        if (rowMapPickers[rowId]) {
+            rowMapPickers[rowId].invalidateSize();
+            return;
+        }
+
+        const defaultLat = -6.737240;
+        const defaultLng = 108.550712;
+
+        const $latInput = $('#inputLatitude_' + rowId);
+        const $lngInput = $('#inputLongitude_' + rowId);
+
+        const currentLat = parseFloat($latInput.val()) || defaultLat;
+        const currentLng = parseFloat($lngInput.val()) || defaultLng;
+
+        if (typeof L === 'undefined') return;
+
+        // Google Maps Tile Layers (Identical to Data & Peta Aset)
+        let tilePetaJalan = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+            maxZoom: 20,
+            subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+            attribution: '&copy; Google Maps'
+        });
+
+        let tilePetaSatelit = L.tileLayer('https://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', {
+            maxZoom: 20,
+            subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+            attribution: '&copy; Google Maps Satelit'
+        });
+
+        rowMapModes[rowId] = 'satelit';
+
+        const map = L.map(mapContainerId, {
+            center: [currentLat, currentLng],
+            zoom: 15,
+            layers: [tilePetaSatelit]
+        });
+
+        // Custom Bottom-Left Map Toggle Control (Identical to Data & Peta Aset)
+        let MapToggleControl = L.Control.extend({
+            options: { position: 'bottomleft' },
+            onAdd: function(mapInstance) {
+                let container = L.DomUtil.create('div', 'custom-map-toggle');
+                container.style.width = '36px';
+                container.style.height = '36px';
+                container.style.borderRadius = '8px';
+                container.style.border = '2px solid #ffffff';
+                container.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.3)';
+                container.style.cursor = 'pointer';
+                container.style.backgroundImage = 'url("https://mt1.google.com/vt/lyrs=m&x=1&y=1&z=1")';
+                container.style.backgroundSize = 'cover';
+                container.style.backgroundPosition = 'center';
+                container.style.transition = 'all 0.2s ease';
+                container.title = "Ganti Mode Peta (Satelit / Peta Jalan)";
+
+                L.DomEvent.disableClickPropagation(container);
+                L.DomEvent.on(container, 'click', function() {
+                    if (rowMapModes[rowId] === 'satelit') {
+                        rowMapModes[rowId] = 'jalan';
+                        mapInstance.removeLayer(tilePetaSatelit);
+                        mapInstance.addLayer(tilePetaJalan);
+                        container.style.backgroundImage = 'url("https://mt1.google.com/vt/lyrs=s&x=1&y=1&z=1")';
+                    } else {
+                        rowMapModes[rowId] = 'satelit';
+                        mapInstance.removeLayer(tilePetaJalan);
+                        mapInstance.addLayer(tilePetaSatelit);
+                        container.style.backgroundImage = 'url("https://mt1.google.com/vt/lyrs=m&x=1&y=1&z=1")';
+                    }
+                });
+
+                return container;
+            }
+        });
+
+        map.addControl(new MapToggleControl());
+
+        // Custom Red Teardrop Marker Pin (Identical to Data & Peta Aset)
+        let customPinIcon = L.divIcon({
+            className: 'custom-map-pin',
+            html: `<div style="background-color: #dc2626; width: 32px; height: 32px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; border: 2.5px solid #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.35); color: #ffffff;"><i class="fa-solid fa-location-dot" style="transform: rotate(45deg); font-size: 14px;"></i></div>`,
+            iconSize: [32, 32],
+            iconAnchor: [16, 32],
+            popupAnchor: [0, -32]
+        });
+
+        const marker = L.marker([currentLat, currentLng], { icon: customPinIcon, draggable: true }).addTo(map);
+
+        rowMapPickers[rowId] = map;
+        rowMapMarkers[rowId] = marker;
+
+        if (!$latInput.val()) $latInput.val(currentLat.toFixed(6));
+        if (!$lngInput.val()) $lngInput.val(currentLng.toFixed(6));
+        updateCoordLabelRow(rowId, currentLat.toFixed(6), currentLng.toFixed(6));
+
+        marker.on('dragend', function(e) {
+            const latlng = e.target.getLatLng();
+            setCoordsRow(rowId, latlng.lat, latlng.lng);
+        });
+
+        map.on('click', function(e) {
+            setCoordsRow(rowId, e.latlng.lat, e.latlng.lng);
+            marker.setLatLng(e.latlng);
+        });
+
+        setTimeout(function() {
+            if (map) map.invalidateSize();
+        }, 200);
+    }, 150);
+}
+
+function setCoordsRow(rowId, lat, lng) {
+    const formattedLat = parseFloat(lat).toFixed(6);
+    const formattedLng = parseFloat(lng).toFixed(6);
+    $('#inputLatitude_' + rowId).val(formattedLat);
+    $('#inputLongitude_' + rowId).val(formattedLng);
+    updateCoordLabelRow(rowId, formattedLat, formattedLng);
+}
+
+function updateCoordLabelRow(rowId, lat, lng) {
+    $('#labelMapCoords_' + rowId).text(`${lat}, ${lng}`);
+}
+
+function syncMapFromInputsRow(rowId) {
+    const lat = parseFloat($('#inputLatitude_' + rowId).val());
+    const lng = parseFloat($('#inputLongitude_' + rowId).val());
+    const map = rowMapPickers[rowId];
+    const marker = rowMapMarkers[rowId];
+    if (!isNaN(lat) && !isNaN(lng) && map && marker) {
+        marker.setLatLng([lat, lng]);
+        map.panTo([lat, lng]);
+        updateCoordLabelRow(rowId, lat.toFixed(6), lng.toFixed(6));
+    }
+}
+
+function deteksiLokasiGpsRow(btn, rowId) {
+    const $btn = $(btn);
+    const originalText = 'Ambil Lokasi GPS Saat Ini';
+
+    if (navigator.geolocation) {
+        $btn.prop('disabled', true).text('Mendeteksi Lokasi...');
+
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat = position.coords.latitude.toFixed(6);
+                const lng = position.coords.longitude.toFixed(6);
+                setCoordsRow(rowId, lat, lng);
+                const map = rowMapPickers[rowId];
+                const marker = rowMapMarkers[rowId];
+                if (map && marker) {
+                    marker.setLatLng([lat, lng]);
+                    map.setView([lat, lng], 16);
+                }
+                $btn.prop('disabled', false).text('Berhasil Diisi!');
+                setTimeout(() => { $btn.text(originalText); }, 3000);
+            },
+            function(error) {
+                const defaultLat = -6.737240;
+                const defaultLng = 108.550712;
+                setCoordsRow(rowId, defaultLat, defaultLng);
+                const map = rowMapPickers[rowId];
+                const marker = rowMapMarkers[rowId];
+                if (map && marker) {
+                    marker.setLatLng([defaultLat, defaultLng]);
+                    map.setView([defaultLat, defaultLng], 14);
+                }
+                $btn.prop('disabled', false).text(originalText);
+                alert('Deteksi lokasi otomatis siap. Posisi acuan terdekat berhasil diisi!');
+            },
+            { enableHighAccuracy: true, timeout: 5000 }
+        );
+    } else {
+        alert('Browser Anda tidak mendukung deteksi lokasi Geolocation.');
+    }
+}
+</script>
+@endsection

@@ -135,7 +135,7 @@
                     @if(($b->tipe_item ?? 'stok') === 'aset')
                         <div class="mt-0.5">
                             <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-[9px] border border-indigo-200/80 inline-flex items-center gap-1">
-                                <i class="fa-solid fa-qrcode text-[9px]"></i> Aset
+                                <i class="fa-solid fa-qrcode text-[9px]"></i> Aset Tetap
                             </span>
                         </div>
                     @endif
@@ -158,21 +158,22 @@
                     </div>
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
-                    <div class="flex items-center gap-1.5 whitespace-nowrap">
+                    <div class="flex flex-col space-y-1.5">
                         @if($b->gudangs->count() > 0)
                             @foreach($b->gudangs as $g)
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100/90 text-slate-700 font-semibold text-xs border border-slate-200/80">
+                                <div class="text-[11px] font-semibold text-slate-700 bg-slate-100/90 px-2.5 py-1 rounded-md border border-slate-200/80 w-fit inline-flex items-center gap-1.5 shadow-2xs">
                                     <i class="fa-solid fa-warehouse text-[10px] text-slate-500"></i>
-                                    {{ ucwords(strtolower($g->nama_gudang)) }} ({{ $g->pivot->stok }} {{ $b->satuan }})
-                                </span>
+                                    <span>{{ ucwords(strtolower($g->nama_gudang)) }}</span>
+                                    <span class="font-bold text-slate-900">({{ $g->pivot->stok }} {{ $b->satuan }})</span>
+                                </div>
                             @endforeach
                         @endif
 
                         @if($stokBelumMasuk > 0 || $b->gudangs->count() == 0)
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50/80 text-amber-800 font-semibold text-xs border border-amber-200/60">
+                            <div class="text-[11px] font-semibold text-amber-800 bg-amber-50/80 px-2.5 py-1 rounded-md border border-amber-200/60 w-fit inline-flex items-center gap-1.5 shadow-2xs">
                                 <i class="fa-solid fa-triangle-exclamation text-[10px] text-amber-600"></i>
-                                {{ number_format($stokBelumMasuk > 0 ? $stokBelumMasuk : $b->stok, 0, ',', '.') }} {{ $b->satuan }} Belum Masuk Gudang
-                            </span>
+                                <span>{{ number_format($stokBelumMasuk > 0 ? $stokBelumMasuk : $b->stok, 0, ',', '.') }} {{ $b->satuan }} Belum Masuk Gudang</span>
+                            </div>
                         @endif
                     </div>
                 </td>
@@ -384,14 +385,14 @@
                                                     <input type="radio" name="tipe_item" value="stok" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500 border-slate-300" {{ ($b->tipe_item ?? 'stok') === 'stok' ? 'checked' : '' }} required>
                                                     <div class="flex items-center gap-2">
                                                         <i class="fa-solid fa-boxes-stacked text-emerald-600 text-sm"></i>
-                                                        <span class="text-xs font-bold text-slate-800">Stok</span>
+                                                        <span class="text-xs font-bold text-slate-800">Aset Tidak Tetap</span>
                                                     </div>
                                                 </label>
                                                 <label class="relative flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-indigo-500 transition-all has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50">
                                                     <input type="radio" name="tipe_item" value="aset" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-slate-300" {{ ($b->tipe_item ?? 'stok') === 'aset' ? 'checked' : '' }} required>
                                                     <div class="flex items-center gap-2">
                                                         <i class="fa-solid fa-qrcode text-indigo-600 text-sm"></i>
-                                                        <span class="text-xs font-bold text-slate-800">Non-Stok / Aset</span>
+                                                        <span class="text-xs font-bold text-slate-800">Aset Tetap</span>
                                                     </div>
                                                 </label>
                                             </div>
@@ -464,14 +465,14 @@
                                 <input type="radio" name="tipe_item" value="stok" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500 border-slate-300" checked required>
                                 <div class="flex items-center gap-2">
                                     <i class="fa-solid fa-boxes-stacked text-emerald-600 text-sm"></i>
-                                    <span class="text-xs font-bold text-slate-800">Stok</span>
+                                    <span class="text-xs font-bold text-slate-800">Aset Tidak Tetap</span>
                                 </div>
                             </label>
                             <label class="relative flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-indigo-500 transition-all has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50">
                                 <input type="radio" name="tipe_item" value="aset" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-slate-300" required>
                                 <div class="flex items-center gap-2">
                                     <i class="fa-solid fa-qrcode text-indigo-600 text-sm"></i>
-                                    <span class="text-xs font-bold text-slate-800">Non-Stok / Aset</span>
+                                    <span class="text-xs font-bold text-slate-800">Aset Tetap</span>
                                 </div>
                             </label>
                         </div>

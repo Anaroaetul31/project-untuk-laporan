@@ -80,6 +80,7 @@ Route::delete('/faktur_pemasok/{id}', [FakturPemasokController::class, 'destroy'
 
 // Transaksi Gudang Routes
 Route::get('/transaksi_gudang', [TransaksiGudangController::class, 'index'])->name('transaksi_gudang.index');
+Route::get('/transaksi_gudang/create', [TransaksiGudangController::class, 'create'])->name('transaksi_gudang.create');
 Route::post('/transaksi_gudang', [TransaksiGudangController::class, 'store'])->name('transaksi_gudang.store');
 Route::get('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'show'])->name('transaksi_gudang.show');
 Route::delete('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'destroy'])->name('transaksi_gudang.destroy');

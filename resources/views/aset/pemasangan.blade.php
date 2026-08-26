@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pemasangan & Penarikan Aset — System Management')
+@section('title', 'Penggunaan Aset — System Management')
 
 @section('styles')
 <!-- Leaflet CSS for Map Picker -->
@@ -20,7 +20,7 @@
 
     <!-- Page Header Component (Clean Standard Light Style) -->
     <x-page-header 
-        title="Pemasangan & Penarikan Aset Lapangan" 
+        title="Penggunaan Aset Lapangan" 
         subtitle="Scan QR Code perangkat untuk pencatatan pasang ke pelanggan baru atau penarikan aset kembali ke gudang.">
         <x-slot:actions>
             <a href="{{ route('aset.index') }}" class="px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl flex items-center gap-2 border border-slate-200 shadow-xs transition-all cursor-pointer">
@@ -112,106 +112,23 @@
                     </div>
                 </div>
 
-                <!-- DYNAMIC FORM 1: Jika Status 'Tersedia' ➔ Form Pemasangan Baru -->
+                <!-- DYNAMIC VIEW 1: Jika Status 'Tersedia' ➔ Informasi Aset di Gudang (Pemasangan dilakukan via Transaksi Gudang) -->
                 @if($selectedAset->status === 'tersedia')
-                    <form action="{{ route('aset.store_pemasangan') }}" method="POST" class="space-y-5 w-full">
-                        @csrf
-                        <input type="hidden" name="aset_id" value="{{ $selectedAset->id }}">
-
-                        <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-bold shrink-0">
-                                <i class="fa-solid fa-user-plus"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-heading font-extrabold text-xs text-slate-900 uppercase tracking-wider">2. FORM PEMASANGAN KE PELANGGAN BARU</h4>
-                                <p class="text-[11px] text-slate-500 font-medium">Lengkapi data identitas pelanggan dan lokasi koordinat GPS</p>
-                            </div>
+                    <div class="p-5 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-200/60 pb-3">
+                            <span class="text-xs font-bold text-slate-900 uppercase tracking-wider">STATUS ASET: TERSEDIA DI GUDANG</span>
+                            <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-md">Stok Siap Pakai</span>
                         </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">NAMA PELANGGAN <span class="text-rose-500">*</span></label>
-                                <input type="text" name="nama_pelanggan" placeholder="e.g. Bapak Ahmad / PT Merdeka" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-500 focus:bg-white transition-all" required>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">NO. TELEPON / WA</label>
-                                <input type="text" name="telepon_pelanggan" placeholder="e.g. 081234567890" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-500 focus:bg-white transition-all">
-                            </div>
+                        <p class="text-xs text-slate-600 font-medium leading-relaxed">
+                            Aset <strong>{{ $selectedAset->kode_aset }} ({{ $selectedAset->nama_aset }})</strong> saat ini berada di gudang <strong>{{ $selectedAset->gudang->nama_gudang ?? 'Utama' }}</strong>.
+                            Sesuai alur sistem, pengeluaran dan pencatatan lokasi pemasangan aset ke pelanggan dilakukan melalui menu <strong>Transaksi Gudang ➔ Barang Keluar</strong>.
+                        </p>
+                        <div class="pt-2 flex items-center gap-3">
+                            <a href="{{ route('transaksi_gudang.index') }}" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all inline-block">
+                                Buka Transaksi Gudang (Barang Keluar)
+                            </a>
                         </div>
-
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">ALAMAT PEMASANGAN LAPANGAN <span class="text-rose-500">*</span></label>
-                            <textarea name="alamat_pemasangan" rows="2" placeholder="Tuliskan alamat lengkap lokasi rumah/bangunan tempat perangkat terpasang..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-emerald-500 focus:bg-white transition-all" required></textarea>
-                        </div>
-
-                        <!-- Coordinate Picker Map (Indonesian Model with Search & Auto GPS) -->
-                        <div class="space-y-3 w-full">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                                    <i class="fa-solid fa-map-pin text-emerald-600"></i>
-                                    <span>TITIK LOKASI PETA GIS INDONESIA (KOORDINAT GPS)</span>
-                                </label>
-                                <span class="text-[11px] text-slate-500 font-medium">Klik pada peta atau cari alamat untuk menandai titik</span>
-                            </div>
-
-                            <!-- Indonesian GPS Toolbar: Search Bar & Auto Detect GPS -->
-                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
-                                <div class="flex flex-col sm:flex-row gap-2">
-                                    <div class="relative flex-1">
-                                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                        <input type="text" id="inputCariAlamat" placeholder="Cari jalan, desa, kecamatan, atau kota di Indonesia (e.g. Cirebon, Jakarta)..." class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 transition-all">
-                                    </div>
-                                    <button type="button" id="btnCariAlamat" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-lg transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
-                                        <i class="fa-solid fa-search"></i>
-                                        <span>Cari Alamat</span>
-                                    </button>
-                                    <button type="button" id="btnGpsSaya" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-2xs">
-                                        <i class="fa-solid fa-location-crosshairs text-sm"></i>
-                                        <span>Lokasi Saya (GPS)</span>
-                                    </button>
-                                </div>
-
-                                <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-200/60">
-                                    <span class="flex items-center gap-1">
-                                        <i class="fa-solid fa-flag text-emerald-600 text-[10px]"></i>
-                                        <span>Wilayah Fokus: <strong>Indonesia (ID)</strong></span>
-                                    </span>
-                                    <select id="selectKotaIndonesia" class="bg-white border border-slate-200 rounded px-2 py-0.5 text-[11px] font-bold text-slate-700 focus:outline-none">
-                                        <option value="">-- Lompat ke Kota --</option>
-                                        <option value="-6.200000,106.816666">Jakarta / Jabodetabek</option>
-                                        <option value="-6.732000,108.552000">Cirebon / Jawa Barat</option>
-                                        <option value="-6.917464,107.619123">Bandung</option>
-                                        <option value="-6.966667,110.416667">Semarang</option>
-                                        <option value="-7.257472,112.752088">Surabaya</option>
-                                        <option value="-8.670458,115.212629">Denpasar / Bali</option>
-                                        <option value="3.595196,98.672223">Medan</option>
-                                        <option value="-5.147665,119.432731">Makassar</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- Map Canvas Container -->
-                            <div class="rounded-xl overflow-hidden border border-slate-200 shadow-xs w-full">
-                                <div id="pickerMap" style="height: 280px; width: 100%;"></div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                <div class="relative">
-                                    <i class="fa-solid fa-location-dot absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                    <input type="text" id="inputLat" name="latitude" placeholder="Latitude (GPS)" class="w-full pl-9 pr-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800" readonly>
-                                </div>
-                                <div class="relative">
-                                    <i class="fa-solid fa-compass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                    <input type="text" id="inputLng" name="longitude" placeholder="Longitude (GPS)" class="w-full pl-9 pr-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800" readonly>
-                                </div>
-                            </div>
-                        </div>
-
-                        <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer mt-2">
-                            <i class="fa-solid fa-check text-sm"></i>
-                            <span>Simpan & Verifikasi Pemasangan Aset</span>
-                        </button>
-                    </form>
+                    </div>
                 @endif
 
                 <!-- DYNAMIC FORM 2: Jika Status 'Terpasang' ➔ Form Penarikan / Pengembalian -->

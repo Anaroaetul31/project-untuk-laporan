@@ -25,7 +25,7 @@
         <x-slot:actions>
             <a href="{{ route('aset.pemasangan') }}" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl flex items-center gap-2 shadow-sm transition-all cursor-pointer">
                 <i class="fa-solid fa-arrow-right-arrow-left text-xs"></i>
-                <span>Pemasangan & Penarikan</span>
+                <span>Penggunaan Aset</span>
             </a>
             <button type="button" id="btnCetakSelectedQr" class="px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl flex items-center gap-2 border border-slate-200 shadow-xs transition-all cursor-pointer">
                 <i class="fa-solid fa-print text-xs text-slate-500"></i>
@@ -252,7 +252,7 @@
                                         <i class="fa-solid fa-boxes-stacked"></i>
                                     </div>
                                     <h4 class="font-bold text-slate-800 text-xs">Belum Ada Data Aset</h4>
-                                    <p class="text-[11px] text-slate-500">Data Aset akan otomatis tercipta saat Anda menetapkan barang bertipe <strong>Non-Stok / Aset</strong> di Master Barang.</p>
+                                    <p class="text-[11px] text-slate-500">Data Aset akan otomatis tercipta saat Anda menetapkan barang bertipe <strong>Aset Tetap</strong> di Master Barang.</p>
                                 </div>
                             </td>
                         </tr>

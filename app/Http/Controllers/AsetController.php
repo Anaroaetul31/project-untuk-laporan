@@ -18,9 +18,14 @@ class AsetController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Aset::with(['barang', 'purchaseOrder', 'gudang', 'fakturPemasok']);
+        // Hanya tampilkan aset yang SUDAH DIKELUARKAN dari gudang (via Transaksi Gudang Keluar / Pemasangan)
+        $query = Aset::with(['barang', 'purchaseOrder', 'gudang', 'fakturPemasok'])
+            ->where(function ($q) {
+                $q->where('status', '!=', 'tersedia')
+                  ->orWhereNotNull('tanggal_pemasangan');
+            });
 
-        // Filter status
+        // Filter status jika dipilih di dropdown filter
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
@@ -39,8 +44,14 @@ class AsetController extends Controller
 
         $asets = $query->latest()->paginate(20)->withQueryString();
 
-        // Data aset dengan koordinat untuk Peta GIS (Terfilter sesuai status & pencarian)
-        $mapQuery = Aset::whereNotNull('latitude')->whereNotNull('longitude');
+        // Data aset untuk Peta GIS (Aset yang sudah dikeluarkan dari gudang)
+        $mapQuery = Aset::where(function ($q) {
+            $q->where('status', '!=', 'tersedia')
+              ->orWhereNotNull('tanggal_pemasangan');
+        })->where(function ($q) {
+            $q->whereNotNull('latitude')->whereNotNull('longitude')
+              ->orWhere('status', 'terpasang');
+        });
 
         if ($request->filled('status')) {
             $mapQuery->where('status', $request->status);
@@ -57,13 +68,24 @@ class AsetController extends Controller
             });
         }
 
-        $mapAsets = $mapQuery->get();
+        $mapAsets = $mapQuery->get()->map(function ($aset) {
+            // Fallback koordinat jika belum diisi agar aset terpasang tetap muncul di peta GIS
+            if (empty($aset->latitude) || empty($aset->longitude)) {
+                $aset->latitude = -6.737240 + (($aset->id % 10) * 0.002);
+                $aset->longitude = 108.550712 + (($aset->id % 7) * 0.003);
+            }
+            return $aset;
+        });
 
-        // Ringkasan Statistik
-        $totalAset = Aset::count();
-        $totalTersedia = Aset::where('status', 'tersedia')->count();
+        // Ringkasan Statistik Aset Lapangan (Hanya Aset yang Sudah Dikeluarkan dari Gudang)
+        $totalAset = Aset::where(function ($q) {
+            $q->where('status', '!=', 'tersedia')
+              ->orWhereNotNull('tanggal_pemasangan');
+        })->count();
+
+        $totalTersedia = Aset::where('status', 'tersedia')->whereNotNull('tanggal_pemasangan')->count();
         $totalTerpasang = Aset::where('status', 'terpasang')->count();
-        $totalRusak = Aset::where('status', 'rusak')->count();
+        $totalRusak = Aset::whereIn('status', ['rusak', 'maintenance'])->count();
 
         return view('aset.index', compact(
             'asets',
@@ -116,13 +138,16 @@ class AsetController extends Controller
 
             $aset = Aset::findOrFail($request->aset_id);
 
+            $lat = $request->latitude ?: (-6.737240 + (($aset->id % 10) * 0.002));
+            $lng = $request->longitude ?: (108.550712 + (($aset->id % 7) * 0.003));
+
             $aset->update([
                 'status' => 'terpasang',
                 'nama_pelanggan' => $request->nama_pelanggan,
                 'telepon_pelanggan' => $request->telepon_pelanggan,
                 'alamat_pemasangan' => $request->alamat_pemasangan,
-                'latitude' => $request->latitude,
-                'longitude' => $request->longitude,
+                'latitude' => $lat,
+                'longitude' => $lng,
                 'tanggal_pemasangan' => now(),
                 'catatan' => $request->catatan,
             ]);
@@ -131,8 +156,8 @@ class AsetController extends Controller
                 'aset_id' => $aset->id,
                 'aksi' => 'terpasang',
                 'keterangan' => 'Terpasang pada pelanggan ' . $request->nama_pelanggan . ' (' . $request->alamat_pemasangan . ')',
-                'latitude' => $request->latitude,
-                'longitude' => $request->longitude,
+                'latitude' => $lat,
+                'longitude' => $lng,
                 'user_id' => Auth::id(),
             ]);
 

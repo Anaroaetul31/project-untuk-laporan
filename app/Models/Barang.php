@@ -44,6 +44,11 @@ class Barang extends Model
         return $this->hasMany(DetailTransaksiGudang::class, 'barang_id');
     }
 
+    public function asets(): HasMany
+    {
+        return $this->hasMany(Aset::class, 'barang_id');
+    }
+
     /**
      * Accessor for total stok across all gudangs
      */
