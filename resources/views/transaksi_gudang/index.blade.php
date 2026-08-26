@@ -430,7 +430,25 @@ function hapusBarisItemWT(btn) {
     if ($('.item-wt-row').length > 1) {
         $(btn).closest('.item-wt-row').remove();
     } else {
-        alert('Transaksi harus memiliki minimal 1 item barang!');
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Minimal 1 Item',
+                text: 'Transaksi harus memiliki minimal 1 item barang!',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#f59e0b',
+                customClass: {
+                    popup: 'rounded-2xl',
+                    title: 'text-base font-bold text-slate-800',
+                    htmlContainer: 'text-xs text-slate-600 font-medium',
+                    confirmButton: 'rounded-xl px-5 py-2 font-bold text-xs'
+                }
+            });
+        } else if (window.showToast) {
+            window.showToast('Transaksi harus memiliki minimal 1 item barang!', 'warning');
+        } else {
+            alert('Transaksi harus memiliki minimal 1 item barang!');
+        }
     }
 }
 </script>

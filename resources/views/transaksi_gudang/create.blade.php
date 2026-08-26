@@ -780,6 +780,24 @@ function deteksiLokasiGpsRow(btn, rowId) {
                 }
                 $btn.prop('disabled', false).text('Berhasil Diisi!');
                 setTimeout(() => { $btn.text(originalText); }, 3000);
+
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Lokasi GPS Ditemukan',
+                        text: 'Lokasi GPS Anda berhasil dideteksi dan titik koordinat telah terisi!',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#059669',
+                        customClass: {
+                            popup: 'rounded-2xl shadow-xl border border-slate-100',
+                            title: 'text-base font-bold text-slate-800',
+                            htmlContainer: 'text-xs text-slate-600 font-medium',
+                            confirmButton: 'rounded-xl px-5 py-2 font-bold text-xs'
+                        }
+                    });
+                } else if (window.showToast) {
+                    window.showToast('Lokasi GPS Anda berhasil dideteksi!', 'success');
+                }
             },
             function(error) {
                 const defaultLat = -6.737240;
@@ -792,12 +810,48 @@ function deteksiLokasiGpsRow(btn, rowId) {
                     map.setView([defaultLat, defaultLng], 14);
                 }
                 $btn.prop('disabled', false).text(originalText);
-                alert('Deteksi lokasi otomatis siap. Posisi acuan terdekat berhasil diisi!');
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Posisi Acuan Diisi',
+                        text: 'Deteksi lokasi otomatis siap. Posisi acuan terdekat berhasil diisi!',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#0284c7',
+                        customClass: {
+                            popup: 'rounded-2xl shadow-xl border border-slate-100',
+                            title: 'text-base font-bold text-slate-800',
+                            htmlContainer: 'text-xs text-slate-600 font-medium',
+                            confirmButton: 'rounded-xl px-5 py-2 font-bold text-xs'
+                        }
+                    });
+                } else if (window.showToast) {
+                    window.showToast('Deteksi lokasi otomatis siap. Posisi acuan terdekat berhasil diisi!', 'info');
+                } else {
+                    alert('Deteksi lokasi otomatis siap. Posisi acuan terdekat berhasil diisi!');
+                }
             },
             { enableHighAccuracy: true, timeout: 5000 }
         );
     } else {
-        alert('Browser Anda tidak mendukung deteksi lokasi Geolocation.');
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Tidak Didukung',
+                text: 'Browser Anda tidak mendukung deteksi lokasi Geolocation.',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#f59e0b',
+                customClass: {
+                    popup: 'rounded-2xl',
+                    title: 'text-base font-bold text-slate-800',
+                    htmlContainer: 'text-xs text-slate-600 font-medium',
+                    confirmButton: 'rounded-xl px-5 py-2 font-bold text-xs'
+                }
+            });
+        } else if (window.showToast) {
+            window.showToast('Browser Anda tidak mendukung deteksi lokasi Geolocation.', 'warning');
+        } else {
+            alert('Browser Anda tidak mendukung deteksi lokasi Geolocation.');
+        }
     }
 }
 </script>

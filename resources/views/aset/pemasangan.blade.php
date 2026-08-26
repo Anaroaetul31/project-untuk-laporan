@@ -346,10 +346,46 @@ $(document).ready(function() {
                 if (window.showToast) window.showToast('Lokasi GPS Anda berhasil ditemukan!', 'success');
             }, function(error) {
                 $btn.html('<i class="fa-solid fa-location-crosshairs"></i> Lokasi Saya (GPS)');
-                alert('Gagal mendeteksi lokasi GPS HP/Laptop: ' + error.message);
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Gagal Deteksi GPS',
+                        text: 'Gagal mendeteksi lokasi GPS HP/Laptop: ' + error.message,
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#f59e0b',
+                        customClass: {
+                            popup: 'rounded-2xl',
+                            title: 'text-base font-bold text-slate-800',
+                            htmlContainer: 'text-xs text-slate-600 font-medium',
+                            confirmButton: 'rounded-xl px-5 py-2 font-bold text-xs'
+                        }
+                    });
+                } else if (window.showToast) {
+                    window.showToast('Gagal mendeteksi lokasi GPS HP/Laptop: ' + error.message, 'warning');
+                } else {
+                    alert('Gagal mendeteksi lokasi GPS HP/Laptop: ' + error.message);
+                }
             }, { enableHighAccuracy: true });
         } else {
-            alert('Browser Anda tidak mendukung fitur Geolocation GPS.');
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Tidak Didukung',
+                    text: 'Browser Anda tidak mendukung fitur Geolocation GPS.',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#f59e0b',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        title: 'text-base font-bold text-slate-800',
+                        htmlContainer: 'text-xs text-slate-600 font-medium',
+                        confirmButton: 'rounded-xl px-5 py-2 font-bold text-xs'
+                    }
+                });
+            } else if (window.showToast) {
+                window.showToast('Browser Anda tidak mendukung fitur Geolocation GPS.', 'warning');
+            } else {
+                alert('Browser Anda tidak mendukung fitur Geolocation GPS.');
+            }
         }
     });
 
@@ -390,6 +426,20 @@ $(document).ready(function() {
                         // User-friendly feedback without breaking flow
                         if (window.showToast) {
                             window.showToast('Alamat "' + query + '" spesifik tidak ditemukan di database peta. Silakan klik langsung titik pada peta.', 'warning');
+                        } else if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'Alamat Tidak Ditemukan',
+                                text: 'Alamat "' + query + '" tidak ditemukan otomatis. Silakan klik titik lokasi langsung pada peta.',
+                                confirmButtonText: 'OK',
+                                confirmButtonColor: '#f59e0b',
+                                customClass: {
+                                    popup: 'rounded-2xl',
+                                    title: 'text-base font-bold text-slate-800',
+                                    htmlContainer: 'text-xs text-slate-600 font-medium',
+                                    confirmButton: 'rounded-xl px-5 py-2 font-bold text-xs'
+                                }
+                            });
                         } else {
                             alert('Alamat "' + query + '" tidak ditemukan otomatis. Silakan klik titik lokasi langsung pada peta.');
                         }
