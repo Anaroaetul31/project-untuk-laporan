@@ -340,9 +340,9 @@
                             <i class="fa-solid fa-map-location-dot text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Data & Peta Aset</span>
                         </a>
-                        <a href="{{ route('aset.pemasangan') }}" title="Pemasangan & Penarikan" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('aset.pemasangan') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                        <a href="{{ route('aset.pemasangan') }}" title="Penggunaan Aset" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('aset.pemasangan') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                             <i class="fa-solid fa-qrcode text-[11px] w-3.5 text-center"></i>
-                            <span class="sidebar-label">Pemasangan & Penarikan</span>
+                            <span class="sidebar-label">Penggunaan Aset</span>
                         </a>
                     </div>
                 </div>

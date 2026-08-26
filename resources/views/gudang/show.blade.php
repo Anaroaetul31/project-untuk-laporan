@@ -90,19 +90,42 @@
 
 <!-- Table Inventory Barang per Gudang -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
-    <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+    <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
             <h3 class="font-heading font-extrabold text-slate-900 text-sm">Daftar Persediaan Barang di {{ $gudang->nama_gudang }}</h3>
+            <span class="px-2.5 py-0.5 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold border border-slate-200 ms-1">
+                Total {{ $gudang->barangs->count() }} Produk
+            </span>
         </div>
-        <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold border border-slate-200">
-            Total {{ $gudang->barangs->count() }} Produk
-        </span>
+
+        <div class="flex items-center gap-3 flex-wrap">
+            <!-- Filter Tipe Barang -->
+            <div class="relative">
+                <select id="filterTipeBarangGudang" onchange="filterGudangTable()" class="h-9 pl-3 pr-8 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer appearance-none shadow-2xs">
+                    <option value="all">Semua Tipe Barang</option>
+                    <option value="aset">Aset Tetap</option>
+                    <option value="stok">Aset Tidak Tetap</option>
+                </select>
+                <div class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </div>
+            </div>
+
+            <!-- Search Input -->
+            <div class="relative">
+                <input type="text" id="searchBarangGudangInput" onkeyup="filterGudangTable()" placeholder="Cari kode / nama barang..." class="h-9 pl-8 pr-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 w-52 sm:w-64 transition-all shadow-2xs">
+                <div class="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <x-table :headers="['KODE BARANG', 'NAMA BARANG', 'STOK AWAL', 'STOK HARI INI', 'MINIMUM', 'HARGA BELI (RP)', 'LOKASI RAK', 'AKSI']">
+    <x-table :headers="['KODE BARANG', 'NAMA BARANG', 'TIPE BARANG', 'STOK AWAL', 'STOK HARI INI', 'MINIMUM', 'HARGA BELI (RP)', 'LOKASI RAK', 'AKSI']">
         @forelse($gudang->barangs as $b)
-            <tr class="hover:bg-slate-50 transition-colors">
+            @php $isAset = ($b->tipe_item ?? 'stok') === 'aset'; @endphp
+            <tr class="hover:bg-slate-50 transition-colors row-barang-gudang" data-tipe="{{ $isAset ? 'aset' : 'stok' }}" data-nama="{{ strtolower($b->nama_barang) }}" data-kode="{{ strtolower($b->kode_barang) }}">
                 <td class="px-5 py-4 whitespace-nowrap">
                     <span class="font-mono text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg">
                         {{ $b->kode_barang }}
@@ -111,6 +134,17 @@
                 <td class="px-5 py-4 font-bold text-slate-900">
                     {{ $b->nama_barang }}
                     <span class="text-xs font-normal text-slate-400 block mt-0.5">Satuan: {{ $b->satuan }}</span>
+                </td>
+                <td class="px-5 py-4 whitespace-nowrap">
+                    @if($isAset)
+                        <span class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 font-bold text-[11px] border border-indigo-200/80 inline-flex items-center gap-1.5 shadow-2xs">
+                            <i class="fa-solid fa-qrcode text-[10px] text-indigo-600"></i> Aset Tetap
+                        </span>
+                    @else
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 font-bold text-[11px] border border-emerald-200/80 inline-flex items-center gap-1.5 shadow-2xs">
+                            <i class="fa-solid fa-boxes-stacked text-[10px] text-emerald-600"></i> Aset Tidak Tetap
+                        </span>
+                    @endif
                 </td>
                 <td class="px-5 py-4 text-xs font-bold text-slate-600 whitespace-nowrap">
                     {{ number_format($b->pivot->stok_awal, 0, ',', '.') }} {{ $b->satuan }}
@@ -142,14 +176,20 @@
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
                     <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="openModalEditBarangGudang({{ json_encode($b) }})" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-all cursor-pointer" title="Edit Paramater Barang di Gudang Ini">
-                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                        <button type="button" onclick="openModalRincianAset({{ json_encode($b) }}, {{ json_encode($b->asets) }})" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Lihat Kode Aset Per-Pcs ({{ $b->asets->count() }} Unit)">
+                            <i class="fa-solid fa-barcode text-xs shrink-0"></i>
+                            <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Aset Unit</span>
                         </button>
-                        <form action="{{ route('gudang.remove_barang', [$gudang->id, $b->id]) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus barang ini dari gudang?')">
+                        <button type="button" onclick="openModalEditBarangGudang({{ json_encode($b) }})" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Parameter Barang di Gudang Ini">
+                            <i class="fa-solid fa-pen-to-square text-xs shrink-0"></i>
+                            <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Edit</span>
+                        </button>
+                        <form action="{{ route('gudang.remove_barang', [$gudang->id, $b->id]) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus barang ini dari gudang?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-all cursor-pointer" title="Hapus Barang dari Gudang">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            <button type="submit" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Hapus Barang dari Gudang">
+                                <i class="fa-solid fa-trash-can text-xs shrink-0"></i>
+                                <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Hapus</span>
                             </button>
                         </form>
                     </div>
@@ -157,7 +197,7 @@
             </tr>
         @empty
             <tr>
-                <td colspan="8" class="px-5 py-12 text-center">
+                <td colspan="9" class="px-5 py-12 text-center">
                     <div class="max-w-xs mx-auto text-center space-y-2">
                         <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mx-auto text-xl">
                             <i class="fa-solid fa-box-open"></i>
@@ -168,6 +208,18 @@
                 </td>
             </tr>
         @endforelse
+
+        <tr id="emptySearchGudangRow" style="display:none;">
+            <td colspan="9" class="px-5 py-10 text-center">
+                <div class="max-w-xs mx-auto text-center space-y-2">
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-base">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <h4 class="font-heading font-bold text-slate-800 text-xs">Barang Tidak Ditemukan</h4>
+                    <p class="text-[11px] text-slate-400">Tidak ada barang yang cocok dengan kata kunci atau filter tipe barang yang Anda pilih.</p>
+                </div>
+            </td>
+        </tr>
     </x-table>
 </div>
 <!-- Modal Alokasi Barang ke Gudang -->
@@ -192,7 +244,8 @@
             </button>
         </div>
 
-        <!-- Form -->        <form action="{{ route('gudang.add_barang', $gudang->id) }}" method="POST">
+        <!-- Form -->
+        <form id="formAlokasiBarang" action="{{ route('gudang.add_barang', $gudang->id) }}" method="POST">
             @csrf
             <div class="px-6 pt-5 pb-2 space-y-4">
 
@@ -242,16 +295,6 @@
                                 <span class="text-xs font-semibold">Stok tersedia untuk dialokasikan</span>
                             </div>
                             <span id="textInfoSisa" class="text-sm font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-lg"></span>
-                        </div>
-                    </div>
-
-                    <!-- Info: Belum Ada Stok -->
-                    <div id="infoBelumAdaStok" style="display:none;" class="mt-2.5">
-                        <div class="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200">
-                            <i class="fa-solid fa-triangle-exclamation text-amber-500 text-sm mt-0.5 shrink-0"></i>
-                            <p class="text-xs font-medium text-amber-800 leading-relaxed">
-                                Belum ada stok untuk barang ini. Terima barang dulu melalui <span class="font-bold">Faktur Pemasok</span>.
-                            </p>
                         </div>
                     </div>
                 </div>
@@ -382,27 +425,90 @@
         </form>
     </div>
 </div>
+
+<!-- Modal Rincian Kode Aset Per-Pcs -->
+<div id="modalRincianAset" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full overflow-hidden transform transition-all flex flex-col max-h-[90vh]">
+        <!-- Header -->
+        <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm font-bold border border-emerald-500/30">
+                    <i class="fa-solid fa-barcode"></i>
+                </div>
+                <div>
+                    <h3 class="font-heading font-extrabold text-sm text-white" id="rincianBarangNama">Detail Unit Aset Per-Pcs</h3>
+                    <p class="text-emerald-300/80 text-[11px] font-medium mt-0.5">
+                        Gudang: {{ $gudang->nama_gudang }} ({{ $gudang->kode_gudang }})
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="closeModalRincianAset()" class="text-slate-400 hover:text-white transition-colors cursor-pointer p-1">
+                <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+        </div>
+
+        <!-- Filter & Summary Bar -->
+        <div class="px-6 py-3 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100/80 text-emerald-800 font-bold border border-emerald-200">
+                    Stok Fisik: <strong id="rincianStokFisik">0 Pcs</strong>
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-100/80 text-amber-900 font-bold border border-amber-200">
+                    Aset Terdaftar: <strong id="rincianTotalAset">0 Unit</strong>
+                </span>
+            </div>
+            <div class="relative w-full sm:w-64">
+                <input type="text" id="searchAsetModalInput" onkeyup="filterAsetModalTable()" placeholder="Cari Kode Aset / PO..." class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500">
+                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+            </div>
+        </div>
+
+        <!-- Scrollable Table Content -->
+        <div class="p-6 overflow-y-auto flex-1">
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/70 border-b border-slate-200 text-[10px] font-extrabold text-slate-600 uppercase tracking-wider">
+                            <th class="px-4 py-3 text-center w-12">#</th>
+                            <th class="px-4 py-3">KODE ASET (PER-PCS)</th>
+                            <th class="px-4 py-3">REFERENSI PO</th>
+                            <th class="px-4 py-3">STATUS</th>
+                            <th class="px-4 py-3">LOKASI / KETERANGAN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyRincianAset" class="divide-y divide-slate-100 text-xs">
+                        <!-- Dynamic JS Content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200/80 flex items-center justify-end shrink-0">
+            <button type="button" onclick="closeModalRincianAset()" class="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs rounded-xl transition-all cursor-pointer">
+                Tutup
+            </button>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
 <script>
-function updateSisaAlokasiInfo(select) {
-    const selectedOpt = select.options[select.selectedIndex];
-    const sisa   = parseInt(selectedOpt.getAttribute('data-sisa') || '0', 10);
-    const satuan = selectedOpt.getAttribute('data-satuan') || '';
-    const harga  = selectedOpt.getAttribute('data-harga');
-
-    const infoDiv       = document.getElementById('infoSisaAlokasi');
-    const infoBelumStok = document.getElementById('infoBelumAdaStok');
+function updateSisaAlokasiInfo(selectEl) {
+    const selectedOpt = selectEl.options[selectEl.selectedIndex];
+    const sisa        = parseInt(selectedOpt.dataset.sisa   || '0', 10);
+    const satuan      = selectedOpt.dataset.satuan || '';
+    const harga       = selectedOpt.dataset.harga  || '0';
+    const infoDiv     = document.getElementById('infoSisaAlokasi');
     const textSpan      = document.getElementById('textInfoSisa');
     const stokAwalInput = document.getElementById('inputStokAwal');
     const hargaBeliInput = document.querySelector('input[name="harga_beli"]');
     const errorEl       = document.getElementById('errorStokAwal');
 
     // Sembunyikan semua info dulu
-    if (infoDiv)       infoDiv.style.display = 'none';
-    if (infoBelumStok) infoBelumStok.style.display = 'none';
-    if (errorEl)       errorEl.style.display = 'none';
+    if (infoDiv) infoDiv.style.display = 'none';
+    if (errorEl) errorEl.style.display = 'none';
 
     if (!selectedOpt.value) return;
 
@@ -423,8 +529,7 @@ function updateSisaAlokasiInfo(select) {
             hargaBeliInput.value = new Intl.NumberFormat('id-ID').format(Math.round(harga));
         }
     } else {
-        // Stok = 0 — tampilkan banner kuning
-        if (infoBelumStok) infoBelumStok.style.display = 'block';
+        // Stok = 0
         if (stokAwalInput) {
             stokAwalInput.value          = 0;
             stokAwalInput.removeAttribute('max');
@@ -478,5 +583,132 @@ function openModalEditBarangGudang(barang) {
 function closeModalEditBarangGudang() {
     $('#modalEditBarangGudang').addClass('hidden');
 }
+
+function openModalRincianAset(barang, asets) {
+    $('#rincianBarangNama').text('Detail Unit Aset: ' + barang.nama_barang + ' (' + barang.kode_barang + ')');
+    $('#rincianStokFisik').text(barang.pivot.stok + ' ' + (barang.satuan || 'Pcs'));
+    $('#rincianTotalAset').text((asets ? asets.length : 0) + ' Unit');
+
+    let tbody = '';
+    if (asets && asets.length > 0) {
+        asets.forEach((ast, index) => {
+            let poCode = ast.purchase_order ? ast.purchase_order.kode_po : (ast.purchase_order_id ? 'PO-#' + ast.purchase_order_id : '-');
+            let statusBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px]">Tersedia</span>';
+            if (ast.status === 'dipasang') {
+                statusBadge = '<span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold text-[10px]">Dipasang</span>';
+            } else if (ast.status === 'afkir') {
+                statusBadge = '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[10px]">Afkir</span>';
+            }
+
+            let detailLokasi = ast.nama_pelanggan ? `<span class="text-slate-700 font-semibold">${ast.nama_pelanggan}</span>` : `<span class="text-slate-400 font-normal">Tersedia di Gudang</span>`;
+
+            tbody += `
+                <tr class="hover:bg-slate-50 transition-colors row-aset-item">
+                    <td class="px-4 py-2.5 text-xs font-bold text-slate-500 text-center">${index + 1}</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap">
+                        <span class="font-mono text-xs font-extrabold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 shadow-2xs">
+                            <i class="fa-solid fa-barcode text-amber-600 text-[10px]"></i>
+                            ${ast.kode_aset}
+                        </span>
+                    </td>
+                    <td class="px-4 py-2.5 whitespace-nowrap text-xs font-bold text-slate-700">
+                        ${poCode}
+                    </td>
+                    <td class="px-4 py-2.5 whitespace-nowrap">
+                        ${statusBadge}
+                    </td>
+                    <td class="px-4 py-2.5 text-xs text-slate-600">
+                        ${detailLokasi}
+                    </td>
+                </tr>
+            `;
+        });
+    } else {
+        tbody = `
+            <tr>
+                <td colspan="5" class="px-4 py-8 text-center text-slate-400 text-xs font-medium">
+                    Belum ada data unit aset terdaftar untuk barang ini.
+                </td>
+            </tr>
+        `;
+    }
+
+    $('#tbodyRincianAset').html(tbody);
+    $('#searchAsetModalInput').val('');
+    $('#modalRincianAset').removeClass('hidden');
+}
+
+function filterAsetModalTable() {
+    let q = $('#searchAsetModalInput').val().toLowerCase();
+    $('#tbodyRincianAset tr.row-aset-item').each(function() {
+        let text = $(this).text().toLowerCase();
+        if (text.indexOf(q) !== -1) {
+            $(this).show();
+        } else {
+            $(this).hide();
+        }
+    });
+}
+
+function filterGudangTable() {
+    const search = $('#searchBarangGudangInput').val().toLowerCase().trim();
+    const tipeFilter = $('#filterTipeBarangGudang').val();
+    let visibleCount = 0;
+
+    $('.row-barang-gudang').each(function() {
+        const kode = $(this).attr('data-kode') || '';
+        const nama = $(this).attr('data-nama') || '';
+        const tipe = $(this).attr('data-tipe') || 'stok';
+
+        const matchSearch = kode.includes(search) || nama.includes(search);
+        const matchTipe = (tipeFilter === 'all') || (tipe === tipeFilter);
+
+        if (matchSearch && matchTipe) {
+            $(this).show();
+            visibleCount++;
+        } else {
+            $(this).hide();
+        }
+    });
+
+    if (visibleCount === 0 && $('.row-barang-gudang').length > 0) {
+        $('#emptySearchGudangRow').show();
+    } else {
+        $('#emptySearchGudangRow').hide();
+    }
+}
+
+$(document).ready(function() {
+    $('#formAlokasiBarang').on('submit', function(e) {
+        const select = document.getElementById('selectBarangAlokasi');
+        if (!select || !select.value) return;
+        const selectedOpt = select.options[select.selectedIndex];
+        const sisa = parseInt(selectedOpt.dataset.sisa || '0', 10);
+
+        if (sisa <= 0) {
+            e.preventDefault();
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Stok Barang Habis!',
+                    text: 'Belum ada stok untuk barang ini. Terima barang dulu melalui Faktur Pemasok.',
+                    confirmButtonText: 'Mengerti',
+                    confirmButtonColor: '#f59e0b',
+                    width: '330px',
+                    padding: '0.8rem',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        title: 'text-sm font-bold text-slate-800 m-0 pt-1',
+                        htmlContainer: 'text-xs text-slate-600 font-medium m-0 py-1.5',
+                        confirmButton: 'rounded-xl px-4 py-2 font-bold text-xs'
+                    }
+                });
+            } else {
+                alert('Belum ada stok untuk barang ini. Terima barang dulu melalui Faktur Pemasok.');
+            }
+            return false;
+        }
+    });
+});
 </script>
 @endsection

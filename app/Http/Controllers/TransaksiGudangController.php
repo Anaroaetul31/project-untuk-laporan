@@ -57,6 +57,21 @@ class TransaksiGudangController extends Controller
         ));
     }
 
+    public function create()
+    {
+        $gudangList = Gudang::with(['barangs.asets' => function($q) {
+            $q->where('status', 'tersedia')->orderBy('id', 'asc');
+        }])->orderBy('nama_gudang', 'asc')->get();
+
+        $barangList = Barang::with(['asets' => function($q) {
+            $q->where('status', 'tersedia')->orderBy('id', 'asc');
+        }])->orderBy('nama_barang', 'asc')->get();
+
+        $nextKodeWT = LayananKodeOtomatis::buatKodeWT();
+
+        return view('transaksi_gudang.create', compact('gudangList', 'barangList', 'nextKodeWT'));
+    }
+
     public function show($id)
     {
         $transaksi = TransaksiGudang::with(['gudang', 'gudangTujuan', 'detailItems.barang'])->findOrFail($id);
@@ -182,6 +197,54 @@ class TransaksiGudangController extends Controller
                         $gb->increment('stok', $qty);
                     } else {
                         $gb->decrement('stok', $qty);
+
+                        // Integrasi Pemasangan Aset jika tipe_item adalah 'aset'
+                        $bObj = Barang::find($bId);
+                        if ($bObj && $bObj->tipe_item === 'aset') {
+                            $availableAssets = \App\Models\Aset::where('barang_id', $bId)
+                                ->where('status', 'tersedia')
+                                ->where('gudang_id', $gudangId)
+                                ->limit($qty)
+                                ->get();
+
+                            if ($availableAssets->count() < $qty) {
+                                $availableAssets = \App\Models\Aset::where('barang_id', $bId)
+                                    ->where('status', 'tersedia')
+                                    ->limit($qty)
+                                    ->get();
+                            }
+
+                            foreach ($availableAssets as $asetItem) {
+                                $latInput = is_array($request->latitude) ? ($request->latitude[$index] ?? null) : $request->latitude;
+                                $lngInput = is_array($request->longitude) ? ($request->longitude[$index] ?? null) : $request->longitude;
+                                $namaPel = is_array($request->nama_pelanggan) ? ($request->nama_pelanggan[$index] ?? null) : $request->nama_pelanggan;
+                                $telpPel = is_array($request->telepon_pelanggan) ? ($request->telepon_pelanggan[$index] ?? null) : $request->telepon_pelanggan;
+                                $alamatPel = is_array($request->alamat_pemasangan) ? ($request->alamat_pemasangan[$index] ?? null) : $request->alamat_pemasangan;
+
+                                $lat = $latInput ?: (-6.737240 + (($asetItem->id % 10) * 0.002));
+                                $lng = $lngInput ?: (108.550712 + (($asetItem->id % 7) * 0.003));
+
+                                $asetItem->update([
+                                    'status' => 'terpasang',
+                                    'nama_pelanggan' => $namaPel ?: 'Pelanggan Lapangan',
+                                    'telepon_pelanggan' => $telpPel,
+                                    'alamat_pemasangan' => $alamatPel ?: 'Lokasi Pemasangan Lapangan',
+                                    'latitude' => $lat,
+                                    'longitude' => $lng,
+                                    'tanggal_pemasangan' => now(),
+                                    'catatan' => $itemKet ?: ($request->keterangan ?? ('Pemasangan melalui Transaksi Gudang Keluar ' . $kodeWT)),
+                                ]);
+
+                                \App\Models\RiwayatAset::create([
+                                    'aset_id' => $asetItem->id,
+                                    'aksi' => 'terpasang',
+                                    'keterangan' => 'Pemasangan aset via Transaksi Gudang Keluar (' . $kodeWT . ') ke ' . ($namaPel ?: 'Pelanggan Lapangan'),
+                                    'latitude' => $lat,
+                                    'longitude' => $lng,
+                                    'user_id' => auth()->id(),
+                                ]);
+                            }
+                        }
                     }
 
                     $barang = Barang::find($bId);
