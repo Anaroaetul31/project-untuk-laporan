@@ -25,13 +25,19 @@
     foreach (\App\Models\Barang::all() as $itemB) {
         $totalDiterimaFaktur = \App\Models\DetailFakturPemasok::where('barang_id', $itemB->id)->sum('jumlah');
         $totalStokGudang = \App\Models\GudangBarang::where('barang_id', $itemB->id)->sum('stok');
+        $terpasangCount = \App\Models\Aset::where('barang_id', $itemB->id)->where('status', 'terpasang')->count();
+        $keluarCount = \App\Models\DetailTransaksiGudang::whereHas('transaksiGudang', function($q) {
+            $q->where('jenis_transaksi', 'KELUAR');
+        })->where('barang_id', $itemB->id)->sum('jumlah');
         
-        $unallocated = max(0, $totalDiterimaFaktur - $totalStokGudang);
+        if ($totalDiterimaFaktur > 0) {
+            $unallocated = max(0, $totalDiterimaFaktur - ($totalStokGudang + $terpasangCount + $keluarCount));
+        } else {
+            $unallocated = ($itemB->gudangs()->count() == 0 && $terpasangCount == 0) ? $itemB->stok : 0;
+        }
+
         if ($unallocated > 0) {
             $totalStokBelumMasukGudang += $unallocated;
-            $barangBelumMasukGudangCount++;
-        } elseif ($itemB->gudangs()->count() == 0) {
-            $totalStokBelumMasukGudang += $itemB->stok;
             $barangBelumMasukGudangCount++;
         }
     }
@@ -120,7 +126,17 @@
             @php
                 $totalFakturDiterima = \App\Models\DetailFakturPemasok::where('barang_id', $b->id)->sum('jumlah');
                 $totalStokDiGudang = \App\Models\GudangBarang::where('barang_id', $b->id)->sum('stok');
-                $stokBelumMasuk = max(0, $totalFakturDiterima - $totalStokDiGudang);
+                $stokTerpasang = \App\Models\Aset::where('barang_id', $b->id)->where('status', 'terpasang')->count();
+                $stokKeluar = \App\Models\DetailTransaksiGudang::whereHas('transaksiGudang', function($q) {
+                    $q->where('jenis_transaksi', 'KELUAR');
+                })->where('barang_id', $b->id)->sum('jumlah');
+
+                if ($totalFakturDiterima > 0) {
+                    $stokBelumMasuk = max(0, $totalFakturDiterima - ($totalStokDiGudang + $stokTerpasang + $stokKeluar));
+                } else {
+                    $stokBelumMasuk = ($b->gudangs->count() == 0 && $stokTerpasang == 0) ? $b->stok : 0;
+                }
+
                 $hargaTerakhir = $b->harga_beli_terakhir ?? $b->harga_beli;
                 $hargaRataRata = $b->harga_beli;
             @endphp
@@ -169,7 +185,14 @@
                             @endforeach
                         @endif
 
-                        @if($stokBelumMasuk > 0 || $b->gudangs->count() == 0)
+                        @if($stokTerpasang > 0)
+                            <div class="text-[11px] font-semibold text-sky-800 bg-sky-50 px-2.5 py-1 rounded-md border border-sky-200/80 w-fit inline-flex items-center gap-1.5 shadow-2xs">
+                                <i class="fa-solid fa-location-dot text-[10px] text-sky-600"></i>
+                                <span>{{ $stokTerpasang }} {{ $b->satuan }} Terpasang di Pelanggan</span>
+                            </div>
+                        @endif
+
+                        @if($stokBelumMasuk > 0 || ($b->gudangs->count() == 0 && $stokTerpasang == 0))
                             <div class="text-[11px] font-semibold text-amber-800 bg-amber-50/80 px-2.5 py-1 rounded-md border border-amber-200/60 w-fit inline-flex items-center gap-1.5 shadow-2xs">
                                 <i class="fa-solid fa-triangle-exclamation text-[10px] text-amber-600"></i>
                                 <span>{{ number_format($stokBelumMasuk > 0 ? $stokBelumMasuk : $b->stok, 0, ',', '.') }} {{ $b->satuan }} Belum Masuk Gudang</span>
@@ -183,10 +206,15 @@
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                             Sebagian Belum Masuk Gudang
                         </span>
-                    @elseif($b->gudangs->count() == 0)
+                    @elseif($b->gudangs->count() == 0 && $stokTerpasang == 0)
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50/80 text-amber-800 font-semibold text-xs border border-amber-200/60">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                             Belum Masuk Ke Gudang
+                        </span>
+                    @elseif($b->stok <= 0 && $stokTerpasang > 0)
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-50/80 text-sky-800 font-semibold text-xs border border-sky-200/60">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                            Terpasang di Pelanggan
                         </span>
                     @elseif($b->stok <= 0)
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-50/80 text-rose-700 font-semibold text-xs border border-rose-200/60">
@@ -325,11 +353,35 @@
                                                     </div>
                                                 </div>
                                             @empty
-                                                <div class="p-5 text-center text-slate-400 space-y-1">
-                                                    <p class="text-xs font-bold text-slate-600">Belum Dialokasikan ke Gudang</p>
-                                                    <p class="text-[11px] text-slate-400">Barang ini belum dimasukkan ke gudang manapun.</p>
-                                                </div>
+                                                @if($stokTerpasang == 0)
+                                                    <div class="p-5 text-center text-slate-400 space-y-1">
+                                                        <p class="text-xs font-bold text-slate-600">Belum Dialokasikan ke Gudang</p>
+                                                        <p class="text-[11px] text-slate-400">Barang ini belum dimasukkan ke gudang manapun.</p>
+                                                    </div>
+                                                @endif
                                             @endforelse
+
+                                            @if($stokTerpasang > 0)
+                                                <div class="p-3.5 flex items-center justify-between bg-sky-50/50 hover:bg-sky-50 transition-colors">
+                                                    <div class="flex items-center gap-3">
+                                                        <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 border border-sky-200/70 flex items-center justify-center text-xs font-bold shrink-0">
+                                                            <i class="fa-solid fa-tower-cell"></i>
+                                                        </div>
+                                                        <div>
+                                                            <span class="font-bold text-slate-900 text-xs block mb-0.5">Terpasang di Pelanggan</span>
+                                                            <span class="text-[10px] text-sky-700 font-medium inline-flex items-center gap-1">
+                                                                <i class="fa-solid fa-circle-check text-[9px]"></i> Unit Aset Aktif di Lapangan
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="text-right">
+                                                        <span class="font-heading font-extrabold text-sky-900 text-sm block leading-tight mb-0.5">
+                                                            {{ number_format($stokTerpasang, 0, ',', '.') }} <span class="text-xs font-semibold text-slate-500">{{ $b->satuan }}</span>
+                                                        </span>
+                                                        <span class="text-[10px] font-mono font-bold text-sky-600 block">Status: Terpasang</span>
+                                                    </div>
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
 
