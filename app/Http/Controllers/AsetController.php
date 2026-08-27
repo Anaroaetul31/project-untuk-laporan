@@ -274,9 +274,9 @@ class AsetController extends Controller
         }
 
         if (!empty($ids)) {
-            $asets = Aset::whereIn('id', $ids)->get();
+            $asets = Aset::with(['barang', 'gudang'])->whereIn('id', $ids)->get();
         } else {
-            $asets = Aset::latest()->limit(20)->get();
+            $asets = Aset::with(['barang', 'gudang'])->latest()->limit(20)->get();
         }
 
         return view('aset.cetak_qr', compact('asets'));

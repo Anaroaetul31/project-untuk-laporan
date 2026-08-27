@@ -451,6 +451,14 @@
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
+
+            .barang-code-tag {
+                background: #ffffff !important;
+                color: #000000 !important;
+                border: 1px solid #000000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
         }
     </style>
 </head>
@@ -539,6 +547,12 @@
                         <div class="code-badge">{{ $aset->kode_aset }}</div>
                         <div class="asset-name" title="{{ $aset->nama_aset }}">{{ $aset->nama_aset }}</div>
                         <div class="asset-meta">
+                            @if($aset->barang?->kode_barang)
+                                <span class="barang-code-tag" style="font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 1px 5px; border-radius: 4px; font-size: 9px; display: inline-flex; align-items: center; gap: 3px;">
+                                    <i class="fa-solid fa-barcode text-[8px]"></i> {{ $aset->barang->kode_barang }}
+                                </span>
+                                <span style="color: #cbd5e1;">•</span>
+                            @endif
                             <i class="fa-solid fa-warehouse text-[9px] text-emerald-600"></i>
                             <span>{{ $aset->gudang?->nama_gudang ?? 'Gudang Utama' }}</span>
                         </div>
