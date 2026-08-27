@@ -87,9 +87,9 @@
 </div>
 
 <!-- Master Table Card Clean & Simple -->
-<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden mb-8">
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm mb-8 relative z-10">
     <!-- Header Tabel dengan Filter Status Dropdown Ringkas -->
-    <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/50 rounded-t-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-20">
         <div class="flex items-center gap-2">
             <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
             <h3 class="font-heading font-bold text-slate-900 text-sm">Daftar Purchase Order</h3>
