@@ -20,7 +20,7 @@
 
 <!-- Clean Balanced Metric Summary Bar (100% Simple Everyday Indonesian & Perfectly Aligned) -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
         
         <!-- Segment 1: Nilai Total Stok -->
         <div class="p-4 sm:p-5 flex items-center gap-3 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
@@ -28,7 +28,7 @@
                 <i class="fa-solid fa-wallet"></i>
             </div>
             <div class="min-w-0 flex-1 overflow-hidden">
-                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate h-5 leading-5 mb-0.5" title="Total Nilai Barang">TOTAL NILAI BARANG</span>
+                <span class="text-[10px] xl:text-[11px] font-bold text-slate-500 uppercase tracking-wider block leading-tight mb-0.5" title="Total Nilai Barang">TOTAL NILAI BARANG</span>
                 <p class="font-heading font-extrabold text-base sm:text-lg lg:text-xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
                     Rp {{ number_format($totalValue ?? 0, 0, ',', '.') }}
                 </p>
@@ -44,7 +44,7 @@
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div class="min-w-0 flex-1 overflow-hidden">
-                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate h-5 leading-5 mb-0.5" title="Stok Menipis">STOK MENIPIS</span>
+                <span class="text-[10px] xl:text-[11px] font-bold text-slate-500 uppercase tracking-wider block leading-tight mb-0.5" title="Stok Menipis">STOK MENIPIS</span>
                 <p class="font-heading font-extrabold text-lg sm:text-xl lg:text-2xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
                     {{ $lowStockCount ?? 0 }} <span class="text-xs font-semibold text-slate-500">Barang</span>
                 </p>
@@ -60,7 +60,7 @@
                 <i class="fa-solid fa-clock-rotate-left"></i>
             </div>
             <div class="min-w-0 flex-1 overflow-hidden">
-                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate h-5 leading-5 mb-0.5" title="Pesanan Diproses">PESANAN DIPROSES</span>
+                <span class="text-[10px] xl:text-[11px] font-bold text-slate-500 uppercase tracking-wider block leading-tight mb-0.5" title="Pesanan Diproses">PESANAN DIPROSES</span>
                 <p class="font-heading font-extrabold text-lg sm:text-xl lg:text-2xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
                     {{ $poMenunggu ?? 0 }} <span class="text-xs font-semibold text-slate-500">Pesanan</span>
                 </p>
@@ -76,7 +76,7 @@
                 <i class="fa-solid fa-tower-cell"></i>
             </div>
             <div class="min-w-0 flex-1 overflow-hidden">
-                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate h-5 leading-5 mb-0.5" title="Nilai Aset Terpasang">NILAI ASET TERPASANG</span>
+                <span class="text-[10px] xl:text-[11px] font-bold text-slate-500 uppercase tracking-wider block leading-tight mb-0.5" title="Nilai Aset Terpasang">NILAI ASET TERPASANG</span>
                 <p class="font-heading font-extrabold text-base sm:text-lg lg:text-xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
                     Rp {{ number_format($nilaiAsetTerpasang ?? 0, 0, ',', '.') }}
                 </p>
@@ -92,7 +92,7 @@
                 <i class="fa-solid fa-money-bill-wave"></i>
             </div>
             <div class="min-w-0 flex-1 overflow-hidden">
-                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate h-5 leading-5 mb-0.5" title="Total Pengeluaran">TOTAL PENGELUARAN</span>
+                <span class="text-[10px] xl:text-[11px] font-bold text-slate-500 uppercase tracking-wider block leading-tight mb-0.5" title="Total Pengeluaran">TOTAL PENGELUARAN</span>
                 <p class="font-heading font-extrabold text-base sm:text-lg lg:text-xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
                     Rp {{ number_format($totalPengeluaran ?? 0, 0, ',', '.') }}
                 </p>
