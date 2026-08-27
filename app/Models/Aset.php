@@ -14,6 +14,8 @@ class Aset extends Model
     protected $fillable = [
         'kode_aset',
         'qr_code',
+        'is_qr_printed',
+        'tanggal_cetak_qr',
         'nama_aset',
         'barang_id',
         'purchase_order_id',
@@ -30,10 +32,17 @@ class Aset extends Model
     ];
 
     protected $casts = [
+        'is_qr_printed' => 'boolean',
+        'tanggal_cetak_qr' => 'datetime',
         'tanggal_pemasangan' => 'datetime',
         'latitude' => 'float',
         'longitude' => 'float',
     ];
+
+    public function scopeSiapKeluar($query)
+    {
+        return $query->where('status', 'tersedia')->where('is_qr_printed', true);
+    }
 
     public function barang()
     {

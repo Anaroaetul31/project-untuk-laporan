@@ -279,7 +279,38 @@ class AsetController extends Controller
             $asets = Aset::with(['barang', 'gudang'])->latest()->limit(20)->get();
         }
 
+        // Otomatis tandai aset yang diprint sebagai is_qr_printed = true
+        if ($asets->count() > 0) {
+            Aset::whereIn('id', $asets->pluck('id'))->update([
+                'is_qr_printed' => true,
+                'tanggal_cetak_qr' => now(),
+            ]);
+        }
+
         return view('aset.cetak_qr', compact('asets'));
+    }
+
+    /**
+     * Endpoint Ajax untuk Menandai Aset Sudah Dicetak
+     */
+    public function markQrPrinted(Request $request)
+    {
+        $ids = $request->input('ids', []);
+        if (is_string($ids)) {
+            $ids = explode(',', $ids);
+        }
+
+        if (!empty($ids)) {
+            Aset::whereIn('id', $ids)->update([
+                'is_qr_printed' => true,
+                'tanggal_cetak_qr' => now(),
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Status cetak QR aset berhasil diperbarui.'
+        ]);
     }
 
     /**

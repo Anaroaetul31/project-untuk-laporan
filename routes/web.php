@@ -94,6 +94,7 @@ Route::post('/aset/{id}/kembalikan', [AsetController::class, 'kembalikan'])->nam
 Route::post('/aset/{id}/tandai-rusak', [AsetController::class, 'tandaiRusak'])->name('aset.tandai_rusak');
 Route::get('/aset/scan-qr', [AsetController::class, 'scanQr'])->name('aset.scan_qr');
 Route::get('/aset/cetak-qr', [AsetController::class, 'cetakQr'])->name('aset.cetak_qr');
+Route::post('/aset/mark-qr-printed', [AsetController::class, 'markQrPrinted'])->name('aset.mark_qr_printed');
 Route::get('/aset/{id}', [AsetController::class, 'show'])->name('aset.show');
 
 Route::get('/pengaturan', function () {
