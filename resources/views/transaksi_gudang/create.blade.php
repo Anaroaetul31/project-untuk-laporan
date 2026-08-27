@@ -5,12 +5,96 @@
 @section('styles')
 <!-- Leaflet CSS for Interactive Map Picker -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<!-- Select2 CSS for Searchable Dropdown -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
     #mapPickerPemasangan {
         height: 260px;
         width: 100%;
         border-radius: 0.75rem;
         z-index: 10;
+    }
+
+    /* Select2 Modern Tailwind Styling */
+    .select2-container {
+        width: 100% !important;
+    }
+    .select2-container--default .select2-selection--single {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem !important; /* rounded-xl */
+        height: 40px !important;
+        display: flex;
+        align-items: center;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+        transition: all 0.2s ease;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #0f172a !important;
+        font-size: 0.75rem !important;
+        font-weight: 600;
+        line-height: 38px !important;
+        padding-left: 0.25rem !important;
+        display: flex !important;
+        align-items: center !important;
+        width: 100% !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 38px !important;
+        right: 10px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        border-color: #64748b transparent transparent transparent !important;
+    }
+    .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+        border-color: transparent transparent #64748b transparent !important;
+    }
+    .select2-container--default.select2-container--focus .select2-selection--single,
+    .select2-container--default.select2-container--open .select2-selection--single {
+        border-color: #f43f5e !important; /* rose-500 */
+        box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.15) !important;
+        outline: none !important;
+    }
+    .select2-dropdown {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 0.75rem !important;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15) !important;
+        overflow: hidden !important;
+        font-size: 0.75rem !important;
+        z-index: 9999 !important;
+        padding: 4px !important;
+        background: #ffffff !important;
+    }
+    .select2-results__option {
+        padding: 8px 12px !important;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        border-radius: 0.5rem !important;
+        margin-bottom: 2px !important;
+    }
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+        background-color: #f43f5e !important; /* rose-500 */
+        color: #ffffff !important;
+    }
+    .select2-container--default .select2-results__option[aria-selected="true"] {
+        background-color: #fff1f2 !important;
+        color: #be123c !important;
+        font-weight: 700 !important;
+    }
+    .select2-search--dropdown {
+        padding: 6px !important;
+    }
+    .select2-search__field {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 0.5rem !important;
+        padding: 6px 10px !important;
+        font-size: 0.75rem !important;
+        outline: none !important;
+    }
+    .select2-search__field:focus {
+        border-color: #f43f5e !important;
+        box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.15) !important;
     }
 </style>
 @endsection
@@ -163,11 +247,10 @@ if (!function_exists('formatKodeAsetList')) {
                                 <select name="barang_id[]" onchange="onBarangSelectChange(this)" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-rose-500 cursor-pointer select-barang-wt" required>
                                     <option value="">-- Pilih Gudang Terlebih Dahulu --</option>
                                 </select>
-                                <div class="stok-info-helper text-[10px] font-semibold text-slate-500 mt-1 hidden flex flex-wrap items-center gap-2">
-                                    <span>Stok tersedia: <strong class="text-slate-700 font-bold val-stok">0</strong></span>
-                                    <div class="kode-aset-info-helper hidden inline-flex flex-wrap items-center gap-1.5 mt-1">
-                                        <span class="text-amber-800 text-[10px] font-extrabold inline-flex items-center gap-1 me-0.5">
-                                            <i class="fa-solid fa-barcode text-amber-600"></i> Kode Aset PO:
+                                <div class="stok-info-helper text-xs font-semibold text-slate-600 mt-1.5 hidden flex flex-wrap items-center gap-2">
+                                    <div class="kode-aset-info-helper hidden inline-flex flex-wrap items-center gap-1.5 bg-amber-50/80 px-2.5 py-1 rounded-lg border border-amber-200/90">
+                                        <span class="text-amber-900 text-xs font-extrabold inline-flex items-center gap-1.5">
+                                            <i class="fa-solid fa-barcode text-amber-600 text-sm"></i> Kode Aset PO:
                                         </span>
                                         <div class="val-kode-aset inline-flex flex-wrap items-center gap-1.5"></div>
                                     </div>
@@ -267,6 +350,8 @@ if (!function_exists('formatKodeAsetList')) {
 @section('scripts')
 <!-- Leaflet JS for Interactive Map Picker -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Select2 JS for Searchable Dropdown -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 var rowCounter = 0;
 var rowMapPickers = {};
@@ -284,6 +369,7 @@ const gudangDataMap = {
                     id: {{ $b->id }},
                     nama: @json($b->nama_barang),
                     kode: @json($b->kode_barang),
+                    tipe: @json($b->tipe_item ?? 'stok'),
                     stok: {{ $b->pivot->stok ?? 0 }},
                     asets_list: @json($availableAsets)
                 },
@@ -301,6 +387,7 @@ const allBarangMap = [
             id: {{ $b->id }},
             nama: @json($b->nama_barang),
             kode: @json($b->kode_barang),
+            tipe: @json($b->tipe_item ?? 'stok'),
             stok: {{ $b->stok ?? 0 }},
             asets_list: @json($availableAsets)
         },
@@ -383,6 +470,73 @@ function filterBarangByGudang() {
     updateAllStokHelpers();
 }
 
+function initSelect2OnRow(selectEl) {
+    if (typeof $.fn.select2 === 'undefined') return;
+
+    const $el = $(selectEl);
+    if ($el.data('select2')) {
+        $el.select2('destroy');
+    }
+
+    $el.select2({
+        placeholder: '-- Pilih Barang --',
+        allowClear: true,
+        width: '100%',
+        templateResult: formatSelect2BarangOption,
+        templateSelection: formatSelect2BarangSelection
+    });
+}
+
+function formatSelect2BarangOption(option) {
+    if (!option.id) return option.text;
+    const $opt = $(option.element);
+    const stok = $opt.data('stok');
+    const tipe = $opt.data('tipe') || 'stok';
+    const isAset = (tipe === 'aset');
+    
+    const badgeTipe = isAset
+        ? `<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-extrabold inline-flex items-center gap-1 shadow-2xs shrink-0"><i class="fa-solid fa-qrcode text-[9px]"></i> ASET</span>`
+        : `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold inline-flex items-center gap-1 shadow-2xs shrink-0"><i class="fa-solid fa-boxes-stacked text-[9px]"></i> STOK</span>`;
+
+    const badgeStok = `<span class="ms-auto px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-extrabold border border-slate-200 shrink-0">Stok: ${stok !== undefined ? stok : 0}</span>`;
+
+    const textParts = option.text.split('—');
+    const nameCode = textParts[0] ? textParts[0].trim() : option.text;
+
+    return $(`
+        <div class="flex items-center justify-between w-full gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                ${badgeTipe}
+                <span class="font-bold text-slate-800 text-xs truncate">${nameCode}</span>
+            </div>
+            ${badgeStok}
+        </div>
+    `);
+}
+
+function formatSelect2BarangSelection(option) {
+    if (!option.id) return option.text;
+    const $opt = $(option.element);
+    const stok = $opt.data('stok');
+    const tipe = $opt.data('tipe') || 'stok';
+    const isAset = (tipe === 'aset');
+
+    const badgeTipe = isAset
+        ? `<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-extrabold me-1.5 inline-flex items-center gap-1 shrink-0"><i class="fa-solid fa-qrcode text-[9px]"></i> Aset</span>`
+        : `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold me-1.5 inline-flex items-center gap-1 shrink-0"><i class="fa-solid fa-boxes-stacked text-[9px]"></i> Stok</span>`;
+
+    const textParts = option.text.split('—');
+    const nameCode = textParts[0] ? textParts[0].trim() : option.text;
+
+    return $(`
+        <span class="inline-flex items-center font-bold text-slate-900 text-xs truncate">
+            ${badgeTipe}
+            <span class="truncate">${nameCode}</span>
+            <span class="ms-2 text-slate-500 font-semibold text-[11px] shrink-0">(Stok: ${stok !== undefined ? stok : 0})</span>
+        </span>
+    `);
+}
+
 function renderItemOptions(selectEl) {
     let jenis = $('input[name="jenis_transaksi"]:checked').val();
     let currentSelectedVal = $(selectEl).val();
@@ -396,7 +550,9 @@ function renderItemOptions(selectEl) {
             barangs.forEach(b => {
                 let sel = (currentSelectedVal == b.id) ? 'selected' : '';
                 let asetsJson = JSON.stringify(b.asets_list || []);
-                optionsHtml += `<option value="${b.id}" data-stok="${b.stok}" data-asets='${asetsJson}' ${sel}>${b.nama}</option>`;
+                let labelTipe = (b.tipe === 'aset') ? '[ASET]' : '[STOK]';
+                let labelText = `${b.nama} (${b.kode}) — ${labelTipe} (Stok: ${b.stok})`;
+                optionsHtml += `<option value="${b.id}" data-stok="${b.stok}" data-tipe="${b.tipe || 'stok'}" data-asets='${asetsJson}' ${sel}>${labelText}</option>`;
             });
         } else {
             optionsHtml = '<option value="">-- Belum Ada Barang di Gudang Ini --</option>';
@@ -406,7 +562,9 @@ function renderItemOptions(selectEl) {
             allBarangMap.forEach(b => {
                 let sel = (currentSelectedVal == b.id) ? 'selected' : '';
                 let asetsJson = JSON.stringify(b.asets_list || []);
-                optionsHtml += `<option value="${b.id}" data-stok="${b.stok}" data-asets='${asetsJson}' ${sel}>${b.nama}</option>`;
+                let labelTipe = (b.tipe === 'aset') ? '[ASET]' : '[STOK]';
+                let labelText = `${b.nama} (${b.kode}) — ${labelTipe} (Stok: ${b.stok})`;
+                optionsHtml += `<option value="${b.id}" data-stok="${b.stok}" data-tipe="${b.tipe || 'stok'}" data-asets='${asetsJson}' ${sel}>${labelText}</option>`;
             });
         } else {
             optionsHtml = '<option value="">-- Belum Ada Barang Master --</option>';
@@ -414,6 +572,7 @@ function renderItemOptions(selectEl) {
     }
 
     $(selectEl).html(optionsHtml);
+    initSelect2OnRow(selectEl);
 }
 
 $(document).on('change', '.select-barang-wt', function() {
@@ -431,9 +590,11 @@ function checkRowPemasanganVisibility(selectEl) {
     const $row = $(selectEl).closest('.item-wt-row');
     const rowId = $row.attr('data-row-id') || 'row_0';
     const barangId = $(selectEl).val();
+    const $selectedOpt = $(selectEl).find('option:selected');
+    const tipe = $selectedOpt.data('tipe') || 'stok';
     const $box = $row.find('.pemasangan-item-box');
 
-    if (jenis === 'KELUAR' && barangId && barangId !== '') {
+    if (jenis === 'KELUAR' && barangId && barangId !== '' && tipe === 'aset') {
         $box.removeClass('hidden');
         initMapPickerRow(rowId);
     } else {
@@ -443,7 +604,7 @@ function checkRowPemasanganVisibility(selectEl) {
 
 function renderKodeAsetBadges(codes) {
     if (!codes || codes.length === 0) return '';
-    return codes.map(c => `<span class="inline-flex items-center bg-amber-100/90 text-amber-950 border border-amber-300/80 px-2 py-0.5 rounded-md font-mono text-[10px] font-extrabold shadow-2xs">${c}</span>`).join(' ');
+    return codes.map(c => `<span class="inline-flex items-center bg-amber-100 text-amber-950 border border-amber-300 px-2.5 py-1 rounded-lg font-mono text-xs font-extrabold shadow-2xs">${c}</span>`).join(' ');
 }
 
 function updateStokHelper(selectEl) {
@@ -459,6 +620,7 @@ function updateAllStokHelpers() {
         let $selectedOpt = $select.find('option:selected');
         let barangId = $select.val();
         let stok = $selectedOpt.data('stok');
+        let tipe = $selectedOpt.data('tipe') || 'stok';
         let asetsData = $selectedOpt.data('asets');
         let asets = [];
         if (typeof asetsData === 'string') {
@@ -475,7 +637,7 @@ function updateAllStokHelpers() {
             $row.find('.val-stok').text(stok);
             $row.find('.stok-info-helper').removeClass('hidden');
 
-            if (asets && asets.length > 0) {
+            if (tipe === 'aset' && asets && asets.length > 0) {
                 let startIndex = usedAssetCounts[barangId] || 0;
                 let slicedCodes = asets.slice(startIndex, startIndex + jumlah);
                 usedAssetCounts[barangId] = startIndex + jumlah;
@@ -508,11 +670,10 @@ function tambahBarisItemWT() {
                     <select name="barang_id[]" onchange="onBarangSelectChange(this)" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-rose-500 cursor-pointer select-barang-wt" required>
                         <option value="">-- Pilih Barang --</option>
                     </select>
-                    <div class="stok-info-helper text-[10px] font-semibold text-slate-500 mt-1 hidden flex flex-wrap items-center gap-2">
-                        <span>Stok tersedia: <strong class="text-slate-700 font-bold val-stok">0</strong></span>
-                        <div class="kode-aset-info-helper hidden inline-flex flex-wrap items-center gap-1.5 mt-1">
-                            <span class="text-amber-800 text-[10px] font-extrabold inline-flex items-center gap-1 me-0.5">
-                                <i class="fa-solid fa-barcode text-amber-600"></i> Kode Aset PO:
+                    <div class="stok-info-helper text-xs font-semibold text-slate-600 mt-1.5 hidden flex flex-wrap items-center gap-2">
+                        <div class="kode-aset-info-helper hidden inline-flex flex-wrap items-center gap-1.5 bg-amber-50/80 px-2.5 py-1 rounded-lg border border-amber-200/90">
+                            <span class="text-amber-900 text-xs font-extrabold inline-flex items-center gap-1.5">
+                                <i class="fa-solid fa-barcode text-amber-600 text-sm"></i> Kode Aset PO:
                             </span>
                             <div class="val-kode-aset inline-flex flex-wrap items-center gap-1.5"></div>
                         </div>

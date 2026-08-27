@@ -29,6 +29,10 @@ class DashboardController extends Controller
         $totalValue = Barang::all()->sum(function($b) { return $b->harga_beli * $b->stok; });
         $totalPengeluaran = PurchaseOrder::where('status', '!=', 'dibatalkan')->sum('total_harga');
 
+        $asetTerpasangList = \App\Models\Aset::with('barang')->whereIn('status', ['terpasang', 'dipasang'])->get();
+        $nilaiAsetTerpasang = $asetTerpasangList->sum(function($a) { return $a->barang ? (float) $a->barang->harga_beli : 0; });
+        $countAsetTerpasang = $asetTerpasangList->count();
+
         $poTerbaru = PurchaseOrder::with('pemasok')->latest()->take(5)->get();
         $transaksiGudangTerbaru = TransaksiGudang::with(['gudang', 'detailItems.barang'])->latest('tanggal_transaksi')->take(5)->get();
 
@@ -66,6 +70,8 @@ class DashboardController extends Controller
             'fakturLunas',
             'totalValue',
             'totalPengeluaran',
+            'nilaiAsetTerpasang',
+            'countAsetTerpasang',
             'poTerbaru',
             'transaksiGudangTerbaru',
             'chartLabels',
@@ -85,6 +91,11 @@ class DashboardController extends Controller
         $totalValue = Barang::all()->sum(function($b) { return $b->harga_beli * $b->stok; });
         $formattedValue = 'Rp ' . number_format($totalValue > 0 ? $totalValue : 0, 0, ',', '.');
         
+        $asetTerpasangList = \App\Models\Aset::with('barang')->whereIn('status', ['terpasang', 'dipasang'])->get();
+        $nilaiAsetTerpasang = $asetTerpasangList->sum(function($a) { return $a->barang ? (float) $a->barang->harga_beli : 0; });
+        $countAsetTerpasang = $asetTerpasangList->count();
+        $formattedNilaiAsetTerpasang = 'Rp ' . number_format($nilaiAsetTerpasang, 0, ',', '.') . ' (' . $countAsetTerpasang . ' Unit)';
+
         $lowStockItems = Barang::whereColumn('stok', '<=', 'stok_minimum')->get();
         $lowStockCount = $lowStockItems->count();
 
@@ -173,6 +184,7 @@ class DashboardController extends Controller
 
         $kpis = [
             ['Nilai Total Stok Gudang', $formattedValue],
+            ['Nilai Aset Terpasang (Lapangan)', $formattedNilaiAsetTerpasang],
             ['Peringatan Stok Menipis (<= 5 Unit)', $lowStockCount . ' Barang'],
             ['PO Menunggu Proses', $poMenunggu . ' PO'],
             ['Total Jenis Barang', $totalBarang . ' Item'],
