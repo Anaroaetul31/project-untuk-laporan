@@ -351,6 +351,7 @@ $(document.body).ready(function() {
     $('#btnCloseQrStudioModal').on('click', function() {
         $('#modalQrStudio').addClass('hidden');
         $('#iframeQrStudioModal').attr('src', '');
+        window.location.reload();
     });
 
     // Close on iframe postMessage
@@ -358,6 +359,7 @@ $(document.body).ready(function() {
         if (event.data === 'closeQrModal') {
             $('#modalQrStudio').addClass('hidden');
             $('#iframeQrStudioModal').attr('src', '');
+            window.location.reload();
         }
     });
 

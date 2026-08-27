@@ -497,7 +497,7 @@
                 </select>
             </div>
 
-            <button type="button" class="btn-action btn-print" onclick="window.print()" title="Cetak Kode QR Sekarang (Ctrl+P)">
+            <button type="button" class="btn-action btn-print" onclick="printAndMark()" title="Cetak Kode QR Sekarang (Ctrl+P)">
                 <i class="fa-solid fa-print"></i>
                 <span>Cetak Kode QR ({{ count($asets) }})</span>
             </button>
@@ -619,11 +619,25 @@
             });
         }
 
+        function printAndMark() {
+            let ids = @json($asets->pluck('id'));
+            fetch("{{ route('aset.mark_qr_printed') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                },
+                body: JSON.stringify({ ids: ids })
+            }).finally(function() {
+                window.print();
+            });
+        }
+
         // Keyboard Shortcut Ctrl+P for instant print
         document.addEventListener('keydown', function(e) {
             if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
                 e.preventDefault();
-                window.print();
+                printAndMark();
             }
         });
     </script>
