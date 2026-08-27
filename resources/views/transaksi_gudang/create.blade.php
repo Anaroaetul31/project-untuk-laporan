@@ -397,6 +397,71 @@ const allBarangMap = [
 $(document).ready(function() {
     toggleFormPindahGudang();
     filterBarangByGudang();
+
+    // Submit Validation for Stock Exceeded
+    $('form').on('submit', function(e) {
+        let jenis = $('input[name="jenis_transaksi"]:checked').val();
+        if (jenis === 'KELUAR' || jenis === 'PINDAH') {
+            let hasError = false;
+            
+            $('.item-wt-row').each(function() {
+                let $row = $(this);
+                let $select = $row.find('.select-barang-wt');
+                let $selectedOpt = $select.find('option:selected');
+                let barangId = $select.val();
+                let rawText = $selectedOpt.text() || '';
+                let namaBarang = rawText.split('—')[0] ? rawText.split('—')[0].trim() : 'Barang';
+                let stok = parseInt($selectedOpt.data('stok'), 10);
+                let $inputJumlah = $row.find('.input-jumlah-wt');
+                let jumlah = parseInt($inputJumlah.val() || 1, 10);
+
+                if (barangId && !isNaN(stok) && jumlah > stok) {
+                    hasError = true;
+                    e.preventDefault();
+
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Stok Tidak Mencukupi!',
+                            html: `
+                                <div class="text-left text-xs space-y-2 mt-2">
+                                    <p class="text-slate-600 font-medium">Pengeluaran barang tidak dapat diproses karena jumlah yang diinput melebihi stok yang tersedia di gudang:</p>
+                                    <div class="bg-rose-50 p-3 rounded-xl border border-rose-200/80 space-y-1">
+                                        <div><strong class="text-slate-700">Nama Barang:</strong> <span class="text-rose-900 font-bold">${namaBarang}</span></div>
+                                        <div><strong class="text-slate-700">Stok Tersedia:</strong> <span class="text-emerald-700 font-extrabold">${stok} Unit</span></div>
+                                        <div><strong class="text-slate-700">Jumlah Diminta:</strong> <span class="text-rose-700 font-extrabold">${jumlah} Unit</span></div>
+                                    </div>
+                                    <p class="text-slate-500 text-[11px]">Silakan sesuaikan jumlah barang agar tidak melebihi stok tersedia.</p>
+                                </div>
+                            `,
+                            showCancelButton: true,
+                            confirmButtonText: `<i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Ubah Ke ${stok} Unit`,
+                            cancelButtonText: 'Tutup & Edit',
+                            confirmButtonColor: '#e11d48',
+                            cancelButtonColor: '#64748b',
+                            customClass: {
+                                popup: 'rounded-2xl p-4 shadow-xl border border-slate-100',
+                                title: 'text-base font-extrabold text-slate-800',
+                                confirmButton: 'rounded-xl text-xs font-bold px-4 py-2',
+                                cancelButton: 'rounded-xl text-xs font-bold px-4 py-2'
+                            }
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                $inputJumlah.val(stok).trigger('input');
+                            }
+                        });
+                    } else {
+                        alert(`Gagal! Stok ${namaBarang} hanya tersisa ${stok} unit (Anda meminta ${jumlah} unit).`);
+                    }
+                    return false; // Break loop
+                }
+            });
+
+            if (hasError) {
+                return false;
+            }
+        }
+    });
 });
 
 $(document).on('change', '#selectGudangStandard, #selectGudangAsalPindah', function() {
@@ -637,6 +702,21 @@ function updateAllStokHelpers() {
             $row.find('.val-stok').text(stok);
             $row.find('.stok-info-helper').removeClass('hidden');
 
+            let jenis = $('input[name="jenis_transaksi"]:checked').val();
+            let stokInt = parseInt(stok, 10);
+
+            if ((jenis === 'KELUAR' || jenis === 'PINDAH') && !isNaN(stokInt) && jumlah > stokInt) {
+                $inputJumlah.addClass('border-rose-500 bg-rose-50 text-rose-700').removeClass('border-slate-200 bg-white text-slate-900');
+                if ($row.find('.stok-exceeded-warning').length === 0) {
+                    $inputJumlah.after(`<div class="stok-exceeded-warning text-[10px] font-bold text-rose-600 mt-1 flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i> Melebihi stok (${stokInt})</div>`);
+                } else {
+                    $row.find('.stok-exceeded-warning').html(`<i class="fa-solid fa-triangle-exclamation"></i> Melebihi stok (${stokInt})`);
+                }
+            } else {
+                $inputJumlah.removeClass('border-rose-500 bg-rose-50 text-rose-700').addClass('border-slate-200 bg-white text-slate-900');
+                $row.find('.stok-exceeded-warning').remove();
+            }
+
             if (tipe === 'aset' && asets && asets.length > 0) {
                 let startIndex = usedAssetCounts[barangId] || 0;
                 let slicedCodes = asets.slice(startIndex, startIndex + jumlah);
@@ -653,6 +733,8 @@ function updateAllStokHelpers() {
                 $row.find('.kode-aset-info-helper').addClass('hidden');
             }
         } else {
+            $inputJumlah.removeClass('border-rose-500 bg-rose-50 text-rose-700').addClass('border-slate-200 bg-white text-slate-900');
+            $row.find('.stok-exceeded-warning').remove();
             $row.find('.stok-info-helper').addClass('hidden');
             $row.find('.kode-aset-info-helper').addClass('hidden');
         }
