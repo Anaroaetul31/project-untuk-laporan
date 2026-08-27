@@ -20,12 +20,12 @@
 
     <!-- Page Header Component (Clean Standard Light Style matching Supplier Invoice) -->
     <x-page-header 
-        title="Data & Peta Aset Lapangan" 
+        title="Data & Peta Manajemen Aset" 
         subtitle="Kelola inventaris perangkat (router, tiang, AP) dan sebaran lokasi terpasang pada peta GIS.">
         <x-slot:actions>
             <a href="{{ route('aset.pemasangan') }}" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl flex items-center gap-2 shadow-sm transition-all cursor-pointer">
                 <i class="fa-solid fa-arrow-right-arrow-left text-xs"></i>
-                <span>Penggunaan Aset</span>
+                <span>Kelola Aset</span>
             </a>
             <button type="button" id="btnCetakSelectedQr" class="px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl flex items-center gap-2 border border-slate-200 shadow-xs transition-all cursor-pointer">
                 <i class="fa-solid fa-print text-xs text-slate-500"></i>
@@ -121,9 +121,10 @@
         </div>
 
         <!-- Search & Filter Form -->
+        <!-- Search & Filter Form (Auto-submit) -->
         <form action="{{ route('aset.index') }}" method="GET" class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
             <input type="hidden" name="tab" id="inputActiveTab" value="{{ request('tab', 'tabel') }}">
-            <select name="status" onchange="this.form.submit()" class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500">
+            <select name="status" onchange="this.form.submit()" class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
                 <option value="">-- Semua Status --</option>
                 <option value="tersedia" {{ request('status') == 'tersedia' ? 'selected' : '' }}>Tersedia di Gudang</option>
                 <option value="terpasang" {{ request('status') == 'terpasang' ? 'selected' : '' }}>Terpasang di Pelanggan</option>
@@ -134,14 +135,6 @@
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode, QR, pelanggan..." class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500">
             </div>
-
-            <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer">
-                Filter
-            </button>
-
-            @if(request('search') || request('status'))
-                <a href="{{ route('aset.index') }}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all">Reset</a>
-            @endif
         </form>
     </div>
 
@@ -237,9 +230,9 @@
                                         <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Cetak</span>
                                     </a>
                                     <!-- Pemasangan / Scan Button -->
-                                    <a href="{{ route('aset.pemasangan', ['qr_code' => $aset->qr_code]) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Proses Pemasangan / Mutasi">
+                                    <a href="{{ route('aset.pemasangan', ['qr_code' => $aset->qr_code]) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Kelola Aset Lapangan">
                                         <i class="fa-solid fa-arrow-right-arrow-left text-xs shrink-0"></i>
-                                        <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Mutasi</span>
+                                        <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Kelola Aset</span>
                                     </a>
                                 </div>
                             </td>

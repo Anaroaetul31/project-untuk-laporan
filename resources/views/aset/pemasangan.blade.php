@@ -20,8 +20,8 @@
 
     <!-- Page Header Component (Clean Standard Light Style) -->
     <x-page-header 
-        title="Penggunaan Aset Lapangan" 
-        subtitle="Scan QR Code perangkat untuk pencatatan pasang ke pelanggan baru atau penarikan aset kembali ke gudang.">
+        title="Kelola Aset Lapangan" 
+        subtitle="Rincian deskripsi barang, kode unit aset, serta pengelolaan lokasi pemasangan atau penarikan ke gudang.">
         <x-slot:actions>
             <a href="{{ route('aset.index') }}" class="px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl flex items-center gap-2 border border-slate-200 shadow-xs transition-all cursor-pointer">
                 <i class="fa-solid fa-arrow-left text-xs text-slate-500"></i>
@@ -33,31 +33,7 @@
     <!-- Main Container: Full Width Stack Layout (100% Width) -->
     <div class="space-y-6 w-full">
             
-        <!-- Section 1: Scan QR Code & Search (Full Width) -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4 w-full">
-            <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
-                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center text-sm font-bold shrink-0">
-                    <i class="fa-solid fa-qrcode"></i>
-                </div>
-                <div>
-                    <h3 class="font-heading font-extrabold text-xs text-slate-900 uppercase tracking-wider">1. SCAN QR CODE ATAU CARI KODE ASET</h3>
-                    <p class="text-[11px] text-slate-500 font-medium">Gunakan USB Scanner atau ketik kode QR / Kode Aset</p>
-                </div>
-            </div>
-
-            <form action="{{ route('aset.pemasangan') }}" method="GET" class="flex gap-2.5">
-                <div class="relative flex-1">
-                    <i class="fa-solid fa-barcode absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                    <input type="text" name="qr_code" value="{{ request('qr_code') }}" placeholder="Scan atau ketik kode: e.g. QR-AST-202608-0001..." class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold font-mono text-slate-900 focus:outline-none focus:border-emerald-500 focus:bg-white transition-all" autofocus required>
-                </div>
-                <button type="submit" class="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer shrink-0">
-                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
-                    <span>Cari Aset</span>
-                </button>
-            </form>
-        </div>
-
-        <!-- Section 2: Detail Aset Terpilih & Dynamic Form (Full Width) -->
+        <!-- Detail Aset Terpilih & Dynamic Form (Full Width) -->
         @if($selectedAset)
             <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-6 w-full">
                 
@@ -188,39 +164,24 @@
                         </div>
                     </div>
                 @endif
-
+            </div>
+        @else
+            <div class="bg-white p-8 rounded-2xl border border-slate-200/80 shadow-xs text-center space-y-4 w-full py-12">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mx-auto border border-emerald-100">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="font-heading font-extrabold text-sm text-slate-800">Tidak Ada Aset yang Dipilih</h3>
+                    <p class="text-xs text-slate-500 max-w-md mx-auto">Silakan pilih unit aset dari tabel untuk mengelola deskripsi, status, dan lokasi pemasangannya.</p>
+                </div>
+                <div>
+                    <a href="{{ route('aset.index') }}" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl inline-flex items-center gap-2 shadow-xs transition-all">
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                        <span>Pilih Aset dari Tabel</span>
+                    </a>
+                </div>
             </div>
         @endif
-
-        <!-- Section 3: Riwayat Transaction Logs (Full Width) -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4 w-full">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 class="font-heading font-extrabold text-xs text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                    <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i>
-                    <span>RIWAYAT MUTASI ASET TERAKHIR</span>
-                </h3>
-            </div>
-
-            <div class="space-y-3 max-h-[400px] overflow-y-auto pr-1">
-                @forelse($riwayats as $log)
-                    <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/70 space-y-1">
-                        <div class="flex items-center justify-between text-[10px]">
-                            <span class="font-mono font-bold text-slate-900">{{ $log->aset->kode_aset ?? '-' }}</span>
-                            <span class="text-slate-400 font-medium">{{ $log->created_at ? $log->created_at->diffForHumans() : '-' }}</span>
-                        </div>
-                        <p class="text-xs font-bold text-slate-800">{{ $log->keterangan }}</p>
-                        <div class="flex items-center justify-between text-[10px] text-slate-500 pt-1 border-t border-slate-200/50">
-                            <span>Petugas: {{ $log->user->name ?? 'Admin' }}</span>
-                            <span class="uppercase font-bold text-emerald-700">{{ $log->aksi }}</span>
-                        </div>
-                    </div>
-                @empty
-                    <div class="text-center py-8 text-xs text-slate-400 font-medium">
-                        Belum ada riwayat mutasi aset.
-                    </div>
-                @endforelse
-            </div>
-        </div>
 
     </div>
 

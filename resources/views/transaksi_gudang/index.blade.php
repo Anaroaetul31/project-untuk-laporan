@@ -14,6 +14,24 @@
     </x-slot:actions>
 </x-page-header>
 
+@if(session('new_qr_ids'))
+    <div class="mb-6 p-4 bg-emerald-50/90 border-2 border-emerald-500/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm animate-pulse">
+        <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center text-xl font-extrabold shrink-0 shadow-md">
+                <i class="fa-solid fa-qrcode"></i>
+            </div>
+            <div>
+                <h4 class="font-heading font-extrabold text-xs sm:text-sm text-emerald-950 uppercase tracking-wide">Stiker QR Code Aset Berhasil Diterbitkan!</h4>
+                <p class="text-xs text-emerald-800 font-medium">Sebanyak <strong class="font-bold text-emerald-900">{{ count(session('new_qr_ids')) }} unit stiker QR Code</strong> siap dicetak untuk penempelan fisik pada barang.</p>
+            </div>
+        </div>
+        <button type="button" onclick="openQrStudioModal('{{ route('aset.cetak_qr', ['ids' => implode(',', session('new_qr_ids'))]) }}')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md transition-all shrink-0 cursor-pointer">
+            <i class="fa-solid fa-print text-sm"></i>
+            <span>Cetak {{ count(session('new_qr_ids')) }} Stiker QR</span>
+        </button>
+    </div>
+@endif
+
 <!-- Clean Balanced Metric Summary Bar (100% Simple Everyday Indonesian & Perfectly Aligned) -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">

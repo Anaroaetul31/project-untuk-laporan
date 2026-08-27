@@ -272,40 +272,10 @@ class FakturPemasokController extends Controller
                     'subtotal' => $item['subtotal'],
                     'tipe_item' => $item['tipe_item'],
                 ]);
-
-                // Generasi Otomatis Data Aset & QR Code langsung saat Supplier Invoice dibuat
-                if ($item['tipe_item'] === 'aset') {
-                    $barangObj = \App\Models\Barang::find($item['barang_id']);
-                    for ($i = 0; $i < $item['jumlah']; $i++) {
-                        $lastAset = \App\Models\Aset::latest('id')->first();
-                        $nextSeq = $lastAset ? ($lastAset->id + 1) : 1;
-                        $kodeAset = 'AST-' . date('Ym') . '-' . sprintf('%04d', $nextSeq);
-                        $qrCode = 'QR-' . $kodeAset;
-
-                        $aset = \App\Models\Aset::create([
-                            'kode_aset' => $kodeAset,
-                            'qr_code' => $qrCode,
-                            'nama_aset' => $barangObj ? $barangObj->nama_barang : 'Aset Perangkat',
-                            'barang_id' => $item['barang_id'],
-                            'purchase_order_id' => $faktur->purchase_order_id,
-                            'faktur_pemasok_id' => $faktur->id,
-                            'gudang_id' => $faktur->gudang_id,
-                            'status' => 'tersedia',
-                            'catatan' => 'Registrasi Otomatis dari Pengisian Supplier Invoice ' . $faktur->kode_faktur,
-                        ]);
-
-                        \App\Models\RiwayatAset::create([
-                            'aset_id' => $aset->id,
-                            'aksi' => 'diterima_po',
-                            'keterangan' => 'Registrasi Aset Baru dari Pengisian Supplier Invoice ' . $faktur->kode_faktur,
-                            'user_id' => auth()->id(),
-                        ]);
-                    }
-                }
             }
 
             DB::commit();
-            return redirect()->route('faktur_pemasok.index')->with('success', 'Faktur Pemasok berhasil dibuat dan Data Aset telah terdaftar otomatis!');
+            return redirect()->route('faktur_pemasok.index')->with('success', 'Faktur Pemasok berhasil dibuat! QR Code aset akan terbit secara otomatis saat penerimaan fisik barang.');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Gagal menyimpan Faktur Pemasok: ' . $e->getMessage())->withInput();
@@ -379,6 +349,7 @@ class FakturPemasokController extends Controller
                 'keterangan' => 'Penerimaan barang dari Faktur ' . $faktur->kode_faktur . ' (PO: ' . ($faktur->purchaseOrder ? $faktur->purchaseOrder->kode_po : '-') . ')',
             ]);
 
+            $generatedQrIds = [];
             foreach ($faktur->detailItems as $item) {
                 $barangObj = $item->barang;
                 $tipeReal = $item->tipe_item ?: ($barangObj?->tipe_item ?: 'stok');
@@ -477,6 +448,8 @@ class FakturPemasokController extends Controller
                                 'keterangan' => 'Penerimaan barang fisik dari Faktur ' . $faktur->kode_faktur,
                                 'user_id' => auth()->id(),
                             ]);
+
+                            $generatedQrIds[] = $aset->id;
                         }
                     }
                 }
@@ -492,6 +465,10 @@ class FakturPemasokController extends Controller
                 $faktur->purchaseOrder->update([
                     'status' => 'selesai',
                 ]);
+            }
+
+            if (count($generatedQrIds) > 0) {
+                session()->flash('new_qr_ids', $generatedQrIds);
             }
 
             DB::commit();

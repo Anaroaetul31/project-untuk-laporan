@@ -18,12 +18,8 @@ class AsetController extends Controller
      */
     public function index(Request $request)
     {
-        // Hanya tampilkan aset yang SUDAH DIKELUARKAN dari gudang (via Transaksi Gudang Keluar / Pemasangan)
-        $query = Aset::with(['barang', 'purchaseOrder', 'gudang', 'fakturPemasok'])
-            ->where(function ($q) {
-                $q->where('status', '!=', 'tersedia')
-                  ->orWhereNotNull('tanggal_pemasangan');
-            });
+        // Query seluruh inventaris aset (Termasuk yang tersedia di gudang)
+        $query = Aset::with(['barang', 'purchaseOrder', 'gudang', 'fakturPemasok']);
 
         // Filter status jika dipilih di dropdown filter
         if ($request->filled('status')) {
@@ -42,13 +38,15 @@ class AsetController extends Controller
             });
         }
 
+        // Jika '-- Semua Status --' dipilih, utamakan status 'terpasang' di posisi paling atas
+        if (!$request->filled('status')) {
+            $query->orderByRaw("CASE WHEN status = 'terpasang' THEN 0 ELSE 1 END");
+        }
+
         $asets = $query->latest()->paginate(20)->withQueryString();
 
-        // Data aset untuk Peta GIS (Aset yang sudah dikeluarkan dari gudang)
+        // Data aset untuk Peta GIS (Aset yang memiliki koordinat atau terpasang)
         $mapQuery = Aset::where(function ($q) {
-            $q->where('status', '!=', 'tersedia')
-              ->orWhereNotNull('tanggal_pemasangan');
-        })->where(function ($q) {
             $q->whereNotNull('latitude')->whereNotNull('longitude')
               ->orWhere('status', 'terpasang');
         });
@@ -77,13 +75,9 @@ class AsetController extends Controller
             return $aset;
         });
 
-        // Ringkasan Statistik Aset Lapangan (Hanya Aset yang Sudah Dikeluarkan dari Gudang)
-        $totalAset = Aset::where(function ($q) {
-            $q->where('status', '!=', 'tersedia')
-              ->orWhereNotNull('tanggal_pemasangan');
-        })->count();
-
-        $totalTersedia = Aset::where('status', 'tersedia')->whereNotNull('tanggal_pemasangan')->count();
+        // Ringkasan Statistik Seluruh Inventaris Aset
+        $totalAset = Aset::count();
+        $totalTersedia = Aset::where('status', 'tersedia')->count();
         $totalTerpasang = Aset::where('status', 'terpasang')->count();
         $totalRusak = Aset::whereIn('status', ['rusak', 'maintenance'])->count();
 

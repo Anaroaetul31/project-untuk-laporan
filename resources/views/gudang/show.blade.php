@@ -584,6 +584,10 @@ function closeModalEditBarangGudang() {
     $('#modalEditBarangGudang').addClass('hidden');
 }
 
+function closeModalRincianAset() {
+    $('#modalRincianAset').addClass('hidden');
+}
+
 function openModalRincianAset(barang, asets) {
     $('#rincianBarangNama').text('Detail Unit Aset: ' + barang.nama_barang + ' (' + barang.kode_barang + ')');
     $('#rincianStokFisik').text(barang.pivot.stok + ' ' + (barang.satuan || 'Pcs'));
@@ -594,10 +598,10 @@ function openModalRincianAset(barang, asets) {
         asets.forEach((ast, index) => {
             let poCode = ast.purchase_order ? ast.purchase_order.kode_po : (ast.purchase_order_id ? 'PO-#' + ast.purchase_order_id : '-');
             let statusBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px]">Tersedia</span>';
-            if (ast.status === 'dipasang') {
-                statusBadge = '<span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold text-[10px]">Dipasang</span>';
-            } else if (ast.status === 'afkir') {
-                statusBadge = '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[10px]">Afkir</span>';
+            if (ast.status === 'dipasang' || ast.status === 'terpasang') {
+                statusBadge = '<span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold text-[10px]">Terpasang</span>';
+            } else if (ast.status === 'afkir' || ast.status === 'rusak') {
+                statusBadge = '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[10px]">Rusak</span>';
             }
 
             let detailLokasi = ast.nama_pelanggan ? `<span class="text-slate-700 font-semibold">${ast.nama_pelanggan}</span>` : `<span class="text-slate-400 font-normal">Tersedia di Gudang</span>`;
@@ -679,6 +683,15 @@ function filterGudangTable() {
 }
 
 $(document).ready(function() {
+    // Backdrop click listeners for modals
+    $('#modalRincianAset, #modalEditBarangGudang, #modalAlokasiBarang').on('click', function(e) {
+        if (e.target === this) {
+            closeModalRincianAset();
+            closeModalEditBarangGudang();
+            closeModalAlokasiBarang();
+        }
+    });
+
     $('#formAlokasiBarang').on('submit', function(e) {
         const select = document.getElementById('selectBarangAlokasi');
         if (!select || !select.value) return;

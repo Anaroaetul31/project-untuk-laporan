@@ -171,6 +171,8 @@ class TransaksiGudangController extends Controller
                     'keterangan' => $request->keterangan ?? ('Transaksi Gudang ' . $jenisTrx),
                 ]);
 
+                $generatedQrIds = [];
+
                 foreach ($request->barang_id as $index => $bId) {
                     $qty = (int) $request->jumlah[$index];
                     $itemKet = $request->keterangan_item[$index] ?? null;
@@ -195,6 +197,36 @@ class TransaksiGudangController extends Controller
 
                     if ($jenisTrx === 'MASUK') {
                         $gb->increment('stok', $qty);
+
+                        // Generasi Otomatis Unit Aset & QR Code saat Barang Masuk (Tipe Item: Aset)
+                        $bObj = Barang::find($bId);
+                        if ($bObj && $bObj->tipe_item === 'aset') {
+                            for ($i = 0; $i < $qty; $i++) {
+                                $lastAset = \App\Models\Aset::latest('id')->first();
+                                $nextSeq = $lastAset ? ($lastAset->id + 1) : 1;
+                                $kodeAset = 'AST-' . date('Ym') . '-' . sprintf('%04d', $nextSeq);
+                                $qrCode = 'QR-' . $kodeAset;
+
+                                $aset = \App\Models\Aset::create([
+                                    'kode_aset' => $kodeAset,
+                                    'qr_code' => $qrCode,
+                                    'nama_aset' => $bObj->nama_barang,
+                                    'barang_id' => $bId,
+                                    'gudang_id' => $gudangId,
+                                    'status' => 'tersedia',
+                                    'catatan' => 'Registrasi Otomatis dari Transaksi Gudang Masuk ' . $kodeWT,
+                                ]);
+
+                                \App\Models\RiwayatAset::create([
+                                    'aset_id' => $aset->id,
+                                    'aksi' => 'diterima_po',
+                                    'keterangan' => 'Registrasi unit Aset via Transaksi Gudang Masuk ' . $kodeWT,
+                                    'user_id' => auth()->id(),
+                                ]);
+
+                                $generatedQrIds[] = $aset->id;
+                            }
+                        }
                     } else {
                         $gb->decrement('stok', $qty);
 
@@ -252,6 +284,10 @@ class TransaksiGudangController extends Controller
                         $totalStok = GudangBarang::where('barang_id', $bId)->sum('stok');
                         $barang->update(['stok' => $totalStok]);
                     }
+                }
+
+                if (count($generatedQrIds) > 0) {
+                    session()->flash('new_qr_ids', $generatedQrIds);
                 }
 
                 DB::commit();
