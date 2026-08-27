@@ -58,9 +58,16 @@ class GudangController extends Controller
      */
     public function show($id)
     {
-        $gudang = Gudang::with(['barangs.asets' => function($q) use ($id) {
-            $q->where('gudang_id', $id)->with(['purchaseOrder', 'fakturPemasok'])->orderBy('id', 'asc');
-        }])->findOrFail($id);
+        $gudang = Gudang::with([
+            'barangs.asets' => function($q) use ($id) {
+                $q->where('gudang_id', $id)->with(['purchaseOrder', 'fakturPemasok'])->orderBy('id', 'asc');
+            },
+            'barangs.detailTransaksiGudangs' => function($q) use ($id) {
+                $q->whereHas('transaksiGudang', function($tq) use ($id) {
+                    $tq->where('gudang_id', $id)->orWhere('gudang_tujuan_id', $id);
+                })->with(['transaksiGudang.gudang', 'transaksiGudang.gudangTujuan'])->latest('id');
+            }
+        ])->findOrFail($id);
         $allBarangs = Barang::orderBy('nama_barang', 'asc')->get();
 
         // Calculate summary for this specific warehouse
