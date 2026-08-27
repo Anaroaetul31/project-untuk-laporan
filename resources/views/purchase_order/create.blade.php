@@ -640,7 +640,7 @@ $(document).ready(function() {
         let qty = parseInt(tr.find('.input-qty').val()) || 1;
         let container = tr.find('.box-qr-preview');
 
-        if (!barangId) {
+        if (!barangId || tipe !== 'aset') {
             container.addClass('hidden').empty();
             return;
         }
