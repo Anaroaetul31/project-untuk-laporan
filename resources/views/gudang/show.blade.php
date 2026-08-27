@@ -176,9 +176,9 @@
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
                     <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="openModalRincianAset({{ json_encode($b) }}, {{ json_encode($b->asets) }})" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Lihat Kode Aset Per-Pcs ({{ $b->asets->count() }} Unit)">
-                            <i class="fa-solid fa-barcode text-xs shrink-0"></i>
-                            <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Aset Unit</span>
+                        <button type="button" onclick="openModalRincianAset({{ json_encode($b) }}, {{ json_encode($b->asets) }}, {{ json_encode($b->detailTransaksiGudangs) }})" class="group inline-flex items-center h-8 px-2.5 rounded-lg {{ $isAset ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80' }} text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="{{ $isAset ? 'Lihat Unit QR Aset (' . $b->asets->count() . ' Unit)' : 'Lihat Riwayat Pergerakan Stok Barang Ini' }}">
+                            <i class="fa-solid {{ $isAset ? 'fa-barcode' : 'fa-clock-rotate-left' }} text-xs shrink-0"></i>
+                            <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">{{ $isAset ? 'Aset Unit' : 'Riwayat Stok' }}</span>
                         </button>
                         <button type="button" onclick="openModalEditBarangGudang({{ json_encode($b) }})" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Parameter Barang di Gudang Ini">
                             <i class="fa-solid fa-pen-to-square text-xs shrink-0"></i>
@@ -427,12 +427,13 @@
 </div>
 
 <!-- Modal Rincian Kode Aset Per-Pcs -->
+<!-- Modal Rincian Kode Aset / Riwayat Mutasi Stok -->
 <div id="modalRincianAset" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full overflow-hidden transform transition-all flex flex-col max-h-[90vh]">
         <!-- Header -->
         <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm font-bold border border-emerald-500/30">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm font-bold border border-emerald-500/30" id="iconModalHeader">
                     <i class="fa-solid fa-barcode"></i>
                 </div>
                 <div>
@@ -453,12 +454,12 @@
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-100/80 text-emerald-800 font-bold border border-emerald-200">
                     Stok Fisik: <strong id="rincianStokFisik">0 Pcs</strong>
                 </span>
-                <span class="px-2.5 py-1 rounded-lg bg-amber-100/80 text-amber-900 font-bold border border-amber-200">
-                    Aset Terdaftar: <strong id="rincianTotalAset">0 Unit</strong>
+                <span id="boxLabelMetric2" class="px-2.5 py-1 rounded-lg bg-amber-100/80 text-amber-900 font-bold border border-amber-200">
+                    <span id="lblMetric2Title">Aset Terdaftar:</span> <strong id="rincianTotalAset">0 Unit</strong>
                 </span>
             </div>
             <div class="relative w-full sm:w-64">
-                <input type="text" id="searchAsetModalInput" onkeyup="filterAsetModalTable()" placeholder="Cari Kode Aset / PO..." class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500">
+                <input type="text" id="searchAsetModalInput" onkeyup="filterAsetModalTable()" placeholder="Cari data..." class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500">
                 <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
             </div>
         </div>
@@ -470,10 +471,10 @@
                     <thead>
                         <tr class="bg-slate-100/70 border-b border-slate-200 text-[10px] font-extrabold text-slate-600 uppercase tracking-wider">
                             <th class="px-4 py-3 text-center w-12">#</th>
-                            <th class="px-4 py-3">KODE ASET (PER-PCS)</th>
-                            <th class="px-4 py-3">REFERENSI PO</th>
-                            <th class="px-4 py-3">STATUS</th>
-                            <th class="px-4 py-3">LOKASI / KETERANGAN</th>
+                            <th class="px-4 py-3" id="thCol2">KODE ASET (PER-PCS)</th>
+                            <th class="px-4 py-3" id="thCol3">REFERENSI PO</th>
+                            <th class="px-4 py-3" id="thCol4">STATUS</th>
+                            <th class="px-4 py-3" id="thCol5">LOKASI / KETERANGAN</th>
                         </tr>
                     </thead>
                     <tbody id="tbodyRincianAset" class="divide-y divide-slate-100 text-xs">
@@ -588,56 +589,137 @@ function closeModalRincianAset() {
     $('#modalRincianAset').addClass('hidden');
 }
 
-function openModalRincianAset(barang, asets) {
-    $('#rincianBarangNama').text('Detail Unit Aset: ' + barang.nama_barang + ' (' + barang.kode_barang + ')');
-    $('#rincianStokFisik').text(barang.pivot.stok + ' ' + (barang.satuan || 'Pcs'));
-    $('#rincianTotalAset').text((asets ? asets.length : 0) + ' Unit');
+function openModalRincianAset(barang, asets, mutasis) {
+    const isAset = (barang.tipe_item || 'stok') === 'aset';
 
-    let tbody = '';
-    if (asets && asets.length > 0) {
-        asets.forEach((ast, index) => {
-            let poCode = ast.purchase_order ? ast.purchase_order.kode_po : (ast.purchase_order_id ? 'PO-#' + ast.purchase_order_id : '-');
-            let statusBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px]">Tersedia</span>';
-            if (ast.status === 'dipasang' || ast.status === 'terpasang') {
-                statusBadge = '<span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold text-[10px]">Terpasang</span>';
-            } else if (ast.status === 'afkir' || ast.status === 'rusak') {
-                statusBadge = '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[10px]">Rusak</span>';
-            }
+    if (isAset) {
+        $('#rincianBarangNama').text('Detail Unit Aset: ' + barang.nama_barang + ' (' + barang.kode_barang + ')');
+        $('#iconModalHeader').html('<i class="fa-solid fa-barcode"></i>');
+        $('#lblMetric2Title').text('Aset Terdaftar:');
+        $('#rincianTotalAset').text((asets ? asets.length : 0) + ' Unit');
 
-            let detailLokasi = ast.nama_pelanggan ? `<span class="text-slate-700 font-semibold">${ast.nama_pelanggan}</span>` : `<span class="text-slate-400 font-normal">Tersedia di Gudang</span>`;
+        $('#thCol2').text('KODE ASET (PER-PCS)');
+        $('#thCol3').text('REFERENSI PO');
+        $('#thCol4').text('STATUS');
+        $('#thCol5').text('LOKASI / KETERANGAN');
 
-            tbody += `
-                <tr class="hover:bg-slate-50 transition-colors row-aset-item">
-                    <td class="px-4 py-2.5 text-xs font-bold text-slate-500 text-center">${index + 1}</td>
-                    <td class="px-4 py-2.5 whitespace-nowrap">
-                        <span class="font-mono text-xs font-extrabold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 shadow-2xs">
-                            <i class="fa-solid fa-barcode text-amber-600 text-[10px]"></i>
-                            ${ast.kode_aset}
-                        </span>
-                    </td>
-                    <td class="px-4 py-2.5 whitespace-nowrap text-xs font-bold text-slate-700">
-                        ${poCode}
-                    </td>
-                    <td class="px-4 py-2.5 whitespace-nowrap">
-                        ${statusBadge}
-                    </td>
-                    <td class="px-4 py-2.5 text-xs text-slate-600">
-                        ${detailLokasi}
+        let tbody = '';
+        if (asets && asets.length > 0) {
+            asets.forEach((ast, index) => {
+                let poCode = ast.purchase_order ? ast.purchase_order.kode_po : (ast.purchase_order_id ? 'PO-#' + ast.purchase_order_id : '-');
+                let statusBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px]">Tersedia</span>';
+                if (ast.status === 'dipasang' || ast.status === 'terpasang') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold text-[10px]">Terpasang</span>';
+                } else if (ast.status === 'afkir' || ast.status === 'rusak') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[10px]">Rusak</span>';
+                }
+
+                let detailLokasi = ast.nama_pelanggan ? `<span class="text-slate-700 font-semibold">${ast.nama_pelanggan}</span>` : `<span class="text-slate-400 font-normal">Tersedia di Gudang</span>`;
+
+                tbody += `
+                    <tr class="hover:bg-slate-50 transition-colors row-aset-item">
+                        <td class="px-4 py-2.5 text-xs font-bold text-slate-500 text-center">${index + 1}</td>
+                        <td class="px-4 py-2.5 whitespace-nowrap">
+                            <span class="font-mono text-xs font-extrabold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 shadow-2xs">
+                                <i class="fa-solid fa-barcode text-amber-600 text-[10px]"></i>
+                                ${ast.kode_aset}
+                            </span>
+                        </td>
+                        <td class="px-4 py-2.5 whitespace-nowrap text-xs font-bold text-slate-700">
+                            ${poCode}
+                        </td>
+                        <td class="px-4 py-2.5 whitespace-nowrap">
+                            ${statusBadge}
+                        </td>
+                        <td class="px-4 py-2.5 text-xs text-slate-600">
+                            ${detailLokasi}
+                        </td>
+                    </tr>
+                `;
+            });
+        } else {
+            tbody = `
+                <tr>
+                    <td colspan="5" class="px-4 py-8 text-center text-slate-400 text-xs font-medium">
+                        Belum ada data unit aset terdaftar untuk barang ini.
                     </td>
                 </tr>
             `;
-        });
+        }
+        $('#tbodyRincianAset').html(tbody);
     } else {
-        tbody = `
-            <tr>
-                <td colspan="5" class="px-4 py-8 text-center text-slate-400 text-xs font-medium">
-                    Belum ada data unit aset terdaftar untuk barang ini.
-                </td>
-            </tr>
-        `;
+        // Tipe Barang: Stok / Non-Aset -> Tampilkan Riwayat Mutasi Stok Gudang (Opsi 1)
+        $('#rincianBarangNama').text('Riwayat Mutasi Stok: ' + barang.nama_barang + ' (' + barang.kode_barang + ')');
+        $('#iconModalHeader').html('<i class="fa-solid fa-clock-rotate-left"></i>');
+        $('#lblMetric2Title').text('Tipe Barang:');
+        $('#rincianTotalAset').text('Barang Stok Persediaan');
+
+        $('#thCol2').text('TANGGAL');
+        $('#thCol3').text('KODE & JENIS TRANSAKSI');
+        $('#thCol4').text('JUMLAH');
+        $('#thCol5').text('KETERANGAN / DOKUMEN MUTASI');
+
+        let tbody = '';
+        if (mutasis && mutasis.length > 0) {
+            mutasis.forEach((dt, index) => {
+                let trx = dt.transaksi_gudang || {};
+                let jenis = (trx.jenis_transaksi || 'MASUK').toUpperCase();
+                let tglRaw = trx.tanggal_transaksi || trx.created_at || '';
+                let tglFormatted = tglRaw ? new Date(tglRaw).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+
+                let jenisBadge = '';
+                let qtyFormatted = '';
+                if (jenis === 'MASUK') {
+                    jenisBadge = '<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold text-[10px]">MASUK</span>';
+                    qtyFormatted = `<span class="font-extrabold text-emerald-700">+${dt.jumlah} ${barang.satuan || 'Pcs'}</span>`;
+                } else if (jenis === 'KELUAR') {
+                    jenisBadge = '<span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-extrabold text-[10px]">KELUAR</span>';
+                    qtyFormatted = `<span class="font-extrabold text-rose-700">-${dt.jumlah} ${barang.satuan || 'Pcs'}</span>`;
+                } else {
+                    jenisBadge = '<span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-extrabold text-[10px]">PINDAH GUDANG</span>';
+                    qtyFormatted = `<span class="font-extrabold text-sky-700">${dt.jumlah} ${barang.satuan || 'Pcs'}</span>`;
+                }
+
+                let kodeTrx = trx.kode_transaksi || ('TRX-#' + dt.transaksi_gudang_id);
+                let ketText = dt.keterangan_item || trx.keterangan || 'Mutasi stok barang di gudang';
+
+                tbody += `
+                    <tr class="hover:bg-slate-50 transition-colors row-aset-item">
+                        <td class="px-4 py-3 text-xs font-bold text-slate-500 text-center">${index + 1}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-xs font-semibold text-slate-700">
+                            <i class="fa-regular fa-calendar text-slate-400 me-1"></i>
+                            ${tglFormatted}
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-xs font-bold text-slate-800">${kodeTrx}</span>
+                                ${jenisBadge}
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-xs">
+                            ${qtyFormatted}
+                        </td>
+                        <td class="px-4 py-3 text-xs text-slate-600">
+                            <span class="font-medium text-slate-800">${ketText}</span>
+                        </td>
+                    </tr>
+                `;
+            });
+        } else {
+            tbody = `
+                <tr>
+                    <td colspan="5" class="px-4 py-8 text-center text-slate-400 text-xs font-medium space-y-1">
+                        <i class="fa-solid fa-box-open text-slate-300 text-xl block mb-1"></i>
+                        <p class="font-bold text-slate-600">Belum Ada Riwayat Mutasi Transaksi</p>
+                        <p class="text-[11px]">Belum ada data pencatatan barang masuk/keluar untuk stok barang ini.</p>
+                    </td>
+                </tr>
+            `;
+        }
+        $('#tbodyRincianAset').html(tbody);
     }
 
-    $('#tbodyRincianAset').html(tbody);
+    $('#rincianStokFisik').text(barang.pivot.stok + ' ' + (barang.satuan || 'Pcs'));
     $('#searchAsetModalInput').val('');
     $('#modalRincianAset').removeClass('hidden');
 }
