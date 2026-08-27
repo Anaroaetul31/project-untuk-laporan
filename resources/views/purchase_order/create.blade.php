@@ -182,8 +182,6 @@
                                             <option value="{{ $b->id }}" data-harga="{{ $b->harga_beli }}" data-tipe="{{ $b->tipe_item ?? 'stok' }}">{{ $b->nama_barang }} ({{ $b->kode_barang }}) - [{{ strtoupper($b->tipe_item ?? 'stok') }}]</option>
                                         @endforeach
                                     </select>
-                                    <!-- Container Preview QR Code Realtime -->
-                                    <div class="box-qr-preview mt-2 space-y-1 hidden"></div>
                                 </td>
                                 <td class="px-5 py-4 min-w-[150px] align-top">
                                     <input type="text" inputmode="numeric" name="harga_satuan[]" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900 input-harga input-rupiah focus:outline-none focus:border-emerald-500" value="0" required>
@@ -368,35 +366,6 @@
                 </button>
             </div>
 </form>
-
-<!-- Modal Detail Semua Kode QR Aset (Icon-free, Clean & Responsive) -->
-<div id="modalDetailQr" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs hidden p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden">
-        <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-            <div>
-                <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider" id="modalQrTitle">RINCIAN KODE QR ASET</h3>
-                <p class="text-[11px] text-slate-500 font-medium" id="modalQrSubtitle">Daftar alokasi kode QR yang akan digenerate</p>
-            </div>
-            <button type="button" onclick="closeModalDetailQr()" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer">
-                Tutup
-            </button>
-        </div>
-        <div class="p-6 space-y-4">
-            <div class="flex items-center justify-between bg-emerald-50/80 p-3.5 rounded-xl border border-emerald-200/80">
-                <span class="text-xs font-bold text-emerald-900" id="modalQrRangeInfo">Rentang Kode: -</span>
-                <span class="text-[11px] font-extrabold bg-emerald-200/80 text-emerald-900 px-2.5 py-0.5 rounded-md" id="modalQrCountBadge">0 Unit</span>
-            </div>
-            <div id="modalQrGridContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-80 overflow-y-auto p-1">
-                <!-- Badges populated dynamically -->
-            </div>
-        </div>
-        <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end">
-            <button type="button" onclick="closeModalDetailQr()" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-xl transition-all cursor-pointer shadow-xs">
-                Selesai
-            </button>
-        </div>
-    </div>
-</div>
 @endsection
 
 @section('scripts')
@@ -630,85 +599,7 @@ $(document).ready(function() {
         hitungkanSemua();
     });
 
-    // Realtime QR Code Preview Generator (Ultra-Compact Range Pill & Detail Modal)
-    function updateRowQrPreview(tr) {
-        let selectOpt = tr.find('.select-barang option:selected');
-        let barangId = selectOpt.val();
-        let rawText = selectOpt.text() || 'Barang';
-        let barangName = rawText.split('(')[0].trim() || 'Barang';
-        let tipe = selectOpt.data('tipe') || 'stok';
-        let qty = parseInt(tr.find('.input-qty').val()) || 1;
-        let container = tr.find('.box-qr-preview');
-
-        if (!barangId || tipe !== 'aset') {
-            container.addClass('hidden').empty();
-            return;
-        }
-
-        let dateStr = new Date().getFullYear().toString() + String(new Date().getMonth() + 1).padStart(2, '0');
-        let isAset = tipe === 'aset';
-        
-        let startSeq = 'AST-' + dateStr + '-0001';
-        let startQr = 'QR-' + startSeq;
-        let endSeq = 'AST-' + dateStr + '-' + String(qty).padStart(4, '0');
-        let endQr = 'QR-' + endSeq;
-
-        let safeName = barangName.replace(/'/g, "\\'");
-        let badgesHtml = '';
-
-        if (qty === 1) {
-            badgesHtml = `
-                <div class="mt-1.5 flex items-center justify-between px-2.5 py-1 bg-emerald-50/90 border border-emerald-200/90 rounded-xl">
-                    <span class="text-[11px] font-bold text-emerald-900">QR: <span class="font-mono text-emerald-800">${startQr}</span></span>
-                    <span class="text-[9px] font-extrabold text-emerald-700 bg-white border border-emerald-200 px-1.5 py-0.5 rounded">1 Unit (${isAset ? 'Aset' : 'Stok'})</span>
-                </div>
-            `;
-        } else {
-            badgesHtml = `
-                <div class="mt-1.5 flex items-center justify-between gap-2 px-2.5 py-1.5 bg-emerald-50/90 border border-emerald-200/90 rounded-xl shadow-2xs">
-                    <div class="text-[11px] font-bold text-emerald-900 truncate">
-                        <span class="text-[9px] text-emerald-700 uppercase tracking-wider font-black block">QR ASET (${qty} UNIT):</span>
-                        <span class="font-mono text-[11px]">${startQr}</span> <span class="text-slate-400 font-sans font-normal">s/d</span> <span class="font-mono text-[11px]">${endQr}</span>
-                    </div>
-                    <button type="button" onclick="showQrDetailModal('${safeName}', '${startQr}', '${endQr}', ${qty}, '${dateStr}', '${isAset ? 'Aset' : 'Stok'}')" class="shrink-0 text-[10px] font-extrabold text-emerald-800 bg-white hover:bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-lg transition-all cursor-pointer shadow-2xs">
-                        Lihat ${qty} QR
-                    </button>
-                </div>
-            `;
-        }
-
-        container.html(badgesHtml).removeClass('hidden');
-    }
-
-    window.showQrDetailModal = function(barangName, startQr, endQr, qty, dateStr, tipeStr) {
-        $('#modalQrTitle').text('RINCIAN KODE QR: ' + barangName.toUpperCase());
-        $('#modalQrSubtitle').text('Generasi otomatis ' + qty + ' unit QR ' + tipeStr);
-        $('#modalQrRangeInfo').html('Rentang Kode: <strong class="font-mono text-emerald-800">' + startQr + '</strong> s/d <strong class="font-mono text-emerald-800">' + endQr + '</strong>');
-        $('#modalQrCountBadge').text(qty + ' Unit');
-
-        let gridHtml = '';
-        for (let i = 1; i <= qty; i++) {
-            let seqStr = String(i).padStart(4, '0');
-            let codeAset = 'AST-' + dateStr + '-' + seqStr;
-            let qrCode = 'QR-' + codeAset;
-
-            gridHtml += `
-                <div class="flex items-center justify-between p-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs font-mono font-bold text-slate-800">
-                    <span class="text-emerald-800">${qrCode}</span>
-                    <span class="text-[9px] font-sans font-extrabold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">Unit ${i}</span>
-                </div>
-            `;
-        }
-
-        $('#modalQrGridContainer').html(gridHtml);
-        $('#modalDetailQr').removeClass('hidden');
-    };
-
-    window.closeModalDetailQr = function() {
-        $('#modalDetailQr').addClass('hidden');
-    };
-
-    // Auto set harga & generate QR when selecting a barang
+    // Auto set harga when selecting a barang
     $(document).on('change', '.select-barang', function() {
         let tr = $(this).closest('tr');
         let selectedOption = $(this).find('option:selected');
@@ -716,14 +607,12 @@ $(document).ready(function() {
 
         tr.find('.input-harga').val(formatRupiahNumber(harga));
         kalkulasiBaris(tr);
-        updateRowQrPreview(tr);
     });
 
-    // Update QR Code preview when QTY changes
+    // Update subtotal when QTY changes
     $(document).on('input change', '.input-qty', function() {
         let tr = $(this).closest('tr');
         kalkulasiBaris(tr);
-        updateRowQrPreview(tr);
     });
 
     // Tambah Baris Barang
@@ -733,7 +622,6 @@ $(document).ready(function() {
         firstRow.find('.input-harga').val(0);
         firstRow.find('.input-qty').val(1);
         firstRow.find('.input-subtotal').val('0');
-        firstRow.find('.box-qr-preview').addClass('hidden').empty();
         firstRow.find('.btn-hapus-baris').prop('disabled', false);
         $('#tbodyBarang').append(firstRow);
         updateButtonHapus();
