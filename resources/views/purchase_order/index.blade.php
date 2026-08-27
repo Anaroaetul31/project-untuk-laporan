@@ -105,7 +105,6 @@
                     @if(request('status') == 'menunggu_proses') Draft
                     @elseif(in_array(request('status'), ['menunggu_supplier', 'disiapkan_toko'])) Menunggu Supplier
                     @elseif(request('status') == 'selesai') PO Selesai
-                    @elseif(request('status') == 'dibatalkan') Dibatalkan
                     @else Semua Status
                     @endif
                 </span>
@@ -139,13 +138,6 @@
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span> PO Selesai
                     </span>
                     @if(request('status') == 'selesai') <i class="fa-solid fa-check text-emerald-600 text-xs"></i> @endif
-                </a>
-                <a href="{{ route('purchase_order.index', ['status' => 'dibatalkan']) }}" 
-                    class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ request('status') == 'dibatalkan' ? 'bg-rose-50 text-rose-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                    <span class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-rose-500"></span> Dibatalkan
-                    </span>
-                    @if(request('status') == 'dibatalkan') <i class="fa-solid fa-check text-rose-600 text-xs"></i> @endif
                 </a>
             </div>
         </div>
