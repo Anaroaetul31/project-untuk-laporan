@@ -595,7 +595,7 @@ function openModalRincianAset(barang, asets, mutasis) {
     if (isAset) {
         $('#rincianBarangNama').text('Detail Unit Aset: ' + barang.nama_barang + ' (' + barang.kode_barang + ')');
         $('#iconModalHeader').html('<i class="fa-solid fa-barcode"></i>');
-        $('#lblMetric2Title').text('Aset Terdaftar:');
+        $('#lblMetric2Title').text('Aset di Gudang:');
         $('#rincianTotalAset').text((asets ? asets.length : 0) + ' Unit');
 
         $('#thCol2').text('KODE ASET (PER-PCS)');
@@ -607,21 +607,31 @@ function openModalRincianAset(barang, asets, mutasis) {
         if (asets && asets.length > 0) {
             asets.forEach((ast, index) => {
                 let poCode = ast.purchase_order ? ast.purchase_order.kode_po : (ast.purchase_order_id ? 'PO-#' + ast.purchase_order_id : '-');
-                let statusBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px]">Tersedia</span>';
-                if (ast.status === 'dipasang' || ast.status === 'terpasang') {
-                    statusBadge = '<span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold text-[10px]">Terpasang</span>';
-                } else if (ast.status === 'afkir' || ast.status === 'rusak') {
-                    statusBadge = '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[10px]">Rusak</span>';
-                }
+                let isPending = (ast.status === 'pending' || !ast.is_qr_printed);
 
-                let detailLokasi = ast.nama_pelanggan ? `<span class="text-slate-700 font-semibold">${ast.nama_pelanggan}</span>` : `<span class="text-slate-400 font-normal">Tersedia di Gudang</span>`;
+                let statusBadge = '';
+                let detailLokasi = '';
+
+                if (isPending) {
+                    statusBadge = '<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300/80 font-bold text-[10px] inline-flex items-center gap-1"><i class="fa-solid fa-hourglass-half text-amber-600 text-[9px]"></i> Pending (Belum Cetak QR)</span>';
+                    detailLokasi = '<span class="text-amber-800 font-semibold text-[11px]"><i class="fa-solid fa-print text-amber-500 me-1"></i>Belum Cetak QR (Manajemen Aset)</span>';
+                } else if (ast.status === 'dipasang' || ast.status === 'terpasang') {
+                    statusBadge = '<span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold text-[10px] inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> Terpasang</span>';
+                    detailLokasi = ast.nama_pelanggan ? `<span class="text-slate-700 font-semibold">${ast.nama_pelanggan}</span>` : `<span class="text-slate-400 font-normal">Terpasang di Pelanggan</span>`;
+                } else if (ast.status === 'afkir' || ast.status === 'rusak') {
+                    statusBadge = '<span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[10px] inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Rusak</span>';
+                    detailLokasi = `<span class="text-rose-600 font-normal">${ast.catatan || 'Rusak / Perlu Penanganan'}</span>`;
+                } else {
+                    statusBadge = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px] inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersedia</span>';
+                    detailLokasi = `<span class="text-slate-500 font-normal">Tersedia di Gudang</span>`;
+                }
 
                 tbody += `
                     <tr class="hover:bg-slate-50 transition-colors row-aset-item">
                         <td class="px-4 py-2.5 text-xs font-bold text-slate-500 text-center">${index + 1}</td>
                         <td class="px-4 py-2.5 whitespace-nowrap">
-                            <span class="font-mono text-xs font-extrabold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 shadow-2xs">
-                                <i class="fa-solid fa-barcode text-amber-600 text-[10px]"></i>
+                            <span class="font-mono text-xs font-extrabold ${isPending ? 'text-amber-900 bg-amber-50 border-amber-300' : 'text-slate-900 bg-slate-50 border-slate-200'} border px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 shadow-2xs">
+                                <i class="fa-solid fa-barcode ${isPending ? 'text-amber-600' : 'text-slate-600'} text-[10px]"></i>
                                 ${ast.kode_aset}
                             </span>
                         </td>
@@ -641,7 +651,7 @@ function openModalRincianAset(barang, asets, mutasis) {
             tbody = `
                 <tr>
                     <td colspan="5" class="px-4 py-8 text-center text-slate-400 text-xs font-medium">
-                        Belum ada data unit aset terdaftar untuk barang ini.
+                        Belum ada unit aset ber-barcode yang tersedia di gudang ini. Silakan cetak label QR terlebih dahulu di Manajemen Aset.
                     </td>
                 </tr>
             `;

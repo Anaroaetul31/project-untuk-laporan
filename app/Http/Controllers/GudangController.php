@@ -60,7 +60,7 @@ class GudangController extends Controller
     {
         $gudang = Gudang::with([
             'barangs.asets' => function($q) use ($id) {
-                $q->where('gudang_id', $id)->with(['purchaseOrder', 'fakturPemasok'])->orderBy('id', 'asc');
+                $q->where('gudang_id', $id)->where('is_qr_printed', true)->with(['purchaseOrder', 'fakturPemasok'])->orderBy('id', 'asc');
             },
             'barangs.detailTransaksiGudangs' => function($q) use ($id) {
                 $q->whereHas('transaksiGudang', function($tq) use ($id) {
