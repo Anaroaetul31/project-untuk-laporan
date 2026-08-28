@@ -677,24 +677,24 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-2">Pilih Aksi Pembayaran <span class="text-rose-500">*</span></label>
                 <div class="grid grid-cols-2 gap-2.5">
-                    <!-- Option 1: Dilunasi Semua -->
+                    <!-- Option 1: Pelunasan Penuh -->
                     <label id="labelOptLunasiShow" class="relative flex flex-col p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-slate-300 transition-all text-center">
                         <input type="radio" name="opsi_pembayaran_termin_show" value="lunasi" class="sr-only" onchange="toggleFormTerminOpsiShow('lunasi')">
                         <div class="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-800 mb-0.5">
                             <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                            <span>Dilunasi Semua</span>
+                            <span>Pelunasan Penuh</span>
                         </div>
-                        <span class="text-[10px] text-slate-500 font-medium">Langsung Lunas</span>
+                        <span class="text-[10px] text-slate-500 font-medium">Pelunasan Tagihan</span>
                     </label>
 
-                    <!-- Option 2: Nyicil Lagi -->
+                    <!-- Option 2: Pembayaran Cicilan -->
                     <label id="labelOptCicilShow" class="relative flex flex-col p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-slate-300 transition-all text-center">
                         <input type="radio" name="opsi_pembayaran_termin_show" value="cicil" class="sr-only" onchange="toggleFormTerminOpsiShow('cicil')">
                         <div class="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-800 mb-0.5">
                             <i class="fa-solid fa-credit-card text-indigo-600"></i>
-                            <span>Nyicil Lagi</span>
+                            <span>Pembayaran Cicilan</span>
                         </div>
-                        <span class="text-[10px] text-slate-500 font-medium">Input Nominal</span>
+                        <span class="text-[10px] text-slate-500 font-medium">Input Nominal Pembayaran</span>
                     </label>
                 </div>
             </div>
