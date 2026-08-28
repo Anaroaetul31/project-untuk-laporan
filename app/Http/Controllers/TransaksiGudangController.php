@@ -268,37 +268,50 @@ class TransaksiGudangController extends Controller
                         // Integrasi Pemasangan Aset jika tipe_item adalah 'aset'
                         $bObj = Barang::find($bId);
                         if ($bObj && $bObj->tipe_item === 'aset') {
-                            $printedCount = \App\Models\Aset::where('barang_id', $bId)
-                                ->where('status', 'tersedia')
-                                ->where('is_qr_printed', true)
-                                ->where('gudang_id', $gudangId)
-                                ->count();
-
-                            if ($printedCount < $qty) {
-                                $printedCountTotal = \App\Models\Aset::where('barang_id', $bId)
-                                    ->where('status', 'tersedia')
-                                    ->where('is_qr_printed', true)
-                                    ->count();
-
-                                if ($printedCountTotal < $qty) {
-                                    DB::rollBack();
-                                    return redirect()->back()->with('error', "Gagal Transaksi Keluar! Barang Aset {$bObj->nama_barang} belum dicetak label QR-nya di Manajemen Aset. Silakan cetak label QR terlebih dahulu sebelum mengeluarkan barang.")->withInput();
+                            $selectedAsetIds = [];
+                            if ($request->has('aset_ids') && is_array($request->aset_ids)) {
+                                if (isset($request->aset_ids[$index])) {
+                                    $selectedAsetIds = array_filter((array) $request->aset_ids[$index]);
                                 }
                             }
 
-                            $availableAssets = \App\Models\Aset::where('barang_id', $bId)
-                                ->where('status', 'tersedia')
-                                ->where('is_qr_printed', true)
-                                ->where('gudang_id', $gudangId)
-                                ->limit($qty)
-                                ->get();
+                            if (!empty($selectedAsetIds)) {
+                                $availableAssets = \App\Models\Aset::whereIn('id', $selectedAsetIds)
+                                    ->where('status', 'tersedia')
+                                    ->get();
+                            } else {
+                                $printedCount = \App\Models\Aset::where('barang_id', $bId)
+                                    ->where('status', 'tersedia')
+                                    ->where('is_qr_printed', true)
+                                    ->where('gudang_id', $gudangId)
+                                    ->count();
 
-                            if ($availableAssets->count() < $qty) {
+                                if ($printedCount < $qty) {
+                                    $printedCountTotal = \App\Models\Aset::where('barang_id', $bId)
+                                        ->where('status', 'tersedia')
+                                        ->where('is_qr_printed', true)
+                                        ->count();
+
+                                    if ($printedCountTotal < $qty) {
+                                        DB::rollBack();
+                                        return redirect()->back()->with('error', "Gagal Transaksi Keluar! Barang Aset {$bObj->nama_barang} belum dicetak label QR-nya di Manajemen Aset. Silakan cetak label QR terlebih dahulu sebelum mengeluarkan barang.")->withInput();
+                                    }
+                                }
+
                                 $availableAssets = \App\Models\Aset::where('barang_id', $bId)
                                     ->where('status', 'tersedia')
                                     ->where('is_qr_printed', true)
+                                    ->where('gudang_id', $gudangId)
                                     ->limit($qty)
                                     ->get();
+
+                                if ($availableAssets->count() < $qty) {
+                                    $availableAssets = \App\Models\Aset::where('barang_id', $bId)
+                                        ->where('status', 'tersedia')
+                                        ->where('is_qr_printed', true)
+                                        ->limit($qty)
+                                        ->get();
+                                }
                             }
 
                             foreach ($availableAssets as $asetItem) {
