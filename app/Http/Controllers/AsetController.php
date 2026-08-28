@@ -1,12 +1,15 @@
 <?php
 
-namespace App\Models; // Check imports
 namespace App\Http\Controllers;
 
 use App\Models\Aset;
 use App\Models\RiwayatAset;
 use App\Models\Barang;
 use App\Models\Gudang;
+use App\Models\GudangBarang;
+use App\Models\TransaksiGudang;
+use App\Models\DetailTransaksiGudang;
+use App\Services\LayananKodeOtomatis;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -175,6 +178,8 @@ class AsetController extends Controller
             $aset = Aset::findOrFail($id);
 
             $pelangganLama = $aset->nama_pelanggan ?: 'Pelanggan';
+            $gudangId = $aset->gudang_id ?: (Gudang::first()->id ?? null);
+            $barangId = $aset->barang_id;
 
             $aset->update([
                 'status' => 'tersedia',
@@ -193,9 +198,46 @@ class AsetController extends Controller
                 'user_id' => Auth::id(),
             ]);
 
+            // CATAT KE RIWAYAT CATATAN BARANG (TRANSAKSI GUDANG - BARANG MASUK)
+            $kodeWT = LayananKodeOtomatis::buatKodeWT();
+            $catatanGudang = 'Pengembalian barang (' . $aset->kode_aset . ' - ' . $aset->nama_aset . ') dari pelanggan ' . $pelangganLama;
+            if ($request->filled('catatan')) {
+                $catatanGudang .= '. Catatan: ' . $request->catatan;
+            }
+
+            if ($gudangId && $barangId) {
+                $trx = TransaksiGudang::create([
+                    'kode_transaksi' => $kodeWT,
+                    'gudang_id' => $gudangId,
+                    'jenis_transaksi' => 'MASUK',
+                    'tanggal_transaksi' => now(),
+                    'keterangan' => $catatanGudang,
+                ]);
+
+                DetailTransaksiGudang::create([
+                    'transaksi_gudang_id' => $trx->id,
+                    'barang_id' => $barangId,
+                    'jumlah' => 1,
+                    'keterangan_item' => 'Pengembalian barang ' . $aset->kode_aset . ' dari pelanggan ' . $pelangganLama,
+                ]);
+
+                // Update stok di GudangBarang & sync total stok Barang
+                $gb = GudangBarang::firstOrCreate(
+                    ['gudang_id' => $gudangId, 'barang_id' => $barangId],
+                    ['stok_awal' => 0, 'stok' => 0, 'stok_minimum' => 5, 'harga_beli' => 0]
+                );
+                $gb->increment('stok', 1);
+
+                $barang = Barang::find($barangId);
+                if ($barang) {
+                    $totalStok = GudangBarang::where('barang_id', $barangId)->sum('stok');
+                    $barang->update(['stok' => $totalStok]);
+                }
+            }
+
             DB::commit();
             return redirect()->route('aset.pemasangan', ['qr_code' => $aset->qr_code])
-                ->with('success', 'Aset ' . $aset->kode_aset . ' berhasil ditarik kembali ke gudang.');
+                ->with('success', 'Aset ' . $aset->kode_aset . ' berhasil ditarik kembali ke gudang dan dicatat dalam Riwayat Catatan Barang (' . $kodeWT . ').');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Gagal memproses penarikan aset: ' . $e->getMessage());
@@ -217,18 +259,53 @@ class AsetController extends Controller
 
             $aset = Aset::findOrFail($id);
             $newStatus = $request->status;
+            $pelangganLama = $aset->nama_pelanggan;
+            $isTerpasang = ($aset->status === 'terpasang');
 
             $aset->update([
                 'status' => $newStatus,
+                'nama_pelanggan' => $isTerpasang ? null : $aset->nama_pelanggan,
+                'telepon_pelanggan' => $isTerpasang ? null : $aset->telepon_pelanggan,
+                'alamat_pemasangan' => $isTerpasang ? null : $aset->alamat_pemasangan,
+                'latitude' => $isTerpasang ? null : $aset->latitude,
+                'longitude' => $isTerpasang ? null : $aset->longitude,
+                'tanggal_pemasangan' => $isTerpasang ? null : $aset->tanggal_pemasangan,
                 'catatan' => $request->catatan ?: $aset->catatan,
             ]);
 
             RiwayatAset::create([
                 'aset_id' => $aset->id,
                 'aksi' => $newStatus === 'rusak' ? 'rusak' : 'maintenance',
-                'keterangan' => 'Status aset diubah menjadi ' . strtoupper($newStatus) . '. Catatan: ' . ($request->catatan ?: '-'),
+                'keterangan' => 'Status aset diubah menjadi ' . strtoupper($newStatus) . ($isTerpasang ? (' (Pengembalian dari pelanggan ' . ($pelangganLama ?: 'Pelanggan') . ')') : '') . '. Catatan: ' . ($request->catatan ?: '-'),
                 'user_id' => Auth::id(),
             ]);
+
+            // Jika sebelumnya terpasang di pelanggan, catat juga pengembalian ke Riwayat Catatan Barang (Transaksi Gudang)
+            if ($isTerpasang && $aset->barang_id) {
+                $gudangId = $aset->gudang_id ?: (Gudang::first()->id ?? null);
+                $kodeWT = LayananKodeOtomatis::buatKodeWT();
+                $catatanGudang = 'Pengembalian barang (' . $aset->kode_aset . ' - ' . $aset->nama_aset . ') dari pelanggan ' . ($pelangganLama ?: 'Pelanggan') . ' (Kondisi: ' . strtoupper($newStatus) . ')';
+                if ($request->filled('catatan')) {
+                    $catatanGudang .= '. Catatan: ' . $request->catatan;
+                }
+
+                if ($gudangId) {
+                    $trx = TransaksiGudang::create([
+                        'kode_transaksi' => $kodeWT,
+                        'gudang_id' => $gudangId,
+                        'jenis_transaksi' => 'MASUK',
+                        'tanggal_transaksi' => now(),
+                        'keterangan' => $catatanGudang,
+                    ]);
+
+                    DetailTransaksiGudang::create([
+                        'transaksi_gudang_id' => $trx->id,
+                        'barang_id' => $aset->barang_id,
+                        'jumlah' => 1,
+                        'keterangan_item' => 'Pengembalian barang ' . $aset->kode_aset . ' dari pelanggan (' . strtoupper($newStatus) . ')',
+                    ]);
+                }
+            }
 
             DB::commit();
             return redirect()->back()->with('success', 'Status Aset ' . $aset->kode_aset . ' berhasil diperbarui menjadi ' . strtoupper($newStatus) . '.');

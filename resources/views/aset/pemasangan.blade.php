@@ -142,23 +142,27 @@
                             </div>
                         @endif
 
-                        <div class="flex gap-3 pt-2">
-                            <!-- Tombol Penarikan Kembali ke Gudang -->
-                            <form action="{{ route('aset.kembalikan', $selectedAset->id) }}" method="POST" class="flex-1" data-confirm-title="Konfirmasi Penarikan Aset" data-confirm-ok="Ya, Tarik Aset" data-confirm-icon="fa-arrow-rotate-left" data-confirm-type="sky" onsubmit="return confirm('Apakah Anda yakin ingin menarik barang dari pelanggan kembali ke gudang?')">
+                        <div class="space-y-3 pt-2">
+                            <!-- Form Penarikan / Pengembalian Kembali ke Gudang -->
+                            <form action="{{ route('aset.kembalikan', $selectedAset->id) }}" method="POST" class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3" onsubmit="return confirm('Apakah Anda yakin ingin menarik barang dari pelanggan kembali ke gudang?')">
                                 @csrf
-                                <button type="submit" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer">
+                                <div>
+                                    <label class="block text-[10px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">Catatan / Alasan Pengembalian (Opsional)</label>
+                                    <input type="text" name="catatan" placeholder="Contoh: Pelanggan selesai sewa / ganti perangkat" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-sky-500 shadow-2xs">
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer">
                                     <i class="fa-solid fa-arrow-rotate-left"></i>
-                                    <span>Kembalikan ke Gudang</span>
+                                    <span>Kembalikan ke Gudang & Catat di Riwayat</span>
                                 </button>
                             </form>
 
                             <!-- Tombol Tandai Rusak -->
-                            <form action="{{ route('aset.tandai_rusak', $selectedAset->id) }}" method="POST" class="flex-1" data-confirm-title="Konfirmasi Status Rusak" data-confirm-ok="Ya, Tandai Rusak" data-confirm-icon="fa-triangle-exclamation" data-confirm-type="warning" onsubmit="return confirm('Tandai aset ini sebagai barang rusak?')">
+                            <form action="{{ route('aset.tandai_rusak', $selectedAset->id) }}" method="POST" data-confirm-title="Konfirmasi Status Rusak" data-confirm-ok="Ya, Tandai Rusak" data-confirm-icon="fa-triangle-exclamation" data-confirm-type="warning" onsubmit="return confirm('Tandai aset ini sebagai barang rusak?')">
                                 @csrf
                                 <input type="hidden" name="status" value="rusak">
-                                <button type="submit" class="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer">
+                                <button type="submit" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer">
                                     <i class="fa-solid fa-triangle-exclamation"></i>
-                                    <span>Tandai Rusak</span>
+                                    <span>Tandai Rusak / Retur Rusak</span>
                                 </button>
                             </form>
                         </div>

@@ -198,10 +198,45 @@ class TransaksiGudangController extends Controller
                     if ($jenisTrx === 'MASUK') {
                         $gb->increment('stok', $qty);
 
-                        // Generasi Otomatis Unit Aset & QR Code saat Barang Masuk (Tipe Item: Aset)
+                        // Generasi / Pembaharuan Unit Aset saat Barang Masuk (Tipe Item: Aset)
                         $bObj = Barang::find($bId);
                         if ($bObj && $bObj->tipe_item === 'aset') {
-                            for ($i = 0; $i < $qty; $i++) {
+                            $userKet = strtolower($request->keterangan ?? '');
+                            $itemKet = strtolower($request->keterangan_item[$index] ?? '');
+                            $isReturn = str_contains($userKet, 'kembali') || str_contains($userKet, 'retur') || str_contains($userKet, 'pelanggan') ||
+                                        str_contains($itemKet, 'kembali') || str_contains($itemKet, 'retur') || str_contains($itemKet, 'pelanggan');
+
+                            $revertedCount = 0;
+                            if ($isReturn) {
+                                $installedAssets = \App\Models\Aset::where('barang_id', $bId)
+                                    ->where('status', 'terpasang')
+                                    ->limit($qty)
+                                    ->get();
+
+                                foreach ($installedAssets as $installedAset) {
+                                    $pelangganLama = $installedAset->nama_pelanggan ?: 'Pelanggan';
+                                    $installedAset->update([
+                                        'status' => 'tersedia',
+                                        'nama_pelanggan' => null,
+                                        'telepon_pelanggan' => null,
+                                        'alamat_pemasangan' => null,
+                                        'latitude' => null,
+                                        'longitude' => null,
+                                        'tanggal_pemasangan' => null,
+                                    ]);
+
+                                    \App\Models\RiwayatAset::create([
+                                        'aset_id' => $installedAset->id,
+                                        'aksi' => 'ditarik',
+                                        'keterangan' => 'Pengembalian barang dari pelanggan ' . $pelangganLama . ' via Transaksi Gudang Masuk ' . $kodeWT,
+                                        'user_id' => auth()->id(),
+                                    ]);
+                                    $revertedCount++;
+                                }
+                            }
+
+                            // Generate new asset records for remaining quantity
+                            for ($i = 0; $i < ($qty - $revertedCount); $i++) {
                                 $lastAset = \App\Models\Aset::latest('id')->first();
                                 $nextSeq = $lastAset ? ($lastAset->id + 1) : 1;
                                 $kodeAset = 'AST-' . date('Ym') . '-' . sprintf('%04d', $nextSeq);
