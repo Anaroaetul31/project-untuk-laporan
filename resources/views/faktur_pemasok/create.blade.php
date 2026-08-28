@@ -336,6 +336,8 @@ $(document).ready(function() {
                 let totalHargaPo = data.total_harga || 0;
                 let catatanPo = data.catatan || 'Tidak ada catatan tambahan.';
 
+                window.currentPoTotalHarga = totalHargaPo;
+
                 let htmlSummary = `
                     <div class="flex flex-col sm:flex-row items-start justify-between gap-6 pt-2">
                         <div class="w-full sm:max-w-md space-y-2">
@@ -376,16 +378,51 @@ $(document).ready(function() {
                                 <span class="text-xs font-extrabold uppercase tracking-wider">TOTAL PO:</span>
                                 <span class="font-heading font-black text-lg text-emerald-700">Rp ${new Intl.NumberFormat('id-ID').format(totalHargaPo)}</span>
                             </div>
+
+                            <div id="boxRowDpSisa"></div>
                         </div>
                     </div>
                 `;
                 $('#ringkasanKalkulasiPoBox').html(htmlSummary).removeClass('hidden');
+                recalculateDpAndSisa();
             },
             error: function() {
                 $('#tbodyFakturItems').html('<tr><td colspan="5" class="px-5 py-12 text-center text-rose-500 font-semibold"><i class="fa-solid fa-triangle-exclamation text-2xl mb-2 block"></i>Gagal memuat item PO. Silakan pilih PO yang valid.</td></tr>');
             }
         });
     }
+
+    function recalculateDpAndSisa() {
+        let totalPo = window.currentPoTotalHarga || 0;
+        let tipePembayaran = $('#inputTipePembayaran').val() || 'lunas';
+        let rawDp = $('#inputNominalDp').val() || '';
+        let dpVal = parseFloat(rawDp.replace(/[^0-9]/g, '')) || 0;
+
+        let container = $('#boxRowDpSisa');
+        if (!container.length) return;
+
+        if (tipePembayaran === 'termin' || dpVal > 0) {
+            let sisaTagihan = Math.max(0, totalPo - dpVal);
+            container.html(`
+                <div class="flex justify-between items-center text-xs text-amber-800 font-semibold border-t border-amber-200/70 pt-2 mt-2">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-coins text-amber-600"></i> Uang Muka (DP 1):</span>
+                    <span class="font-extrabold text-amber-900">- Rp ${new Intl.NumberFormat('id-ID').format(dpVal)}</span>
+                </div>
+                <div class="flex justify-between items-center border-t border-slate-200 pt-2 mt-2 text-slate-900">
+                    <span class="text-xs font-black uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-receipt text-indigo-600"></i> SISA TAGIHAN:
+                    </span>
+                    <span class="font-heading font-black text-base text-indigo-700">Rp ${new Intl.NumberFormat('id-ID').format(sisaTagihan)}</span>
+                </div>
+            `);
+        } else {
+            container.empty();
+        }
+    }
+
+    $(document).on('input', '#inputNominalDp', function() {
+        recalculateDpAndSisa();
+    });
 
     $(document).on('input', '.input-harga-satuan', function() {
         let raw = $(this).val().replace(/[^0-9]/g, '');

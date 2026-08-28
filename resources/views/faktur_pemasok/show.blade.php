@@ -505,9 +505,30 @@
                                 @endif
 
                                 <div class="flex justify-between items-center border-t border-slate-200 pt-2 text-slate-900">
-                                    <span class="text-xs font-extrabold uppercase tracking-wider">TOTAL PO / FAKTUR:</span>
+                                    <span class="text-xs font-extrabold uppercase tracking-wider">TOTAL FAKTUR / PO:</span>
                                     <span class="font-heading font-black text-lg text-emerald-700">Rp {{ number_format($faktur->total_harga, 0, ',', '.') }}</span>
                                 </div>
+
+                                @php
+                                    $totalDibayar = $faktur->pembayaranTermins ? $faktur->pembayaranTermins->sum('jumlah_dibayar') : 0;
+                                    $sisaTagihan = $faktur->sisa_pembayaran ?? max(0, $faktur->total_harga - $totalDibayar);
+                                    $isLunas = $sisaTagihan <= 0.01;
+                                @endphp
+
+                                @if($faktur->tipe_pembayaran === 'termin' || $totalDibayar > 0)
+                                    <div class="flex justify-between items-center text-xs text-amber-800 font-semibold border-t border-amber-200/70 pt-2 mt-2">
+                                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-coins text-amber-600"></i> Total Terbayar / DP:</span>
+                                        <span class="font-extrabold text-amber-900">- Rp {{ number_format($totalDibayar, 0, ',', '.') }}</span>
+                                    </div>
+                                    <div class="flex justify-between items-center border-t border-slate-200 pt-2 mt-2 text-slate-900">
+                                        <span class="text-xs font-black uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-receipt text-indigo-600"></i> SISA TAGIHAN:
+                                        </span>
+                                        <span class="font-heading font-black text-base {{ $isLunas ? 'text-emerald-600' : 'text-indigo-700' }}">
+                                            Rp {{ number_format($sisaTagihan, 0, ',', '.') }}
+                                        </span>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </td>
