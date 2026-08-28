@@ -342,6 +342,11 @@ class FakturPemasokController extends Controller
                 return redirect()->back()->with('error', 'Jumlah nominal pembayaran harus lebih besar dari 0.');
             }
 
+            $sisaSaatIni = (float) ($faktur->sisa_pembayaran ?? $faktur->total_harga);
+            if ($jumlah > $sisaSaatIni + 0.01) {
+                return redirect()->back()->with('error', 'Nominal pembayaran (Rp ' . number_format($jumlah, 0, ',', '.') . ') tidak boleh melebihi sisa tagihan (Rp ' . number_format($sisaSaatIni, 0, ',', '.') . ').');
+            }
+
             $filePathBukti = null;
             if ($request->hasFile('bukti_pembayaran')) {
                 $filePathBukti = $request->file('bukti_pembayaran')->store('bukti_termin', 'public');

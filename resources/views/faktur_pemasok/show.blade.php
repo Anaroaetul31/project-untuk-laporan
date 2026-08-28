@@ -152,16 +152,16 @@
         <div class="border-t border-slate-100 pt-4 space-y-3">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1">TINDAKAN FAKTUR</span>
 
-            @if($faktur->tipe_pembayaran === 'termin' && $faktur->status_pembayaran !== 'lunas')
-                <button type="button" onclick="openModalTermin()" class="w-full px-4 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-md hover:shadow-indigo-500/25 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5">
-                    <i class="fa-solid fa-file-invoice-dollar text-sm"></i> Catat Cicilan Termin
-                </button>
-            @endif
-
             @if($faktur->status_pembayaran !== 'lunas')
-                <button type="button" onclick="openModalLunasi('{{ route('faktur_pemasok.lunasi', $faktur->id) }}', '{{ $faktur->kode_faktur }}', 'Rp {{ number_format($faktur->sisa_pembayaran ?? $faktur->total_harga, 0, ',', '.') }}', '{{ $metodeName }}')" class="w-full px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-md hover:shadow-emerald-500/25 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5">
-                    <i class="fa-solid fa-check-double text-sm"></i> {{ $faktur->tipe_pembayaran === 'termin' ? 'Pelutasan Sisa Tagihan' : 'Lunasi Pembayaran' }}
-                </button>
+                @if($faktur->tipe_pembayaran === 'termin')
+                    <button type="button" onclick="openModalTermin()" class="w-full px-4 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-md hover:shadow-indigo-500/25 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-clock-rotate-left text-sm"></i> Catat Pembayaran Termin
+                    </button>
+                @else
+                    <button type="button" onclick="openModalLunasi('{{ route('faktur_pemasok.lunasi', $faktur->id) }}', '{{ $faktur->kode_faktur }}', 'Rp {{ number_format($faktur->sisa_pembayaran ?? $faktur->total_harga, 0, ',', '.') }}', '{{ $metodeName }}')" class="w-full px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-md hover:shadow-emerald-500/25 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-check-double text-sm"></i> Lunasi Pembayaran
+                    </button>
+                @endif
             @endif
 
             @if($faktur->status_penerimaan !== 'diterima')
@@ -672,7 +672,7 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Nominal Pembayaran <span class="text-rose-500">*</span></label>
                 <div class="relative">
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">Rp</span>
-                    <input type="text" inputmode="numeric" name="jumlah_dibayar" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 shadow-2xs input-rupiah" placeholder="0" required>
+                    <input type="text" inputmode="numeric" name="jumlah_dibayar" value="{{ number_format($faktur->sisa_pembayaran ?? $faktur->total_harga, 0, ',', '.') }}" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 shadow-2xs input-rupiah" placeholder="0" required>
                 </div>
             </div>
 
