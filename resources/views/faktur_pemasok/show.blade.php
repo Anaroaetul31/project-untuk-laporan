@@ -155,7 +155,7 @@
             @if($faktur->status_pembayaran !== 'lunas')
                 @if($faktur->tipe_pembayaran === 'termin')
                     <button type="button" onclick="openModalTermin()" class="w-full px-4 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-md hover:shadow-indigo-500/25 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5">
-                        <i class="fa-solid fa-clock-rotate-left text-sm"></i> Catat Pembayaran Termin
+                        <i class="fa-solid fa-credit-card text-sm"></i> Catat Pembayaran Termin
                     </button>
                 @else
                     <button type="button" onclick="openModalLunasi('{{ route('faktur_pemasok.lunasi', $faktur->id) }}', '{{ $faktur->kode_faktur }}', 'Rp {{ number_format($faktur->sisa_pembayaran ?? $faktur->total_harga, 0, ',', '.') }}', '{{ $metodeName }}')" class="w-full px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-md hover:shadow-emerald-500/25 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5">
@@ -651,7 +651,7 @@
         <!-- Header -->
         <div class="px-5 py-4 bg-gradient-to-r from-indigo-600 to-teal-600 text-white flex items-center justify-between">
             <div class="flex items-center gap-2">
-                <i class="fa-solid fa-clock-rotate-left text-base"></i>
+                <i class="fa-solid fa-credit-card text-base"></i>
                 <h3 class="font-heading font-extrabold text-sm uppercase tracking-wider">Catat Pembayaran Termin</h3>
             </div>
             <button type="button" onclick="closeModalTermin()" class="text-white/80 hover:text-white transition-all cursor-pointer">
@@ -691,7 +691,7 @@
                     <label id="labelOptCicilShow" class="relative flex flex-col p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 cursor-pointer transition-all text-center">
                         <input type="radio" name="opsi_pembayaran_termin_show" value="cicil" class="sr-only" checked onchange="toggleFormTerminOpsiShow('cicil')">
                         <div class="flex items-center justify-center gap-1.5 text-xs font-bold text-indigo-900 mb-0.5">
-                            <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
+                            <i class="fa-solid fa-credit-card text-indigo-600"></i>
                             <span>Nyicil Lagi</span>
                         </div>
                         <span class="text-[10px] text-indigo-600 font-medium">Input Nominal</span>
