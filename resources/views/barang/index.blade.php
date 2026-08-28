@@ -148,13 +148,17 @@
                 </td>
                 <td class="px-5 py-4 font-bold text-slate-900">
                     {{ $b->nama_barang }}
-                    @if(($b->tipe_item ?? 'stok') === 'aset')
-                        <div class="mt-0.5">
+                    <div class="mt-0.5">
+                        @if(($b->tipe_item ?? 'stok') === 'aset')
                             <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-[9px] border border-indigo-200/80 inline-flex items-center gap-1">
                                 <i class="fa-solid fa-qrcode text-[9px]"></i> Aset Tetap
                             </span>
-                        </div>
-                    @endif
+                        @else
+                            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[9px] border border-emerald-200/80 inline-flex items-center gap-1">
+                                <i class="fa-solid fa-boxes-stacked text-[9px]"></i> Aset Tidak Tetap
+                            </span>
+                        @endif
+                    </div>
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
                     <span class="px-2.5 py-1 rounded-md bg-slate-100/90 text-slate-700 font-semibold text-xs border border-slate-200/80">
