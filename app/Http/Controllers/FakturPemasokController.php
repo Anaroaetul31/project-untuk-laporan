@@ -668,7 +668,7 @@ class FakturPemasokController extends Controller
         }
     }
 
-    public function exportPdf($id)
+    public function exportPdf(Request $request, $id)
     {
         $faktur = FakturPemasok::with([
             'purchaseOrder.pemasok',
@@ -720,6 +720,10 @@ class FakturPemasokController extends Controller
             // ignore physical save error if any
         }
 
-        return $pdf->download($fileName);
+        if ($request->query('action') === 'download' || $request->has('download')) {
+            return $pdf->download($fileName);
+        }
+
+        return $pdf->stream($fileName);
     }
 }

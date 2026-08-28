@@ -9,10 +9,10 @@
     title="Detail Supplier Invoice" 
     subtitle="Informasi tagihan invoice, penyesuaian harga riil, serta dokumentasi foto barang diterima.">
     <x-slot:actions>
-        <button type="button" onclick="window.print()" class="px-4 py-2.5 bg-amber-50 border border-amber-200 rounded-xl text-xs font-bold text-amber-700 hover:bg-amber-100 transition-all flex items-center gap-2 shadow-2xs cursor-pointer">
+        <a href="{{ route('faktur_pemasok.export_pdf', [$faktur->id, 'action' => 'print']) }}" target="_blank" class="px-4 py-2.5 bg-amber-50 border border-amber-200 rounded-xl text-xs font-bold text-amber-700 hover:bg-amber-100 transition-all flex items-center gap-2 shadow-2xs cursor-pointer">
             <i class="fa-solid fa-print text-xs text-amber-600"></i> Cetak / Print
-        </button>
-        <a href="{{ route('faktur_pemasok.export_pdf', $faktur->id) }}" target="_blank" class="px-4 py-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-all flex items-center gap-2 shadow-2xs cursor-pointer">
+        </a>
+        <a href="{{ route('faktur_pemasok.export_pdf', [$faktur->id, 'action' => 'download']) }}" class="px-4 py-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-all flex items-center gap-2 shadow-2xs cursor-pointer">
             <i class="fa-solid fa-file-pdf text-xs text-emerald-600"></i> Unduh PDF Invoice (Lengkap)
         </a>
         <a href="{{ route('faktur_pemasok.index') }}" class="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 transition-all flex items-center gap-2 shadow-2xs cursor-pointer">
