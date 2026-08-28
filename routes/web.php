@@ -54,7 +54,8 @@ Route::get('/gudang/{id}', [GudangController::class, 'show'])->name('gudang.show
 Route::put('/gudang/{id}', [GudangController::class, 'update'])->name('gudang.update');
 Route::delete('/gudang/{id}', [GudangController::class, 'destroy'])->name('gudang.destroy');
 Route::post('/gudang/{gudang_id}/barang', [GudangController::class, 'addBarang'])->name('gudang.add_barang');
-Route::put('/gudang/{gudang_id}/barang/{barang_id}', [GudangController::class, 'updateBarang'])->name('gudang.update_barang');
+Route::match(['put', 'patch'], '/gudang/{gudang_id}/barang/{barang_id}', [GudangController::class, 'updateBarang'])->name('gudang.update_barang');
+Route::match(['put', 'patch'], '/gudang/{gudang_id}/update-barang/{barang_id}', [GudangController::class, 'updateBarang']);
 Route::delete('/gudang/{gudang_id}/barang/{barang_id}', [GudangController::class, 'removeBarang'])->name('gudang.remove_barang');
 
 // Purchase Order Routes
