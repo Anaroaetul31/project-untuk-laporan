@@ -18,7 +18,20 @@
         @forelse($barang as $b)
             <tr class="hover:bg-slate-50 transition-colors">
                 <td class="px-5 py-4 font-mono text-xs font-semibold text-slate-500">{{ $b->kode_barang }}</td>
-                <td class="px-5 py-4 font-bold text-slate-900">{{ $b->nama_barang }}</td>
+                <td class="px-5 py-4 font-bold text-slate-900">
+                    {{ $b->nama_barang }}
+                    <div class="mt-0.5">
+                        @if(($b->tipe_item ?? 'stok') === 'aset')
+                            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-[9px] border border-indigo-200/80 inline-flex items-center gap-1">
+                                <i class="fa-solid fa-qrcode text-[9px]"></i> Aset Tetap
+                            </span>
+                        @else
+                            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[9px] border border-emerald-200/80 inline-flex items-center gap-1">
+                                <i class="fa-solid fa-boxes-stacked text-[9px]"></i> Aset Tidak Tetap
+                            </span>
+                        @endif
+                    </div>
+                </td>
                 <td class="px-5 py-4 text-xs font-semibold text-slate-600">{{ $b->satuan }}</td>
                 <td class="px-5 py-4 font-bold text-slate-900">Rp {{ number_format($b->harga_beli, 0, ',', '.') }}</td>
                 <td class="px-5 py-4 font-extrabold text-slate-900 text-base">
