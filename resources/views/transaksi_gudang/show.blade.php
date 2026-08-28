@@ -58,10 +58,20 @@
         </div>
 
         <div>
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Waktu Transaksi</span>
-            <span class="font-bold text-slate-800 text-xs block">
-                {{ \Carbon\Carbon::parse($transaksi->tanggal_transaksi)->locale('id')->translatedFormat('d F Y, H:i') }} WIB
-            </span>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Status Pelabelan Barcode</span>
+            @if($transaksi->jenis_transaksi === 'MASUK')
+                @php
+                    $barcoded = $transaksi->barcoded_qty ?? 0;
+                    $total = $transaksi->total_qty ?? $transaksi->detailItems->sum('jumlah');
+                    $statusLabel = $transaksi->status_pelabelan ?: 'pending';
+                    $bgLabel = $statusLabel === 'selesai' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ($statusLabel === 'sebagian' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200');
+                @endphp
+                <span class="px-3 py-1 rounded-xl font-bold text-xs border inline-flex items-center gap-1.5 {{ $bgLabel }}">
+                    <i class="fa-solid fa-barcode text-xs"></i> {{ strtoupper($statusLabel) }} ({{ $barcoded }}/{{ $total }} Unit)
+                </span>
+            @else
+                <span class="text-xs font-semibold text-slate-400 block">-</span>
+            @endif
         </div>
     </div>
 

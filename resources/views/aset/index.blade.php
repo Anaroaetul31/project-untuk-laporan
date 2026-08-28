@@ -172,31 +172,26 @@
 
                             <!-- Status Badge -->
                             <td class="px-5 py-4">
-                                <div class="flex flex-col gap-1 items-start">
-                                    @if($aset->status === 'tersedia')
-                                        <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-bold rounded-lg inline-flex items-center gap-1.5">
+                                <div class="flex flex-col gap-1 items-start whitespace-nowrap">
+                                    @if($aset->status === 'pending' || (!$aset->is_qr_printed && $aset->status === 'tersedia'))
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">
+                                            <i class="fa-solid fa-hourglass-half text-amber-600 text-[11px]"></i>
+                                            <span>Pending (Belum Cetak QR)</span>
+                                        </span>
+                                    @elseif($aset->status === 'tersedia')
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                            Tersedia (Gudang)
+                                            <span>Tersedia (Gudang)</span>
                                         </span>
                                     @elseif($aset->status === 'terpasang')
-                                        <span class="px-2.5 py-1 bg-sky-50 text-sky-700 border border-sky-200/80 text-[10px] font-bold rounded-lg inline-flex items-center gap-1.5">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-sky-50 text-sky-800 border border-sky-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">
                                             <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                                            Terpasang (Pelanggan)
+                                            <span>Terpasang (Pelanggan)</span>
                                         </span>
                                     @else
-                                        <span class="px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200/80 text-[10px] font-bold rounded-lg inline-flex items-center gap-1.5">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 text-rose-800 border border-rose-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">
                                             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                            {{ strtoupper($aset->status) }}
-                                        </span>
-                                    @endif
-
-                                    @if($aset->is_qr_printed)
-                                        <span class="px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold rounded-lg inline-flex items-center gap-1.5" title="Stiker QR sudah dicetak, siap untuk dikeluarkan/dipasang">
-                                            <i class="fa-solid fa-check text-emerald-600 text-[10px]"></i> QR Ready
-                                        </span>
-                                    @else
-                                        <span class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold rounded-lg inline-flex items-center gap-1.5" title="Stiker QR belum dicetak, terkunci dari pengeluaran barang">
-                                            <i class="fa-solid fa-lock text-amber-600 text-[10px]"></i> Belum Cetak QR
+                                            <span>{{ strtoupper($aset->status) }}</span>
                                         </span>
                                     @endif
                                 </div>

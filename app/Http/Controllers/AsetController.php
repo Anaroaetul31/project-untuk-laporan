@@ -356,12 +356,9 @@ class AsetController extends Controller
             $asets = Aset::with(['barang', 'gudang'])->latest()->limit(20)->get();
         }
 
-        // Otomatis tandai aset yang diprint sebagai is_qr_printed = true
+        // Otomatis tandai aset yang diprint sebagai is_qr_printed = true & sinkronkan stok gudang
         if ($asets->count() > 0) {
-            Aset::whereIn('id', $asets->pluck('id'))->update([
-                'is_qr_printed' => true,
-                'tanggal_cetak_qr' => now(),
-            ]);
+            $this->processQrPrinted($asets->pluck('id')->toArray());
         }
 
         return view('aset.cetak_qr', compact('asets'));
@@ -378,16 +375,69 @@ class AsetController extends Controller
         }
 
         if (!empty($ids)) {
-            Aset::whereIn('id', $ids)->update([
-                'is_qr_printed' => true,
-                'tanggal_cetak_qr' => now(),
-            ]);
+            $this->processQrPrinted($ids);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Status cetak QR aset berhasil diperbarui.'
+            'message' => 'Status cetak QR aset berhasil diperbarui dan stok gudang tersinkronisasi.'
         ]);
+    }
+
+    /**
+     * Internal Helper untuk Memproses Pelabelan Barcode & Sinkronisasi Stok Gudang
+     */
+    private function processQrPrinted($ids)
+    {
+        if (empty($ids)) return;
+
+        $unprintedAsets = Aset::whereIn('id', $ids)
+            ->where('is_qr_printed', false)
+            ->get();
+
+        foreach ($unprintedAsets as $aset) {
+            $aset->update([
+                'is_qr_printed' => true,
+                'status' => 'tersedia',
+                'tanggal_cetak_qr' => now(),
+            ]);
+
+            // Increment GudangBarang stock
+            $gudangId = $aset->gudang_id;
+            $barangId = $aset->barang_id;
+
+            if ($gudangId && $barangId) {
+                $gb = GudangBarang::firstOrCreate(
+                    ['gudang_id' => $gudangId, 'barang_id' => $barangId],
+                    ['stok_awal' => 0, 'stok' => 0, 'stok_minimum' => 5, 'harga_beli' => $aset->barang?->harga_beli ?? 0]
+                );
+                $gb->increment('stok', 1);
+
+                $barang = Barang::find($barangId);
+                if ($barang) {
+                    $totalStok = GudangBarang::where('barang_id', $barangId)->sum('stok');
+                    $barang->update(['stok' => $totalStok]);
+                }
+            }
+
+            // Update TransaksiGudang barcoded_qty & status_pelabelan
+            if ($aset->faktur_pemasok_id) {
+                $trx = TransaksiGudang::where('faktur_pemasok_id', $aset->faktur_pemasok_id)
+                    ->where('jenis_transaksi', 'MASUK')
+                    ->latest()
+                    ->first();
+
+                if ($trx) {
+                    $trx->increment('barcoded_qty', 1);
+                    $trx->refresh();
+                    if ($trx->barcoded_qty >= $trx->total_qty) {
+                        $trx->update(['status_pelabelan' => 'selesai']);
+                    } else if ($trx->barcoded_qty > 0) {
+                        $trx->update(['status_pelabelan' => 'sebagian']);
+                    }
+                }
+            }
+        }
     }
 
     /**

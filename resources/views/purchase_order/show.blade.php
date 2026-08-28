@@ -104,9 +104,9 @@
                 @endif
             </div>
 
-            <!-- Right: Rekening Pembayaran -->
+            <!-- Right: Rekening Pembayaran & Skema -->
             <div class="space-y-1 md:text-right border-t md:border-t-0 border-slate-200/60 pt-3 md:pt-0">
-                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Metode Pembayaran PO</span>
+                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Metode & Skema PO</span>
                 @php
                     $mFormat = [
                         'cash' => 'Cash / Tunai',
@@ -114,10 +114,25 @@
                         'ewallet' => 'E-Wallet / QRIS',
                     ];
                     $mLabel = $mFormat[$po->metode_pembayaran] ?? strtoupper($po->metode_pembayaran ?? 'Transfer Bank');
+                    $isTermin = strtolower($po->tipe_pembayaran ?? 'lunas') === 'termin';
+                    $tipeLabel = $isTermin ? 'TERMIN (Cicilan)' : 'LUNAS (Sekaligus)';
+                    $tipeBg = $isTermin ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
                 @endphp
                 <div class="text-xs font-extrabold text-emerald-700">
                     <i class="fa-solid fa-credit-card me-1 text-[11px]"></i> {{ $mLabel }}
                 </div>
+                <div class="pt-1">
+                    <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border inline-block {{ $tipeBg }}">
+                        <i class="fa-solid fa-clock-rotate-left text-[9px] me-1"></i> {{ $tipeLabel }}
+                    </span>
+                </div>
+                @if($po->file_perjanjian)
+                    <div class="pt-1">
+                        <a href="{{ asset('storage/' . $po->file_perjanjian) }}" target="_blank" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline inline-flex items-center gap-1">
+                            <i class="fa-solid fa-file-pdf"></i> Lihat Surat Perjanjian
+                        </a>
+                    </div>
+                @endif
                 <div class="text-[11px] text-slate-500 pt-0.5">
                     Bank: <span class="font-semibold text-slate-800">{{ $po->pemasok->nama_bank ?? '-' }}</span> ({{ $po->pemasok->nomor_rekening ?? '-' }})
                 </div>

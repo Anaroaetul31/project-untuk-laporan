@@ -24,6 +24,8 @@ class PurchaseOrder extends Model
         'persen_ppn',
         'total_harga',
         'metode_pembayaran',
+        'tipe_pembayaran',
+        'file_perjanjian',
         'catatan',
         'status',
     ];

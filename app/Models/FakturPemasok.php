@@ -24,7 +24,8 @@ class FakturPemasok extends Model
         'status_pembayaran',
         'status_penerimaan',
         'total_harga',
-
+        'file_perjanjian',
+        'sisa_pembayaran',
     ];
 
     protected $casts = [
@@ -49,5 +50,10 @@ class FakturPemasok extends Model
     public function transaksiGudang()
     {
         return $this->hasMany(TransaksiGudang::class, 'faktur_pemasok_id');
+    }
+
+    public function pembayaranTermins()
+    {
+        return $this->hasMany(PembayaranTermin::class, 'faktur_pemasok_id');
     }
 }

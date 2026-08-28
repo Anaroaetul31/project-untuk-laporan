@@ -14,23 +14,7 @@
     </x-slot:actions>
 </x-page-header>
 
-@if(session('new_qr_ids'))
-    <div class="mb-6 p-4 bg-emerald-50/90 border-2 border-emerald-500/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm animate-pulse">
-        <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center text-xl font-extrabold shrink-0 shadow-md">
-                <i class="fa-solid fa-qrcode"></i>
-            </div>
-            <div>
-                <h4 class="font-heading font-extrabold text-xs sm:text-sm text-emerald-950 uppercase tracking-wide">Stiker QR Code Aset Berhasil Diterbitkan!</h4>
-                <p class="text-xs text-emerald-800 font-medium">Sebanyak <strong class="font-bold text-emerald-900">{{ count(session('new_qr_ids')) }} unit stiker QR Code</strong> siap dicetak untuk penempelan fisik pada barang.</p>
-            </div>
-        </div>
-        <button type="button" onclick="openQrStudioModal('{{ route('aset.cetak_qr', ['ids' => implode(',', session('new_qr_ids'))]) }}')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md transition-all shrink-0 cursor-pointer">
-            <i class="fa-solid fa-print text-sm"></i>
-            <span>Cetak {{ count(session('new_qr_ids')) }} Stiker QR</span>
-        </button>
-    </div>
-@endif
+
 
 <!-- Clean Balanced Metric Summary Bar (100% Simple Everyday Indonesian & Perfectly Aligned) -->
 @php
@@ -143,6 +127,12 @@
                         @else
                             <x-badge-status status="menunggu_pembayaran" />
                         @endif
+                        <span class="block mt-1 text-[10px] font-extrabold font-mono {{ $f->tipe_pembayaran === 'termin' ? 'text-indigo-600' : 'text-slate-400' }}">
+                            {{ strtoupper($f->tipe_pembayaran ?? 'lunas') }}
+                            @if($f->tipe_pembayaran === 'termin' && ($f->sisa_pembayaran ?? 0) > 0)
+                                (Sisa: Rp {{ number_format($f->sisa_pembayaran, 0, ',', '.') }})
+                            @endif
+                        </span>
                     </td>
                     <td class="px-5 py-4">
                         @if($f->status_penerimaan === 'diterima')
@@ -165,7 +155,7 @@
                                 <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Print</span>
                             </a>
 
-                            <!-- Lunasi Pembayaran / Terima Barang -->
+                            <!-- Lunasi Pembayaran -->
                             @if($f->status_pembayaran !== 'lunas')
                                 @php
                                     $metodeFormat = [
@@ -175,11 +165,17 @@
                                     ];
                                     $metodeText = $metodeFormat[$f->metode_pembayaran] ?? strtoupper($f->metode_pembayaran ?? 'Transfer Bank');
                                 @endphp
-                                <button type="button" onclick="openModalLunasi('{{ route('faktur_pemasok.lunasi', $f->id) }}', '{{ $f->kode_faktur }}', 'Rp {{ number_format($f->total_harga, 0, ',', '.') }}', '{{ $metodeText }}')" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Lunasi Pembayaran">
+                                @php
+                                    $nominalPelunasan = $f->sisa_pembayaran ?? $f->total_harga;
+                                @endphp
+                                <button type="button" onclick="openModalLunasi('{{ route('faktur_pemasok.lunasi', $f->id) }}', '{{ $f->kode_faktur }}', 'Rp {{ number_format($nominalPelunasan, 0, ',', '.') }}', '{{ $metodeText }}')" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Lunasi Pembayaran">
                                     <i class="fa-solid fa-credit-card text-xs shrink-0"></i>
                                     <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Lunasi</span>
                                 </button>
-                            @elseif($f->status_penerimaan === 'belum')
+                            @endif
+
+                            <!-- Terima Barang -->
+                            @if($f->status_penerimaan !== 'diterima')
                                 <button type="button" onclick="openModalTerima('{{ route('faktur_pemasok.terima_barang', $f->id) }}')" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Terima Barang ke Gudang (Upload Foto)">
                                     <i class="fa-solid fa-boxes-stacked text-xs shrink-0"></i>
                                     <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Terima Barang</span>

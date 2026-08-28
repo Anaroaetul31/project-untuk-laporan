@@ -75,6 +75,7 @@ Route::get('/faktur_pemasok/po_details/{id}', [FakturPemasokController::class, '
 Route::get('/faktur_pemasok/{id}/pdf', [FakturPemasokController::class, 'exportPdf'])->name('faktur_pemasok.export_pdf');
 Route::get('/faktur_pemasok/{id}', [FakturPemasokController::class, 'show'])->name('faktur_pemasok.show');
 Route::match(['post', 'patch'], '/faktur_pemasok/{id}/lunasi', [FakturPemasokController::class, 'lunasi'])->name('faktur_pemasok.lunasi');
+Route::post('/faktur_pemasok/{id}/catat-termin', [FakturPemasokController::class, 'catatPembayaranTermin'])->name('faktur_pemasok.catat_termin');
 Route::match(['post', 'patch'], '/faktur_pemasok/{id}/terima-barang', [FakturPemasokController::class, 'terimaBarang'])->name('faktur_pemasok.terima_barang');
 Route::delete('/faktur_pemasok/{id}', [FakturPemasokController::class, 'destroy'])->name('faktur_pemasok.destroy');
 

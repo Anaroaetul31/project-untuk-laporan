@@ -75,6 +75,35 @@
                         </div>
                     </div>
 
+                    <!-- Row 2: Tipe Pembayaran (Diteruskan dari PO) & Nominal DP & File Perjanjian -->
+                    <input type="hidden" name="tipe_pembayaran" id="inputTipePembayaran" value="lunas">
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-2 border-t border-slate-100">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Skema Pembayaran PO <span class="text-rose-500">*</span></label>
+                            <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-indigo-700 flex items-center justify-between shadow-2xs">
+                                <span id="textTipePembayaran" class="flex items-center gap-1.5">
+                                    <i class="fa-solid fa-circle-check text-emerald-600"></i> LUNAS (Sekaligus / Cash)
+                                </span>
+                                <span class="text-[10px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md font-extrabold">Ditetapkan PO</span>
+                            </div>
+                        </div>
+
+                        <div id="boxNominalDp" class="hidden">
+                            <label class="block text-xs font-bold text-amber-700 mb-1.5">Nominal Uang Muka (DP 1) <span class="text-slate-400 font-medium">(Opsional)</span></label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">Rp</span>
+                                <input type="text" inputmode="numeric" name="nominal_dp" id="inputNominalDp" class="w-full pl-9 pr-3 py-2.5 bg-amber-50/50 border border-amber-200 rounded-xl text-xs font-bold text-amber-900 focus:outline-none focus:bg-white focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all shadow-2xs input-rupiah" placeholder="0">
+                            </div>
+                        </div>
+
+                        <div id="boxFilePerjanjianFaktur" class="hidden">
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">File Surat Perjanjian / MOU <span class="text-slate-400 font-medium">(Opsional)</span></label>
+                            <input type="file" name="file_perjanjian" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 focus:outline-none focus:bg-white focus:border-indigo-500 transition-all shadow-2xs cursor-pointer" accept=".pdf,.png,.jpg,.jpeg">
+                            <span id="infoFilePerjanjian" class="text-[10px] text-emerald-600 font-semibold block mt-1 hidden"><i class="fa-solid fa-file-pdf me-1"></i> Surat perjanjian sudah terlampir di dokumen PO.</span>
+                        </div>
+                    </div>
+
                     <div>
                         <!-- Hidden input to store payment method from PO -->
                         <input type="hidden" name="metode_pembayaran" id="inputMetodePembayaran" value="">
@@ -148,6 +177,15 @@
 @section('scripts')
 <script>
 $(document).ready(function() {
+    $('#selectTipePembayaran').on('change', function() {
+        if ($(this).val() === 'termin') {
+            $('#boxNominalDp').removeClass('hidden');
+        } else {
+            $('#boxNominalDp').addClass('hidden');
+            $('#inputNominalDp').val('');
+        }
+    });
+
     let poIdSelected = $('#selectPO').val();
     if (poIdSelected) {
         loadPoItems(poIdSelected);
@@ -181,6 +219,27 @@ $(document).ready(function() {
                         'ewallet': 'E-Wallet / QRIS'
                     };
                     $('#textMetodePembayaran').text(labelMap[data.metode_pembayaran] || data.metode_pembayaran.toUpperCase());
+                }
+
+                if (data.tipe_pembayaran) {
+                    let tipe = data.tipe_pembayaran.toLowerCase();
+                    $('#inputTipePembayaran').val(tipe);
+                    if (tipe === 'termin') {
+                        $('#textTipePembayaran').html('<i class="fa-solid fa-clock-rotate-left text-amber-600 me-1"></i> TERMIN (Dicicil / Bertahap)');
+                        $('#boxNominalDp').removeClass('hidden');
+                        $('#boxFilePerjanjianFaktur').removeClass('hidden');
+                    } else {
+                        $('#textTipePembayaran').html('<i class="fa-solid fa-circle-check text-emerald-600 me-1"></i> LUNAS (Sekaligus / Cash)');
+                        $('#boxNominalDp').addClass('hidden');
+                        $('#inputNominalDp').val('');
+                        $('#boxFilePerjanjianFaktur').addClass('hidden');
+                    }
+                }
+
+                if (data.file_perjanjian) {
+                    $('#infoFilePerjanjian').removeClass('hidden');
+                } else {
+                    $('#infoFilePerjanjian').addClass('hidden');
                 }
 
                 if (data.pemasok) {

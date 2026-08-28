@@ -21,23 +21,7 @@
     </x-slot:actions>
 </x-page-header>
 
-@if(session('new_qr_ids'))
-    <div class="mb-6 p-4 bg-emerald-50/90 border-2 border-emerald-500/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm animate-pulse">
-        <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center text-xl font-extrabold shrink-0 shadow-md">
-                <i class="fa-solid fa-qrcode"></i>
-            </div>
-            <div>
-                <h4 class="font-heading font-extrabold text-xs sm:text-sm text-emerald-950 uppercase tracking-wide">Stiker QR Code Aset Berhasil Diterbitkan!</h4>
-                <p class="text-xs text-emerald-800 font-medium">Sebanyak <strong class="font-bold text-emerald-900">{{ count(session('new_qr_ids')) }} unit stiker QR Code</strong> siap dicetak untuk penempelan fisik pada barang.</p>
-            </div>
-        </div>
-        <button type="button" onclick="openQrStudioModal('{{ route('aset.cetak_qr', ['ids' => implode(',', session('new_qr_ids'))]) }}')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md transition-all shrink-0 cursor-pointer">
-            <i class="fa-solid fa-print text-sm"></i>
-            <span>Cetak {{ count(session('new_qr_ids')) }} Stiker QR</span>
-        </button>
-    </div>
-@endif
+
 
 <!-- Executive 2-Column Detail Header Section -->
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
@@ -62,13 +46,17 @@
 
             <!-- Status Badges Row -->
             <div class="flex items-center gap-2 flex-wrap py-4 border-b border-slate-100">
+                <span class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold {{ $faktur->tipe_pembayaran === 'termin' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/80' : 'bg-slate-100 text-slate-700 border border-slate-200' }} shadow-2xs">
+                    <i class="fa-solid fa-clock-rotate-left text-[10px]"></i> Skema: {{ strtoupper($faktur->tipe_pembayaran ?? 'lunas') }}
+                </span>
+
                 @if($faktur->status_pembayaran === 'lunas')
                     <span class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Status: Lunas
                     </span>
                 @else
                     <span class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80 shadow-2xs">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Status: Menunggu Pembayaran
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Status: {{ $faktur->tipe_pembayaran === 'termin' ? 'Dibayar Sebagian' : 'Menunggu Pembayaran' }}
                     </span>
                 @endif
 
@@ -95,6 +83,12 @@
                 <span class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200/80 shadow-2xs">
                     <i class="fa-solid fa-wallet text-[10px]"></i> {{ $metodeName }}
                 </span>
+
+                @if($faktur->file_perjanjian)
+                    <a href="{{ asset('storage/' . $faktur->file_perjanjian) }}" target="_blank" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200/80 hover:bg-purple-100 transition-all shadow-2xs">
+                        <i class="fa-solid fa-file-contract text-[10px]"></i> Surat Perjanjian / Kontrak (PDF)
+                    </a>
+                @endif
             </div>
 
             <!-- Structured Metadata Grid (2x2) -->
@@ -158,14 +152,21 @@
         <div class="border-t border-slate-100 pt-4 space-y-3">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1">TINDAKAN FAKTUR</span>
 
-            <!-- Sequential Action: Lunasi Pembayaran first, then Terima Barang (Upload Foto) after lunas -->
-            @if($faktur->status_pembayaran !== 'lunas')
-                <button type="button" onclick="openModalLunasi('{{ route('faktur_pemasok.lunasi', $faktur->id) }}', '{{ $faktur->kode_faktur }}', 'Rp {{ number_format($faktur->total_harga, 0, ',', '.') }}', '{{ $metodeName }}')" class="w-full px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-md hover:shadow-emerald-500/25 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5">
-                    <i class="fa-solid fa-check-double text-sm"></i> Lunasi Pembayaran
+            @if($faktur->tipe_pembayaran === 'termin' && $faktur->status_pembayaran !== 'lunas')
+                <button type="button" onclick="openModalTermin()" class="w-full px-4 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-md hover:shadow-indigo-500/25 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5">
+                    <i class="fa-solid fa-file-invoice-dollar text-sm"></i> Catat Cicilan Termin
                 </button>
-            @elseif($faktur->status_penerimaan !== 'diterima')
+            @endif
+
+            @if($faktur->status_pembayaran !== 'lunas')
+                <button type="button" onclick="openModalLunasi('{{ route('faktur_pemasok.lunasi', $faktur->id) }}', '{{ $faktur->kode_faktur }}', 'Rp {{ number_format($faktur->sisa_pembayaran ?? $faktur->total_harga, 0, ',', '.') }}', '{{ $metodeName }}')" class="w-full px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-md hover:shadow-emerald-500/25 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5">
+                    <i class="fa-solid fa-check-double text-sm"></i> {{ $faktur->tipe_pembayaran === 'termin' ? 'Pelutasan Sisa Tagihan' : 'Lunasi Pembayaran' }}
+                </button>
+            @endif
+
+            @if($faktur->status_penerimaan !== 'diterima')
                 <button type="button" onclick="openModalTerima('{{ route('faktur_pemasok.terima_barang', $faktur->id) }}')" class="w-full px-4 py-3 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold transition-all shadow-md hover:shadow-teal-500/25 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5">
-                    <i class="fa-solid fa-boxes-packing text-sm"></i> Terima Barang ke Gudang (Upload Foto)
+                    <i class="fa-solid fa-boxes-packing text-sm"></i> Terima Fisik Barang ke Gudang
                 </button>
             @endif
 
@@ -180,6 +181,86 @@
         </div>
     </div>
 </div>
+
+<!-- Section Termin Progress & Payment History (Shown if tipe_pembayaran === 'termin' or has payments) -->
+@if($faktur->tipe_pembayaran === 'termin' || $faktur->pembayaranTermins->count() > 0)
+@php
+    $totalDibayar = (float) $faktur->pembayaranTermins->sum('jumlah_dibayar');
+    $sisaTagihan = (float) ($faktur->sisa_pembayaran ?? max(0, $faktur->total_harga - $totalDibayar));
+    $persenLunas = $faktur->total_harga > 0 ? min(100, round(($totalDibayar / $faktur->total_harga) * 100)) : 0;
+@endphp
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_20px_rgb(0,0,0,0.03)] p-6 mb-6">
+    <div class="flex items-center justify-between gap-4 mb-4 border-b border-slate-100 pb-3.5">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100/80 text-indigo-700 border border-indigo-200/80 flex items-center justify-center text-lg font-bold shrink-0 shadow-2xs">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div>
+                <h3 class="font-heading font-extrabold text-slate-900 text-base">Progres Pembayaran Termin (Cicilan)</h3>
+                <p class="text-xs text-slate-500 font-medium">Rekapitulasi pembayaran bertahap untuk Faktur {{ $faktur->kode_faktur }}</p>
+            </div>
+        </div>
+        @if($faktur->status_pembayaran !== 'lunas')
+            <button type="button" onclick="openModalTermin()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-plus text-xs"></i> Catat Pembayaran
+            </button>
+        @endif
+    </div>
+
+    <!-- Progress Bar Card -->
+    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 mb-5 space-y-3">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-800">
+            <span>Progres Pelunasan ({{ $persenLunas }}%)</span>
+            <span class="font-mono text-indigo-700">Rp {{ number_format($totalDibayar, 0, ',', '.') }} / Rp {{ number_format($faktur->total_harga, 0, ',', '.') }}</span>
+        </div>
+        <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5">
+            <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: {{ $persenLunas }}%"></div>
+        </div>
+        <div class="flex justify-between items-center text-[11px] text-slate-500 font-medium pt-1">
+            <span>Sudah Dibayar: <strong class="text-emerald-700 font-bold">Rp {{ number_format($totalDibayar, 0, ',', '.') }}</strong></span>
+            <span>Sisa Tagihan: <strong class="text-rose-600 font-extrabold">Rp {{ number_format($sisaTagihan, 0, ',', '.') }}</strong></span>
+        </div>
+    </div>
+
+    <!-- Table Riwayat Termin -->
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50/70 text-slate-500 border-b border-slate-100 text-[10px] font-extrabold uppercase tracking-wider">
+                    <th class="px-4 py-3">KODE BAYAR</th>
+                    <th class="px-4 py-3">TANGGAL</th>
+                    <th class="px-4 py-3 text-right">DIBAYAR</th>
+                    <th class="px-4 py-3">CATATAN</th>
+                    <th class="px-4 py-3 text-center">BUKTI</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+                @forelse($faktur->pembayaranTermins as $termin)
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-4 py-3 whitespace-nowrap font-mono font-bold text-indigo-600">{{ $termin->kode_pembayaran }}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">{{ \Carbon\Carbon::parse($termin->tanggal_pembayaran)->locale('id')->translatedFormat('d M Y') }}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-right font-bold text-emerald-700 font-mono">Rp {{ number_format($termin->jumlah_dibayar, 0, ',', '.') }}</td>
+                        <td class="px-4 py-3 text-slate-600">{{ $termin->catatan ?: '-' }}</td>
+                        <td class="px-4 py-3 text-center whitespace-nowrap">
+                            @if($termin->bukti_pembayaran)
+                                <a href="{{ asset('storage/' . $termin->bukti_pembayaran) }}" target="_blank" class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-[10px] font-bold text-slate-700 hover:bg-slate-50 shadow-2xs">
+                                    <i class="fa-solid fa-file text-indigo-500"></i> Bukti
+                                </a>
+                            @else
+                                <span class="text-slate-400 font-normal italic">-</span>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="px-4 py-6 text-center text-slate-400 font-medium">Belum ada catatan pembayaran termin.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+@endif
 
 <!-- Middle Section 1: Informasi Pembayaran Pemasok (Dinamis Sesuai Metode Pembayaran PO) -->
 @php
@@ -563,10 +644,76 @@
         </form>
     </div>
 </div>
+<!-- Modal Catat Pembayaran Termin -->
+<div id="modalCatatTermin" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="display:none; background:rgba(15,23,42,0.55); backdrop-filter:blur(4px);">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-card overflow-hidden transition-all transform duration-300">
+        <!-- Header -->
+        <div class="px-5 py-4 bg-gradient-to-r from-indigo-600 to-teal-600 text-white flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-base"></i>
+                <h3 class="font-heading font-extrabold text-sm uppercase tracking-wider">Catat Pembayaran Termin</h3>
+            </div>
+            <button type="button" onclick="closeModalTermin()" class="text-white/80 hover:text-white transition-all cursor-pointer">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        
+        <!-- Form -->
+        <form action="{{ route('faktur_pemasok.catat_termin', $faktur->id) }}" method="POST" enctype="multipart/form-data" class="p-5 space-y-4">
+            @csrf
+            @method('POST')
+            
+            <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200/70 text-xs flex justify-between items-center">
+                <span class="text-slate-600 font-medium">Sisa Tagihan Faktur:</span>
+                <strong class="font-mono text-indigo-700 text-sm font-bold">Rp {{ number_format($faktur->sisa_pembayaran ?? $faktur->total_harga, 0, ',', '.') }}</strong>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nominal Pembayaran <span class="text-rose-500">*</span></label>
+                <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">Rp</span>
+                    <input type="text" inputmode="numeric" name="jumlah_dibayar" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 shadow-2xs input-rupiah" placeholder="0" required>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Pembayaran <span class="text-rose-500">*</span></label>
+                <input type="date" name="tanggal_pembayaran" value="{{ date('Y-m-d') }}" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs" required>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Upload Bukti Transfer / Resi <span class="text-slate-400 font-medium">(Opsional)</span></label>
+                <input type="file" name="bukti_pembayaran" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 focus:outline-none focus:border-indigo-500 shadow-2xs cursor-pointer" accept=".pdf,.png,.jpg,.jpeg">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Pembayaran <span class="text-slate-400 font-medium">(Opsional)</span></label>
+                <input type="text" name="catatan" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs" placeholder="Misal: Cicilan ke-2 via Transfer BCA">
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeModalTermin()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[11px] uppercase tracking-wider rounded-xl transition-all cursor-pointer">
+                    Batal
+                </button>
+                <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] uppercase tracking-wider rounded-xl shadow-md transition-all cursor-pointer">
+                    Simpan Pembayaran
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
 <script>
+function openModalTermin() {
+    document.getElementById('modalCatatTermin').style.display = 'flex';
+}
+
+function closeModalTermin() {
+    document.getElementById('modalCatatTermin').style.display = 'none';
+}
+
 function openModalLunasi(actionUrl, kodeFaktur, totalHargaFormatted, metodePembayaran) {
     document.getElementById('formLunasiFaktur').setAttribute('action', actionUrl);
     document.getElementById('modalKodeFaktur').innerText = kodeFaktur;

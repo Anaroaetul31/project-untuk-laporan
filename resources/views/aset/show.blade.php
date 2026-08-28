@@ -51,7 +51,12 @@
             </div>
 
             <div class="shrink-0">
-                @if($aset->status === 'tersedia')
+                @if($aset->status === 'pending' || (!$aset->is_qr_printed && $aset->status === 'tersedia'))
+                    <span class="px-4 py-2 bg-amber-50 text-amber-800 border border-amber-300 text-xs font-extrabold rounded-full inline-flex items-center gap-2 whitespace-nowrap shadow-2xs">
+                        <i class="fa-solid fa-hourglass-half text-amber-600 text-xs"></i>
+                        <span>Pending (Belum Cetak QR)</span>
+                    </span>
+                @elseif($aset->status === 'tersedia')
                     <span class="px-4 py-2 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold rounded-full inline-flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                         Tersedia di Gudang

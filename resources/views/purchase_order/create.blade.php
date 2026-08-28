@@ -207,6 +207,41 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 border-t border-slate-100">
                 <!-- Left Column (6 Cols): Metode Pembayaran & Catatan Pemesanan -->
                 <div class="lg:col-span-6 flex flex-col gap-5">
+                    <!-- Skema Pembayaran (LUNAS vs TERMIN) Card -->
+                    <div class="bg-slate-50/70 rounded-2xl p-5 border border-slate-200/70 space-y-3">
+                        <div class="flex items-center gap-2 pb-2 border-b border-slate-200/50">
+                            <i class="fa-solid fa-clock-rotate-left text-indigo-600 text-sm"></i>
+                            <label class="font-heading font-extrabold text-slate-900 text-xs uppercase tracking-wider">SKEMA PEMBAYARAN PO</label>
+                            <span class="text-rose-500 text-xs font-bold">*</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="tipe_pembayaran" value="lunas" class="peer hidden" checked>
+                                <div class="px-4 py-3 bg-white border border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/70 peer-checked:text-emerald-800 rounded-xl text-left transition-all shadow-2xs hover:border-slate-300">
+                                    <div class="font-extrabold text-xs flex items-center gap-1.5 mb-0.5">
+                                        <i class="fa-solid fa-circle-check text-emerald-600"></i> LUNAS
+                                    </div>
+                                    <span class="text-[11px] text-slate-500 block">Pembayaran Sekaligus</span>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer">
+                                <input type="radio" name="tipe_pembayaran" value="termin" class="peer hidden">
+                                <div class="px-4 py-3 bg-white border border-slate-200 peer-checked:border-indigo-500 peer-checked:bg-indigo-50/70 peer-checked:text-indigo-800 rounded-xl text-left transition-all shadow-2xs hover:border-slate-300">
+                                    <div class="font-extrabold text-xs flex items-center gap-1.5 mb-0.5">
+                                        <i class="fa-solid fa-file-contract text-indigo-600"></i> TERMIN (CICILAN)
+                                    </div>
+                                    <span class="text-[11px] text-slate-500 block">Pembayaran Bertahap</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div id="boxFilePerjanjian" class="hidden pt-1">
+                            <label class="block text-[11px] font-bold text-indigo-700 mb-1"><i class="fa-solid fa-file-contract me-1"></i> File Surat Perjanjian / Kontrak MOU <span class="text-slate-400 font-medium">(Opsional)</span></label>
+                            <input type="file" name="file_perjanjian" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 focus:outline-none focus:border-indigo-500 shadow-2xs cursor-pointer" accept=".pdf,.png,.jpg,.jpeg">
+                        </div>
+                    </div>
+
                     <!-- Metode Pembayaran Card -->
                     <div class="bg-slate-50/70 rounded-2xl p-5 border border-slate-200/70 space-y-3">
                         <div class="flex items-center gap-2 pb-2 border-b border-slate-200/50">
@@ -473,6 +508,16 @@ $(document).ready(function() {
     // Trigger update on Payment Method radio change
     $('input[name="metode_pembayaran"]').on('change', function() {
         updateDetailMetodePembayaran();
+    });
+
+    // Toggle File Perjanjian upload container based on Skema Pembayaran (Lunas vs Termin)
+    $('input[name="tipe_pembayaran"]').on('change', function() {
+        if ($(this).val() === 'termin') {
+            $('#boxFilePerjanjian').removeClass('hidden');
+        } else {
+            $('#boxFilePerjanjian').addClass('hidden');
+            $('#boxFilePerjanjian input[type="file"]').val('');
+        }
     });
 
     // Show Pemasok Detail Info on Change

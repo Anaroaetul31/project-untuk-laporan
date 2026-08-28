@@ -130,6 +130,8 @@ class FakturPemasokController extends Controller
             'kode_po' => $po->kode_po,
             'gudang_id' => $po->gudang_id,
             'metode_pembayaran' => $po->metode_pembayaran,
+            'tipe_pembayaran' => $po->tipe_pembayaran ?? 'lunas',
+            'file_perjanjian' => $po->file_perjanjian,
             'subtotal' => $po->subtotal,
             'diskon' => $po->diskon,
             'ongkir' => $po->ongkir,
@@ -160,6 +162,7 @@ class FakturPemasokController extends Controller
             'nomor_faktur_toko' => 'nullable|string|max:255',
             'tanggal_faktur' => 'required|date',
             'file_faktur' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:10240',
+            'file_perjanjian' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:10240',
             'barang_id' => 'required|array|min:1',
             'barang_id.*' => 'required|exists:barang,id',
             'jumlah' => 'required|array|min:1',
@@ -169,7 +172,7 @@ class FakturPemasokController extends Controller
         ], [
             'purchase_order_id.required' => 'Silakan pilih Purchase Order (PO) terlebih dahulu.',
             'file_faktur.mimes' => 'File faktur harus berformat JPG, PNG, atau PDF.',
-            'file_faktur.file' => 'File faktur yang diunggah tidak valid.',
+            'file_perjanjian.mimes' => 'File surat perjanjian harus berformat JPG, PNG, atau PDF.',
         ]);
 
         try {
@@ -187,6 +190,14 @@ class FakturPemasokController extends Controller
                 $filePathFaktur = $request->file('file_faktur')->store('faktur_pemasok', 'public');
             }
 
+            $filePathPerjanjian = null;
+            if ($request->hasFile('file_perjanjian')) {
+                $filePathPerjanjian = $request->file('file_perjanjian')->store('perjanjian_pemasok', 'public');
+            } elseif ($po && $po->file_perjanjian) {
+                $filePathPerjanjian = $po->file_perjanjian;
+            }
+
+            $tipePembayaran = $po ? ($po->tipe_pembayaran ?? 'lunas') : $request->input('tipe_pembayaran', 'lunas');
             $statusPembayaran = 'menunggu';
 
             $subtotalFaktur = 0;
@@ -240,6 +251,8 @@ class FakturPemasokController extends Controller
                 }
             }
 
+            $sisaPembayaran = $finalTotalHarga;
+
             $faktur = FakturPemasok::create([
                 'kode_faktur' => $kodeFaktur,
                 'nomor_faktur_toko' => $request->nomor_faktur_toko,
@@ -247,20 +260,15 @@ class FakturPemasokController extends Controller
                 'gudang_id' => $gudangId,
                 'tanggal_faktur' => $request->tanggal_faktur,
                 'file_faktur' => $filePathFaktur,
+                'file_perjanjian' => $filePathPerjanjian,
                 'foto_barang' => null,
-                'tipe_pembayaran' => 'nanti',
+                'tipe_pembayaran' => $tipePembayaran,
                 'metode_pembayaran' => $request->metode_pembayaran ?? ($po ? $po->metode_pembayaran : 'transfer'),
                 'status_pembayaran' => $statusPembayaran,
                 'status_penerimaan' => 'belum',
                 'total_harga' => $finalTotalHarga,
+                'sisa_pembayaran' => $sisaPembayaran,
             ]);
-
-            // Update status PO menjadi menunggu_pembayaran karena faktur sudah dibuat
-            if ($po) {
-                $po->update([
-                    'status' => 'menunggu_pembayaran',
-                ]);
-            }
 
             // Save detail faktur
             foreach ($itemsData as $item) {
@@ -274,11 +282,100 @@ class FakturPemasokController extends Controller
                 ]);
             }
 
+            // Handle DP if nominal_dp is provided for Termin
+            if ($tipePembayaran === 'termin' && $request->filled('nominal_dp')) {
+                $dpRaw = str_replace(['Rp', '.', ' '], '', $request->nominal_dp);
+                $dpVal = (float) $dpRaw;
+                if ($dpVal > 0) {
+                    $kodeBYR = LayananKodeOtomatis::buatKodePembayaranTermin();
+                    \App\Models\PembayaranTermin::create([
+                        'faktur_pemasok_id' => $faktur->id,
+                        'kode_pembayaran' => $kodeBYR,
+                        'tanggal_pembayaran' => $request->tanggal_faktur,
+                        'jumlah_dibayar' => $dpVal,
+                        'catatan' => 'Pembayaran Uang Muka (DP 1) Faktur ' . $faktur->kode_faktur,
+                    ]);
+
+                    $sisaBaru = max(0, $finalTotalHarga - $dpVal);
+                    $statusBayarFinal = $sisaBaru <= 0.01 ? 'lunas' : 'menunggu';
+                    $faktur->update([
+                        'sisa_pembayaran' => $sisaBaru,
+                        'status_pembayaran' => $statusBayarFinal,
+                    ]);
+                }
+            }
+
+            // Update status PO menjadi menunggu_pembayaran karena faktur sudah dibuat
+            if ($po) {
+                $po->update([
+                    'status' => 'menunggu_pembayaran',
+                ]);
+            }
+
             DB::commit();
-            return redirect()->route('faktur_pemasok.index')->with('success', 'Faktur Pemasok berhasil dibuat! QR Code aset akan terbit secara otomatis saat penerimaan fisik barang.');
+            return redirect()->route('faktur_pemasok.index')->with('success', 'Faktur Pemasok (' . strtoupper($tipePembayaran) . ') berhasil dibuat!');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Gagal menyimpan Faktur Pemasok: ' . $e->getMessage())->withInput();
+        }
+    }
+
+    public function catatPembayaranTermin(Request $request, $id)
+    {
+        $request->validate([
+            'jumlah_dibayar' => 'required',
+            'tanggal_pembayaran' => 'required|date',
+            'bukti_pembayaran' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:10240',
+            'catatan' => 'nullable|string|max:500',
+        ], [
+            'jumlah_dibayar.required' => 'Jumlah nominal pembayaran wajib diisi.',
+            'tanggal_pembayaran.required' => 'Tanggal pembayaran wajib diisi.',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $faktur = FakturPemasok::findOrFail($id);
+            $jumlah = (float) preg_replace('/[^\d]/', '', (string)$request->jumlah_dibayar);
+
+            if ($jumlah <= 0) {
+                return redirect()->back()->with('error', 'Jumlah nominal pembayaran harus lebih besar dari 0.');
+            }
+
+            $filePathBukti = null;
+            if ($request->hasFile('bukti_pembayaran')) {
+                $filePathBukti = $request->file('bukti_pembayaran')->store('bukti_termin', 'public');
+            }
+
+            $kodeBYR = LayananKodeOtomatis::buatKodePembayaranTermin();
+
+            \App\Models\PembayaranTermin::create([
+                'faktur_pemasok_id' => $faktur->id,
+                'kode_pembayaran' => $kodeBYR,
+                'tanggal_pembayaran' => $request->tanggal_pembayaran,
+                'jumlah_dibayar' => $jumlah,
+                'bukti_pembayaran' => $filePathBukti,
+                'catatan' => $request->catatan ?: ('Pembayaran Termin Faktur ' . $faktur->kode_faktur),
+            ]);
+
+            $totalTelahDibayar = (float) $faktur->pembayaranTermins()->sum('jumlah_dibayar');
+            $sisaBaru = max(0, (float) $faktur->total_harga - $totalTelahDibayar);
+            $statusBayar = $sisaBaru <= 0.01 ? 'lunas' : 'menunggu';
+
+            $faktur->update([
+                'sisa_pembayaran' => $sisaBaru,
+                'status_pembayaran' => $statusBayar,
+            ]);
+
+            if ($statusBayar === 'lunas' && $faktur->purchaseOrder) {
+                $faktur->purchaseOrder->update(['status' => 'menunggu_supplier']);
+            }
+
+            DB::commit();
+            return redirect()->back()->with('success', 'Pembayaran Termin ' . $kodeBYR . ' sebesar Rp ' . number_format($jumlah, 0, ',', '.') . ' berhasil dicatat! Sisa tagihan: Rp ' . number_format($sisaBaru, 0, ',', '.'));
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Gagal mencatat pembayaran termin: ' . $e->getMessage());
         }
     }
 
@@ -288,7 +385,23 @@ class FakturPemasokController extends Controller
             DB::beginTransaction();
 
             $faktur = FakturPemasok::findOrFail($id);
-            $faktur->update(['status_pembayaran' => 'lunas']);
+            $sisaLama = (float) ($faktur->sisa_pembayaran ?? $faktur->total_harga);
+
+            if ($faktur->tipe_pembayaran === 'termin' && $sisaLama > 0) {
+                $kodeBYR = LayananKodeOtomatis::buatKodePembayaranTermin();
+                \App\Models\PembayaranTermin::create([
+                    'faktur_pemasok_id' => $faktur->id,
+                    'kode_pembayaran' => $kodeBYR,
+                    'tanggal_pembayaran' => now()->toDateString(),
+                    'jumlah_dibayar' => $sisaLama,
+                    'catatan' => 'Pelunasan Akhir Faktur ' . $faktur->kode_faktur,
+                ]);
+            }
+
+            $faktur->update([
+                'status_pembayaran' => 'lunas',
+                'sisa_pembayaran' => 0,
+            ]);
 
             if ($faktur->purchaseOrder) {
                 $faktur->purchaseOrder->update(['status' => 'menunggu_supplier']);
@@ -305,13 +418,10 @@ class FakturPemasokController extends Controller
     public function terimaBarang(Request $request, $id)
     {
         $request->validate([
-            'foto_barang' => 'required|array|min:1',
-            'foto_barang.*' => 'required|file|mimes:jpeg,png,jpg,webp|max:10240',
+            'foto_barang' => 'nullable|array',
+            'foto_barang.*' => 'nullable|file|mimes:jpeg,png,jpg,webp|max:10240',
             'lokasi_rak' => 'nullable|array',
             'lokasi_rak.*' => 'nullable|string|max:100',
-        ], [
-            'foto_barang.required' => 'Wajib menyertakan bukti foto fisik barang yang diterima.',
-            'foto_barang.*.mimes' => 'Format foto barang harus berupa gambar (JPG, PNG, WEBP).',
         ]);
 
         try {
@@ -327,7 +437,7 @@ class FakturPemasokController extends Controller
                 return redirect()->back()->with('error', 'Gudang penerimaan belum diatur pada faktur ini.');
             }
 
-            // Handle file upload
+            // Handle optional file upload
             $filePathFotoBarang = null;
             if ($request->hasFile('foto_barang')) {
                 $fotoFiles = $request->file('foto_barang');
@@ -338,6 +448,9 @@ class FakturPemasokController extends Controller
                 $filePathFotoBarang = json_encode($paths);
             }
 
+            $totalQtyFaktur = (int) $faktur->detailItems->sum('jumlah');
+            $initialBarcodedQty = 0;
+
             $kodeWT = LayananKodeOtomatis::buatKodeWT();
             $trxGudang = TransaksiGudang::create([
                 'kode_transaksi' => $kodeWT,
@@ -346,6 +459,9 @@ class FakturPemasokController extends Controller
                 'faktur_pemasok_id' => $faktur->id,
                 'jenis_transaksi' => 'MASUK',
                 'tanggal_transaksi' => now(),
+                'status_pelabelan' => 'pending',
+                'total_qty' => $totalQtyFaktur,
+                'barcoded_qty' => 0,
                 'keterangan' => 'Penerimaan barang dari Faktur ' . $faktur->kode_faktur . ' (PO: ' . ($faktur->purchaseOrder ? $faktur->purchaseOrder->kode_po : '-') . ')',
             ]);
 
@@ -364,60 +480,62 @@ class FakturPemasokController extends Controller
 
                 $rakInput = isset($request->lokasi_rak[$item->barang_id]) ? trim($request->lokasi_rak[$item->barang_id]) : null;
 
-                $gb = GudangBarang::firstOrCreate(
-                    ['gudang_id' => $faktur->gudang_id, 'barang_id' => $item->barang_id],
-                    [
-                        'stok_awal' => 0, 
-                        'stok' => 0, 
-                        'stok_minimum' => 5, 
-                        'harga_beli' => $item->harga_satuan,
-                        'harga_beli_terakhir' => $item->harga_satuan,
-                        'lokasi_rak' => $rakInput ?: 'Utama'
-                    ]
-                );
-                
-                $stokLamaGudang = (float) $gb->stok;
-                $hargaLamaGudang = (float) ($gb->harga_beli ?? $item->harga_satuan);
-                $stokMasuk = (float) $item->jumlah;
-                $hargaMasuk = (float) $item->harga_satuan;
+                if (!$isAset) {
+                    // Non-asset items get stock added immediately to GudangBarang
+                    $gb = GudangBarang::firstOrCreate(
+                        ['gudang_id' => $faktur->gudang_id, 'barang_id' => $item->barang_id],
+                        [
+                            'stok_awal' => 0, 
+                            'stok' => 0, 
+                            'stok_minimum' => 5, 
+                            'harga_beli' => $item->harga_satuan,
+                            'harga_beli_terakhir' => $item->harga_satuan,
+                            'lokasi_rak' => $rakInput ?: 'Utama'
+                        ]
+                    );
+                    
+                    $stokLamaGudang = (float) $gb->stok;
+                    $hargaLamaGudang = (float) ($gb->harga_beli ?? $item->harga_satuan);
+                    $stokMasuk = (float) $item->jumlah;
+                    $hargaMasuk = (float) $item->harga_satuan;
 
-                // Hitung WAC (Weighted Average Cost) per gudang
-                if ($stokLamaGudang > 0 && ($stokLamaGudang + $stokMasuk) > 0) {
-                    $hargaWACGudang = round((($stokLamaGudang * $hargaLamaGudang) + ($stokMasuk * $hargaMasuk)) / ($stokLamaGudang + $stokMasuk));
-                } else {
-                    $hargaWACGudang = $hargaMasuk;
-                }
-
-                $gb->stok = $stokLamaGudang + $stokMasuk;
-                $gb->harga_beli = $hargaWACGudang; // Harga Rata-Rata (WAC)
-                $gb->harga_beli_terakhir = $hargaMasuk; // Harga Asli Pembelian Terakhir
-                if ($rakInput !== null && $rakInput !== '') {
-                    $gb->lokasi_rak = $rakInput;
-                }
-                $gb->save();
-
-                // Update main barang stock & WAC / Harga Terakhir
-                $barang = $item->barang;
-                if ($barang) {
-                    $totalStok = GudangBarang::where('barang_id', $barang->id)->sum('stok');
-                    $stokMasterLama = max(0, (float) $barang->stok);
-                    $hargaMasterLama = (float) ($barang->harga_beli ?? $item->harga_satuan);
-
-                    if ($stokMasterLama > 0 && ($stokMasterLama + $stokMasuk) > 0) {
-                        $hargaWACMaster = round((($stokMasterLama * $hargaMasterLama) + ($stokMasuk * $hargaMasuk)) / ($stokMasterLama + $stokMasuk));
+                    if ($stokLamaGudang > 0 && ($stokLamaGudang + $stokMasuk) > 0) {
+                        $hargaWACGudang = round((($stokLamaGudang * $hargaLamaGudang) + ($stokMasuk * $hargaMasuk)) / ($stokLamaGudang + $stokMasuk));
                     } else {
-                        $hargaWACMaster = $hargaMasuk;
+                        $hargaWACGudang = $hargaMasuk;
                     }
 
-                    $barang->update([
-                        'stok' => $totalStok,
-                        'harga_beli' => $hargaWACMaster,
-                        'harga_beli_terakhir' => $hargaMasuk
-                    ]);
-                }
+                    $gb->stok = $stokLamaGudang + $stokMasuk;
+                    $gb->harga_beli = $hargaWACGudang;
+                    $gb->harga_beli_terakhir = $hargaMasuk;
+                    if ($rakInput !== null && $rakInput !== '') {
+                        $gb->lokasi_rak = $rakInput;
+                    }
+                    $gb->save();
 
-                // Generasi Otomatis Data Aset & QR Code jika tipe_item adalah 'aset' dan belum pernah digenerate
-                if ($isAset) {
+                    $barang = $item->barang;
+                    if ($barang) {
+                        $totalStok = GudangBarang::where('barang_id', $barang->id)->sum('stok');
+                        $stokMasterLama = max(0, (float) $barang->stok);
+                        $hargaMasterLama = (float) ($barang->harga_beli ?? $item->harga_satuan);
+
+                        if ($stokMasterLama > 0 && ($stokMasterLama + $stokMasuk) > 0) {
+                            $hargaWACMaster = round((($stokMasterLama * $hargaMasterLama) + ($stokMasuk * $hargaMasuk)) / ($stokMasterLama + $stokMasuk));
+                        } else {
+                            $hargaWACMaster = $hargaMasuk;
+                        }
+
+                        $barang->update([
+                            'stok' => $totalStok,
+                            'harga_beli' => $hargaWACMaster,
+                            'harga_beli_terakhir' => $hargaMasuk
+                        ]);
+                    }
+
+                    $initialBarcodedQty += (int) $item->jumlah;
+                } else {
+                    // Asset items: Generate Aset rows with is_qr_printed = false
+                    // Stock is delayed until QR barcode label is printed!
                     $existingCount = \App\Models\Aset::where('faktur_pemasok_id', $faktur->id)
                         ->where('barang_id', $item->barang_id)
                         ->count();
@@ -433,19 +551,20 @@ class FakturPemasokController extends Controller
                             $aset = \App\Models\Aset::create([
                                 'kode_aset' => $kodeAset,
                                 'qr_code' => $qrCode,
-                                'nama_aset' => $barang ? $barang->nama_barang : 'Aset Perangkat',
+                                'is_qr_printed' => false,
+                                'nama_aset' => $barangObj ? $barangObj->nama_barang : 'Aset Perangkat',
                                 'barang_id' => $item->barang_id,
                                 'purchase_order_id' => $faktur->purchase_order_id,
                                 'faktur_pemasok_id' => $faktur->id,
                                 'gudang_id' => $faktur->gudang_id,
-                                'status' => 'tersedia',
+                                'status' => 'pending',
                                 'catatan' => 'Registrasi Otomatis dari Faktur ' . $faktur->kode_faktur,
                             ]);
 
                             \App\Models\RiwayatAset::create([
                                 'aset_id' => $aset->id,
                                 'aksi' => 'diterima_po',
-                                'keterangan' => 'Penerimaan barang fisik dari Faktur ' . $faktur->kode_faktur,
+                                'keterangan' => 'Penerimaan fisik barang dari Faktur ' . $faktur->kode_faktur,
                                 'user_id' => auth()->id(),
                             ]);
 
@@ -455,24 +574,32 @@ class FakturPemasokController extends Controller
                 }
             }
 
+            // Update TransaksiGudang initial barcoded_qty & status_pelabelan
+            $statusPelabelanFinal = 'pending';
+            if ($initialBarcodedQty >= $totalQtyFaktur && $totalQtyFaktur > 0) {
+                $statusPelabelanFinal = 'selesai';
+            } else if ($initialBarcodedQty > 0) {
+                $statusPelabelanFinal = 'sebagian';
+            }
+
+            $trxGudang->update([
+                'barcoded_qty' => $initialBarcodedQty,
+                'status_pelabelan' => $statusPelabelanFinal,
+            ]);
+
             $faktur->update([
                 'status_penerimaan' => 'diterima',
                 'foto_barang' => $filePathFotoBarang
             ]);
 
-            // PO Selesai karena barang sudah diterima
             if ($faktur->purchaseOrder) {
                 $faktur->purchaseOrder->update([
                     'status' => 'selesai',
                 ]);
             }
 
-            if (count($generatedQrIds) > 0) {
-                session()->flash('new_qr_ids', $generatedQrIds);
-            }
-
             DB::commit();
-            return redirect()->back()->with('success', 'Barang dari Faktur ' . $faktur->kode_faktur . ' berhasil diterima. Status PO menjadi Selesai dan stok gudang otomatis bertambah!');
+            return redirect()->back()->with('success', 'Penerimaan fisik barang Faktur ' . $faktur->kode_faktur . ' dicatat! Status pelabelan barcode: ' . strtoupper($statusPelabelanFinal) . ' (' . $initialBarcodedQty . '/' . $totalQtyFaktur . ').');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Gagal memproses penerimaan barang: ' . $e->getMessage());

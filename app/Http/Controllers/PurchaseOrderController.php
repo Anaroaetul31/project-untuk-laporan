@@ -120,6 +120,11 @@ class PurchaseOrderController extends Controller
             
             $totalHarga = $subtotalSetelahDiskon + $nilaiPpn + $ongkir;
 
+            $filePerjanjianPath = null;
+            if ($request->hasFile('file_perjanjian')) {
+                $filePerjanjianPath = $request->file('file_perjanjian')->store('perjanjian_po', 'public');
+            }
+
             $po = PurchaseOrder::create([
                 'kode_po' => $kodePo,
                 'pemasok_id' => $request->pemasok_id,
@@ -134,6 +139,8 @@ class PurchaseOrderController extends Controller
                 'tipe_ppn' => $tipePpn,
                 'total_harga' => $totalHarga,
                 'metode_pembayaran' => $request->metode_pembayaran ?? 'transfer',
+                'tipe_pembayaran' => $request->tipe_pembayaran ?? 'lunas',
+                'file_perjanjian' => $filePerjanjianPath,
                 'catatan' => $request->catatan,
                 'status' => 'menunggu_supplier',
             ]);

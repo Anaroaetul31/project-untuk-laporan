@@ -81,4 +81,17 @@ class LayananKodeOtomatis
 
         return $prefix . str_pad($nextNum, 3, '0', STR_PAD_LEFT);
     }
+
+    public static function buatKodePembayaranTermin(): string
+    {
+        $prefix = 'BYR-' . date('Ym') . '-';
+        $last = \App\Models\PembayaranTermin::where('kode_pembayaran', 'LIKE', $prefix . '%')->latest('id')->first();
+        if ($last) {
+            $lastNum = (int) substr($last->kode_pembayaran, -4);
+            $nextNum = $lastNum + 1;
+        } else {
+            $nextNum = 1;
+        }
+        return $prefix . str_pad($nextNum, 4, '0', STR_PAD_LEFT);
+    }
 }

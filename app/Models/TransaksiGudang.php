@@ -22,6 +22,9 @@ class TransaksiGudang extends Model
         'jenis_transaksi',
         'tanggal_transaksi',
         'keterangan',
+        'status_pelabelan',
+        'total_qty',
+        'barcoded_qty',
     ];
 
     protected $casts = [
