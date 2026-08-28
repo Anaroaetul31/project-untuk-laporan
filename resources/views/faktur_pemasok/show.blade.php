@@ -678,23 +678,23 @@
                 <label class="block text-xs font-bold text-slate-700 mb-2">Pilih Aksi Pembayaran <span class="text-rose-500">*</span></label>
                 <div class="grid grid-cols-2 gap-2.5">
                     <!-- Option 1: Pelunasan Penuh -->
-                    <label id="labelOptLunasiShow" class="relative flex flex-col p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-slate-300 transition-all text-center">
+                    <label id="labelOptLunasiShow" class="relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[76px]">
                         <input type="radio" name="opsi_pembayaran_termin_show" value="lunasi" class="sr-only" onchange="toggleFormTerminOpsiShow('lunasi')">
-                        <div class="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-800 mb-0.5">
+                        <div class="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-800">
                             <i class="fa-solid fa-circle-check text-emerald-600"></i>
                             <span>Pelunasan Penuh</span>
                         </div>
-                        <span class="text-[10px] text-slate-500 font-medium">Pelunasan Tagihan</span>
+                        <span class="text-[10px] text-slate-500 font-medium mt-1">Pelunasan Total</span>
                     </label>
 
                     <!-- Option 2: Pembayaran Cicilan -->
-                    <label id="labelOptCicilShow" class="relative flex flex-col p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-slate-300 transition-all text-center">
+                    <label id="labelOptCicilShow" class="relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[76px]">
                         <input type="radio" name="opsi_pembayaran_termin_show" value="cicil" class="sr-only" onchange="toggleFormTerminOpsiShow('cicil')">
-                        <div class="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-800 mb-0.5">
+                        <div class="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-800">
                             <i class="fa-solid fa-credit-card text-indigo-600"></i>
                             <span>Pembayaran Cicilan</span>
                         </div>
-                        <span class="text-[10px] text-slate-500 font-medium">Input Nominal Pembayaran</span>
+                        <span class="text-[10px] text-slate-500 font-medium mt-1">Pembayaran Parsial</span>
                     </label>
                 </div>
             </div>
@@ -710,7 +710,7 @@
                 </p>
             </div>
 
-            <!-- Container Fields Cicilan (BARU TAMPIL JIKA 'NYICIL LAGI' DIPILIH) -->
+            <!-- Container Fields Cicilan (BARU TAMPIL JIKA 'PEMBAYARAN CICILAN' DIPILIH) -->
             <div id="boxFieldsCicilanShow" class="space-y-4 hidden">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Nominal Pembayaran <span class="text-rose-500">*</span></label>
@@ -760,8 +760,8 @@ function openModalTermin() {
     for (let r of radios) {
         r.checked = false;
     }
-    document.getElementById('labelOptLunasiShow').className = "relative flex flex-col p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-slate-300 transition-all text-center";
-    document.getElementById('labelOptCicilShow').className = "relative flex flex-col p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-slate-300 transition-all text-center";
+    document.getElementById('labelOptLunasiShow').className = "relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[76px]";
+    document.getElementById('labelOptCicilShow').className = "relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[76px]";
     
     document.getElementById('boxInfoLunasiSemuaShow').classList.add('hidden');
     document.getElementById('boxFieldsCicilanShow').classList.add('hidden');
@@ -788,8 +788,8 @@ function toggleFormTerminOpsiShow(val) {
     btnSubmit.classList.remove('hidden');
 
     if (val === 'lunasi') {
-        labelLunasi.className = "relative flex flex-col p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 text-emerald-900 font-bold cursor-pointer transition-all text-center shadow-xs";
-        labelCicil.className = "relative flex flex-col p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 cursor-pointer hover:border-slate-300 transition-all text-center";
+        labelLunasi.className = "relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 text-emerald-900 font-bold cursor-pointer transition-all text-center shadow-2xs min-h-[76px]";
+        labelCicil.className = "relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[76px]";
         
         boxInfoLunasi.classList.remove('hidden');
         boxFieldsCicilan.classList.add('hidden');
@@ -803,11 +803,11 @@ function toggleFormTerminOpsiShow(val) {
         btnSubmit.className = "px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] uppercase tracking-wider rounded-xl shadow-md transition-all cursor-pointer";
         btnSubmit.innerHTML = '<i class="fa-solid fa-check-double me-1"></i> Langsung Lunasi';
     } else if (val === 'cicil') {
-        labelLunasi.className = "relative flex flex-col p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 cursor-pointer hover:border-slate-300 transition-all text-center";
-        labelCicil.className = "relative flex flex-col p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-indigo-900 font-bold cursor-pointer transition-all text-center shadow-xs";
+        labelLunasi.className = "relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[76px]";
+        labelCicil.className = "relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-indigo-900 font-bold cursor-pointer transition-all text-center shadow-2xs min-h-[76px]";
         
         boxInfoLunasi.classList.add('hidden');
-        boxFieldsCicilan.classList.remove('hidden'); // BARU TAMPILKAN ISIAN TERSEBUT!
+        boxFieldsCicilan.classList.remove('hidden');
         
         if (inputJumlah) inputJumlah.setAttribute('required', 'required');
         if (inputTanggal) inputTanggal.setAttribute('required', 'required');
