@@ -536,6 +536,34 @@ class FakturPemasokController extends Controller
                 } else {
                     // Asset items: Generate Aset rows with is_qr_printed = false
                     // Stock is delayed until QR barcode label is printed!
+                    if ($item->harga_satuan > 0) {
+                        $gb = GudangBarang::firstOrCreate(
+                            ['gudang_id' => $faktur->gudang_id, 'barang_id' => $item->barang_id],
+                            [
+                                'stok_awal' => 0, 
+                                'stok' => 0, 
+                                'stok_minimum' => 5, 
+                                'harga_beli' => $item->harga_satuan,
+                                'harga_beli_terakhir' => $item->harga_satuan,
+                                'lokasi_rak' => $rakInput ?: 'Utama'
+                            ]
+                        );
+                        if ((float)$gb->harga_beli == 0 || (float)$gb->harga_beli != (float)$item->harga_satuan) {
+                            $gb->update([
+                                'harga_beli' => $item->harga_satuan,
+                                'harga_beli_terakhir' => $item->harga_satuan
+                            ]);
+                        }
+
+                        $barang = $item->barang;
+                        if ($barang && ((float)$barang->harga_beli == 0 || (float)$barang->harga_beli != (float)$item->harga_satuan)) {
+                            $barang->update([
+                                'harga_beli' => $item->harga_satuan,
+                                'harga_beli_terakhir' => $item->harga_satuan
+                            ]);
+                        }
+                    }
+
                     $existingCount = \App\Models\Aset::where('faktur_pemasok_id', $faktur->id)
                         ->where('barang_id', $item->barang_id)
                         ->count();

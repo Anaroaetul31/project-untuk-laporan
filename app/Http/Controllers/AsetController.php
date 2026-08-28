@@ -402,21 +402,61 @@ class AsetController extends Controller
                 'tanggal_cetak_qr' => now(),
             ]);
 
-            // Increment GudangBarang stock
+            // Increment GudangBarang stock & calculate price
             $gudangId = $aset->gudang_id;
             $barangId = $aset->barang_id;
 
             if ($gudangId && $barangId) {
+                // Get unit purchase price from DetailFakturPemasok or DetailPurchaseOrder
+                $unitPrice = 0;
+                if ($aset->faktur_pemasok_id) {
+                    $detailFaktur = \App\Models\DetailFakturPemasok::where('faktur_pemasok_id', $aset->faktur_pemasok_id)
+                        ->where('barang_id', $aset->barang_id)
+                        ->first();
+                    if ($detailFaktur && $detailFaktur->harga_satuan > 0) {
+                        $unitPrice = (float) $detailFaktur->harga_satuan;
+                    }
+                }
+                if ($unitPrice <= 0 && $aset->purchase_order_id) {
+                    $detailPo = \App\Models\DetailPurchaseOrder::where('purchase_order_id', $aset->purchase_order_id)
+                        ->where('barang_id', $aset->barang_id)
+                        ->first();
+                    if ($detailPo && $detailPo->harga_satuan > 0) {
+                        $unitPrice = (float) $detailPo->harga_satuan;
+                    }
+                }
+                if ($unitPrice <= 0 && $aset->barang) {
+                    $unitPrice = (float) ($aset->barang->harga_beli ?? 0);
+                }
+
                 $gb = GudangBarang::firstOrCreate(
                     ['gudang_id' => $gudangId, 'barang_id' => $barangId],
-                    ['stok_awal' => 0, 'stok' => 0, 'stok_minimum' => 5, 'harga_beli' => $aset->barang?->harga_beli ?? 0]
+                    [
+                        'stok_awal' => 0, 
+                        'stok' => 0, 
+                        'stok_minimum' => 5, 
+                        'harga_beli' => $unitPrice,
+                        'harga_beli_terakhir' => $unitPrice
+                    ]
                 );
                 $gb->increment('stok', 1);
+
+                if ($unitPrice > 0 && ((float)$gb->harga_beli == 0 || (float)$gb->harga_beli != $unitPrice)) {
+                    $gb->update([
+                        'harga_beli' => $unitPrice,
+                        'harga_beli_terakhir' => $unitPrice
+                    ]);
+                }
 
                 $barang = Barang::find($barangId);
                 if ($barang) {
                     $totalStok = GudangBarang::where('barang_id', $barangId)->sum('stok');
-                    $barang->update(['stok' => $totalStok]);
+                    $updateData = ['stok' => $totalStok];
+                    if ($unitPrice > 0 && ((float)$barang->harga_beli == 0 || (float)$barang->harga_beli != $unitPrice)) {
+                        $updateData['harga_beli'] = $unitPrice;
+                        $updateData['harga_beli_terakhir'] = $unitPrice;
+                    }
+                    $barang->update($updateData);
                 }
             }
 
