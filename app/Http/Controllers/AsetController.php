@@ -135,6 +135,10 @@ class AsetController extends Controller
 
             $aset = Aset::findOrFail($request->aset_id);
 
+            if ($aset->status === 'pending' || !$aset->is_qr_printed) {
+                return redirect()->back()->with('error', 'Aset masih berstatus Pending (Belum Cetak QR). Cetak label stiker QR terlebih dahulu sebelum melakukan pemasangan.');
+            }
+
             $lat = $request->latitude ?: (-6.737240 + (($aset->id % 10) * 0.002));
             $lng = $request->longitude ?: (108.550712 + (($aset->id % 7) * 0.003));
 
