@@ -19,7 +19,7 @@
                     <span>Kembali</span>
                 </a>
                 @if($aset->is_qr_printed)
-                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" target="_blank" class="px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs rounded-xl flex items-center gap-2 border border-emerald-200 shadow-xs transition-all cursor-pointer">
+                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs rounded-xl flex items-center gap-2 border border-emerald-200 shadow-xs transition-all cursor-pointer btn-cetak-barcode-modal">
                         <i class="fa-solid fa-barcode text-xs"></i>
                         <span>Cetak Barcode</span>
                     </a>

@@ -104,7 +104,7 @@
                 <span class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200/80 text-xs font-bold rounded-lg shadow-2xs">
                     {{ $unprintedAsets->count() }} Unit Belum Cetak
                 </span>
-                <a href="{{ route('aset.cetak_qr', ['ids' => implode(',', $unprintedAsets->pluck('id')->toArray())]) }}" target="_blank" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/90 hover:border-emerald-600 font-extrabold text-xs rounded-xl shadow-2xs hover:shadow-md transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95 group">
+                <a href="{{ route('aset.cetak_qr', ['ids' => implode(',', $unprintedAsets->pluck('id')->toArray())]) }}" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/90 hover:border-emerald-600 font-extrabold text-xs rounded-xl shadow-2xs hover:shadow-md transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95 group btn-cetak-barcode-modal">
                     <i class="fa-solid fa-print text-xs text-emerald-600 group-hover:text-white transition-colors"></i>
                     <span>Cetak Semua Barcode Pending ({{ $unprintedAsets->count() }})</span>
                 </a>
@@ -154,7 +154,7 @@
                     </span>
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
-                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" target="_blank" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/90 hover:border-emerald-600 font-extrabold text-xs rounded-xl shadow-2xs hover:shadow-md transition-all duration-200 inline-flex items-center gap-1.5 cursor-pointer active:scale-95 group">
+                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/90 hover:border-emerald-600 font-extrabold text-xs rounded-xl shadow-2xs hover:shadow-md transition-all duration-200 inline-flex items-center gap-1.5 cursor-pointer active:scale-95 group btn-cetak-barcode-modal">
                         <i class="fa-solid fa-print text-xs text-emerald-600 group-hover:text-white transition-colors"></i>
                         <span>Cetak Barcode</span>
                     </a>
