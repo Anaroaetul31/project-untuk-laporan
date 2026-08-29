@@ -224,10 +224,11 @@
                             $barcoded = $t->barcoded_qty ?? 0;
                             $total = $t->total_qty ?? $t->detailItems->sum('jumlah');
                             $statusLabel = $t->status_pelabelan;
-                            $bgLabel = $statusLabel === 'selesai' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ($statusLabel === 'sebagian' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200');
+                            $bgLabel = $statusLabel === 'selesai' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200';
+                            $displayText = $statusLabel === 'selesai' ? 'SELESAI' : 'PENDING';
                         @endphp
                         <span class="block mt-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold border {{ $bgLabel }}">
-                            <i class="fa-solid fa-barcode text-[9px] me-1"></i> Barcode: {{ strtoupper($statusLabel) }} ({{ $barcoded }}/{{ $total }})
+                            <i class="fa-solid fa-barcode text-[9px] me-1"></i> Barcode: {{ $displayText }} ({{ $barcoded }}/{{ $total }})
                         </span>
                     @endif
                 </td>

@@ -477,8 +477,8 @@ class AsetController extends Controller
                     $trx->refresh();
                     if ($trx->barcoded_qty >= $trx->total_qty) {
                         $trx->update(['status_pelabelan' => 'selesai']);
-                    } else if ($trx->barcoded_qty > 0) {
-                        $trx->update(['status_pelabelan' => 'sebagian']);
+                    } else {
+                        $trx->update(['status_pelabelan' => 'pending']);
                     }
                 }
             }
