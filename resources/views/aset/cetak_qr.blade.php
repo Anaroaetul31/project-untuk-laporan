@@ -399,6 +399,53 @@
             font-weight: 600;
         }
 
+        .sticker-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sticker-actions {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 8px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .unit-badge {
+            font-size: 10px;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-print-single {
+            background: #0f172a;
+            color: #ffffff;
+            border: none;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-print-single:hover {
+            background: #059669;
+        }
+
         /* Print Media Styles */
         @media print {
             body {
@@ -410,7 +457,10 @@
             }
 
             .studio-header,
+            .size-toolbar,
             .canvas-notice,
+            .sticker-actions,
+            .hide-for-print,
             .no-print {
                 display: none !important;
             }
@@ -510,18 +560,32 @@
 
     <!-- Size Selector Sub-Header Bar -->
     <div class="size-toolbar no-print">
-        <span class="size-title"><i class="fa-solid fa-ruler-combined text-emerald-600"></i> Ukuran Stiker:</span>
-        <div class="size-buttons">
-            <button type="button" class="size-btn active" onclick="changeFormat('standard', this)">
-                Standard (60x40)
-            </button>
-            <button type="button" class="size-btn" onclick="changeFormat('compact', this)">
-                Ringkas (50x30)
-            </button>
-            <button type="button" class="size-btn" onclick="changeFormat('large', this)">
-                Besar (75x50)
-            </button>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <span class="size-title"><i class="fa-solid fa-ruler-combined text-emerald-600"></i> Ukuran Stiker:</span>
+            <div class="size-buttons">
+                <button type="button" class="size-btn active" onclick="changeFormat('standard', this)">
+                    Standard (60x40)
+                </button>
+                <button type="button" class="size-btn" onclick="changeFormat('compact', this)">
+                    Ringkas (50x30)
+                </button>
+                <button type="button" class="size-btn" onclick="changeFormat('large', this)">
+                    Besar (75x50)
+                </button>
+            </div>
         </div>
+
+        @if(count($asets) > 1)
+        <div style="display:flex; align-items:center; gap:8px; margin-left: 15px; border-left: 1px solid #e2e8f0; padding-left: 15px;">
+            <span class="size-title"><i class="fa-solid fa-filter text-emerald-600"></i> Filter Stiker:</span>
+            <select id="stickerFilterSelect" onchange="filterSticker(this.value)" class="control-select" style="background:#f1f5f9; padding:4px 10px; border-radius:6px; border:1px solid #cbd5e1;">
+                <option value="all">Tampilkan Semua ({{ count($asets) }} Unit)</option>
+                @foreach($asets as $index => $aset)
+                    <option value="wrapper-{{ $aset->id }}">Unit #{{ $index + 1 }} ({{ $aset->kode_aset }})</option>
+                @endforeach
+            </select>
+        </div>
+        @endif
     </div>
 
     <!-- Studio Workspace Canvas -->
@@ -529,38 +593,47 @@
 
         <!-- Label Container Sheet -->
         <div class="label-container" id="labelSheet">
-            @foreach($asets as $aset)
-                <div class="sticker-card" id="card-{{ $aset->id }}">
-                    <div class="sticker-header">
-                        <div class="sticker-brand">
-                            <i class="fa-solid fa-cube"></i>
-                            <span>STOKNESIA</span>
-                        </div>
-                        <div class="sticker-tag">ASSET TAG</div>
+            @foreach($asets as $index => $aset)
+                <div class="sticker-wrapper" id="wrapper-{{ $aset->id }}">
+                    <div class="sticker-actions no-print">
+                        <span class="unit-badge"><i class="fa-solid fa-tag text-emerald-600"></i> Unit #{{ $index + 1 }}</span>
+                        <button type="button" onclick="printSingleSticker('wrapper-{{ $aset->id }}', {{ $aset->id }})" class="btn-print-single" title="Cetak Stiker Unit Ini">
+                            <i class="fa-solid fa-print"></i> Cetak Stiker Ini
+                        </button>
                     </div>
 
-                    <div class="sticker-body">
-                        <div class="qr-frame">
-                            <div id="qr-{{ $aset->id }}"></div>
+                    <div class="sticker-card" id="card-{{ $aset->id }}">
+                        <div class="sticker-header">
+                            <div class="sticker-brand">
+                                <i class="fa-solid fa-cube"></i>
+                                <span>STOKNESIA</span>
+                            </div>
+                            <div class="sticker-tag">ASSET TAG</div>
                         </div>
 
-                        <div class="code-badge">{{ $aset->kode_aset }}</div>
-                        <div class="asset-name" title="{{ $aset->nama_aset }}">{{ $aset->nama_aset }}</div>
-                        <div class="asset-meta">
-                            @if($aset->barang?->kode_barang)
-                                <span class="barang-code-tag" style="font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 1px 5px; border-radius: 4px; font-size: 9px; display: inline-flex; align-items: center; gap: 3px;">
-                                    <i class="fa-solid fa-barcode text-[8px]"></i> {{ $aset->barang->kode_barang }}
-                                </span>
-                                <span style="color: #cbd5e1;">•</span>
-                            @endif
-                            <i class="fa-solid fa-warehouse text-[9px] text-emerald-600"></i>
-                            <span>{{ $aset->gudang?->nama_gudang ?? 'Gudang Utama' }}</span>
-                        </div>
-                    </div>
+                        <div class="sticker-body">
+                            <div class="qr-frame">
+                                <div id="qr-{{ $aset->id }}"></div>
+                            </div>
 
-                    <div class="sticker-footer">
-                        <span>SCAN UNTUK VERIFIKASI</span>
-                        <i class="fa-solid fa-shield-halved text-[9px]"></i>
+                            <div class="code-badge">{{ $aset->kode_aset }}</div>
+                            <div class="asset-name" title="{{ $aset->nama_aset }}">{{ $aset->nama_aset }}</div>
+                            <div class="asset-meta">
+                                @if($aset->barang?->kode_barang)
+                                    <span class="barang-code-tag" style="font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 1px 5px; border-radius: 4px; font-size: 9px; display: inline-flex; align-items: center; gap: 3px;">
+                                        <i class="fa-solid fa-barcode text-[8px]"></i> {{ $aset->barang->kode_barang }}
+                                    </span>
+                                    <span style="color: #cbd5e1;">•</span>
+                                @endif
+                                <i class="fa-solid fa-warehouse text-[9px] text-emerald-600"></i>
+                                <span>{{ $aset->gudang?->nama_gudang ?? 'Gudang Utama' }}</span>
+                            </div>
+                        </div>
+
+                        <div class="sticker-footer">
+                            <span>SCAN UNTUK VERIFIKASI</span>
+                            <i class="fa-solid fa-shield-halved text-[9px]"></i>
+                        </div>
                     </div>
                 </div>
             @endforeach
@@ -616,6 +689,42 @@
                 } else {
                     card.style.width = '240px';
                 }
+            });
+        }
+
+        function filterSticker(targetId) {
+            var wrappers = document.querySelectorAll('.sticker-wrapper');
+            wrappers.forEach(function(w) {
+                if (targetId === 'all' || w.id === targetId) {
+                    w.style.display = 'flex';
+                } else {
+                    w.style.display = 'none';
+                }
+            });
+        }
+
+        function printSingleSticker(wrapperId, asetId) {
+            var wrappers = document.querySelectorAll('.sticker-wrapper');
+            wrappers.forEach(function(w) {
+                if (w.id !== wrapperId) {
+                    w.classList.add('hide-for-print');
+                }
+            });
+
+            fetch("{{ route('aset.mark_qr_printed') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                },
+                body: JSON.stringify({ ids: [asetId] })
+            }).finally(function() {
+                window.print();
+                setTimeout(function() {
+                    wrappers.forEach(function(w) {
+                        w.classList.remove('hide-for-print');
+                    });
+                }, 1000);
             });
         }
 

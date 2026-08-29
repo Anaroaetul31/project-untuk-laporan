@@ -8,6 +8,9 @@
     title="Detail Transaksi {{ $transaksi->kode_transaksi }}" 
     subtitle="Gudang: {{ $transaksi->gudang->nama_gudang ?? 'Gudang Utama' }} • Tgl: {{ \Carbon\Carbon::parse($transaksi->tanggal_transaksi)->locale('id')->translatedFormat('d F Y H:i') }}">
     <x-slot:actions>
+        <a href="{{ route('transaksi_gudang.cetak_barcode', $transaksi->id) }}" target="_blank" class="px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-2">
+            <i class="fa-solid fa-barcode text-sm"></i> Cetak Barcode / Label QR
+        </a>
         <a href="{{ route('transaksi_gudang.index') }}" class="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all shadow-xs">
             <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Transaksi
         </a>
@@ -125,4 +128,56 @@
         @endforeach
     </x-table>
 </div>
+
+@if(isset($asets) && $asets->count() > 0)
+<!-- Rincian Unit Barcode Aset Card -->
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
+    <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <h3 class="font-heading font-extrabold text-slate-900 text-sm">Label Barcode Unit Aset Per-Item (Total {{ $asets->count() }} Unit)</h3>
+        </div>
+        <a href="{{ route('transaksi_gudang.cetak_barcode', $transaksi->id) }}" target="_blank" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs rounded-xl border border-emerald-200/80 transition-all inline-flex items-center gap-2 shadow-2xs">
+            <i class="fa-solid fa-barcode text-xs"></i> Cetak Semua Stiker ({{ $asets->count() }})
+        </a>
+    </div>
+
+    <x-table :headers="['NO', 'KODE ASET / BARCODE', 'NAMA BARANG', 'GUDANG', 'STATUS PELABELAN', 'AKSI CETAK PER UNIT']">
+        @foreach($asets as $index => $aset)
+            <tr class="hover:bg-slate-50 transition-colors">
+                <td class="px-5 py-4 font-bold text-slate-500 text-xs">{{ $index + 1 }}</td>
+                <td class="px-5 py-4 whitespace-nowrap">
+                    <div class="font-mono font-extrabold text-slate-900 text-xs">{{ $aset->kode_aset }}</div>
+                    <div class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md mt-0.5">
+                        <i class="fa-solid fa-qrcode text-[9px] text-emerald-600"></i>
+                        <span>{{ $aset->qr_code }}</span>
+                    </div>
+                </td>
+                <td class="px-5 py-4 font-bold text-slate-900 text-xs">
+                    {{ $aset->nama_aset }}
+                </td>
+                <td class="px-5 py-4 text-xs font-semibold text-slate-600 whitespace-nowrap">
+                    {{ $aset->gudang->nama_gudang ?? 'Gudang Utama' }}
+                </td>
+                <td class="px-5 py-4 whitespace-nowrap">
+                    @if($aset->is_qr_printed)
+                        <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold rounded-lg inline-flex items-center gap-1">
+                            <i class="fa-solid fa-circle-check text-xs text-emerald-600"></i> Sudah Dicetak
+                        </span>
+                    @else
+                        <span class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold rounded-lg inline-flex items-center gap-1">
+                            <i class="fa-solid fa-clock text-xs text-amber-600"></i> Belum Dicetak
+                        </span>
+                    @endif
+                </td>
+                <td class="px-5 py-4 whitespace-nowrap">
+                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" target="_blank" class="px-3 py-1.5 bg-slate-900 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition-all inline-flex items-center gap-1.5 shadow-2xs">
+                        <i class="fa-solid fa-print text-xs"></i> Cetak Unit Ini
+                    </a>
+                </td>
+            </tr>
+        @endforeach
+    </x-table>
+</div>
+@endif
 @endsection

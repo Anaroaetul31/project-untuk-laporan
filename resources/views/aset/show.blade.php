@@ -18,10 +18,6 @@
                     <i class="fa-solid fa-arrow-left text-xs text-slate-500"></i>
                     <span>Kembali</span>
                 </a>
-                <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="btn-cetak-single-qr px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl flex items-center gap-2 border border-slate-200 shadow-xs transition-all cursor-pointer">
-                    <i class="fa-solid fa-print text-xs text-slate-500"></i>
-                    <span>Cetak Label QR</span>
-                </a>
                 @if($aset->status === 'terpasang')
                     <a href="{{ route('aset.pemasangan', ['qr_code' => $aset->qr_code]) }}" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl flex items-center gap-2 shadow-xs transition-all cursor-pointer">
                         <i class="fa-solid fa-right-left text-xs"></i>
@@ -51,12 +47,7 @@
             </div>
 
             <div class="shrink-0">
-                @if($aset->status === 'pending' || (!$aset->is_qr_printed && $aset->status === 'tersedia'))
-                    <span class="px-4 py-2 bg-amber-50 text-amber-800 border border-amber-300 text-xs font-extrabold rounded-full inline-flex items-center gap-2 whitespace-nowrap shadow-2xs">
-                        <i class="fa-solid fa-hourglass-half text-amber-600 text-xs"></i>
-                        <span>Pending (Belum Cetak QR)</span>
-                    </span>
-                @elseif($aset->status === 'tersedia')
+                @if($aset->status === 'tersedia')
                     <span class="px-4 py-2 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold rounded-full inline-flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                         Tersedia di Gudang

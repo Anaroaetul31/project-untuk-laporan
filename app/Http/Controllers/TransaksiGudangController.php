@@ -42,10 +42,16 @@ class TransaksiGudangController extends Controller
               ->where('jenis_transaksi', 'PINDAH');
         })->sum('jumlah');
 
+        $unprintedAsets = \App\Models\Aset::with(['barang', 'gudang', 'purchaseOrder', 'fakturPemasok'])
+            ->where('is_qr_printed', false)
+            ->latest()
+            ->get();
+
         $nextKodeWT = LayananKodeOtomatis::buatKodeWT();
 
         return view('transaksi_gudang.index', compact(
             'transaksiGudang',
+            'unprintedAsets',
             'gudangList',
             'barangList',
             'totalStok',
@@ -75,7 +81,29 @@ class TransaksiGudangController extends Controller
     public function show($id)
     {
         $transaksi = TransaksiGudang::with(['gudang', 'gudangTujuan', 'detailItems.barang'])->findOrFail($id);
-        return view('transaksi_gudang.show', compact('transaksi'));
+
+        $asets = \App\Models\Aset::with(['barang', 'gudang'])
+            ->where(function($q) use ($transaksi) {
+                if ($transaksi->faktur_pemasok_id) {
+                    $q->orWhere('faktur_pemasok_id', $transaksi->faktur_pemasok_id);
+                }
+                if ($transaksi->purchase_order_id) {
+                    $q->orWhere('purchase_order_id', $transaksi->purchase_order_id);
+                }
+                $q->orWhere('catatan', 'like', '%' . $transaksi->kode_transaksi . '%');
+            })
+            ->get();
+
+        if ($asets->isEmpty()) {
+            $barangIds = $transaksi->detailItems->pluck('barang_id')->toArray();
+            $asets = \App\Models\Aset::with(['barang', 'gudang'])
+                ->whereIn('barang_id', $barangIds)
+                ->where('gudang_id', $transaksi->gudang_id)
+                ->latest()
+                ->get();
+        }
+
+        return view('transaksi_gudang.show', compact('transaksi', 'asets'));
     }
 
     public function store(Request $request)
@@ -434,5 +462,57 @@ class TransaksiGudangController extends Controller
             DB::rollBack();
             return redirect()->back()->with('error', 'Gagal menghapus transaksi gudang: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Cetak Barcode / Label QR khusus untuk item dalam Transaksi Gudang
+     */
+    public function cetakBarcode($id)
+    {
+        $transaksi = TransaksiGudang::with(['detailItems.barang', 'gudang'])->findOrFail($id);
+
+        // Cari Aset yang terasosiasi dengan transaksi ini
+        $asets = \App\Models\Aset::with(['barang', 'gudang'])
+            ->where(function($q) use ($transaksi) {
+                if ($transaksi->faktur_pemasok_id) {
+                    $q->orWhere('faktur_pemasok_id', $transaksi->faktur_pemasok_id);
+                }
+                if ($transaksi->purchase_order_id) {
+                    $q->orWhere('purchase_order_id', $transaksi->purchase_order_id);
+                }
+                $q->orWhere('catatan', 'like', '%' . $transaksi->kode_transaksi . '%');
+            })
+            ->get();
+
+        // Jika tidak ada spesifik catatan, ambil aset berdasarkan barang_id dan gudang_id
+        if ($asets->isEmpty()) {
+            $barangIds = $transaksi->detailItems->pluck('barang_id')->toArray();
+            $asets = \App\Models\Aset::with(['barang', 'gudang'])
+                ->whereIn('barang_id', $barangIds)
+                ->where('gudang_id', $transaksi->gudang_id)
+                ->latest()
+                ->get();
+        }
+
+        // Tandai aset yang dicetak sebagai is_qr_printed = true & perbarui status pelabelan transaksi gudang
+        if ($asets->count() > 0) {
+            foreach ($asets as $aset) {
+                $aset->update([
+                    'is_qr_printed' => true,
+                    'status' => 'tersedia',
+                    'tanggal_cetak_qr' => now(),
+                ]);
+                AsetController::syncStokGudang($aset->gudang_id, $aset->barang_id);
+            }
+
+            $totalQty = $transaksi->detailItems->sum('jumlah');
+            $transaksi->update([
+                'status_pelabelan' => 'selesai',
+                'barcoded_qty' => $totalQty > 0 ? $totalQty : $asets->count(),
+                'total_qty' => $totalQty > 0 ? $totalQty : $asets->count()
+            ]);
+        }
+
+        return view('aset.cetak_qr', compact('asets', 'transaksi'));
     }
 }

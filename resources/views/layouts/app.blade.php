@@ -1052,7 +1052,12 @@
                     var type = customType || 'emerald';
 
                     if (!customTitle || !customOk) {
-                        if (lowerMsg.includes('tarik') || lowerMsg.includes('kembali') || actionAttr.includes('kembalikan')) {
+                        if (lowerMsg.includes('hapus') || actionAttr.includes('destroy') || actionAttr.includes('delete')) {
+                            title = customTitle || 'Konfirmasi Penghapusan';
+                            okText = customOk || 'Ya, Hapus Data';
+                            icon = customIcon || 'fa-trash-can';
+                            type = customType || 'danger';
+                        } else if (lowerMsg.includes('tarik') || lowerMsg.includes('penarikan') || (lowerMsg.includes('kembali') && !lowerMsg.includes('dikembalikan')) || actionAttr.includes('kembalikan')) {
                             title = customTitle || 'Konfirmasi Penarikan Aset';
                             okText = customOk || 'Ya, Tarik Aset';
                             icon = customIcon || 'fa-arrow-rotate-left';
@@ -1062,11 +1067,6 @@
                             okText = customOk || 'Ya, Tandai Rusak';
                             icon = customIcon || 'fa-triangle-exclamation';
                             type = customType || 'warning';
-                        } else if (lowerMsg.includes('hapus') || actionAttr.includes('destroy') || actionAttr.includes('delete')) {
-                            title = customTitle || 'Konfirmasi Penghapusan';
-                            okText = customOk || 'Ya, Hapus Data';
-                            icon = customIcon || 'fa-trash-can';
-                            type = customType || 'danger';
                         } else if (lowerMsg.includes('lunas') || lowerMsg.includes('bayar')) {
                             title = customTitle || 'Konfirmasi Pelunasan';
                             okText = customOk || 'Ya, Konfirmasi Lunas';

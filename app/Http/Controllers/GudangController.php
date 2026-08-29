@@ -15,6 +15,17 @@ class GudangController extends Controller
      */
     public function index()
     {
+        // Sync physical warehouse stocks for printed assets
+        $asetsInGudang = \App\Models\Aset::where('is_qr_printed', true)
+            ->where('status', 'tersedia')
+            ->select('gudang_id', 'barang_id')
+            ->distinct()
+            ->get();
+
+        foreach ($asetsInGudang as $ag) {
+            AsetController::syncStokGudang($ag->gudang_id, $ag->barang_id);
+        }
+
         $gudangs = Gudang::with('barangs')->orderBy('created_at', 'desc')->get();
         $totalGudang = $gudangs->count();
         $totalItemTerkelola = GudangBarang::count();
@@ -58,6 +69,17 @@ class GudangController extends Controller
      */
     public function show($id)
     {
+        $asetsInGudang = \App\Models\Aset::where('gudang_id', $id)
+            ->where('is_qr_printed', true)
+            ->where('status', 'tersedia')
+            ->select('gudang_id', 'barang_id')
+            ->distinct()
+            ->get();
+
+        foreach ($asetsInGudang as $ag) {
+            AsetController::syncStokGudang($ag->gudang_id, $ag->barang_id);
+        }
+
         $gudang = Gudang::with([
             'barangs.asets' => function($q) use ($id) {
                 $q->where('gudang_id', $id)->where('is_qr_printed', true)->with(['purchaseOrder', 'fakturPemasok'])->orderBy('id', 'asc');
