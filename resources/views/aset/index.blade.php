@@ -209,25 +209,25 @@
                         </td>
 
                         <!-- Action Buttons -->
-                        <td class="px-5 py-4 text-center whitespace-nowrap">
+                        <td class="px-5 py-4 text-center whitespace-nowrap w-36 min-w-[140px]">
                             <div class="flex items-center justify-center gap-1.5">
                                 <!-- Detail Button -->
-                                <a href="{{ route('aset.show', $aset->id) }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-colors shadow-2xs cursor-pointer whitespace-nowrap" title="Lihat Detail Lengkap Aset">
-                                    <i class="fa-solid fa-eye text-xs"></i>
-                                    <span>Detail</span>
+                                <a href="{{ route('aset.show', $aset->id) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap shrink-0" title="Lihat Detail Lengkap Aset">
+                                    <i class="fa-solid fa-eye text-xs shrink-0"></i>
+                                    <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Detail</span>
                                 </a>
                                 <!-- Cetak Barcode Button (Hanya muncul jika aset SUDAH pernah dicetak / is_qr_printed = true) -->
                                 @if($aset->is_qr_printed)
-                                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-colors shadow-2xs cursor-pointer whitespace-nowrap btn-cetak-barcode-modal" title="Cetak Ulang Label Barcode QR">
-                                        <i class="fa-solid fa-barcode text-xs"></i>
-                                        <span>Cetak Barcode</span>
+                                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap shrink-0 btn-cetak-barcode-modal" title="Cetak Ulang Label Barcode QR">
+                                        <i class="fa-solid fa-barcode text-xs shrink-0"></i>
+                                        <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Cetak Barcode</span>
                                     </a>
                                 @endif
                                 <!-- Pemasangan / Scan Button (Hanya muncul jika aset SUDAH TERPASANG di pelanggan) -->
                                 @if($aset->status === 'terpasang')
-                                    <a href="{{ route('aset.pemasangan', ['qr_code' => $aset->qr_code]) }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-colors shadow-2xs cursor-pointer whitespace-nowrap" title="Kelola Aset Lapangan">
-                                        <i class="fa-solid fa-arrow-right-arrow-left text-xs"></i>
-                                        <span>Kelola Aset</span>
+                                    <a href="{{ route('aset.pemasangan', ['qr_code' => $aset->qr_code]) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap shrink-0" title="Kelola Aset Lapangan">
+                                        <i class="fa-solid fa-arrow-right-arrow-left text-xs shrink-0"></i>
+                                        <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Kelola Aset</span>
                                     </a>
                                 @endif
                             </div>
