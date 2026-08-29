@@ -1264,6 +1264,9 @@
                     setTimeout(scrollRightToFit, 220);
                 }
             });
+        });
+    </script>
+
     <!-- GLOBAL MODAL CETAK BARCODE (POP-UP) -->
     <div id="modalCetakBarcode" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 transition-all duration-300">
         <div class="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[85vh] border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
@@ -1328,12 +1331,14 @@
         }
 
         // Global click interceptor for all print barcode links
-        $(document).on('click', '.btn-cetak-barcode-modal, a[href*="cetak_qr"], a[href*="cetak-barcode"], a[href*="cetak_barcode"]', function(e) {
-            e.preventDefault();
-            const url = $(this).attr('href');
-            if (url && url !== '#') {
-                openCetakBarcodeModal(url);
-            }
+        $(document).ready(function() {
+            $(document).on('click', '.btn-cetak-barcode-modal, a[href*="cetak_qr"], a[href*="cetak-barcode"], a[href*="cetak_barcode"]', function(e) {
+                e.preventDefault();
+                const url = $(this).attr('href');
+                if (url && url !== '#') {
+                    openCetakBarcodeModal(url);
+                }
+            });
         });
     </script>
     @yield('scripts')

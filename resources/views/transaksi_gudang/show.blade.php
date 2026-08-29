@@ -8,7 +8,7 @@
     title="Detail Transaksi {{ $transaksi->kode_transaksi }}" 
     subtitle="Gudang: {{ $transaksi->gudang->nama_gudang ?? 'Gudang Utama' }} • Tgl: {{ \Carbon\Carbon::parse($transaksi->tanggal_transaksi)->locale('id')->translatedFormat('d F Y H:i') }}">
     <x-slot:actions>
-        <a href="{{ route('transaksi_gudang.cetak_barcode', $transaksi->id) }}" target="_blank" class="px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-2">
+        <a href="{{ route('transaksi_gudang.cetak_barcode', $transaksi->id) }}" class="px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-2 btn-cetak-barcode-modal">
             <i class="fa-solid fa-barcode text-sm"></i> Cetak Barcode / Label QR
         </a>
         <a href="{{ route('transaksi_gudang.index') }}" class="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all shadow-xs">
@@ -138,7 +138,7 @@
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
             <h3 class="font-heading font-extrabold text-slate-900 text-sm">Label Barcode Unit Aset Per-Item (Total {{ $asets->count() }} Unit)</h3>
         </div>
-        <a href="{{ route('transaksi_gudang.cetak_barcode', $transaksi->id) }}" target="_blank" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs rounded-xl border border-emerald-200/80 transition-all inline-flex items-center gap-2 shadow-2xs">
+        <a href="{{ route('transaksi_gudang.cetak_barcode', $transaksi->id) }}" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs rounded-xl border border-emerald-200/80 transition-all inline-flex items-center gap-2 shadow-2xs btn-cetak-barcode-modal">
             <i class="fa-solid fa-barcode text-xs"></i> Cetak Semua Stiker ({{ $asets->count() }})
         </a>
     </div>
@@ -172,7 +172,7 @@
                     @endif
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
-                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" target="_blank" class="px-3 py-1.5 bg-slate-900 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition-all inline-flex items-center gap-1.5 shadow-2xs">
+                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="px-3 py-1.5 bg-slate-900 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition-all inline-flex items-center gap-1.5 shadow-2xs btn-cetak-barcode-modal">
                         <i class="fa-solid fa-print text-xs"></i> Cetak Unit Ini
                     </a>
                 </td>
