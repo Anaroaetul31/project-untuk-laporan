@@ -38,18 +38,18 @@
             </div>
         </div>
 
-        <!-- Segment 2: Stok Di Bawah Minimum -->
+        <!-- Segment 2: Stok Hampir Habis -->
         <div class="p-4 sm:p-5 flex items-center gap-3 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
             <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 border border-rose-200/80 flex items-center justify-center text-sm font-bold shrink-0">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div class="min-w-0 flex-1 overflow-hidden">
-                <span class="text-[10px] xl:text-[11px] font-bold text-slate-500 uppercase tracking-wider block leading-tight mb-0.5" title="Stok Di Bawah Minimum">STOK DI BAWAH MINIMUM</span>
+                <span class="text-[10px] xl:text-[11px] font-bold text-slate-500 uppercase tracking-wider block leading-tight mb-0.5" title="Stok Hampir Habis">STOK HAMPIR HABIS</span>
                 <p class="font-heading font-extrabold text-lg sm:text-xl lg:text-2xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
-                    {{ $lowStockCount ?? 0 }} <span class="text-xs font-semibold text-slate-500">Jenis Item</span>
+                    {{ $lowStockCount ?? 0 }} <span class="text-xs font-semibold text-slate-500">Barang</span>
                 </p>
                 <span class="text-[11px] text-rose-700 font-semibold flex items-center gap-1.5 whitespace-nowrap truncate mt-0.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span> Perlu Pengadaan Ulang
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span> Sisa Stok Tinggal Sedikit
                 </span>
             </div>
         </div>
