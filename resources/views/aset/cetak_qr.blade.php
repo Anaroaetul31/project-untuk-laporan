@@ -554,6 +554,22 @@
         </div>
     </header>
 
+    <!-- Size Selector Sub-Header Bar -->
+    <div class="size-toolbar no-print">
+        <span class="size-title"><i class="fa-solid fa-ruler-combined text-emerald-600"></i> Ukuran Stiker:</span>
+        <div class="size-buttons">
+            <button type="button" class="size-btn active" onclick="changeFormat('standard', this)">
+                Standard (60x40)
+            </button>
+            <button type="button" class="size-btn" onclick="changeFormat('compact', this)">
+                Ringkas (50x30)
+            </button>
+            <button type="button" class="size-btn" onclick="changeFormat('large', this)">
+                Besar (75x50)
+            </button>
+        </div>
+    </div>
+
     <!-- Studio Workspace Canvas -->
     <main class="studio-canvas">
 
