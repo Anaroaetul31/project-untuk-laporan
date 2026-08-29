@@ -251,11 +251,11 @@
         .studio-canvas {
             flex: 1;
             min-height: 0;
-            padding: 14px 12px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
+            justify-content: center;
             overflow-y: auto;
             overflow-x: hidden;
             touch-action: pan-y;
@@ -561,12 +561,14 @@
         <div class="label-container" id="labelSheet">
             @foreach($asets as $index => $aset)
                 <div class="sticker-wrapper" id="wrapper-{{ $aset->id }}">
+                    @if(count($asets) > 1)
                     <div class="sticker-actions no-print">
                         <span class="unit-badge"><i class="fa-solid fa-tag text-emerald-600"></i> Unit #{{ $index + 1 }}</span>
                         <button type="button" onclick="printSingleSticker('wrapper-{{ $aset->id }}', {{ $aset->id }})" class="btn-print-single" title="Cetak Stiker Unit Ini">
                             <i class="fa-solid fa-print"></i> Cetak Stiker Ini
                         </button>
                     </div>
+                    @endif
 
                     <div class="sticker-card" id="card-{{ $aset->id }}">
                         <div class="sticker-header">
