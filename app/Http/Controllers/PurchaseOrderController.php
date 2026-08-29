@@ -34,6 +34,14 @@ class PurchaseOrderController extends Controller
         }
 
         $purchaseOrders = $query->latest()->paginate(10)->withQueryString();
+
+        // Sync status PO: Jika barang pada faktur sudah diterima, pastikan status PO = selesai
+        foreach ($purchaseOrders as $po) {
+            if ($po->fakturPemasok && $po->fakturPemasok->status_penerimaan === 'diterima' && $po->status !== 'selesai') {
+                $po->update(['status' => 'selesai']);
+            }
+        }
+
         $pemasokList = Pemasok::all();
 
         return view('purchase_order.index', compact('purchaseOrders', 'pemasokList'));
@@ -170,7 +178,7 @@ class PurchaseOrderController extends Controller
         return view('purchase_order.show', compact('po'));
     }
 
-    public function exportPdf($id)
+    public function exportPdf(Request $request, $id)
     {
         $po = PurchaseOrder::with(['pemasok', 'gudang', 'detailItems.barang'])->findOrFail($id);
 
@@ -190,7 +198,11 @@ class PurchaseOrderController extends Controller
             // Log::error('Gagal simpan PDF: ' . $e->getMessage());
         }
 
-        return $pdf->download($fileName);
+        if ($request->query('action') === 'download' || $request->has('download')) {
+            return $pdf->download($fileName);
+        }
+
+        return $pdf->stream($fileName);
     }
 
     public function updateStatus(Request $request, $id)

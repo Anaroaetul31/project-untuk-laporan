@@ -85,6 +85,7 @@ Route::get('/transaksi_gudang', [TransaksiGudangController::class, 'index'])->na
 Route::get('/transaksi_gudang/create', [TransaksiGudangController::class, 'create'])->name('transaksi_gudang.create');
 Route::post('/transaksi_gudang', [TransaksiGudangController::class, 'store'])->name('transaksi_gudang.store');
 Route::get('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'show'])->name('transaksi_gudang.show');
+Route::get('/transaksi_gudang/{id}/cetak-barcode', [TransaksiGudangController::class, 'cetakBarcode'])->name('transaksi_gudang.cetak_barcode');
 Route::delete('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'destroy'])->name('transaksi_gudang.destroy');
 
 // Pengaturan & Bantuan Routes

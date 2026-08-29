@@ -209,7 +209,7 @@
                             </div>
                             <div>
                                 <h4 class="font-heading font-extrabold text-slate-900 text-sm">Belum Ada Supplier Invoice</h4>
-                                <p class="text-xs text-slate-500 mt-1">Belum ada faktur toko terdaftar. Klik tombol 'Input Faktur Baru' untuk membuat rekonsiliasi faktur.</p>
+                                <p class="text-xs text-slate-500 mt-1">Belum ada Supplier Invoice terdaftar. Klik tombol 'Tambah Supplier Invoice' untuk membuat rekonsiliasi invoice.</p>
                             </div>
                         </div>
                     </td>

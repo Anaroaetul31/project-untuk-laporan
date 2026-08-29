@@ -373,7 +373,8 @@ class FakturPemasokController extends Controller
             ]);
 
             if ($statusBayar === 'lunas' && $faktur->purchaseOrder) {
-                $faktur->purchaseOrder->update(['status' => 'menunggu_supplier']);
+                $newPoStatus = $faktur->status_penerimaan === 'diterima' ? 'selesai' : 'menunggu_supplier';
+                $faktur->purchaseOrder->update(['status' => $newPoStatus]);
             }
 
             DB::commit();
@@ -409,11 +410,12 @@ class FakturPemasokController extends Controller
             ]);
 
             if ($faktur->purchaseOrder) {
-                $faktur->purchaseOrder->update(['status' => 'menunggu_supplier']);
+                $newPoStatus = $faktur->status_penerimaan === 'diterima' ? 'selesai' : 'menunggu_supplier';
+                $faktur->purchaseOrder->update(['status' => $newPoStatus]);
             }
 
             DB::commit();
-            return redirect()->back()->with('success', 'Status Faktur ' . $faktur->kode_faktur . ' berhasil diubah menjadi LUNAS! Status PO diperbarui menjadi Menunggu Supplier.');
+            return redirect()->back()->with('success', 'Status Faktur ' . $faktur->kode_faktur . ' berhasil diubah menjadi LUNAS!');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Gagal memperbarui status pembayaran: ' . $e->getMessage());

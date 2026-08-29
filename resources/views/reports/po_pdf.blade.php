@@ -147,12 +147,12 @@
         <tr>
             <td style="width: 55%;">
                 <div class="company-name">STOKNESIA LOGISTIK</div>
-                <div class="company-dept">Departemen Pengadaan & Logistik Gudang</div>
+                <div class="company-dept">Departemen Pengadaan (Procurement) & Logistik</div>
             </td>
             <td style="width: 45%;">
                 <div class="doc-title">PURCHASE ORDER</div>
                 <div class="doc-meta">No. PO: <strong>{{ $po->kode_po }}</strong></div>
-                <div class="doc-meta">Tanggal: {{ $po->tanggal_po ? \Carbon\Carbon::parse($po->tanggal_po)->locale('id')->translatedFormat('d F Y') : \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y') }}</div>
+                <div class="doc-meta">Tanggal PO: {{ $po->tanggal_po ? \Carbon\Carbon::parse($po->tanggal_po)->locale('id')->translatedFormat('d F Y') : \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y') }}</div>
             </td>
         </tr>
     </table>
@@ -161,16 +161,16 @@
     <table class="info-table">
         <tr>
             <td style="width: 50%; border-right: 1px solid #cbd5e1;">
-                <div class="info-box-title">DITUJUKAN KEPADA (SUPPLIER / TOKO):</div>
+                <div class="info-box-title">DITUJUKAN KEPADA (PEMASOK / VENDOR):</div>
                 <strong style="font-size: 10pt; color: #0f172a;">{{ $po->pemasok->nama_pemasok ?? '-' }}</strong><br>
-                <span>Kontak: {{ $po->pemasok->telepon ?? '-' }} &bull; {{ $po->pemasok->email ?? '-' }}</span><br>
-                <span>Alamat: {{ $po->pemasok->alamat ?? '-' }}</span>
+                <span>Kontak Telepon: {{ $po->pemasok->telepon ?? '-' }} &bull; Email: {{ $po->pemasok->email ?? '-' }}</span><br>
+                <span>Alamat Pemasok: {{ $po->pemasok->alamat ?? '-' }}</span>
             </td>
             <td style="width: 50%;">
-                <div class="info-box-title">INFORMASI PEMESANAN:</div>
+                <div class="info-box-title">INFORMASI DOKUMEN PO:</div>
                 <table style="width: 100%;">
                     <tr>
-                        <td style="padding: 1px 0; color: #475569;">Gudang Penerima:</td>
+                        <td style="padding: 1px 0; color: #475569;">Gudang Tujuan:</td>
                         <td style="padding: 1px 0; text-align: right;" class="font-bold">
                             {{ $po->gudang ? ucwords(strtolower($po->gudang->nama_gudang)) : '-' }}
                         </td>
@@ -181,7 +181,12 @@
                             {{ $po->gudang ? ($po->gudang->alamat_lokasi ?? $po->gudang->alamat ?? '-') : '-' }}
                         </td>
                     </tr>
-
+                    <tr>
+                        <td style="padding: 1px 0; color: #475569;">Skema Pembayaran:</td>
+                        <td style="padding: 1px 0; text-align: right;" class="font-bold">
+                            {{ strtolower($po->tipe_pembayaran ?? 'lunas') === 'termin' ? 'TERMIN (Pembayaran Bertahap)' : 'LUNAS (Pembayaran Sekaligus)' }}
+                        </td>
+                    </tr>
                     <tr>
                         <td style="padding: 1px 0; color: #475569;">Metode Pembayaran:</td>
                         <td style="padding: 1px 0; text-align: right;" class="font-bold">
@@ -204,7 +209,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <td style="padding: 1px 0; color: #475569;">Pencetakan Dokumen:</td>
+                        <td style="padding: 1px 0; color: #475569;">Waktu Cetak Dokumen:</td>
                         <td style="padding: 1px 0; text-align: right;">{{ date('d/m/Y H:i') }} WIB</td>
                     </tr>
                 </table>
@@ -216,13 +221,13 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th style="width: 4%;">No</th>
-                <th style="width: 18%;">Kode Barang</th>
-                <th style="width: 36%;">Nama Barang</th>
-                <th style="width: 10%;">Qty</th>
-                <th style="width: 8%;">Satuan</th>
-                <th style="width: 12%;">Harga Satuan</th>
-                <th style="width: 12%;">Subtotal</th>
+                <th style="width: 4%;">NO.</th>
+                <th style="width: 18%;">KODE BARANG</th>
+                <th style="width: 36%;">NAMA BARANG</th>
+                <th style="width: 10%;">KUANTITAS</th>
+                <th style="width: 8%;">SATUAN</th>
+                <th style="width: 12%;">HARGA SATUAN</th>
+                <th style="width: 12%;">SUBTOTAL</th>
             </tr>
         </thead>
         <tbody>
@@ -260,7 +265,7 @@
         @endif
         @if(($po->diskon ?? 0) > 0)
         <tr>
-            <td style="color: #475569;">Diskon</td>
+            <td style="color: #475569;">Diskon PO</td>
             <td class="text-right font-bold" style="color: #b91c1c;">- Rp {{ number_format($po->diskon, 0, ',', '.') }}</td>
         </tr>
         @endif
@@ -271,7 +276,7 @@
         </tr>
         @endif
         <tr style="background-color: #f1f5f9;">
-            <td class="font-bold" style="color: #0f172a;">GRAND TOTAL</td>
+            <td class="font-bold" style="color: #0f172a;">TOTAL KESELURUHAN</td>
             <td class="text-right font-bold" style="color: #047857; font-size: 9.5pt;">Rp {{ number_format($po->total_harga ?? 0, 0, ',', '.') }}</td>
         </tr>
     </table>
@@ -280,7 +285,7 @@
 
     @if($po->catatan)
         <div style="margin-top: 6px; padding: 8px 10px; background-color: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 4px; font-size: 8pt;">
-            <strong style="color: #475569;">Catatan / Instruksi Pengiriman:</strong><br>
+            <strong style="color: #475569;">Catatan & Instruksi Pemesanan:</strong><br>
             <span>{{ $po->catatan }}</span>
         </div>
     @endif

@@ -454,14 +454,15 @@ class AsetController extends Controller
 
                 $barang = Barang::find($barangId);
                 if ($barang) {
-                    $totalStok = GudangBarang::where('barang_id', $barangId)->sum('stok');
-                    $updateData = ['stok' => $totalStok];
                     if ($unitPrice > 0 && ((float)$barang->harga_beli == 0 || (float)$barang->harga_beli != $unitPrice)) {
-                        $updateData['harga_beli'] = $unitPrice;
-                        $updateData['harga_beli_terakhir'] = $unitPrice;
+                        $barang->update([
+                            'harga_beli' => $unitPrice,
+                            'harga_beli_terakhir' => $unitPrice
+                        ]);
                     }
-                    $barang->update($updateData);
                 }
+
+                self::syncStokGudang($gudangId, $barangId);
             }
 
             // Update TransaksiGudang barcoded_qty & status_pelabelan
@@ -481,6 +482,10 @@ class AsetController extends Controller
                     }
                 }
             }
+
+            if ($aset->purchase_order_id && $aset->purchaseOrder && $aset->purchaseOrder->status !== 'selesai') {
+                $aset->purchaseOrder->update(['status' => 'selesai']);
+            }
         }
     }
 
@@ -493,5 +498,42 @@ class AsetController extends Controller
             ->findOrFail($id);
 
         return view('aset.show', compact('aset'));
+    }
+
+    /**
+     * Synchronize warehouse stock for asset items dynamically based on printed available assets
+     */
+    public static function syncStokGudang($gudangId, $barangId)
+    {
+        if (!$gudangId || !$barangId) return;
+
+        $barang = Barang::find($barangId);
+        if (!$barang) return;
+
+        $tipeItem = $barang->tipe_item ?? 'stok';
+        if ($tipeItem === 'aset') {
+            $countPrinted = Aset::where('gudang_id', $gudangId)
+                ->where('barang_id', $barangId)
+                ->where('is_qr_printed', true)
+                ->where('status', 'tersedia')
+                ->count();
+
+            $gb = GudangBarang::firstOrCreate(
+                ['gudang_id' => $gudangId, 'barang_id' => $barangId],
+                [
+                    'stok_awal' => 0,
+                    'stok' => 0,
+                    'stok_minimum' => 5,
+                    'harga_beli' => $barang->harga_beli ?? 0,
+                    'harga_beli_terakhir' => $barang->harga_beli_terakhir ?? 0,
+                    'lokasi_rak' => 'Utama'
+                ]
+            );
+
+            $gb->update(['stok' => $countPrinted]);
+        }
+
+        $totalStok = GudangBarang::where('barang_id', $barangId)->sum('stok');
+        $barang->update(['stok' => $totalStok]);
     }
 }

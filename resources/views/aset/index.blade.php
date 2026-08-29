@@ -27,10 +27,6 @@
                 <i class="fa-solid fa-arrow-right-arrow-left text-xs"></i>
                 <span>Kelola Aset</span>
             </a>
-            <button type="button" id="btnCetakSelectedQr" class="px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl flex items-center gap-2 border border-slate-200 shadow-xs transition-all cursor-pointer">
-                <i class="fa-solid fa-print text-xs text-slate-500"></i>
-                <span id="btnCetakSelectedQrText">Cetak QR Terpilih</span>
-            </button>
         </x-slot:actions>
     </x-page-header>
 
@@ -145,123 +141,106 @@
             <span class="text-xs font-medium text-slate-500">Menampilkan {{ $asets->firstItem() ?? 0 }} - {{ $asets->lastItem() ?? 0 }} dari {{ $asets->total() }} unit</span>
         </div>
 
-        <form id="formBatchPrint" action="{{ route('aset.cetak_qr') }}" method="GET" target="_blank">
-            <x-table :headers="['<input type=\'checkbox\' id=\'checkAllAset\' class=\'rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer\'>', 'KODE ASET / QR CODE', 'NAMA ASET & BARANG', 'STATUS', 'LOKASI / PELANGGAN TERPASANG', 'GUDANG ASAL', 'AKSI']">
-                <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
-                    @forelse($asets as $aset)
-                        <tr class="hover:bg-slate-50/80 transition-colors">
-                            <!-- Checkbox -->
-                            <td class="px-5 py-4 text-center">
-                                <input type="checkbox" name="ids[]" value="{{ $aset->id }}" class="check-aset-item rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
-                            </td>
+        <x-table :headers="['KODE ASET / QR CODE', 'NAMA ASET & BARANG', 'STATUS', 'LOKASI / PELANGGAN TERPASANG', 'GUDANG ASAL', 'AKSI']">
+            <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+                @forelse($asets as $aset)
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <!-- Kode Aset & QR Code (Clean Light Badge) -->
+                        <td class="px-5 py-4">
+                            <div class="font-mono font-extrabold text-slate-900 text-xs">{{ $aset->kode_aset }}</div>
+                            <div class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md mt-1">
+                                <i class="fa-solid fa-qrcode text-[9px] text-emerald-600"></i>
+                                <span>{{ $aset->qr_code }}</span>
+                            </div>
+                        </td>
 
-                            <!-- Kode Aset & QR Code (Clean Light Badge) -->
-                            <td class="px-5 py-4">
-                                <div class="font-mono font-extrabold text-slate-900 text-xs">{{ $aset->kode_aset }}</div>
-                                <div class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md mt-1">
-                                    <i class="fa-solid fa-qrcode text-[9px] text-emerald-600"></i>
-                                    <span>{{ $aset->qr_code }}</span>
-                                </div>
-                            </td>
+                        <!-- Nama Aset -->
+                        <td class="px-5 py-4">
+                            <div class="font-bold text-slate-900 text-xs">{{ $aset->nama_aset }}</div>
+                            <div class="text-[11px] text-slate-500 font-medium mt-0.5">PO Asal: {{ $aset->purchaseOrder ? $aset->purchaseOrder->kode_po : '-' }}</div>
+                        </td>
 
-                            <!-- Nama Aset -->
-                            <td class="px-5 py-4">
-                                <div class="font-bold text-slate-900 text-xs">{{ $aset->nama_aset }}</div>
-                                <div class="text-[11px] text-slate-500 font-medium mt-0.5">PO Asal: {{ $aset->purchaseOrder ? $aset->purchaseOrder->kode_po : '-' }}</div>
-                            </td>
-
-                            <!-- Status Badge -->
-                            <td class="px-5 py-4">
-                                <div class="flex flex-col gap-1 items-start whitespace-nowrap">
-                                    @if($aset->status === 'pending' || (!$aset->is_qr_printed && $aset->status === 'tersedia'))
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">
-                                            <i class="fa-solid fa-hourglass-half text-amber-600 text-[11px]"></i>
-                                            <span>Pending (Belum Cetak QR)</span>
-                                        </span>
-                                    @elseif($aset->status === 'tersedia')
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                            <span>Tersedia (Gudang)</span>
-                                        </span>
-                                    @elseif($aset->status === 'terpasang')
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-sky-50 text-sky-800 border border-sky-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                                            <span>Terpasang (Pelanggan)</span>
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 text-rose-800 border border-rose-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                            <span>{{ strtoupper($aset->status) }}</span>
-                                        </span>
-                                    @endif
-                                </div>
-                            </td>
-
-                            <!-- Lokasi / Pelanggan -->
-                            <td class="px-5 py-4 max-w-xs">
-                                @if($aset->status === 'terpasang' && $aset->nama_pelanggan)
-                                    <div class="font-bold text-slate-900 text-xs flex items-center gap-1.5">
-                                        <i class="fa-solid fa-user text-slate-400 text-[10px]"></i>
-                                        <span>{{ $aset->nama_pelanggan }}</span>
-                                    </div>
-                                    <div class="text-[11px] text-slate-500 truncate font-medium mt-0.5">
-                                        <i class="fa-solid fa-location-dot text-rose-500 text-[10px]"></i>
-                                        {{ $aset->alamat_pemasangan }}
-                                    </div>
-                                    @if($aset->latitude && $aset->longitude)
-                                        <div class="text-[10px] font-mono text-emerald-700 font-bold mt-0.5">
-                                            GPS: {{ number_format($aset->latitude, 5) }}, {{ number_format($aset->longitude, 5) }}
-                                        </div>
-                                    @endif
+                        <!-- Status Badge -->
+                        <td class="px-5 py-4">
+                            <div class="flex flex-col gap-1 items-start whitespace-nowrap">
+                                @if($aset->status === 'tersedia')
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        <span>Tersedia (Gudang)</span>
+                                    </span>
+                                @elseif($aset->status === 'terpasang')
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-sky-50 text-sky-800 border border-sky-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                                        <span>Terpasang (Pelanggan)</span>
+                                    </span>
                                 @else
-                                    <span class="text-slate-400 italic text-[11px]">- Di Gudang -</span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 text-rose-800 border border-rose-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                        <span>{{ strtoupper($aset->status) }}</span>
+                                    </span>
                                 @endif
-                            </td>
+                            </div>
+                        </td>
 
-                            <!-- Gudang -->
-                            <td class="px-5 py-4">
-                                <span class="font-semibold text-slate-700 text-xs">{{ $aset->gudang ? $aset->gudang->nama_gudang : 'Gudang Utama' }}</span>
-                            </td>
-
-                            <!-- Action Buttons -->
-                            <td class="px-5 py-4 text-center">
-                                <div class="flex items-center justify-center gap-1.5">
-                                    <!-- Detail Button -->
-                                    <a href="{{ route('aset.show', $aset->id) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Lihat Detail Lengkap Aset">
-                                        <i class="fa-solid fa-eye text-xs shrink-0"></i>
-                                        <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Detail</span>
-                                    </a>
-                                    <!-- Print Barcode Single Button -->
-                                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="btn-cetak-single-qr group inline-flex items-center h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Cetak QR Code">
-                                        <i class="fa-solid fa-print text-xs shrink-0"></i>
-                                        <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Cetak</span>
-                                    </a>
-                                    <!-- Pemasangan / Scan Button (Hanya muncul jika aset SUDAH TERPASANG di pelanggan) -->
-                                    @if($aset->status === 'terpasang')
-                                        <a href="{{ route('aset.pemasangan', ['qr_code' => $aset->qr_code]) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Kelola Aset Lapangan">
-                                            <i class="fa-solid fa-arrow-right-arrow-left text-xs shrink-0"></i>
-                                            <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Kelola Aset</span>
-                                        </a>
-                                    @endif
+                        <!-- Lokasi / Pelanggan -->
+                        <td class="px-5 py-4 max-w-xs">
+                            @if($aset->status === 'terpasang' && $aset->nama_pelanggan)
+                                <div class="font-bold text-slate-900 text-xs flex items-center gap-1.5">
+                                    <i class="fa-solid fa-user text-slate-400 text-[10px]"></i>
+                                    <span>{{ $aset->nama_pelanggan }}</span>
                                 </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="px-6 py-12 text-center">
-                                <div class="max-w-xs mx-auto text-center space-y-3">
-                                    <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">
-                                        <i class="fa-solid fa-boxes-stacked"></i>
+                                <div class="text-[11px] text-slate-500 truncate font-medium mt-0.5">
+                                    <i class="fa-solid fa-location-dot text-rose-500 text-[10px]"></i>
+                                    {{ $aset->alamat_pemasangan }}
+                                </div>
+                                @if($aset->latitude && $aset->longitude)
+                                    <div class="text-[10px] font-mono text-emerald-700 font-bold mt-0.5">
+                                        GPS: {{ number_format($aset->latitude, 5) }}, {{ number_format($aset->longitude, 5) }}
                                     </div>
-                                    <h4 class="font-bold text-slate-800 text-xs">Belum Ada Data Aset</h4>
-                                    <p class="text-[11px] text-slate-500">Data Aset akan otomatis tercipta saat Anda menetapkan barang bertipe <strong>Aset Tetap</strong> di Master Barang.</p>
+                                @endif
+                            @else
+                                <span class="text-slate-400 italic text-[11px]">- Di Gudang -</span>
+                            @endif
+                        </td>
+
+                        <!-- Gudang -->
+                        <td class="px-5 py-4">
+                            <span class="font-semibold text-slate-700 text-xs">{{ $aset->gudang ? $aset->gudang->nama_gudang : 'Gudang Utama' }}</span>
+                        </td>
+
+                        <!-- Action Buttons -->
+                        <td class="px-5 py-4 text-center">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <!-- Detail Button -->
+                                <a href="{{ route('aset.show', $aset->id) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Lihat Detail Lengkap Aset">
+                                    <i class="fa-solid fa-eye text-xs shrink-0"></i>
+                                    <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Detail</span>
+                                </a>
+                                <!-- Pemasangan / Scan Button (Hanya muncul jika aset SUDAH TERPASANG di pelanggan) -->
+                                @if($aset->status === 'terpasang')
+                                    <a href="{{ route('aset.pemasangan', ['qr_code' => $aset->qr_code]) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Kelola Aset Lapangan">
+                                        <i class="fa-solid fa-arrow-right-arrow-left text-xs shrink-0"></i>
+                                        <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Kelola Aset</span>
+                                    </a>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center">
+                            <div class="max-w-xs mx-auto text-center space-y-3">
+                                <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">
+                                    <i class="fa-solid fa-boxes-stacked"></i>
                                 </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </x-table>
-        </form>
+                                <h4 class="font-bold text-slate-800 text-xs">Belum Ada Data Aset</h4>
+                                <p class="text-[11px] text-slate-500">Data Aset akan otomatis tercipta saat Anda menetapkan barang bertipe <strong>Aset Tetap</strong> di Master Barang.</p>
+                            </div>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </x-table>
 
         <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50">
             {{ $asets->links() }}
@@ -347,77 +326,6 @@ $(document.body).ready(function() {
         $('#modalQrStudio').addClass('hidden');
         $('#iframeQrStudioModal').attr('src', '');
         window.location.reload();
-    });
-
-    // Close on iframe postMessage
-    window.addEventListener('message', function(event) {
-        if (event.data === 'closeQrModal') {
-            $('#modalQrStudio').addClass('hidden');
-            $('#iframeQrStudioModal').attr('src', '');
-            window.location.reload();
-        }
-    });
-
-    function updateSelectedQrCount() {
-        let count = $('.check-aset-item:checked').length;
-        if (count > 0) {
-            $('#btnCetakSelectedQrText').html('Cetak QR Terpilih <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full ml-1 font-bold">' + count + '</span>');
-            $('#btnCetakSelectedQr').addClass('border-emerald-300 bg-emerald-50/50 text-emerald-800').removeClass('text-slate-700 bg-white');
-        } else {
-            $('#btnCetakSelectedQrText').html('Cetak QR Terpilih');
-            $('#btnCetakSelectedQr').removeClass('border-emerald-300 bg-emerald-50/50 text-emerald-800').addClass('text-slate-700 bg-white');
-        }
-    }
-
-    // Check all checkbox handler
-    $('#checkAllAset').on('change', function() {
-        $('.check-aset-item').prop('checked', $(this).prop('checked'));
-        updateSelectedQrCount();
-    });
-
-    $(document).on('change', '.check-aset-item', function() {
-        let totalItems = $('.check-aset-item').length;
-        let checkedItems = $('.check-aset-item:checked').length;
-        $('#checkAllAset').prop('checked', totalItems > 0 && totalItems === checkedItems);
-        updateSelectedQrCount();
-    });
-
-    // Header Batch Print Button Handler
-    $('#btnCetakSelectedQr').on('click', function(e) {
-        e.preventDefault();
-        let selectedIds = [];
-        $('.check-aset-item:checked').each(function() {
-            selectedIds.push($(this).val());
-        });
-
-        if (selectedIds.length === 0) {
-            Swal.fire({
-                icon: 'warning',
-                title: 'Perhatian',
-                text: 'Silakan centang minimal satu aset terlebih dahulu pada tabel.',
-                width: '310px',
-                confirmButtonColor: '#059669',
-                confirmButtonText: 'Mengerti',
-                customClass: {
-                    popup: 'rounded-2xl p-3',
-                    title: 'text-sm font-bold text-slate-800',
-                    htmlContainer: 'text-xs text-slate-600',
-                    confirmButton: 'rounded-lg text-xs font-bold px-4 py-1.5'
-                }
-            });
-            return;
-        }
-
-        let baseUrl = "{{ route('aset.cetak_qr') }}";
-        let finalUrl = baseUrl + "?ids=" + selectedIds.join(',');
-        openQrStudioModal(finalUrl);
-    });
-
-    // Single Row Print Button Handler
-    $(document).on('click', '.btn-cetak-single-qr', function(e) {
-        e.preventDefault();
-        let url = $(this).attr('href');
-        openQrStudioModal(url);
     });
 
     // Leaflet Map Initialization
