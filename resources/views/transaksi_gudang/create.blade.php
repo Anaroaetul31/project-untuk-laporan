@@ -96,6 +96,39 @@
         border-color: #f43f5e !important;
         box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.15) !important;
     }
+    /* Select2 Single Barcode Dropdown Premium Styling */
+    .select-barcode-container .select2-container--default .select2-selection--single {
+        background-color: #ffffff !important;
+        border: 1px solid #fcd34d !important; /* amber-300 */
+        border-radius: 0.75rem !important; /* rounded-xl */
+        height: 44px !important;
+        display: flex !important;
+        align-items: center !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+        transition: all 0.2s ease !important;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04) !important;
+    }
+    .select-barcode-container .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #0f172a !important;
+        font-size: 0.75rem !important;
+        font-weight: 700 !important;
+        line-height: 42px !important;
+        padding-left: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        width: 100% !important;
+    }
+    .select-barcode-container .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 42px !important;
+        right: 12px !important;
+    }
+    .select-barcode-container .select2-container--default.select2-container--focus .select2-selection--single,
+    .select-barcode-container .select2-container--default.select2-container--open .select2-selection--single {
+        border-color: #f59e0b !important; /* amber-500 */
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2) !important;
+        outline: none !important;
+    }
 </style>
 @endsection
 
@@ -846,62 +879,53 @@ function renderAsetUnitSelectors(selectEl, isBarangChange = false) {
         return;
     }
 
-    let optionsHtml = `<option value="">-- Pilih Kode Aset Awal --</option>`;
+    let optionsHtml = `<option value="">+ Tambah / Pilih Kode Aset (Scan)...</option>`;
     asets.forEach(ast => {
         let astId = (typeof ast === 'object') ? ast.id : ast;
         let astCode = (typeof ast === 'object') ? ast.kode_aset : ast;
         let astQr = (typeof ast === 'object') ? (ast.qr_code || ('QR-' + astCode)) : ('QR-' + astCode);
-        let sel = (currentVal && (currentVal == astId || currentVal == astCode || currentVal == astQr)) ? 'selected' : '';
-        optionsHtml += `<option value="${astId}" data-code="${astCode}" data-qr="${astQr}" ${sel}>${astCode} (${astQr})</option>`;
+        optionsHtml += `<option value="${astId}" data-code="${astCode}" data-qr="${astQr}">${astCode} (${astQr})</option>`;
     });
 
     let singleScanBoxHtml = `
         <div class="unit-scan-card bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
-                    <i class="fa-solid fa-barcode text-amber-600 text-base"></i> SCAN 1 BARCODE / KODE ASET ACUAN
+                    <i class="fa-solid fa-barcode text-amber-600 text-base"></i> PENCARIAN & SCAN BARCODE KODE ASET
                 </span>
                 <span class="badge-single-scan-status px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-500 border border-slate-200">
                     Belum Di-scan
                 </span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                <div class="sm:col-span-8 relative">
-                    <input type="text" 
-                           value="" 
-                           class="w-full pl-10 pr-3 py-2.5 border border-amber-300 bg-white rounded-xl text-xs font-mono font-extrabold text-slate-900 input-scan-aset-qr focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all placeholder:font-sans placeholder:font-medium placeholder:text-slate-400" 
-                           placeholder="Scan 1 Barcode Awal (AST-...) untuk ${qty} Unit" 
-                           data-row-idx="${rowIndex}"
-                           oninput="onStartScanInput(this)" 
-                           onchange="onStartScanInput(this)">
-                    <i class="fa-solid fa-qrcode absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-600 text-base"></i>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                <div class="sm:col-span-8 select-barcode-container">
+                    <select class="w-full select-barcode-aset-qr" data-row-idx="${rowIndex}" onchange="onBarcodeSelect2Change(this)">
+                        ${optionsHtml}
+                    </select>
                 </div>
 
-                <div class="sm:col-span-4 flex items-center gap-1.5">
+                <div class="sm:col-span-4 flex items-center">
                     <button type="button" 
                             onclick="openCameraQrModal(this)" 
-                            class="w-full py-2.5 px-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-extrabold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-98">
+                            class="w-full h-[44px] px-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-extrabold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98">
                         <i class="fa-solid fa-camera text-sm"></i>
                         <span>Scan Kamera</span>
                     </button>
                 </div>
             </div>
 
-            <div class="pt-1 flex flex-wrap items-center justify-between text-[11px] font-semibold text-amber-900/80 gap-1 border-t border-amber-200/60 pt-2">
-                <span class="text-[10px] text-slate-500">Atau pilih 1 kode awal jika tanpa scanner:</span>
-                <select class="py-1 px-2.5 bg-white border border-amber-300/80 rounded-lg text-[11px] font-mono font-bold text-slate-800 select-start-scan-fallback focus:outline-none focus:border-amber-500" onchange="onSelectStartScanFallback(this)">
-                    ${optionsHtml}
-                </select>
-            </div>
-
             <input type="hidden" class="start-scan-value" value="${currentVal}">
             <div class="container-hidden-aset-inputs"></div>
 
-            <!-- Result Box -->
-            <div class="result-assigned-units-box hidden pt-2 space-y-2">
+            <!-- Result Box Displayed Below -->
+            <div class="result-assigned-units-box hidden pt-3 space-y-2 border-t border-amber-200/60 mt-3">
                 <div class="text-[11px] font-extrabold text-emerald-900 flex items-center justify-between">
-                    <span><i class="fa-solid fa-circle-check text-emerald-600 me-1"></i> ${qty} Unit Ber-barcode Sesuai Hasil Scan:</span>
+                    <span class="label-result-title"><i class="fa-solid fa-circle-check text-emerald-600 me-1"></i> Unit Ber-barcode Sesuai Hasil Scan:</span>
+                    <button type="button" onclick="resetAllScannedAssets(this)" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 transition-colors cursor-pointer flex items-center gap-1">
+                        <i class="fa-solid fa-trash-can text-[10px]"></i>
+                        <span>Reset All</span>
+                    </button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 container-assigned-badges"></div>
             </div>
@@ -910,29 +934,67 @@ function renderAsetUnitSelectors(selectEl, isBarangChange = false) {
 
     $container.html(singleScanBoxHtml);
 
+    const selectBarcodeEl = $container.find('.select-barcode-aset-qr')[0];
+    initSelect2BarcodeOnRow(selectBarcodeEl);
+
+    const $unitCard = $container.find('.unit-scan-card');
+    $unitCard.data('scanned-assets', []);
+
     if (currentVal) {
-        let $input = $container.find('.input-scan-aset-qr');
         let matched = asets.find(a => ((typeof a === 'object') ? a.id : a) == currentVal);
         if (matched) {
-            $input.val((typeof matched === 'object') ? matched.kode_aset : matched);
-            onStartScanInput($input[0]);
+            onBarcodeSelect2Change(selectBarcodeEl, ((typeof matched === 'object') ? matched.id : matched));
         } else {
-            $countLabel.text('0 / ' + qty + ' Unit Dipilih');
-            $row.find('.val-kode-aset').empty();
-            $row.find('.kode-aset-info-helper').addClass('hidden');
+            refreshScannedAssetsUI($unitCard, $row);
         }
     } else {
-        $countLabel.text('0 / ' + qty + ' Unit Dipilih');
-        $row.find('.val-kode-aset').empty();
-        $row.find('.kode-aset-info-helper').addClass('hidden');
+        refreshScannedAssetsUI($unitCard, $row);
     }
 }
 
-function onStartScanInput(inputEl) {
-    const $row = $(inputEl).closest('.item-wt-row');
-    const $unitCard = $(inputEl).closest('.unit-scan-card');
+function initSelect2BarcodeOnRow(selectEl) {
+    if (!selectEl || typeof $.fn.select2 === 'undefined') return;
+    const $el = $(selectEl);
+    if ($el.data('select2')) {
+        $el.select2('destroy');
+    }
+
+    $el.select2({
+        placeholder: '+ Tambah / Pilih Kode Aset (Scan)...',
+        allowClear: true,
+        width: '100%',
+        templateResult: formatSelect2BarcodeOption,
+        templateSelection: formatSelect2BarcodeSelection
+    });
+}
+
+function formatSelect2BarcodeOption(option) {
+    if (!option.id) return option.text;
+    const $opt = $(option.element);
+    const code = $opt.data('code') || option.text;
+    const qr = $opt.data('qr') || '';
+    return $(`
+        <div class="flex items-center justify-between w-full py-0.5 gap-2">
+            <span class="font-mono font-extrabold text-slate-800 text-xs flex items-center gap-1.5">
+                <i class="fa-solid fa-barcode text-amber-600 text-xs"></i> ${code}
+            </span>
+            ${qr ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px] font-bold border border-slate-200">${qr}</span>` : ''}
+        </div>
+    `);
+}
+
+function formatSelect2BarcodeSelection(option) {
+    if (!option.id) return option.text;
+    const $opt = $(option.element);
+    const code = $opt.data('code') || option.text;
+    return $(`<span class="font-mono font-extrabold text-slate-900 text-xs"><i class="fa-solid fa-barcode text-amber-600 me-1.5"></i>${code}</span>`);
+}
+
+function onBarcodeSelect2Change(selectEl, forceAddId = null) {
+    if (!selectEl) return;
+    const $row = $(selectEl).closest('.item-wt-row');
+    const $unitCard = $(selectEl).closest('.unit-scan-card');
     const $selectedOpt = $row.find('.select-barang-wt option:selected');
-    const rawQuery = (inputEl.value || '').trim().toUpperCase();
 
     let asetsData = $selectedOpt.data('asets');
     let asets = [];
@@ -942,104 +1004,158 @@ function onStartScanInput(inputEl) {
         asets = asetsData;
     }
 
-    let $inputJumlah = $row.find('.input-jumlah-wt');
-    let qty = parseInt($inputJumlah.val() || 1, 10);
-    if (isNaN(qty) || qty < 1) qty = 1;
+    let currentScanned = $unitCard.data('scanned-assets') || [];
+    let selectedId = forceAddId || $(selectEl).val();
 
+    if (selectedId) {
+        let found = asets.find(ast => ((typeof ast === 'object') ? ast.id : ast) == selectedId);
+        if (found) {
+            let foundId = (typeof found === 'object') ? found.id : found;
+            if (currentScanned.length === 0) {
+                let $inputJumlah = $row.find('.input-jumlah-wt');
+                let qty = parseInt($inputJumlah.val() || 1, 10);
+                if (isNaN(qty) || qty < 1) qty = 1;
+
+                if (qty > 1) {
+                    let startIdx = asets.findIndex(ast => ((typeof ast === 'object') ? ast.id : ast) == foundId);
+                    if (startIdx !== -1) {
+                        for (let i = 0; i < qty; i++) {
+                            let targetIdx = (startIdx + i) % asets.length;
+                            let targetAst = asets[targetIdx];
+                            let targetId = (typeof targetAst === 'object') ? targetAst.id : targetAst;
+                            if (!currentScanned.some(a => ((typeof a === 'object') ? a.id : a) == targetId)) {
+                                currentScanned.push(targetAst);
+                            }
+                        }
+                    } else {
+                        currentScanned.push(found);
+                    }
+                } else {
+                    currentScanned.push(found);
+                }
+            } else {
+                if (!currentScanned.some(a => ((typeof a === 'object') ? a.id : a) == foundId)) {
+                    currentScanned.push(found);
+                }
+            }
+        }
+
+        // Reset dropdown back to default placeholder
+        setTimeout(() => {
+            $(selectEl).val('').trigger('change.select2');
+        }, 50);
+    }
+
+    $unitCard.data('scanned-assets', currentScanned);
+    refreshScannedAssetsUI($unitCard, $row);
+}
+
+function refreshScannedAssetsUI($unitCard, $row) {
+    if (!$row) $row = $unitCard.closest('.item-wt-row');
     const rowIndex = $('.item-wt-row').index($row);
     const $hiddenContainer = $unitCard.find('.container-hidden-aset-inputs');
     const $resultBox = $unitCard.find('.result-assigned-units-box');
     const $badgesContainer = $unitCard.find('.container-assigned-badges');
-    const $fallbackSelect = $unitCard.find('.select-start-scan-fallback');
     const $badgeStatus = $unitCard.find('.badge-single-scan-status');
     const $hiddenStartVal = $unitCard.find('.start-scan-value');
     const $countLabel = $row.find('.label-aset-count');
+    const $inputJumlah = $row.find('.input-jumlah-wt');
+
+    let currentScanned = $unitCard.data('scanned-assets') || [];
 
     $hiddenContainer.empty();
     $badgesContainer.empty();
 
-    if (!rawQuery) {
+    if (currentScanned.length === 0) {
+        let currentQty = parseInt($inputJumlah.val() || 1, 10);
+        if (isNaN(currentQty) || currentQty < 1) currentQty = 1;
+
         $hiddenStartVal.val('');
-        $fallbackSelect.val('');
         $resultBox.addClass('hidden');
-        $(inputEl).removeClass('border-emerald-400 bg-emerald-50/30 border-rose-400 bg-rose-50/30').addClass('border-amber-300 bg-white');
         $badgeStatus.attr('class', 'badge-single-scan-status px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-500 border border-slate-200').text('Belum Di-scan');
-        $countLabel.text('0 / ' + qty + ' Unit Dipilih');
+        $countLabel.text('0 / ' + currentQty + ' Unit Dipilih');
+        $row.find('.val-kode-aset').empty();
         $row.find('.kode-aset-info-helper').addClass('hidden');
         return;
     }
 
-    let matchedIndex = asets.findIndex(ast => {
-        let astCode = ((typeof ast === 'object') ? ast.kode_aset : ast).toUpperCase();
-        let astQr = ((typeof ast === 'object') ? (ast.qr_code || '') : '').toUpperCase();
-        return astCode === rawQuery || astQr === rawQuery || astCode.replace(/-/g, '') === rawQuery.replace(/-/g, '') || astQr.replace(/-/g, '') === rawQuery.replace(/-/g, '');
+    let assignedCount = currentScanned.length;
+
+    // Auto-update JUMLAH input field to match assignedCount
+    if (parseInt($inputJumlah.val(), 10) !== assignedCount) {
+        $inputJumlah.val(assignedCount);
+        updateAllStokHelpers();
+    }
+
+    let badgesHtml = '';
+    let headerBadgesHtml = '';
+
+    currentScanned.forEach((ast, idx) => {
+        let astId = (typeof ast === 'object') ? ast.id : ast;
+        let astCode = (typeof ast === 'object') ? ast.kode_aset : ast;
+        
+        $hiddenContainer.append(`<input type="hidden" name="aset_ids[${rowIndex}][]" class="hidden-aset-id-input" value="${astId}">`);
+
+        badgesHtml += `
+            <div class="px-3 py-1.5 bg-emerald-100 text-emerald-950 border border-emerald-300 rounded-xl text-xs font-mono font-extrabold shadow-2xs flex items-center gap-2">
+                <span class="text-[10px] font-bold text-emerald-700">Unit ${idx + 1}:</span>
+                <span>${astCode}</span>
+                <button type="button" onclick="removeScannedAssetItem(this, '${astId}')" class="text-rose-500 hover:text-rose-700 font-bold text-xs ms-1 cursor-pointer transition-colors" title="Hapus Unit Ini">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        `;
+
+        headerBadgesHtml += `<span class="inline-flex items-center bg-amber-100 text-amber-950 border border-amber-300 px-2.5 py-1 rounded-lg font-mono text-xs font-extrabold shadow-2xs">${astCode}</span> `;
     });
 
-    if (matchedIndex !== -1) {
-        let assignedAssets = [];
-        for (let i = 0; i < qty; i++) {
-            let targetIdx = (matchedIndex + i) % asets.length;
-            assignedAssets.push(asets[targetIdx]);
-        }
+    let firstId = (typeof currentScanned[0] === 'object') ? currentScanned[0].id : currentScanned[0];
+    $hiddenStartVal.val(firstId);
+    
+    $badgesContainer.html(badgesHtml);
+    $resultBox.find('.label-result-title').html(`<i class="fa-solid fa-circle-check text-emerald-600 me-1"></i> Unit Ber-barcode Sesuai Hasil Scan (${assignedCount} Unit):`);
+    $resultBox.removeClass('hidden');
 
-        let badgesHtml = '';
-        let headerBadgesHtml = '';
+    $badgeStatus.attr('class', 'badge-single-scan-status px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300').text('✓ ' + assignedCount + '/' + assignedCount + ' Unit Ber-barcode');
 
-        assignedAssets.forEach((ast, idx) => {
-            let astId = (typeof ast === 'object') ? ast.id : ast;
-            let astCode = (typeof ast === 'object') ? ast.kode_aset : ast;
-            
-            $hiddenContainer.append(`<input type="hidden" name="aset_ids[${rowIndex}][]" class="hidden-aset-id-input" value="${astId}">`);
+    $countLabel.text(assignedCount + ' / ' + assignedCount + ' Unit Dipilih');
 
-            badgesHtml += `
-                <div class="px-3 py-1.5 bg-emerald-100 text-emerald-950 border border-emerald-300 rounded-xl text-xs font-mono font-extrabold shadow-2xs flex items-center gap-1.5">
-                    <span class="text-[10px] font-bold text-emerald-700">Unit ${idx + 1}:</span>
-                    <span>${astCode}</span>
-                </div>
-            `;
+    $row.find('.val-kode-aset').html(headerBadgesHtml);
+    $row.find('.kode-aset-info-helper').removeClass('hidden').css('display', 'inline-flex');
+}
 
-            headerBadgesHtml += `<span class="inline-flex items-center bg-amber-100 text-amber-950 border border-amber-300 px-2.5 py-1 rounded-lg font-mono text-xs font-extrabold shadow-2xs">${astCode}</span> `;
-        });
+function removeScannedAssetItem(btnEl, targetAstId) {
+    const $unitCard = $(btnEl).closest('.unit-scan-card');
+    const $row = $unitCard.closest('.item-wt-row');
+    let currentScanned = $unitCard.data('scanned-assets') || [];
 
-        $hiddenStartVal.val((typeof asets[matchedIndex] === 'object') ? asets[matchedIndex].id : asets[matchedIndex]);
-        $fallbackSelect.val((typeof asets[matchedIndex] === 'object') ? asets[matchedIndex].id : asets[matchedIndex]);
-        
-        $badgesContainer.html(badgesHtml);
-        $resultBox.removeClass('hidden');
+    currentScanned = currentScanned.filter(ast => ((typeof ast === 'object') ? ast.id : ast) != targetAstId);
+    $unitCard.data('scanned-assets', currentScanned);
+    refreshScannedAssetsUI($unitCard, $row);
+}
 
-        $(inputEl).removeClass('border-amber-300 border-rose-400 bg-rose-50/30 bg-white').addClass('border-emerald-400 bg-emerald-50/30');
-        $badgeStatus.attr('class', 'badge-single-scan-status px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300').text('✓ ' + qty + '/' + qty + ' Unit Ber-barcode');
-        $countLabel.text(qty + ' / ' + qty + ' Unit Dipilih');
+function resetAllScannedAssets(btnEl) {
+    const $unitCard = $(btnEl).closest('.unit-scan-card');
+    const $row = $unitCard.closest('.item-wt-row');
 
-        $row.find('.val-kode-aset').html(headerBadgesHtml);
-        $row.find('.kode-aset-info-helper').removeClass('hidden').css('display', 'inline-flex');
-    } else {
-        $hiddenStartVal.val('');
-        $fallbackSelect.val('');
-        $resultBox.addClass('hidden');
-        $(inputEl).removeClass('border-amber-300 border-emerald-400 bg-emerald-50/30 bg-white').addClass('border-rose-400 bg-rose-50/30');
-        $badgeStatus.attr('class', 'badge-single-scan-status px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 border border-rose-300').text('✗ Barcode Tidak Ditemukan');
-        $countLabel.text('0 / ' + qty + ' Unit Dipilih');
-        $row.find('.kode-aset-info-helper').addClass('hidden');
-    }
+    $unitCard.data('scanned-assets', []);
+    refreshScannedAssetsUI($unitCard, $row);
+}
+
+function onStartScanInput(inputEl) {
+    onBarcodeSelect2Change(inputEl);
 }
 
 function onSelectStartScanFallback(selectEl) {
-    const $unitCard = $(selectEl).closest('.unit-scan-card');
-    const $input = $unitCard.find('.input-scan-aset-qr');
-    const $opt = $(selectEl).find('option:selected');
-    const code = $opt.data('code') || '';
-
-    $input.val(code);
-    onStartScanInput($input[0]);
+    onBarcodeSelect2Change(selectEl);
 }
 
 function onScanAsetQrInput(inputEl) {
-    onStartScanInput(inputEl);
+    onBarcodeSelect2Change(inputEl);
 }
 
 function onSelectAsetFallbackChange(selectEl) {
-    onSelectStartScanFallback(selectEl);
+    onBarcodeSelect2Change(selectEl);
 }
 
 // Camera Scanner Controls
@@ -1048,8 +1164,8 @@ let currentScanTargetInput = null;
 
 function openCameraQrModal(btnEl) {
     const $unitCard = $(btnEl).closest('.unit-scan-card');
-    const $input = $unitCard.find('.input-scan-aset-qr');
-    currentScanTargetInput = $input[0];
+    const $select = $unitCard.find('.select-barcode-aset-qr');
+    currentScanTargetInput = $select[0];
 
     $('#modalCameraQrScanner').removeClass('hidden').addClass('flex');
     $('#cameraScanErrorNotice').addClass('hidden');
@@ -1076,27 +1192,65 @@ function openCameraQrModal(btnEl) {
             config,
             onQrCodeScannedSuccess
         ).catch(e => {
-            $('#cameraScanErrorNotice').removeClass('hidden').text('Gagal mengakses kamera: ' + (e.message || 'Izin kamera ditolak atau kamera tidak ditemukan. Gunakan alat scanner USB atau ketik kode di kolom input.'));
+            $('#cameraScanErrorNotice').removeClass('hidden').text('Gagal mengakses kamera: ' + (e.message || 'Izin kamera ditolak atau kamera tidak ditemukan. Gunakan alat scanner USB atau pilih kode di kolom Select2.'));
         });
     });
 }
 
 function onQrCodeScannedSuccess(decodedText, decodedResult) {
     if (currentScanTargetInput) {
-        $(currentScanTargetInput).val(decodedText).trigger('input');
-        closeCameraQrModal();
-        if (typeof Swal !== 'undefined') {
-            const Toast = Swal.mixin({
-                toast: true,
-                position: 'top-end',
-                showConfirmButton: false,
-                timer: 2000,
-                timerProgressBar: true
-            });
-            Toast.fire({
-                icon: 'success',
-                title: 'QR Code Berhasil Di-scan: ' + decodedText
-            });
+        const $select = $(currentScanTargetInput);
+        const $unitCard = $select.closest('.unit-scan-card');
+        const $row = $unitCard.closest('.item-wt-row');
+        const $selectedOpt = $row.find('.select-barang-wt option:selected');
+
+        let asetsData = $selectedOpt.data('asets');
+        let asets = [];
+        if (typeof asetsData === 'string') {
+            try { asets = JSON.parse(asetsData); } catch(e) { asets = []; }
+        } else if (Array.isArray(asetsData)) {
+            asets = asetsData;
+        }
+
+        const cleanText = (decodedText || '').trim().toUpperCase();
+        let found = asets.find(ast => {
+            let astCode = ((typeof ast === 'object') ? ast.kode_aset : ast).toUpperCase();
+            let astQr = ((typeof ast === 'object') ? (ast.qr_code || '') : '').toUpperCase();
+            return astCode === cleanText || astQr === cleanText || astCode.replace(/-/g, '') === cleanText.replace(/-/g, '') || astQr.replace(/-/g, '') === cleanText.replace(/-/g, '');
+        });
+
+        if (found) {
+            let foundId = (typeof found === 'object') ? found.id : found;
+            let currentScanned = $unitCard.data('scanned-assets') || [];
+            if (!currentScanned.some(a => ((typeof a === 'object') ? a.id : a) == foundId)) {
+                currentScanned.push(found);
+                $unitCard.data('scanned-assets', currentScanned);
+                refreshScannedAssetsUI($unitCard, $row);
+            }
+            closeCameraQrModal();
+            if (typeof Swal !== 'undefined') {
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    timerProgressBar: true
+                });
+                Toast.fire({
+                    icon: 'success',
+                    title: 'QR Code Berhasil Di-scan: ' + decodedText + ' (Total: ' + currentScanned.length + ' Unit)'
+                });
+            }
+        } else {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Kode Tidak Ditemukan',
+                    text: 'Kode QR/Barcode "' + decodedText + '" tidak ditemukan di stok gudang ini.',
+                    confirmButtonText: 'Tutup',
+                    confirmButtonColor: '#e11d48'
+                });
+            }
         }
     }
 }
