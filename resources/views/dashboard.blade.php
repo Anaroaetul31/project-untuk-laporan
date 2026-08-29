@@ -49,8 +49,8 @@
                     {{ number_format($totalStokGudang ?? 0, 0, ',', '.') }} <span class="text-xs font-semibold text-slate-500">Unit</span>
                 </p>
                 @if(($lowStockCount ?? 0) > 0)
-                    <span class="text-[11px] text-amber-700 font-semibold flex items-center gap-1.5 whitespace-nowrap truncate mt-0.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span> {{ $lowStockCount }} Item Perlu Restok
+                    <span class="text-[11px] text-rose-700 font-semibold flex items-center gap-1.5 whitespace-nowrap truncate mt-0.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span> {{ $lowStockCount }} Item Perlu Restok
                     </span>
                 @else
                     <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1.5 whitespace-nowrap truncate mt-0.5">
