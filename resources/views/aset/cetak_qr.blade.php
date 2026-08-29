@@ -62,22 +62,24 @@
             flex-shrink: 0;
             background: #ffffff;
             border-bottom: 1px solid #e2e8f0;
-            padding: 10px 14px;
+            padding: 8px 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 6px;
+            overflow-x: auto;
         }
 
         .header-brand {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-shrink: 0;
         }
 
         .brand-icon {
-            width: 34px;
-            height: 34px;
+            width: 30px;
+            height: 30px;
             border-radius: 8px;
             background: #ecfdf5;
             border: 1px solid #a7f3d0;
@@ -85,53 +87,53 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 15px;
+            font-size: 13px;
             flex-shrink: 0;
         }
 
         .brand-text h1 {
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 800;
             letter-spacing: -0.2px;
             color: #0f172a;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
+            margin: 0;
+            line-height: 1.1;
         }
 
         .brand-text p {
-            font-size: 10px;
+            font-size: 9px;
             color: #64748b;
             font-weight: 500;
+            margin: 0;
         }
 
         .header-controls {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
+            flex-shrink: 0;
         }
 
         .control-group {
-            display: none;
-        }
-
-        @media (min-width: 640px) {
-            .control-group {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                background: #f8fafc;
-                border: 1px solid #e2e8f0;
-                padding: 4px 8px;
-                border-radius: 8px;
-            }
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 3px 8px;
+            border-radius: 8px;
+            flex-shrink: 0;
         }
 
         .control-group label {
-            font-size: 10px;
-            font-weight: 600;
+            font-size: 9px;
+            font-weight: 700;
             color: #64748b;
             text-transform: uppercase;
+            white-space: nowrap;
         }
 
         .control-select {
@@ -139,9 +141,10 @@
             border: none;
             color: #0f172a;
             font-size: 11px;
-            font-weight: 600;
+            font-weight: 700;
             outline: none;
             cursor: pointer;
+            padding: 2px 4px;
         }
 
         .control-select option {
@@ -153,13 +156,15 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 7px 14px;
+            padding: 6px 12px;
             border-radius: 8px;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.2s ease;
             border: none;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .btn-print {
@@ -177,7 +182,7 @@
             background: #f1f5f9;
             color: #64748b;
             border: 1px solid #cbd5e1;
-            padding: 7px 10px;
+            padding: 6px 9px;
         }
 
         .btn-close:hover {
