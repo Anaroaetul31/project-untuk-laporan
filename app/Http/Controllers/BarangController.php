@@ -12,13 +12,32 @@ use Illuminate\Support\Facades\DB;
 
 class BarangController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $barang = Barang::with('gudangs')->latest()->paginate(10);
+        $query = Barang::with('gudangs');
+
+        if ($request->filled('tipe_item') && in_array($request->tipe_item, ['stok', 'aset'])) {
+            $query->where('tipe_item', $request->tipe_item);
+        }
+
+        if ($request->filled('q')) {
+            $q = trim($request->q);
+            $query->where(function($builder) use ($q) {
+                $builder->where('nama_barang', 'like', "%{$q}%")
+                       ->orWhere('kode_barang', 'like', "%{$q}%");
+            });
+        }
+
+        $barang = $query->latest()->paginate(10)->withQueryString();
         $kodeOtomatis = LayananKodeOtomatis::buatKodeBarang();
         $gudangList = Gudang::orderBy('nama_gudang', 'asc')->get();
 
-        return view('barang.index', compact('barang', 'kodeOtomatis', 'gudangList'));
+        $countAsetTetap = Barang::where('tipe_item', 'aset')->count();
+        $countAsetTidakTetap = Barang::where(function($q) {
+            $q->where('tipe_item', 'stok')->orWhereNull('tipe_item');
+        })->count();
+
+        return view('barang.index', compact('barang', 'kodeOtomatis', 'gudangList', 'countAsetTetap', 'countAsetTidakTetap'));
     }
 
     public function stok()
