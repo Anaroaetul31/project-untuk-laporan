@@ -1268,29 +1268,8 @@
     </script>
 
     <!-- GLOBAL MODAL CETAK BARCODE (POP-UP) -->
-    <div id="modalCetakBarcode" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 transition-all duration-300">
-        <div class="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[85vh] border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
-            <!-- Modal Header -->
-            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-lg font-bold">
-                        <i class="fa-solid fa-barcode"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-heading font-extrabold text-sm text-white">Pratinjau Stiker QR & Barcode</h3>
-                        <p class="text-[11px] text-slate-400">Pratinjau label sebelum dicetak ke fisik barang</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="const iframe = document.getElementById('iframeCetakBarcode'); if(iframe && iframe.contentWindow) { iframe.contentWindow.print(); }" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-xs transition-all inline-flex items-center gap-2 cursor-pointer active:scale-95">
-                        <i class="fa-solid fa-print text-xs"></i>
-                        <span>Cetak Sekarang</span>
-                    </button>
-                    <button type="button" onclick="closeCetakBarcodeModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-xs transition-all cursor-pointer" title="Tutup Modal">
-                        <i class="fa-solid fa-xmark text-sm"></i>
-                    </button>
-                </div>
-            </div>
+    <div id="modalCetakBarcode" onclick="if(event.target === this) closeCetakBarcodeModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 transition-all duration-300">
+        <div class="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[580px] max-h-[82vh] border border-slate-200/90 animate-in fade-in zoom-in-95 duration-200">
             <!-- Modal Body (Iframe container) -->
             <div class="relative flex-1 bg-slate-100 overflow-hidden">
                 <div id="loadingCetakBarcode" class="absolute inset-0 bg-white/90 backdrop-blur-xs flex flex-col items-center justify-center gap-2 z-10">
@@ -1329,6 +1308,13 @@
             // Reload page to reflect newly printed barcodes and updated inventory
             window.location.reload();
         }
+
+        // Listen to close event from inside iframe
+        window.addEventListener('message', function(e) {
+            if (e.data === 'closeQrModal' || e.data === 'closeCetakBarcodeModal') {
+                closeCetakBarcodeModal();
+            }
+        });
 
         // Global click interceptor for all print barcode links
         $(document).ready(function() {

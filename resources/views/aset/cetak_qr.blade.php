@@ -541,8 +541,8 @@
                 <i class="fa-solid fa-eye text-emerald-600 text-xs"></i>
                 <label for="zoomSelect">Zoom Preview:</label>
                 <select id="zoomSelect" class="control-select" onchange="changeZoom(this.value)">
-                    <option value="100">100% (Ukuran Asli)</option>
-                    <option value="115" selected>115% (Jelas)</option>
+                    <option value="100" selected>100% (Ukuran Asli)</option>
+                    <option value="115">115% (Jelas)</option>
                     <option value="130">130% (Besar)</option>
                 </select>
             </div>
@@ -653,15 +653,19 @@
                 });
             @endforeach
 
-            // Default zoom preview
-            changeZoom("115");
+            // Default zoom preview set to 100% for perfect fit in modal
+            changeZoom("100");
         });
 
         function closeStudio() {
-            if (window.parent && window.parent !== window) {
+            if (window.parent && typeof window.parent.closeCetakBarcodeModal === 'function') {
+                window.parent.closeCetakBarcodeModal();
+            } else if (window.parent && window.parent !== window) {
                 window.parent.postMessage('closeQrModal', '*');
-            } else {
+            } else if (window.opener) {
                 window.close();
+            } else {
+                window.history.back();
             }
         }
 
