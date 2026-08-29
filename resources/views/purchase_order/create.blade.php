@@ -509,6 +509,7 @@ $(document).ready(function() {
         width: '100%'
     });
 
+    // Function to disable already selected items across all dynamic dropdown rows (Option B)
     function updateDisabledOptionsPO() {
         let selectedValues = [];
         $('.select-barang').each(function() {
