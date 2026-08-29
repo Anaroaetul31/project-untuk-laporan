@@ -95,29 +95,31 @@
 <!-- SECTION 1: Daftar Unit Aset Menunggu Cetak Barcode (Di Atas) -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
     <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
             <h3 class="font-heading font-extrabold text-slate-900 text-sm">Daftar Unit Aset Menunggu Cetak Barcode</h3>
         </div>
         @if(isset($unprintedAsets) && $unprintedAsets->count() > 0)
-            <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200/80 text-xs font-bold rounded-lg">
+            <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200/80 text-xs font-bold rounded-lg shadow-2xs">
                     {{ $unprintedAsets->count() }} Unit Belum Cetak
                 </span>
-                <a href="{{ route('aset.cetak_qr', ['ids' => implode(',', $unprintedAsets->pluck('id')->toArray())]) }}" target="_blank" class="px-3.5 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md transition-all inline-flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-barcode text-xs"></i> Cetak Semua Barcode Pending ({{ $unprintedAsets->count() }})
+                <a href="{{ route('aset.cetak_qr', ['ids' => implode(',', $unprintedAsets->pluck('id')->toArray())]) }}" target="_blank" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/90 hover:border-emerald-600 font-extrabold text-xs rounded-xl shadow-2xs hover:shadow-md transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95 group">
+                    <i class="fa-solid fa-print text-xs text-emerald-600 group-hover:text-white transition-colors"></i>
+                    <span>Cetak Semua Barcode Pending ({{ $unprintedAsets->count() }})</span>
                 </a>
             </div>
         @else
-            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-bold rounded-lg inline-flex items-center gap-1">
-                <i class="fa-solid fa-circle-check text-xs text-emerald-600"></i> Semua Barcode Sudah Dicetak
+            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-bold rounded-lg inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check text-xs text-emerald-600"></i>
+                <span>Semua Barcode Sudah Dicetak</span>
             </span>
         @endif
     </div>
 
     <x-table :headers="['KODE ASET / BARCODE', 'NAMA BARANG', 'GUDANG LOKASI', 'PO / FAKTUR ASAL', 'STATUS PELABELAN', 'AKSI CETAK']">
         @forelse($unprintedAsets as $aset)
-            <tr class="hover:bg-slate-50 transition-colors">
+            <tr class="hover:bg-slate-50/80 transition-colors">
                 <td class="px-5 py-4 whitespace-nowrap">
                     <div class="font-mono font-extrabold text-slate-900 text-xs">{{ $aset->kode_aset }}</div>
                     <div class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md mt-0.5">
@@ -146,13 +148,15 @@
                     @endif
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
-                    <span class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold rounded-lg inline-flex items-center gap-1">
-                        <i class="fa-solid fa-clock text-xs text-amber-600"></i> Belum Cetak
+                    <span class="px-2.5 py-1 bg-amber-50/90 text-amber-700 border border-amber-200/80 text-[11px] font-bold rounded-lg inline-flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                        Belum Cetak
                     </span>
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
-                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" target="_blank" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-all inline-flex items-center gap-1.5 shadow-2xs">
-                        <i class="fa-solid fa-print text-xs"></i> Cetak Barcode
+                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" target="_blank" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/90 hover:border-emerald-600 font-extrabold text-xs rounded-xl shadow-2xs hover:shadow-md transition-all duration-200 inline-flex items-center gap-1.5 cursor-pointer active:scale-95 group">
+                        <i class="fa-solid fa-print text-xs text-emerald-600 group-hover:text-white transition-colors"></i>
+                        <span>Cetak Barcode</span>
                     </a>
                 </td>
             </tr>
