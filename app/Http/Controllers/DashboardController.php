@@ -22,6 +22,7 @@ class DashboardController extends Controller
         $totalBarang = Barang::count();
         $totalPO = PurchaseOrder::count();
         $poMenunggu = PurchaseOrder::where('status', 'menunggu_proses')->count();
+        $totalStokGudang = \App\Models\GudangBarang::sum('stok');
         $lowStockCount = \App\Models\GudangBarang::where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum')->count();
         $fakturMenungguBayar = FakturPemasok::where('status_pembayaran', 'menunggu')->count();
         $fakturLunas = FakturPemasok::where('status_pembayaran', 'lunas')->count();
@@ -67,6 +68,7 @@ class DashboardController extends Controller
             'totalBarang',
             'totalPO',
             'poMenunggu',
+            'totalStokGudang',
             'lowStockCount',
             'fakturMenungguBayar',
             'fakturLunas',
