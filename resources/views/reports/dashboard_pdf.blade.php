@@ -143,8 +143,8 @@
                 <div class="kpi-value">{{ $formattedValue ?? 'Rp 0' }}</div>
             </td>
             <td class="kpi-card">
-                <div class="kpi-title">Stok Menipis</div>
-                <div class="kpi-value">{{ $lowStockCount ?? 0 }} Barang</div>
+                <div class="kpi-title">Stok Di Bawah Minimum</div>
+                <div class="kpi-value">{{ $lowStockCount ?? 0 }} Jenis Item</div>
             </td>
             <td class="kpi-card">
                 <div class="kpi-title">PO Menunggu</div>
@@ -157,8 +157,8 @@
         </tr>
     </table>
 
-    <!-- Section 2: Daftar Stok Menipis -->
-    <div class="section-title">2. DAFTAR BARANG PERINGATAN STOK MENIPIS (≤ 5 UNIT)</div>
+    <!-- Section 2: Daftar Stok Minimum -->
+    <div class="section-title">2. DAFTAR BARANG DI BAWAH STOK MINIMUM (≤ 5 UNIT)</div>
     <table class="data-table">
         <thead>
             <tr>
