@@ -826,7 +826,9 @@ $(document).ready(function() {
         let firstRow = $('#tbodyBarang tr:first').clone();
         firstRow.find('.select2-container').remove();
         let $select = firstRow.find('select.select-barang');
-        $select.removeClass('select2-hidden-accessible').removeAttr('data-select2-id').show().val('');
+        $select.removeClass('select2-hidden-accessible').removeAttr('data-select2-id').show();
+        $select.find('option').removeAttr('data-select2-id').prop('selected', false);
+        $select.val('');
 
         firstRow.find('.input-harga').val(0);
         firstRow.find('.input-qty').val(1);

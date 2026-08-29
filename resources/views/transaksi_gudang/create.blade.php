@@ -765,30 +765,50 @@ function renderItemOptions(selectEl) {
 
     let optionsHtml = '<option value="">-- Pilih Barang --</option>';
 
-    if (gudangId && gudangDataMap[gudangId]) {
-        let barangs = gudangDataMap[gudangId];
-        if (barangs.length > 0) {
-            barangs.forEach(b => {
-                let sel = (currentSelectedVal == b.id) ? 'selected' : '';
-                let asetsJson = JSON.stringify(b.asets_list || []);
-                let labelTipe = (b.tipe === 'aset') ? '[ASET]' : '[STOK]';
-                let labelText = `${b.nama} (${b.kode}) — ${labelTipe} (Stok: ${b.stok})`;
-                optionsHtml += `<option value="${b.id}" data-stok="${b.stok}" data-tipe="${b.tipe || 'stok'}" data-asets='${asetsJson}' ${sel}>${labelText}</option>`;
-            });
-        } else {
-            optionsHtml = '<option value="">-- Belum Ada Barang di Gudang Ini --</option>';
-        }
-    } else {
+    if (jenis === 'MASUK') {
+        // Untuk Barang Masuk: Tampilkan SEMUA Master Barang agar user bisa menambah stok barang apapun ke gudang
         if (allBarangMap.length > 0) {
+            let gudangBarangs = (gudangId && gudangDataMap[gudangId]) ? gudangDataMap[gudangId] : [];
             allBarangMap.forEach(b => {
                 let sel = (currentSelectedVal == b.id) ? 'selected' : '';
-                let asetsJson = JSON.stringify(b.asets_list || []);
+                let existingGudangItem = gudangBarangs.find(gb => gb.id == b.id);
+                let stokSaatIni = existingGudangItem ? existingGudangItem.stok : (b.stok || 0);
+                let asetsList = existingGudangItem ? (existingGudangItem.asets_list || []) : (b.asets_list || []);
+                let asetsJson = JSON.stringify(asetsList);
                 let labelTipe = (b.tipe === 'aset') ? '[ASET]' : '[STOK]';
-                let labelText = `${b.nama} (${b.kode}) — ${labelTipe} (Stok: ${b.stok})`;
-                optionsHtml += `<option value="${b.id}" data-stok="${b.stok}" data-tipe="${b.tipe || 'stok'}" data-asets='${asetsJson}' ${sel}>${labelText}</option>`;
+                let labelText = `${b.nama} (${b.kode}) — ${labelTipe} (Stok: ${stokSaatIni})`;
+                optionsHtml += `<option value="${b.id}" data-stok="${stokSaatIni}" data-tipe="${b.tipe || 'stok'}" data-asets='${asetsJson}' ${sel}>${labelText}</option>`;
             });
         } else {
-            optionsHtml = '<option value="">-- Belum Ada Barang Master --</option>';
+            optionsHtml = '<option value="">-- Belum Ada Data Barang Master --</option>';
+        }
+    } else {
+        // Untuk Barang Keluar & Pindah Gudang: Tampilkan hanya barang yang ada di gudang terpilih
+        if (gudangId && gudangDataMap[gudangId]) {
+            let barangs = gudangDataMap[gudangId];
+            if (barangs.length > 0) {
+                barangs.forEach(b => {
+                    let sel = (currentSelectedVal == b.id) ? 'selected' : '';
+                    let asetsJson = JSON.stringify(b.asets_list || []);
+                    let labelTipe = (b.tipe === 'aset') ? '[ASET]' : '[STOK]';
+                    let labelText = `${b.nama} (${b.kode}) — ${labelTipe} (Stok: ${b.stok})`;
+                    optionsHtml += `<option value="${b.id}" data-stok="${b.stok}" data-tipe="${b.tipe || 'stok'}" data-asets='${asetsJson}' ${sel}>${labelText}</option>`;
+                });
+            } else {
+                optionsHtml = '<option value="">-- Belum Ada Barang di Gudang Ini --</option>';
+            }
+        } else {
+            if (allBarangMap.length > 0) {
+                allBarangMap.forEach(b => {
+                    let sel = (currentSelectedVal == b.id) ? 'selected' : '';
+                    let asetsJson = JSON.stringify(b.asets_list || []);
+                    let labelTipe = (b.tipe === 'aset') ? '[ASET]' : '[STOK]';
+                    let labelText = `${b.nama} (${b.kode}) — ${labelTipe} (Stok: ${b.stok})`;
+                    optionsHtml += `<option value="${b.id}" data-stok="${b.stok}" data-tipe="${b.tipe || 'stok'}" data-asets='${asetsJson}' ${sel}>${labelText}</option>`;
+                });
+            } else {
+                optionsHtml = '<option value="">-- Belum Ada Barang Master --</option>';
+            }
         }
     }
 
