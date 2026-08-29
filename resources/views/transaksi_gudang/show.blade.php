@@ -61,20 +61,32 @@
         </div>
 
         <div>
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Status Pelabelan Barcode</span>
-            @if($transaksi->jenis_transaksi === 'MASUK')
-                @php
-                    $barcoded = $transaksi->barcoded_qty ?? 0;
-                    $total = $transaksi->total_qty ?? $transaksi->detailItems->sum('jumlah');
-                    $statusLabel = $transaksi->status_pelabelan ?: 'pending';
-                    $bgLabel = $statusLabel === 'selesai' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200';
-                    $displayText = $statusLabel === 'selesai' ? 'SELESAI' : 'PENDING';
-                @endphp
-                <span class="px-3 py-1 rounded-xl font-bold text-xs border inline-flex items-center gap-1.5 {{ $bgLabel }}">
-                    <i class="fa-solid fa-barcode text-xs"></i> {{ $displayText }} ({{ $barcoded }}/{{ $total }} Unit)
-                </span>
+            @php
+                $hasAsetItems = $transaksi->detailItems->contains(function($detail) {
+                    return ($detail->barang->tipe_item ?? 'stok') === 'aset';
+                });
+            @endphp
+            @if($hasAsetItems)
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Status Pelabelan Barcode</span>
+                @if($transaksi->jenis_transaksi === 'MASUK')
+                    @php
+                        $barcoded = $transaksi->barcoded_qty ?? 0;
+                        $total = $transaksi->total_qty ?? $transaksi->detailItems->sum('jumlah');
+                        $statusLabel = $transaksi->status_pelabelan ?: 'pending';
+                        $bgLabel = $statusLabel === 'selesai' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200';
+                        $displayText = $statusLabel === 'selesai' ? 'SELESAI' : 'PENDING';
+                    @endphp
+                    <span class="px-3 py-1 rounded-xl font-bold text-xs border inline-flex items-center gap-1.5 {{ $bgLabel }}">
+                        <i class="fa-solid fa-barcode text-xs"></i> {{ $displayText }} ({{ $barcoded }}/{{ $total }} Unit)
+                    </span>
+                @else
+                    <span class="text-xs font-semibold text-slate-400 block">-</span>
+                @endif
             @else
-                <span class="text-xs font-semibold text-slate-400 block">-</span>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Status Penerimaan Stok</span>
+                <span class="px-3 py-1 rounded-xl font-bold text-xs border inline-flex items-center gap-1.5 bg-slate-100/90 text-slate-700 border-slate-200">
+                    <i class="fa-solid fa-boxes-stacked text-xs text-emerald-600"></i> Barang Masuk (+{{ number_format($transaksi->detailItems->sum('jumlah'), 0, ',', '.') }} {{ $transaksi->detailItems->first()->barang->satuan ?? 'Unit' }} • Aset Tidak Tetap)
+                </span>
             @endif
         </div>
     </div>

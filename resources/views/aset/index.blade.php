@@ -32,7 +32,7 @@
 
     <!-- Clean Balanced Metric Summary Bar (Identical to Supplier Invoice Layout) -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
             
             <!-- Segment 1: Total Unit Aset -->
             <div class="p-4 sm:p-5 flex items-center gap-3 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
@@ -50,13 +50,29 @@
                 </div>
             </div>
 
-            <!-- Segment 2: Tersedia (Gudang) -->
+            <!-- Segment 2: Belum Cetak Barcode -->
+            <div class="p-4 sm:p-5 flex items-center gap-3 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
+                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 border border-purple-200/80 flex items-center justify-center text-sm font-bold shrink-0">
+                    <i class="fa-solid fa-barcode"></i>
+                </div>
+                <div class="min-w-0 flex-1 overflow-hidden">
+                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate h-5 leading-5 mb-0.5" title="BELUM CETAK BARCODE">BELUM CETAK BARCODE</span>
+                    <p class="font-heading font-extrabold text-lg sm:text-xl lg:text-2xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
+                        {{ number_format($totalBelumCetak ?? 0) }} <span class="text-xs font-semibold text-slate-500">Unit</span>
+                    </p>
+                    <span class="text-[11px] text-purple-700 font-semibold flex items-center gap-1.5 whitespace-nowrap truncate mt-0.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0"></span> Pending Label QR
+                    </span>
+                </div>
+            </div>
+
+            <!-- Segment 3: Tersedia (Belum Terpasang) -->
             <div class="p-4 sm:p-5 flex items-center gap-3 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
                 <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center text-sm font-bold shrink-0">
                     <i class="fa-solid fa-box-archive"></i>
                 </div>
                 <div class="min-w-0 flex-1 overflow-hidden">
-                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate h-5 leading-5 mb-0.5" title="TERSEDIA (GUDANG)">TERSEDIA (GUDANG)</span>
+                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate h-5 leading-5 mb-0.5" title="BELUM TERPASANG (GUDANG)">BELUM TERPASANG (GUDANG)</span>
                     <p class="font-heading font-extrabold text-lg sm:text-xl lg:text-2xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
                         {{ number_format($totalTersedia) }} <span class="text-xs font-semibold text-slate-500">Unit</span>
                     </p>
@@ -66,7 +82,7 @@
                 </div>
             </div>
 
-            <!-- Segment 3: Terpasang (Pelanggan) -->
+            <!-- Segment 4: Terpasang (Pelanggan) -->
             <div class="p-4 sm:p-5 flex items-center gap-3 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
                 <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 border border-sky-200/80 flex items-center justify-center text-sm font-bold shrink-0">
                     <i class="fa-solid fa-tower-cell"></i>
@@ -82,7 +98,7 @@
                 </div>
             </div>
 
-            <!-- Segment 4: Rusak / Maintenance -->
+            <!-- Segment 5: Rusak / Maintenance -->
             <div class="p-4 sm:p-5 flex items-center gap-3 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
                 <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 border border-rose-200/80 flex items-center justify-center text-sm font-bold shrink-0">
                     <i class="fa-solid fa-screwdriver-wrench"></i>

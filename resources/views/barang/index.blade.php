@@ -120,21 +120,21 @@
 
 <!-- Filter Tabs & Quick Search Bar -->
 <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6">
-    <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-        <a href="{{ route('barang.index') }}" class="px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap inline-flex items-center gap-2 {{ !request('tipe_item') ? 'bg-slate-900 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50' }}">
+    <div class="flex items-center gap-2.5 overflow-x-auto pb-1 sm:pb-0">
+        <a href="{{ route('barang.index') }}" class="px-5 py-2.5 rounded-full text-xs font-extrabold transition-all whitespace-nowrap inline-flex items-center gap-2.5 {{ !request('tipe_item') ? 'bg-slate-900 text-white shadow-md' : 'bg-white text-slate-700 border border-slate-200/90 hover:bg-slate-50 shadow-2xs' }}">
             <i class="fa-solid fa-list-check text-xs"></i>
             <span>Semua Barang</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] {{ !request('tipe_item') ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-600' }}">{{ $totalBarangCount }}</span>
+            <span class="px-3 py-0.5 rounded-full text-xs font-extrabold {{ !request('tipe_item') ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700' }}">{{ $totalBarangCount }}</span>
         </a>
-        <a href="{{ route('barang.index', ['tipe_item' => 'aset']) }}" class="px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap inline-flex items-center gap-2 {{ request('tipe_item') === 'aset' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20' : 'bg-white text-indigo-700 border border-indigo-200/80 hover:bg-indigo-50/50' }}">
+        <a href="{{ route('barang.index', ['tipe_item' => 'aset']) }}" class="px-5 py-2.5 rounded-full text-xs font-extrabold transition-all whitespace-nowrap inline-flex items-center gap-2.5 {{ request('tipe_item') === 'aset' ? 'bg-[#7C3AED] text-white shadow-md shadow-purple-600/25 border border-[#7C3AED]' : 'bg-white text-[#6D28D9] border border-[#E9D5FF] hover:bg-purple-50/60 shadow-2xs' }}">
             <i class="fa-solid fa-qrcode text-xs"></i>
             <span>Aset Tetap</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] {{ request('tipe_item') === 'aset' ? 'bg-indigo-500 text-white' : 'bg-indigo-50 text-indigo-700' }}">{{ $countAsetTetap ?? 0 }}</span>
+            <span class="px-3 py-0.5 rounded-full text-xs font-extrabold {{ request('tipe_item') === 'aset' ? 'bg-white/20 text-white' : 'bg-[#F3E8FF] text-[#6D28D9]' }}">{{ $countAsetTetap ?? 0 }}</span>
         </a>
-        <a href="{{ route('barang.index', ['tipe_item' => 'stok']) }}" class="px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap inline-flex items-center gap-2 {{ request('tipe_item') === 'stok' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20' : 'bg-white text-emerald-700 border border-emerald-200/80 hover:bg-emerald-50/50' }}">
+        <a href="{{ route('barang.index', ['tipe_item' => 'stok']) }}" class="px-5 py-2.5 rounded-full text-xs font-extrabold transition-all whitespace-nowrap inline-flex items-center gap-2.5 {{ request('tipe_item') === 'stok' ? 'bg-[#059669] text-white shadow-md shadow-emerald-600/25 border border-[#059669]' : 'bg-white text-[#059669] border border-[#A7F3D0] hover:bg-emerald-50/60 shadow-2xs' }}">
             <i class="fa-solid fa-boxes-stacked text-xs"></i>
             <span>Aset Tidak Tetap</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] {{ request('tipe_item') === 'stok' ? 'bg-emerald-500 text-white' : 'bg-emerald-50 text-emerald-700' }}">{{ $countAsetTidakTetap ?? 0 }}</span>
+            <span class="px-3 py-0.5 rounded-full text-xs font-extrabold {{ request('tipe_item') === 'stok' ? 'bg-[#046C4E]/60 text-white' : 'bg-[#D1FAE5] text-[#047857]' }}">{{ $countAsetTidakTetap ?? 0 }}</span>
         </a>
     </div>
 
@@ -177,14 +177,14 @@
                 </td>
                 <td class="px-5 py-4 font-bold text-slate-900">
                     {{ $b->nama_barang }}
-                    <div class="mt-0.5">
+                    <div class="mt-1">
                         @if(($b->tipe_item ?? 'stok') === 'aset')
-                            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-[9px] border border-indigo-200/80 inline-flex items-center gap-1">
-                                <i class="fa-solid fa-qrcode text-[9px]"></i> Aset Tetap
+                            <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-extrabold text-[10px] border border-purple-200/80 inline-flex items-center gap-1.5 shadow-2xs">
+                                <i class="fa-solid fa-qrcode text-[10px] text-purple-600"></i> Aset Tetap
                             </span>
                         @else
-                            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[9px] border border-emerald-200/80 inline-flex items-center gap-1">
-                                <i class="fa-solid fa-boxes-stacked text-[9px]"></i> Aset Tidak Tetap
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold text-[10px] border border-emerald-200/80 inline-flex items-center gap-1.5 shadow-2xs">
+                                <i class="fa-solid fa-boxes-stacked text-[10px] text-emerald-600"></i> Aset Tidak Tetap
                             </span>
                         @endif
                     </div>
@@ -467,26 +467,20 @@
                                             <label class="block text-xs font-bold text-slate-600 mb-2">Tipe Barang <span class="text-rose-500">*</span></label>
                                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                 <!-- Option 1: Aset Tidak Tetap -->
-                                                <label class="relative flex items-start gap-3 p-3.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-emerald-500 transition-all has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50 has-[:checked]:ring-2 has-[:checked]:ring-emerald-500/20">
-                                                    <input type="radio" name="tipe_item" value="stok" class="mt-0.5 w-4 h-4 text-emerald-600 focus:ring-emerald-500 border-slate-300" {{ ($b->tipe_item ?? 'stok') === 'stok' ? 'checked' : '' }} required>
-                                                    <div class="space-y-0.5">
-                                                        <div class="flex items-center gap-1.5">
-                                                            <i class="fa-solid fa-boxes-stacked text-emerald-600 text-xs"></i>
-                                                            <span class="text-xs font-extrabold text-slate-800">Aset Tidak Tetap</span>
-                                                        </div>
-                                                        <p class="text-[10px] text-slate-500 font-medium leading-tight">Barang stok massal / habis pakai (Kabel, Connector, Aksesoris)</p>
+                                                <label class="relative flex items-center gap-3 p-3.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-emerald-500 transition-all has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50 has-[:checked]:ring-2 has-[:checked]:ring-emerald-500/20">
+                                                    <input type="radio" name="tipe_item" value="stok" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500 border-slate-300" {{ ($b->tipe_item ?? 'stok') === 'stok' ? 'checked' : '' }} required>
+                                                    <div class="flex items-center gap-1.5">
+                                                        <i class="fa-solid fa-boxes-stacked text-emerald-600 text-xs"></i>
+                                                        <span class="text-xs font-extrabold text-slate-800">Aset Tidak Tetap</span>
                                                     </div>
                                                 </label>
 
                                                 <!-- Option 2: Aset Tetap -->
-                                                <label class="relative flex items-start gap-3 p-3.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-indigo-500 transition-all has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50 has-[:checked]:ring-2 has-[:checked]:ring-indigo-500/20">
-                                                    <input type="radio" name="tipe_item" value="aset" class="mt-0.5 w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-slate-300" {{ ($b->tipe_item ?? 'stok') === 'aset' ? 'checked' : '' }} required>
-                                                    <div class="space-y-0.5">
-                                                        <div class="flex items-center gap-1.5">
-                                                            <i class="fa-solid fa-qrcode text-indigo-600 text-xs"></i>
-                                                            <span class="text-xs font-extrabold text-slate-800">Aset Tetap</span>
-                                                        </div>
-                                                        <p class="text-[10px] text-slate-500 font-medium leading-tight">Dilacak per-unit fisik dengan QR Code (Tiang, Router, Perangkat)</p>
+                                                <label class="relative flex items-center gap-3 p-3.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-indigo-500 transition-all has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50 has-[:checked]:ring-2 has-[:checked]:ring-indigo-500/20">
+                                                    <input type="radio" name="tipe_item" value="aset" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-slate-300" {{ ($b->tipe_item ?? 'stok') === 'aset' ? 'checked' : '' }} required>
+                                                    <div class="flex items-center gap-1.5">
+                                                        <i class="fa-solid fa-qrcode text-indigo-600 text-xs"></i>
+                                                        <span class="text-xs font-extrabold text-slate-800">Aset Tetap</span>
                                                     </div>
                                                 </label>
                                             </div>
@@ -556,26 +550,20 @@
                         <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Tipe Barang <span class="text-rose-500">*</span></label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <!-- Option 1: Aset Tidak Tetap -->
-                            <label class="relative flex items-start gap-3 p-3.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-emerald-500 transition-all has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50 has-[:checked]:ring-2 has-[:checked]:ring-emerald-500/20">
-                                <input type="radio" name="tipe_item" value="stok" class="mt-0.5 w-4 h-4 text-emerald-600 focus:ring-emerald-500 border-slate-300" checked required>
-                                <div class="space-y-0.5">
-                                    <div class="flex items-center gap-1.5">
-                                        <i class="fa-solid fa-boxes-stacked text-emerald-600 text-xs"></i>
-                                        <span class="text-xs font-extrabold text-slate-800">Aset Tidak Tetap</span>
-                                    </div>
-                                    <p class="text-[10px] text-slate-500 font-medium leading-tight">Barang stok massal / habis pakai (Kabel, Connector, Aksesoris)</p>
+                            <label class="relative flex items-center gap-3 p-3.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-emerald-500 transition-all has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50 has-[:checked]:ring-2 has-[:checked]:ring-emerald-500/20">
+                                <input type="radio" name="tipe_item" value="stok" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500 border-slate-300" checked required>
+                                <div class="flex items-center gap-1.5">
+                                    <i class="fa-solid fa-boxes-stacked text-emerald-600 text-xs"></i>
+                                    <span class="text-xs font-extrabold text-slate-800">Aset Tidak Tetap</span>
                                 </div>
                             </label>
 
                             <!-- Option 2: Aset Tetap -->
-                            <label class="relative flex items-start gap-3 p-3.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-indigo-500 transition-all has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50 has-[:checked]:ring-2 has-[:checked]:ring-indigo-500/20">
-                                <input type="radio" name="tipe_item" value="aset" class="mt-0.5 w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-slate-300" required>
-                                <div class="space-y-0.5">
-                                    <div class="flex items-center gap-1.5">
-                                        <i class="fa-solid fa-qrcode text-indigo-600 text-xs"></i>
-                                        <span class="text-xs font-extrabold text-slate-800">Aset Tetap</span>
-                                    </div>
-                                    <p class="text-[10px] text-slate-500 font-medium leading-tight">Dilacak per-unit fisik dengan QR Code (Tiang, Router, Perangkat)</p>
+                            <label class="relative flex items-center gap-3 p-3.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-indigo-500 transition-all has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50 has-[:checked]:ring-2 has-[:checked]:ring-indigo-500/20">
+                                <input type="radio" name="tipe_item" value="aset" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-slate-300" required>
+                                <div class="flex items-center gap-1.5">
+                                    <i class="fa-solid fa-qrcode text-indigo-600 text-xs"></i>
+                                    <span class="text-xs font-extrabold text-slate-800">Aset Tetap</span>
                                 </div>
                             </label>
                         </div>

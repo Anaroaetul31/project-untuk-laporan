@@ -55,8 +55,8 @@ class Barang extends Model
     public function getTotalStokAttribute(): int
     {
         if ($this->relationLoaded('gudangs')) {
-            return $this->gudangs->sum('pivot.stok');
+            return (int) $this->gudangs->sum('pivot.stok');
         }
-        return \DB::table('gudang_barang')->where('barang_id', $this->id)->sum('stok') ?: ($this->attributes['stok'] ?? 0);
+        return (int) \DB::table('gudang_barang')->where('barang_id', $this->id)->sum('stok');
     }
 }

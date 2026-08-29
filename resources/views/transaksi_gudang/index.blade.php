@@ -18,74 +18,102 @@
 
 <!-- Clean Balanced Metric Summary Bar (100% Simple Everyday Indonesian & Perfectly Aligned) -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
         
         <!-- Segment 1: Total Stok -->
-        <div class="p-3.5 sm:p-4 flex items-center gap-2.5 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
-            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center text-sm font-bold shrink-0">
+        <div class="p-2.5 sm:p-3 xl:p-3.5 flex items-center gap-2 sm:gap-2.5 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
+            <div class="w-8 h-8 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
                 <i class="fa-solid fa-boxes-stacked"></i>
             </div>
-            <div class="min-w-0 flex-1 overflow-hidden">
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate leading-4 mb-0.5" title="Total Stok">TOTAL STOK</span>
-                <p class="font-heading font-extrabold text-base sm:text-lg lg:text-xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
-                    {{ number_format($totalStok ?? 0, 0, ',', '.') }} <span class="text-xs font-semibold text-slate-500">Unit</span>
+            <div class="min-w-0 flex-1">
+                <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-tight block leading-tight mb-0.5">TOTAL STOK</span>
+                <p class="font-heading font-extrabold text-sm sm:text-base xl:text-lg text-slate-900 tracking-tight leading-tight my-0.5">
+                    {{ number_format($totalStok ?? 0, 0, ',', '.') }} <span class="text-[10px] sm:text-xs font-semibold text-slate-500">Unit</span>
                 </p>
             </div>
         </div>
 
         <!-- Segment 2: Stok Menipis -->
-        <div class="p-3.5 sm:p-4 flex items-center gap-2.5 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
-            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/80 flex items-center justify-center text-sm font-bold shrink-0">
+        <div class="p-2.5 sm:p-3 xl:p-3.5 flex items-center gap-2 sm:gap-2.5 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
+            <div class="w-8 h-8 rounded-lg sm:rounded-xl bg-amber-50 text-amber-700 border border-amber-200/80 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
-            <div class="min-w-0 flex-1 overflow-hidden">
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate leading-4 mb-0.5" title="Stok Menipis">STOK MENIPIS</span>
-                <p class="font-heading font-extrabold text-base sm:text-lg lg:text-xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
-                    {{ number_format($stokMenipisCount ?? 0, 0, ',', '.') }} <span class="text-xs font-semibold text-slate-500">Barang</span>
+            <div class="min-w-0 flex-1">
+                <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-tight block leading-tight mb-0.5">STOK MENIPIS</span>
+                <p class="font-heading font-extrabold text-sm sm:text-base xl:text-lg text-slate-900 tracking-tight leading-tight my-0.5">
+                    {{ number_format($stokMenipisCount ?? 0, 0, ',', '.') }} <span class="text-[10px] sm:text-xs font-semibold text-slate-500">Barang</span>
                 </p>
-                <span class="text-[10px] font-bold text-amber-600 block leading-tight">Hampir Habis</span>
+                <span class="text-[9px] sm:text-[10px] font-bold text-amber-600 block leading-tight">Hampir Habis</span>
             </div>
         </div>
 
         <!-- Segment 3: Barang Masuk Hari Ini -->
-        <div class="p-3.5 sm:p-4 flex items-center gap-2.5 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
-            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center text-sm font-bold shrink-0">
+        <div class="p-2.5 sm:p-3 xl:p-3.5 flex items-center gap-2 sm:gap-2.5 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
+            <div class="w-8 h-8 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
                 <i class="fa-solid fa-arrow-down flex-none"></i>
             </div>
-            <div class="min-w-0 flex-1 overflow-hidden">
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate leading-4 mb-0.5" title="Barang Masuk">BARANG MASUK</span>
-                <p class="font-heading font-extrabold text-base sm:text-lg lg:text-xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
-                    {{ number_format($mutasiMasukHariIni ?? 0, 0, ',', '.') }} <span class="text-xs font-semibold text-slate-500">Unit</span>
+            <div class="min-w-0 flex-1">
+                <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-tight block leading-tight mb-0.5">BARANG MASUK</span>
+                <p class="font-heading font-extrabold text-sm sm:text-base xl:text-lg text-slate-900 tracking-tight leading-tight my-0.5">
+                    {{ number_format($mutasiMasukHariIni ?? 0, 0, ',', '.') }} <span class="text-[10px] sm:text-xs font-semibold text-slate-500">Unit</span>
                 </p>
-                <span class="text-[10px] font-bold text-emerald-600 block leading-tight">Masuk Hari Ini</span>
+                <span class="text-[9px] sm:text-[10px] font-bold text-emerald-600 block leading-tight">Masuk Hari Ini</span>
             </div>
         </div>
 
         <!-- Segment 4: Barang Keluar Hari Ini -->
-        <div class="p-3.5 sm:p-4 flex items-center gap-2.5 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
-            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 border border-rose-200/80 flex items-center justify-center text-sm font-bold shrink-0">
+        <div class="p-2.5 sm:p-3 xl:p-3.5 flex items-center gap-2 sm:gap-2.5 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
+            <div class="w-8 h-8 rounded-lg sm:rounded-xl bg-rose-50 text-rose-700 border border-rose-200/80 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
                 <i class="fa-solid fa-arrow-up flex-none"></i>
             </div>
-            <div class="min-w-0 flex-1 overflow-hidden">
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate leading-4 mb-0.5" title="Barang Keluar">BARANG KELUAR</span>
-                <p class="font-heading font-extrabold text-base sm:text-lg lg:text-xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
-                    {{ number_format($mutasiKeluarHariIni ?? 0, 0, ',', '.') }} <span class="text-xs font-semibold text-slate-500">Unit</span>
+            <div class="min-w-0 flex-1">
+                <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-tight block leading-tight mb-0.5">BARANG KELUAR</span>
+                <p class="font-heading font-extrabold text-sm sm:text-base xl:text-lg text-slate-900 tracking-tight leading-tight my-0.5">
+                    {{ number_format($mutasiKeluarHariIni ?? 0, 0, ',', '.') }} <span class="text-[10px] sm:text-xs font-semibold text-slate-500">Unit</span>
                 </p>
-                <span class="text-[10px] font-bold text-rose-600 block leading-tight">Keluar Hari Ini</span>
+                <span class="text-[9px] sm:text-[10px] font-bold text-rose-600 block leading-tight">Keluar Hari Ini</span>
             </div>
         </div>
 
         <!-- Segment 5: Pindah Gudang Hari Ini -->
-        <div class="p-3.5 sm:p-4 flex items-center gap-2.5 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
-            <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 border border-sky-200/80 flex items-center justify-center text-sm font-bold shrink-0">
+        <div class="p-2.5 sm:p-3 xl:p-3.5 flex items-center gap-2 sm:gap-2.5 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
+            <div class="w-8 h-8 rounded-lg sm:rounded-xl bg-sky-50 text-sky-700 border border-sky-200/80 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
                 <i class="fa-solid fa-right-left"></i>
             </div>
-            <div class="min-w-0 flex-1 overflow-hidden">
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate leading-4 mb-0.5" title="Pindah Gudang">PINDAH GUDANG</span>
-                <p class="font-heading font-extrabold text-base sm:text-lg lg:text-xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
-                    {{ number_format($mutasiPindahHariIni ?? 0, 0, ',', '.') }} <span class="text-xs font-semibold text-slate-500">Unit</span>
+            <div class="min-w-0 flex-1">
+                <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-tight block leading-tight mb-0.5">PINDAH GUDANG</span>
+                <p class="font-heading font-extrabold text-sm sm:text-base xl:text-lg text-slate-900 tracking-tight leading-tight my-0.5">
+                    {{ number_format($mutasiPindahHariIni ?? 0, 0, ',', '.') }} <span class="text-[10px] sm:text-xs font-semibold text-slate-500">Unit</span>
                 </p>
-                <span class="text-[10px] font-bold text-sky-600 block leading-tight">Pindah Hari Ini</span>
+                <span class="text-[9px] sm:text-[10px] font-bold text-sky-600 block leading-tight">Pindah Hari Ini</span>
+            </div>
+        </div>
+
+        <!-- Segment 6: Belum Cetak Barcode -->
+        <div class="p-2.5 sm:p-3 xl:p-3.5 flex items-center gap-2 sm:gap-2.5 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
+            <div class="w-8 h-8 rounded-lg sm:rounded-xl bg-purple-50 text-purple-700 border border-purple-200/80 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+                <i class="fa-solid fa-barcode"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-tight block leading-tight mb-0.5">BELUM CETAK</span>
+                <p class="font-heading font-extrabold text-sm sm:text-base xl:text-lg text-slate-900 tracking-tight leading-tight my-0.5">
+                    {{ number_format($belmCetakBarcodeCount ?? 0, 0, ',', '.') }} <span class="text-[10px] sm:text-xs font-semibold text-slate-500">Unit</span>
+                </p>
+                <span class="text-[9px] sm:text-[10px] font-bold text-purple-600 block leading-tight">Menunggu Pelabelan</span>
+            </div>
+        </div>
+
+        <!-- Segment 7: Belum Terpasang -->
+        <div class="p-2.5 sm:p-3 xl:p-3.5 flex items-center gap-2 sm:gap-2.5 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
+            <div class="w-8 h-8 rounded-lg sm:rounded-xl bg-teal-50 text-teal-700 border border-teal-200/80 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+                <i class="fa-solid fa-tower-cell"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-tight block leading-tight mb-0.5">BELUM TERPASANG</span>
+                <p class="font-heading font-extrabold text-sm sm:text-base xl:text-lg text-slate-900 tracking-tight leading-tight my-0.5">
+                    {{ number_format($belmTerpasangCount ?? 0, 0, ',', '.') }} <span class="text-[10px] sm:text-xs font-semibold text-slate-500">Unit</span>
+                </p>
+                <span class="text-[9px] sm:text-[10px] font-bold text-teal-600 block leading-tight">Belum ke Pelanggan</span>
             </div>
         </div>
 
@@ -223,17 +251,29 @@
                         </span>
                     @endif
 
-                    @if($t->jenis_transaksi === 'MASUK' && $t->status_pelabelan)
-                        @php
-                            $barcoded = $t->barcoded_qty ?? 0;
-                            $total = $t->total_qty ?? $t->detailItems->sum('jumlah');
-                            $statusLabel = $t->status_pelabelan;
-                            $bgLabel = $statusLabel === 'selesai' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200';
-                            $displayText = $statusLabel === 'selesai' ? 'SELESAI' : 'PENDING';
-                        @endphp
-                        <span class="block mt-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold border {{ $bgLabel }}">
-                            <i class="fa-solid fa-barcode text-[9px] me-1"></i> Barcode: {{ $displayText }} ({{ $barcoded }}/{{ $total }})
-                        </span>
+                    @php
+                        $hasAsetItems = $t->detailItems->contains(function($detail) {
+                            return ($detail->barang->tipe_item ?? 'stok') === 'aset';
+                        });
+                    @endphp
+
+                    @if($t->jenis_transaksi === 'MASUK')
+                        @if($hasAsetItems && $t->status_pelabelan)
+                            @php
+                                $barcoded = $t->barcoded_qty ?? 0;
+                                $total = $t->total_qty ?? $t->detailItems->sum('jumlah');
+                                $statusLabel = $t->status_pelabelan;
+                                $bgLabel = $statusLabel === 'selesai' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200';
+                                $displayText = $statusLabel === 'selesai' ? 'SELESAI' : 'PENDING';
+                            @endphp
+                            <span class="block mt-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold border {{ $bgLabel }}">
+                                <i class="fa-solid fa-barcode text-[9px] me-1"></i> Barcode: {{ $displayText }} ({{ $barcoded }}/{{ $total }})
+                            </span>
+                        @elseif(!$hasAsetItems)
+                            <span class="block mt-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold border bg-slate-100/90 text-slate-700 border-slate-200/80">
+                                <i class="fa-solid fa-boxes-stacked text-[9px] me-1 text-emerald-600"></i> +{{ number_format($t->detailItems->sum('jumlah'), 0, ',', '.') }} {{ $t->detailItems->first()->barang->satuan ?? 'Unit' }} • Aset Tidak Tetap
+                            </span>
+                        @endif
                     @endif
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">

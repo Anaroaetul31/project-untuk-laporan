@@ -42,6 +42,9 @@ class TransaksiGudangController extends Controller
               ->where('jenis_transaksi', 'PINDAH');
         })->sum('jumlah');
 
+        $belmCetakBarcodeCount = \App\Models\Aset::where('is_qr_printed', false)->count();
+        $belmTerpasangCount = \App\Models\Aset::where('status', '!=', 'terpasang')->count();
+
         $unprintedAsets = \App\Models\Aset::with(['barang', 'gudang', 'purchaseOrder', 'fakturPemasok'])
             ->where('is_qr_printed', false)
             ->latest()
@@ -59,6 +62,8 @@ class TransaksiGudangController extends Controller
             'mutasiMasukHariIni',
             'mutasiKeluarHariIni',
             'mutasiPindahHariIni',
+            'belmCetakBarcodeCount',
+            'belmTerpasangCount',
             'nextKodeWT'
         ));
     }

@@ -22,11 +22,13 @@ class DashboardController extends Controller
         $totalBarang = Barang::count();
         $totalPO = PurchaseOrder::count();
         $poMenunggu = PurchaseOrder::where('status', 'menunggu_proses')->count();
-        $lowStockCount = Barang::whereColumn('stok', '<=', 'stok_minimum')->count();
+        $lowStockCount = \App\Models\GudangBarang::where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum')->count();
         $fakturMenungguBayar = FakturPemasok::where('status_pembayaran', 'menunggu')->count();
         $fakturLunas = FakturPemasok::where('status_pembayaran', 'lunas')->count();
 
-        $totalValue = Barang::all()->sum(function($b) { return $b->harga_beli * $b->stok; });
+        $totalValue = \App\Models\GudangBarang::with('barang')->get()->sum(function($gb) { 
+            return $gb->stok * ($gb->harga_beli ?: ($gb->barang->harga_beli ?? 0)); 
+        });
         $totalPengeluaran = PurchaseOrder::where('status', '!=', 'dibatalkan')->sum('total_harga');
 
         $asetTerpasangList = \App\Models\Aset::with('barang')->whereIn('status', ['terpasang', 'dipasang'])->get();
@@ -88,7 +90,9 @@ class DashboardController extends Controller
         $totalPO = PurchaseOrder::count();
         $poMenunggu = PurchaseOrder::where('status', 'menunggu_proses')->count();
         
-        $totalValue = Barang::all()->sum(function($b) { return $b->harga_beli * $b->stok; });
+        $totalValue = \App\Models\GudangBarang::with('barang')->get()->sum(function($gb) { 
+            return $gb->stok * ($gb->harga_beli ?: ($gb->barang->harga_beli ?? 0)); 
+        });
         $formattedValue = 'Rp ' . number_format($totalValue > 0 ? $totalValue : 0, 0, ',', '.');
         
         $asetTerpasangList = \App\Models\Aset::with('barang')->whereIn('status', ['terpasang', 'dipasang'])->get();
@@ -96,7 +100,7 @@ class DashboardController extends Controller
         $countAsetTerpasang = $asetTerpasangList->count();
         $formattedNilaiAsetTerpasang = 'Rp ' . number_format($nilaiAsetTerpasang, 0, ',', '.') . ' (' . $countAsetTerpasang . ' Unit)';
 
-        $lowStockItems = Barang::whereColumn('stok', '<=', 'stok_minimum')->get();
+        $lowStockItems = \App\Models\GudangBarang::with('barang')->where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum')->get();
         $lowStockCount = $lowStockItems->count();
 
         $poTerbaru = PurchaseOrder::with('pemasok')->latest()->take(10)->get();
@@ -405,10 +409,12 @@ class DashboardController extends Controller
         $totalPO = PurchaseOrder::count();
         $poMenunggu = PurchaseOrder::where('status', 'menunggu_proses')->count();
         
-        $totalValue = Barang::all()->sum(function($b) { return $b->harga_beli * $b->stok; });
+        $totalValue = \App\Models\GudangBarang::with('barang')->get()->sum(function($gb) { 
+            return $gb->stok * ($gb->harga_beli ?: ($gb->barang->harga_beli ?? 0)); 
+        });
         $formattedValue = 'Rp ' . number_format($totalValue > 0 ? $totalValue : 0, 0, ',', '.');
         
-        $lowStockItems = Barang::whereColumn('stok', '<=', 'stok_minimum')->get();
+        $lowStockItems = \App\Models\GudangBarang::with('barang')->where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum')->get();
         $lowStockCount = $lowStockItems->count();
 
         $poTerbaru = PurchaseOrder::with('pemasok')->latest()->take(10)->get();

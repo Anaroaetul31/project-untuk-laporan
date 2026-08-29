@@ -83,6 +83,7 @@ class AsetController extends Controller
         $totalTersedia = Aset::where('status', 'tersedia')->count();
         $totalTerpasang = Aset::where('status', 'terpasang')->count();
         $totalRusak = Aset::whereIn('status', ['rusak', 'maintenance'])->count();
+        $totalBelumCetak = Aset::where('is_qr_printed', false)->count();
 
         return view('aset.index', compact(
             'asets',
@@ -90,7 +91,8 @@ class AsetController extends Controller
             'totalAset',
             'totalTersedia',
             'totalTerpasang',
-            'totalRusak'
+            'totalRusak',
+            'totalBelumCetak'
         ));
     }
 
