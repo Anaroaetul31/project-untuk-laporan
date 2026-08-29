@@ -244,11 +244,6 @@
                         <a href="{{ route('transaksi_gudang.show', $t->id) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Lihat Detail Transaksi">
                             Detail
                         </a>
-                        @if($t->jenis_transaksi === 'MASUK' && $t->status_pelabelan !== 'selesai')
-                            <a href="{{ route('transaksi_gudang.cetak_barcode', $t->id) }}" target="_blank" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Cetak Barcode / Label QR Pending">
-                                <i class="fa-solid fa-barcode text-xs shrink-0 me-1 text-amber-600"></i> Cetak Barcode
-                            </a>
-                        @endif
                         <form action="{{ route('transaksi_gudang.destroy', $t->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus transaksi gudang {{ $t->kode_transaksi }}? Stok barang akan disesuaikan kembali secara otomatis.');">
                             @csrf
                             @method('DELETE')
