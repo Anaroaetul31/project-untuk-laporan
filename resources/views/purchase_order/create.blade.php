@@ -2,6 +2,94 @@
 
 @section('title', 'Buat Purchase Order Baru - Stoknesia')
 
+@section('styles')
+<!-- Select2 CSS for Searchable Dropdown -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    /* Select2 Modern Tailwind Styling */
+    .select2-container {
+        width: 100% !important;
+    }
+    .select2-container--default .select2-selection--single {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem !important; /* rounded-xl */
+        height: 42px !important;
+        display: flex;
+        align-items: center;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+        transition: all 0.2s ease;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #0f172a !important;
+        font-size: 0.75rem !important;
+        font-weight: 600;
+        line-height: 40px !important;
+        padding-left: 0.25rem !important;
+        display: flex !important;
+        align-items: center !important;
+        width: 100% !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px !important;
+        right: 10px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        border-color: #64748b transparent transparent transparent !important;
+    }
+    .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+        border-color: transparent transparent #64748b transparent !important;
+    }
+    .select2-container--default.select2-container--focus .select2-selection--single,
+    .select2-container--default.select2-container--open .select2-selection--single {
+        border-color: #059669 !important; /* emerald-600 */
+        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15) !important;
+        outline: none !important;
+    }
+    .select2-dropdown {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 0.75rem !important;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15) !important;
+        overflow: hidden !important;
+        font-size: 0.75rem !important;
+        z-index: 9999 !important;
+        padding: 4px !important;
+        background: #ffffff !important;
+    }
+    .select2-results__option {
+        padding: 8px 12px !important;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        border-radius: 0.5rem !important;
+        margin-bottom: 2px !important;
+    }
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+        background-color: #059669 !important; /* emerald-600 */
+        color: #ffffff !important;
+    }
+    .select2-container--default .select2-results__option[aria-selected="true"] {
+        background-color: #ecfdf5 !important;
+        color: #047857 !important;
+        font-weight: 700 !important;
+    }
+    .select2-search--dropdown {
+        padding: 6px !important;
+    }
+    .select2-search__field {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 0.5rem !important;
+        padding: 6px 10px !important;
+        font-size: 0.75rem !important;
+        outline: none !important;
+    }
+    .select2-search__field:focus {
+        border-color: #059669 !important;
+        box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15) !important;
+    }
+</style>
+@endsection
+
 @section('content')
 <form action="{{ route('purchase_order.store') }}" method="POST" id="formPO">
     @csrf
@@ -404,8 +492,81 @@
 @endsection
 
 @section('scripts')
+<!-- Select2 JS for Searchable Dropdown -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 $(document).ready(function() {
+    // Initialize Select2 on Supplier and Gudang
+    $('#selectPemasok').select2({
+        placeholder: '-- Pilih Toko/Supplier --',
+        allowClear: true,
+        width: '100%'
+    });
+
+    $('#selectGudang').select2({
+        placeholder: '-- Pilih Gudang Tujuan --',
+        allowClear: true,
+        width: '100%'
+    });
+
+    function initSelect2OnBarang(el) {
+        if (typeof $.fn.select2 === 'undefined') return;
+        const $el = $(el);
+        if ($el.data('select2')) {
+            $el.select2('destroy');
+        }
+        $el.select2({
+            placeholder: '-- Pilih Barang --',
+            allowClear: true,
+            width: '100%',
+            templateResult: formatSelect2BarangPO,
+            templateSelection: formatSelect2BarangSelectionPO
+        });
+    }
+
+    function formatSelect2BarangPO(option) {
+        if (!option.id) return option.text;
+        const $opt = $(option.element);
+        const tipe = $opt.data('tipe') || 'stok';
+        const isAset = (tipe === 'aset');
+        
+        const badgeTipe = isAset
+            ? `<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-extrabold inline-flex items-center gap-1 shadow-2xs shrink-0"><i class="fa-solid fa-qrcode text-[9px]"></i> ASET</span>`
+            : `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold inline-flex items-center gap-1 shadow-2xs shrink-0"><i class="fa-solid fa-boxes-stacked text-[9px]"></i> STOK</span>`;
+
+        return $(`
+            <div class="flex items-center justify-between w-full gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    ${badgeTipe}
+                    <span class="font-bold text-slate-800 text-xs truncate">${option.text}</span>
+                </div>
+            </div>
+        `);
+    }
+
+    function formatSelect2BarangSelectionPO(option) {
+        if (!option.id) return option.text;
+        const $opt = $(option.element);
+        const tipe = $opt.data('tipe') || 'stok';
+        const isAset = (tipe === 'aset');
+
+        const badgeTipe = isAset
+            ? `<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-extrabold me-1.5 inline-flex items-center gap-1 shrink-0"><i class="fa-solid fa-qrcode text-[9px]"></i> Aset</span>`
+            : `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold me-1.5 inline-flex items-center gap-1 shrink-0"><i class="fa-solid fa-boxes-stacked text-[9px]"></i> Stok</span>`;
+
+        return $(`
+            <span class="inline-flex items-center font-bold text-slate-900 text-xs truncate">
+                ${badgeTipe}
+                <span class="truncate">${option.text}</span>
+            </span>
+        `);
+    }
+
+    // Initialize Select2 on initial item row
+    $('.select-barang').each(function() {
+        initSelect2OnBarang(this);
+    });
+
     // Function to update dynamic payment detail box
     function updateDetailMetodePembayaran() {
         let opt = $('#selectPemasok').find(':selected');
@@ -663,12 +824,16 @@ $(document).ready(function() {
     // Tambah Baris Barang
     $('#btnTambahBaris').on('click', function() {
         let firstRow = $('#tbodyBarang tr:first').clone();
-        firstRow.find('select.select-barang').val('');
+        firstRow.find('.select2-container').remove();
+        let $select = firstRow.find('select.select-barang');
+        $select.removeClass('select2-hidden-accessible').removeAttr('data-select2-id').show().val('');
+
         firstRow.find('.input-harga').val(0);
         firstRow.find('.input-qty').val(1);
         firstRow.find('.input-subtotal').val('0');
         firstRow.find('.btn-hapus-baris').prop('disabled', false);
         $('#tbodyBarang').append(firstRow);
+        initSelect2OnBarang($select[0]);
         updateButtonHapus();
     });
 
