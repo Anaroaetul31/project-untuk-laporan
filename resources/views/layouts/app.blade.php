@@ -1291,7 +1291,6 @@
             if (iframe) iframe.src = url;
             if (modal) {
                 modal.classList.remove('hidden');
-                document.body.style.overflow = 'hidden';
             }
         }
 
@@ -1301,7 +1300,6 @@
             
             if (modal) {
                 modal.classList.add('hidden');
-                document.body.style.overflow = '';
             }
             if (iframe) iframe.src = 'about:blank';
             
