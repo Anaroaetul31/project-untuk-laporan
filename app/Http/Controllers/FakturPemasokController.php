@@ -613,8 +613,8 @@ class FakturPemasokController extends Controller
             $statusPelabelanFinal = 'pending';
             if ($initialBarcodedQty >= $totalQtyFaktur && $totalQtyFaktur > 0) {
                 $statusPelabelanFinal = 'selesai';
-            } else if ($initialBarcodedQty > 0) {
-                $statusPelabelanFinal = 'sebagian';
+            } else {
+                $statusPelabelanFinal = 'pending';
             }
 
             $trxGudang->update([

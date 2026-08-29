@@ -471,45 +471,95 @@ class TransaksiGudangController extends Controller
     {
         $transaksi = TransaksiGudang::with(['detailItems.barang', 'gudang'])->findOrFail($id);
 
-        // Cari Aset yang terasosiasi dengan transaksi ini
-        $asets = \App\Models\Aset::with(['barang', 'gudang'])
-            ->where(function($q) use ($transaksi) {
-                if ($transaksi->faktur_pemasok_id) {
-                    $q->orWhere('faktur_pemasok_id', $transaksi->faktur_pemasok_id);
-                }
-                if ($transaksi->purchase_order_id) {
-                    $q->orWhere('purchase_order_id', $transaksi->purchase_order_id);
-                }
-                $q->orWhere('catatan', 'like', '%' . $transaksi->kode_transaksi . '%');
-            })
-            ->get();
+        $selectedAsets = collect();
 
-        // Jika tidak ada spesifik catatan, ambil aset berdasarkan barang_id dan gudang_id
-        if ($asets->isEmpty()) {
-            $barangIds = $transaksi->detailItems->pluck('barang_id')->toArray();
-            $asets = \App\Models\Aset::with(['barang', 'gudang'])
-                ->whereIn('barang_id', $barangIds)
-                ->where('gudang_id', $transaksi->gudang_id)
-                ->latest()
+        foreach ($transaksi->detailItems as $detail) {
+            $qtyNeeded = (int) $detail->jumlah;
+            if ($qtyNeeded <= 0) continue;
+
+            // 1. Ambil aset yang BELUM dicetak terlebih dahulu (max sesuai Qty transaksi ini)
+            $unprinted = \App\Models\Aset::with(['barang', 'gudang'])
+                ->where('barang_id', $detail->barang_id)
+                ->where('is_qr_printed', false)
+                ->where(function($q) use ($transaksi) {
+                    if ($transaksi->faktur_pemasok_id) {
+                        $q->orWhere('faktur_pemasok_id', $transaksi->faktur_pemasok_id);
+                    }
+                    if ($transaksi->purchase_order_id) {
+                        $q->orWhere('purchase_order_id', $transaksi->purchase_order_id);
+                    }
+                    $q->orWhere('catatan', 'like', '%' . $transaksi->kode_transaksi . '%');
+                    $q->orWhere('gudang_id', $transaksi->gudang_id);
+                })
+                ->take($qtyNeeded)
                 ->get();
+
+            $selectedAsets = $selectedAsets->merge($unprinted);
+            $stillNeeded = $qtyNeeded - $unprinted->count();
+
+            // 2. Jika aset belum dicetak kurang, ambil aset terasosiasi lainnya hingga mencukupi Qty transaksi ini
+            if ($stillNeeded > 0) {
+                $alreadyPickedIds = $selectedAsets->pluck('id')->toArray();
+                $printed = \App\Models\Aset::with(['barang', 'gudang'])
+                    ->where('barang_id', $detail->barang_id)
+                    ->whereNotIn('id', $alreadyPickedIds)
+                    ->where(function($q) use ($transaksi) {
+                        if ($transaksi->faktur_pemasok_id) {
+                            $q->orWhere('faktur_pemasok_id', $transaksi->faktur_pemasok_id);
+                        }
+                        if ($transaksi->purchase_order_id) {
+                            $q->orWhere('purchase_order_id', $transaksi->purchase_order_id);
+                        }
+                        $q->orWhere('catatan', 'like', '%' . $transaksi->kode_transaksi . '%');
+                        $q->orWhere('gudang_id', $transaksi->gudang_id);
+                    })
+                    ->latest()
+                    ->take($stillNeeded)
+                    ->get();
+
+                $selectedAsets = $selectedAsets->merge($printed);
+            }
         }
+
+        $asets = $selectedAsets;
 
         // Tandai aset yang dicetak sebagai is_qr_printed = true & perbarui status pelabelan transaksi gudang
         if ($asets->count() > 0) {
             foreach ($asets as $aset) {
-                $aset->update([
-                    'is_qr_printed' => true,
-                    'status' => 'tersedia',
-                    'tanggal_cetak_qr' => now(),
-                ]);
-                AsetController::syncStokGudang($aset->gudang_id, $aset->barang_id);
+                if (!$aset->is_qr_printed) {
+                    $aset->update([
+                        'is_qr_printed' => true,
+                        'status' => 'tersedia',
+                        'tanggal_cetak_qr' => now(),
+                    ]);
+                    AsetController::syncStokGudang($aset->gudang_id, $aset->barang_id);
+                }
             }
 
             $totalQty = $transaksi->detailItems->sum('jumlah');
+            $printedCount = \App\Models\Aset::where(function($q) use ($transaksi) {
+                    if ($transaksi->faktur_pemasok_id) {
+                        $q->orWhere('faktur_pemasok_id', $transaksi->faktur_pemasok_id);
+                    }
+                    if ($transaksi->purchase_order_id) {
+                        $q->orWhere('purchase_order_id', $transaksi->purchase_order_id);
+                    }
+                    $q->orWhere('catatan', 'like', '%' . $transaksi->kode_transaksi . '%');
+                })
+                ->where('is_qr_printed', true)
+                ->count();
+
+            $statusLabel = 'pending';
+            if ($printedCount >= $totalQty && $totalQty > 0) {
+                $statusLabel = 'selesai';
+            } else if ($printedCount > 0) {
+                $statusLabel = 'sebagian';
+            }
+
             $transaksi->update([
-                'status_pelabelan' => 'selesai',
-                'barcoded_qty' => $totalQty > 0 ? $totalQty : $asets->count(),
-                'total_qty' => $totalQty > 0 ? $totalQty : $asets->count()
+                'status_pelabelan' => $statusLabel,
+                'barcoded_qty' => min($printedCount, $totalQty),
+                'total_qty' => $totalQty
             ]);
         }
 

@@ -1266,6 +1266,67 @@
             });
         });
     </script>
+
+    <!-- GLOBAL MODAL CETAK BARCODE (POP-UP) -->
+    <div id="modalCetakBarcode" onclick="if(event.target === this) closeCetakBarcodeModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-300">
+        <div class="relative w-full max-w-[420px] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[430px] max-h-[82vh] border border-slate-200/90 animate-in fade-in zoom-in-95 duration-200">
+            <!-- Modal Body (Iframe container) -->
+            <div class="relative flex-1 bg-slate-100 overflow-hidden">
+                <div id="loadingCetakBarcode" class="absolute inset-0 bg-white/90 backdrop-blur-xs flex flex-col items-center justify-center gap-2 z-10">
+                    <i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-600"></i>
+                    <span class="text-xs font-bold text-slate-600">Memuat Pratinjau Barcode...</span>
+                </div>
+                <iframe id="iframeCetakBarcode" class="w-full h-full border-0" onload="const loader = document.getElementById('loadingCetakBarcode'); if(loader) loader.classList.add('hidden');"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openCetakBarcodeModal(url) {
+            const modal = document.getElementById('modalCetakBarcode');
+            const iframe = document.getElementById('iframeCetakBarcode');
+            const loader = document.getElementById('loadingCetakBarcode');
+            
+            if (loader) loader.classList.remove('hidden');
+            if (iframe) iframe.src = url;
+            if (modal) {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeCetakBarcodeModal() {
+            const modal = document.getElementById('modalCetakBarcode');
+            const iframe = document.getElementById('iframeCetakBarcode');
+            
+            if (modal) {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+            if (iframe) iframe.src = 'about:blank';
+            
+            // Reload page to reflect newly printed barcodes and updated inventory
+            window.location.reload();
+        }
+
+        // Listen to close event from inside iframe
+        window.addEventListener('message', function(e) {
+            if (e.data === 'closeQrModal' || e.data === 'closeCetakBarcodeModal') {
+                closeCetakBarcodeModal();
+            }
+        });
+
+        // Global click interceptor for all print barcode links
+        $(document).ready(function() {
+            $(document).on('click', '.btn-cetak-barcode-modal, a[href*="cetak_qr"], a[href*="cetak-barcode"], a[href*="cetak_barcode"]', function(e) {
+                e.preventDefault();
+                const url = $(this).attr('href');
+                if (url && url !== '#') {
+                    openCetakBarcodeModal(url);
+                }
+            });
+        });
+    </script>
     @yield('scripts')
 </body>
 </html>
