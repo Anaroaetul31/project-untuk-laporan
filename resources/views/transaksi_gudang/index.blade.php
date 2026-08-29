@@ -135,16 +135,16 @@
                     {{ $aset->gudang->nama_gudang ?? 'Gudang Utama' }}
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap text-xs font-medium text-slate-600">
-                    @if($aset->fakturPemasok)
+                    @if($aset->fakturPemasok && $aset->fakturPemasok->nomor_faktur)
                         <span class="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
                             {{ $aset->fakturPemasok->nomor_faktur }}
                         </span>
-                    @elseif($aset->purchaseOrder)
+                    @elseif($aset->purchaseOrder && $aset->purchaseOrder->kode_po)
                         <span class="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
                             {{ $aset->purchaseOrder->kode_po }}
                         </span>
                     @else
-                        -
+                        <span class="text-slate-400 font-medium italic">- Non PO -</span>
                     @endif
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
