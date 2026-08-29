@@ -509,6 +509,28 @@ $(document).ready(function() {
         width: '100%'
     });
 
+    function updateDisabledOptionsPO() {
+        let selectedValues = [];
+        $('.select-barang').each(function() {
+            let val = $(this).val();
+            if (val) {
+                selectedValues.push(val.toString());
+            }
+        });
+
+        $('.select-barang').each(function() {
+            let currentVal = $(this).val() ? $(this).val().toString() : '';
+            $(this).find('option').each(function() {
+                let optVal = $(this).val() ? $(this).val().toString() : '';
+                if (optVal && optVal !== currentVal && selectedValues.includes(optVal)) {
+                    $(this).prop('disabled', true);
+                } else {
+                    $(this).prop('disabled', false);
+                }
+            });
+        });
+    }
+
     function initSelect2OnBarang(el) {
         if (typeof $.fn.select2 === 'undefined') return;
         const $el = $(el);
@@ -529,17 +551,23 @@ $(document).ready(function() {
         const $opt = $(option.element);
         const tipe = $opt.data('tipe') || 'stok';
         const isAset = (tipe === 'aset');
+        const isDisabled = option.disabled;
         
         const badgeTipe = isAset
             ? `<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-extrabold inline-flex items-center gap-1 shadow-2xs shrink-0"><i class="fa-solid fa-qrcode text-[9px]"></i> ASET</span>`
             : `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold inline-flex items-center gap-1 shadow-2xs shrink-0"><i class="fa-solid fa-boxes-stacked text-[9px]"></i> STOK</span>`;
 
+        const badgeDisabled = isDisabled
+            ? `<span class="ms-auto px-2.5 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-extrabold border border-rose-200 shrink-0">Sudah Dipilih</span>`
+            : '';
+
         return $(`
-            <div class="flex items-center justify-between w-full gap-2">
+            <div class="flex items-center justify-between w-full gap-2 ${isDisabled ? 'opacity-50' : ''}">
                 <div class="flex items-center gap-2 min-w-0">
                     ${badgeTipe}
                     <span class="font-bold text-slate-800 text-xs truncate">${option.text}</span>
                 </div>
+                ${badgeDisabled}
             </div>
         `);
     }
@@ -812,6 +840,7 @@ $(document).ready(function() {
         let harga = selectedOption.data('harga') || 0;
 
         tr.find('.input-harga').val(formatRupiahNumber(harga));
+        updateDisabledOptionsPO();
         kalkulasiBaris(tr);
     });
 
@@ -835,6 +864,7 @@ $(document).ready(function() {
         firstRow.find('.input-subtotal').val('0');
         firstRow.find('.btn-hapus-baris').prop('disabled', false);
         $('#tbodyBarang').append(firstRow);
+        updateDisabledOptionsPO();
         initSelect2OnBarang($select[0]);
         updateButtonHapus();
     });
@@ -843,6 +873,7 @@ $(document).ready(function() {
     $(document).on('click', '.btn-hapus-baris', function() {
         if ($('#tbodyBarang tr').length > 1) {
             $(this).closest('tr').remove();
+            updateDisabledOptionsPO();
             updateButtonHapus();
             ppnManualEdit = false;
             hitungkanSemua();

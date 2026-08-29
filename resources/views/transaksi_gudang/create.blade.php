@@ -705,6 +705,25 @@ function initSelect2OnRow(selectEl) {
         width: '100%',
         templateResult: formatSelect2BarangOption,
         templateSelection: formatSelect2BarangSelection
+    });function updateDisabledOptionsWT() {
+    let selectedValues = [];
+    $('.select-barang-wt').each(function() {
+        let val = $(this).val();
+        if (val) {
+            selectedValues.push(val.toString());
+        }
+    });
+
+    $('.select-barang-wt').each(function() {
+        let currentVal = $(this).val() ? $(this).val().toString() : '';
+        $(this).find('option').each(function() {
+            let optVal = $(this).val() ? $(this).val().toString() : '';
+            if (optVal && optVal !== currentVal && selectedValues.includes(optVal)) {
+                $(this).prop('disabled', true);
+            } else {
+                $(this).prop('disabled', false);
+            }
+        });
     });
 }
 
@@ -714,18 +733,21 @@ function formatSelect2BarangOption(option) {
     const stok = $opt.data('stok');
     const tipe = $opt.data('tipe') || 'stok';
     const isAset = (tipe === 'aset');
+    const isDisabled = option.disabled;
     
     const badgeTipe = isAset
         ? `<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-extrabold inline-flex items-center gap-1 shadow-2xs shrink-0"><i class="fa-solid fa-qrcode text-[9px]"></i> ASET</span>`
         : `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold inline-flex items-center gap-1 shadow-2xs shrink-0"><i class="fa-solid fa-boxes-stacked text-[9px]"></i> STOK</span>`;
 
-    const badgeStok = `<span class="ms-auto px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-extrabold border border-slate-200 shrink-0">Stok: ${stok !== undefined ? stok : 0}</span>`;
+    const badgeStok = isDisabled
+        ? `<span class="ms-auto px-2.5 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-extrabold border border-rose-200 shrink-0">Sudah Dipilih</span>`
+        : `<span class="ms-auto px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-extrabold border border-slate-200 shrink-0">Stok: ${stok !== undefined ? stok : 0}</span>`;
 
     const textParts = option.text.split('—');
     const nameCode = textParts[0] ? textParts[0].trim() : option.text;
 
     return $(`
-        <div class="flex items-center justify-between w-full gap-2">
+        <div class="flex items-center justify-between w-full gap-2 ${isDisabled ? 'opacity-50' : ''}">
             <div class="flex items-center gap-2 min-w-0">
                 ${badgeTipe}
                 <span class="font-bold text-slate-800 text-xs truncate">${nameCode}</span>
@@ -813,6 +835,7 @@ function renderItemOptions(selectEl) {
     }
 
     $(selectEl).html(optionsHtml);
+    updateDisabledOptionsWT();
     initSelect2OnRow(selectEl);
 }
 
@@ -825,8 +848,10 @@ function onBarangSelectChange(selectEl) {
     $row.find('.start-scan-value').val('');
     $row.find('.val-kode-aset').empty();
     $row.find('.kode-aset-info-helper').addClass('hidden');
+    updateDisabledOptionsWT();
     updateAllStokHelpers();
     checkRowPemasanganVisibility(selectEl, true);
+}ctEl, true);
 }
 
 function checkRowPemasanganVisibility(selectEl, isBarangChange = false) {
@@ -1489,6 +1514,7 @@ function tambahBarisItemWT() {
 function hapusBarisItemWT(btn) {
     if ($('.item-wt-row').length > 1) {
         $(btn).closest('.item-wt-row').remove();
+        updateDisabledOptionsWT();
         updateAllStokHelpers();
     } else {
         // Clear/reset fields on the last remaining row instead of showing a popup alert
