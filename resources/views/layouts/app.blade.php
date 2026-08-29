@@ -1268,12 +1268,8 @@
     </script>
 
     <!-- GLOBAL MODAL CETAK BARCODE (POP-UP) -->
-    <div id="modalCetakBarcode" onclick="if(event.target === this) closeCetakBarcodeModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 transition-all duration-300">
-        <div class="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[620px] max-h-[86vh] border border-slate-200/90 animate-in fade-in zoom-in-95 duration-200">
-            <!-- Floating Close Button -->
-            <button type="button" onclick="closeCetakBarcodeModal()" class="absolute top-2.5 right-2.5 z-40 w-7 h-7 rounded-full bg-slate-100/90 hover:bg-rose-50 text-slate-500 hover:text-rose-600 flex items-center justify-center border border-slate-200/80 transition-all cursor-pointer shadow-2xs active:scale-95" title="Tutup Modal (Esc)">
-                <i class="fa-solid fa-xmark text-xs"></i>
-            </button>
+    <div id="modalCetakBarcode" onclick="if(event.target === this) closeCetakBarcodeModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-300">
+        <div class="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[520px] max-h-[82vh] border border-slate-200/90 animate-in fade-in zoom-in-95 duration-200">
             <!-- Modal Body (Iframe container) -->
             <div class="relative flex-1 bg-slate-100 overflow-hidden">
                 <div id="loadingCetakBarcode" class="absolute inset-0 bg-white/90 backdrop-blur-xs flex flex-col items-center justify-center gap-2 z-10">

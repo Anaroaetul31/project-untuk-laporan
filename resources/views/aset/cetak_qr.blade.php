@@ -519,79 +519,40 @@
 </head>
 <body>
 
-    <!-- Executive Control Studio Header -->
+    <!-- Minimalist Clean Header -->
     <header class="studio-header no-print">
         <div class="header-brand">
             <div class="brand-icon">
-                <i class="fa-solid fa-qrcode"></i>
+                <i class="fa-solid fa-barcode"></i>
             </div>
             <div class="brand-text">
-                <h1>Stoknesia QR Label Studio <span style="font-size:10px; padding: 2px 6px; border-radius:99px; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0;">PRO</span></h1>
-                <p>Cetak QR Code Aset</p>
+                <h1>Pratinjau Stiker Barcode</h1>
+                <p>{{ count($asets) }} Unit Aset Siap Cetak</p>
             </div>
         </div>
 
         <div class="header-controls">
-            <div class="control-group">
-                <i class="fa-solid fa-sliders text-emerald-600 text-xs"></i>
-                <label for="formatSelect">Format Stiker:</label>
-                <select id="formatSelect" class="control-select" onchange="changeFormat(this.value)">
-                    <option value="standard">Stiker Termal Standard (60x40 mm)</option>
-                    <option value="compact">Stiker Ringkas (50x30 mm)</option>
-                    <option value="large">Label Aset Besar (75x50 mm)</option>
+            @if(count($asets) > 1)
+            <div style="display:flex; align-items:center; gap:6px;">
+                <select id="stickerFilterSelect" onchange="filterSticker(this.value)" class="control-select" style="background:#f1f5f9; padding:4px 8px; border-radius:8px; border:1px solid #e2e8f0; font-size:11px;">
+                    <option value="all">Semua Stiker ({{ count($asets) }})</option>
+                    @foreach($asets as $index => $aset)
+                        <option value="wrapper-{{ $aset->id }}">Unit #{{ $index + 1 }}</option>
+                    @endforeach
                 </select>
             </div>
+            @endif
 
-            <div class="control-group">
-                <i class="fa-solid fa-eye text-emerald-600 text-xs"></i>
-                <label for="zoomSelect">Zoom Preview:</label>
-                <select id="zoomSelect" class="control-select" onchange="changeZoom(this.value)">
-                    <option value="100" selected>100% (Ukuran Asli)</option>
-                    <option value="115">115% (Jelas)</option>
-                    <option value="130">130% (Besar)</option>
-                </select>
-            </div>
-
-            <button type="button" class="btn-action btn-print" onclick="printAndMark()" title="Cetak Kode QR Sekarang (Ctrl+P)">
+            <button type="button" class="btn-action btn-print" onclick="printAndMark()" title="Cetak Kode QR Sekarang">
                 <i class="fa-solid fa-print"></i>
-                <span>Cetak Kode QR ({{ count($asets) }})</span>
+                <span>Cetak ({{ count($asets) }})</span>
             </button>
 
-            <button type="button" class="btn-action btn-close" onclick="closeStudio()" title="Tutup Studio">
-                <i class="fa-solid fa-xmark"></i>
+            <button type="button" class="btn-action btn-close" onclick="closeStudio()" title="Tutup">
+                <i class="fa-solid fa-xmark text-sm"></i>
             </button>
         </div>
     </header>
-
-    <!-- Size Selector Sub-Header Bar -->
-    <div class="size-toolbar no-print">
-        <div style="display:flex; align-items:center; gap:10px;">
-            <span class="size-title"><i class="fa-solid fa-ruler-combined text-emerald-600"></i> Ukuran Stiker:</span>
-            <div class="size-buttons">
-                <button type="button" class="size-btn active" onclick="changeFormat('standard', this)">
-                    Standard (60x40)
-                </button>
-                <button type="button" class="size-btn" onclick="changeFormat('compact', this)">
-                    Ringkas (50x30)
-                </button>
-                <button type="button" class="size-btn" onclick="changeFormat('large', this)">
-                    Besar (75x50)
-                </button>
-            </div>
-        </div>
-
-        @if(count($asets) > 1)
-        <div style="display:flex; align-items:center; gap:8px; margin-left: 15px; border-left: 1px solid #e2e8f0; padding-left: 15px;">
-            <span class="size-title"><i class="fa-solid fa-filter text-emerald-600"></i> Filter Stiker:</span>
-            <select id="stickerFilterSelect" onchange="filterSticker(this.value)" class="control-select" style="background:#f1f5f9; padding:4px 10px; border-radius:6px; border:1px solid #cbd5e1;">
-                <option value="all">Tampilkan Semua ({{ count($asets) }} Unit)</option>
-                @foreach($asets as $index => $aset)
-                    <option value="wrapper-{{ $aset->id }}">Unit #{{ $index + 1 }} ({{ $aset->kode_aset }})</option>
-                @endforeach
-            </select>
-        </div>
-        @endif
-    </div>
 
     <!-- Studio Workspace Canvas -->
     <main class="studio-canvas">
