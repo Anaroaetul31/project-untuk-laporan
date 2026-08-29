@@ -216,6 +216,11 @@
                                     <i class="fa-solid fa-eye text-xs shrink-0"></i>
                                     <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Detail</span>
                                 </a>
+                                <!-- Cetak Barcode Button -->
+                                <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" target="_blank" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Cetak Ulang Label Barcode QR">
+                                    <i class="fa-solid fa-barcode text-xs shrink-0"></i>
+                                    <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Cetak Barcode</span>
+                                </a>
                                 <!-- Pemasangan / Scan Button (Hanya muncul jika aset SUDAH TERPASANG di pelanggan) -->
                                 @if($aset->status === 'terpasang')
                                     <a href="{{ route('aset.pemasangan', ['qr_code' => $aset->qr_code]) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Kelola Aset Lapangan">
