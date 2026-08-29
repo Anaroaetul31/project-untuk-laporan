@@ -176,22 +176,22 @@
                 <td class="px-5 py-3.5 whitespace-nowrap">
                     <div class="flex items-center gap-1.5">
                         <!-- Lihat Detail PO -->
-                        <a href="{{ route('purchase_order.show', $po->id) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Lihat Detail PO">
-                            <i class="fa-solid fa-eye text-xs shrink-0"></i>
-                            <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Detail</span>
+                        <a href="{{ route('purchase_order.show', $po->id) }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Lihat Detail PO">
+                            <i class="fa-solid fa-eye text-xs"></i>
+                            <span>Detail</span>
                         </a>
 
                         <!-- Cetak PDF PO -->
-                        <a href="{{ route('purchase_order.export_pdf', [$po->id, 'action' => 'print']) }}" target="_blank" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Cetak Dokumen PO">
-                            <i class="fa-solid fa-print text-xs shrink-0"></i>
-                            <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Cetak PDF</span>
+                        <a href="{{ route('purchase_order.export_pdf', [$po->id, 'action' => 'print']) }}" target="_blank" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Cetak Dokumen PO">
+                            <i class="fa-solid fa-print text-xs"></i>
+                            <span>Cetak PDF</span>
                         </a>
 
                         <!-- Lanjut ke Supplier Invoice (Hanya tampil jika PO belum selesai & faktur belum dibuat) -->
                         @if($po->status !== 'selesai' && !$po->fakturPemasok)
-                            <a href="{{ route('faktur_pemasok.create', ['po_id' => $po->id]) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Lanjut ke Supplier Invoice">
-                                <i class="fa-solid fa-file-invoice text-xs shrink-0"></i>
-                                <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Supplier Invoice</span>
+                            <a href="{{ route('faktur_pemasok.create', ['po_id' => $po->id]) }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Lanjut ke Supplier Invoice">
+                                <i class="fa-solid fa-file-invoice text-xs"></i>
+                                <span>Supplier Invoice</span>
                             </a>
                         @endif
 
@@ -199,9 +199,9 @@
                         <form action="{{ route('purchase_order.destroy', $po->id) }}" method="POST" class="inline-block" data-confirm-title="Konfirmasi Hapus Purchase Order" data-confirm-ok="Ya, Hapus PO" data-confirm-type="danger" data-confirm-icon="fa-trash-can" onsubmit="return confirm('Apakah Anda yakin ingin menghapus Purchase Order {{ $po->kode_po }}? Data yang dihapus tidak dapat dikembalikan.');">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Purchase Order">
-                                <i class="fa-solid fa-trash-can text-xs shrink-0"></i>
-                                <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Hapus</span>
+                            <button type="submit" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Purchase Order">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                                <span>Hapus</span>
                             </button>
                         </form>
                     </div>

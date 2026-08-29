@@ -176,20 +176,20 @@
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
                     <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="openModalRincianAset({{ json_encode($b) }}, {{ json_encode($b->asets) }}, {{ json_encode($b->detailTransaksiGudangs) }})" class="group inline-flex items-center h-8 px-2.5 rounded-lg {{ $isAset ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80' }} text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="{{ $isAset ? 'Lihat Unit QR Aset (' . $b->asets->count() . ' Unit)' : 'Lihat Riwayat Pergerakan Stok Barang Ini' }}">
-                            <i class="fa-solid {{ $isAset ? 'fa-barcode' : 'fa-clock-rotate-left' }} text-xs shrink-0"></i>
-                            <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">{{ $isAset ? 'Aset Unit' : 'Riwayat Stok' }}</span>
+                        <button type="button" onclick="openModalRincianAset({{ json_encode($b) }}, {{ json_encode($b->asets) }}, {{ json_encode($b->detailTransaksiGudangs) }})" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg {{ $isAset ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80' }} text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="{{ $isAset ? 'Lihat Unit QR Aset (' . $b->asets->count() . ' Unit)' : 'Lihat Riwayat Pergerakan Stok Barang Ini' }}">
+                            <i class="fa-solid {{ $isAset ? 'fa-barcode' : 'fa-clock-rotate-left' }} text-xs"></i>
+                            <span>{{ $isAset ? 'Aset Unit' : 'Riwayat Stok' }}</span>
                         </button>
-                        <button type="button" onclick="openModalEditBarangGudang({{ json_encode($b) }})" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Parameter Barang di Gudang Ini">
-                            <i class="fa-solid fa-pen-to-square text-xs shrink-0"></i>
-                            <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Edit</span>
+                        <button type="button" onclick="openModalEditBarangGudang({{ json_encode($b) }})" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Parameter Barang di Gudang Ini">
+                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            <span>Edit</span>
                         </button>
                         <form action="{{ route('gudang.remove_barang', [$gudang->id, $b->id]) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus barang ini dari gudang?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Hapus Barang dari Gudang">
-                                <i class="fa-solid fa-trash-can text-xs shrink-0"></i>
-                                <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Hapus</span>
+                            <button type="submit" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Hapus Barang dari Gudang">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                                <span>Hapus</span>
                             </button>
                         </form>
                     </div>

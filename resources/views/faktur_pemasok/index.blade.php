@@ -144,15 +144,15 @@
                     <td class="px-5 py-4 whitespace-nowrap">
                         <div class="flex items-center gap-1.5">
                             <!-- Detail -->
-                            <a href="{{ route('faktur_pemasok.show', $f->id) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Lihat Detail Supplier Invoice">
-                                <i class="fa-solid fa-eye text-xs shrink-0"></i>
-                                <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Detail</span>
+                            <a href="{{ route('faktur_pemasok.show', $f->id) }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Lihat Detail Supplier Invoice">
+                                <i class="fa-solid fa-eye text-xs"></i>
+                                <span>Detail</span>
                             </a>
 
                             <!-- Print -->
-                            <a href="{{ route('faktur_pemasok.export_pdf', $f->id) }}" target="_blank" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Cetak / Print Supplier Invoice">
-                                <i class="fa-solid fa-file-pdf text-xs shrink-0"></i>
-                                <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Print</span>
+                            <a href="{{ route('faktur_pemasok.export_pdf', $f->id) }}" target="_blank" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Cetak / Print Supplier Invoice">
+                                <i class="fa-solid fa-file-pdf text-xs"></i>
+                                <span>Print</span>
                             </a>
 
                             <!-- Lunasi / Bayar Termin Pembayaran -->
@@ -168,23 +168,23 @@
                                 @endphp
 
                                 @if($f->tipe_pembayaran === 'termin')
-                                    <button type="button" onclick="openModalTermin('{{ route('faktur_pemasok.catat_termin', $f->id) }}', '{{ route('faktur_pemasok.lunasi', $f->id) }}', '{{ $f->kode_faktur }}', '{{ number_format($nominalPelunasan, 0, ',', '.') }}')" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Pilih Dilunasi Semua atau Nyicil Lagi">
-                                        <i class="fa-solid fa-credit-card text-xs shrink-0"></i>
-                                        <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Bayar Termin</span>
+                                    <button type="button" onclick="openModalTermin('{{ route('faktur_pemasok.catat_termin', $f->id) }}', '{{ route('faktur_pemasok.lunasi', $f->id) }}', '{{ $f->kode_faktur }}', '{{ number_format($nominalPelunasan, 0, ',', '.') }}')" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Pilih Dilunasi Semua atau Nyicil Lagi">
+                                        <i class="fa-solid fa-credit-card text-xs"></i>
+                                        <span>Bayar Termin</span>
                                     </button>
                                 @else
-                                    <button type="button" onclick="openModalLunasi('{{ route('faktur_pemasok.lunasi', $f->id) }}', '{{ $f->kode_faktur }}', 'Rp {{ number_format($nominalPelunasan, 0, ',', '.') }}', '{{ $metodeText }}')" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Lunasi Pembayaran Faktur">
-                                        <i class="fa-solid fa-credit-card text-xs shrink-0"></i>
-                                        <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Lunasi</span>
+                                    <button type="button" onclick="openModalLunasi('{{ route('faktur_pemasok.lunasi', $f->id) }}', '{{ $f->kode_faktur }}', 'Rp {{ number_format($nominalPelunasan, 0, ',', '.') }}', '{{ $metodeText }}')" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Lunasi Pembayaran Faktur">
+                                        <i class="fa-solid fa-credit-card text-xs"></i>
+                                        <span>Lunasi</span>
                                     </button>
                                 @endif
                             @endif
 
                             <!-- Terima Barang -->
                             @if($f->status_penerimaan !== 'diterima')
-                                <button type="button" onclick="openModalTerima('{{ route('faktur_pemasok.terima_barang', $f->id) }}')" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Terima Barang ke Gudang (Upload Foto)">
-                                    <i class="fa-solid fa-boxes-stacked text-xs shrink-0"></i>
-                                    <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Terima Barang</span>
+                                <button type="button" onclick="openModalTerima('{{ route('faktur_pemasok.terima_barang', $f->id) }}')" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Terima Barang ke Gudang (Upload Foto)">
+                                    <i class="fa-solid fa-boxes-stacked text-xs"></i>
+                                    <span>Terima Barang</span>
                                 </button>
                             @endif
 
@@ -192,9 +192,9 @@
                             <form action="{{ route('faktur_pemasok.destroy', $f->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus faktur ini?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Supplier Invoice">
-                                    <i class="fa-solid fa-trash-can text-xs shrink-0"></i>
-                                    <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Hapus</span>
+                                <button type="submit" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Supplier Invoice">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                    <span>Hapus</span>
                                 </button>
                             </form>
                         </div>

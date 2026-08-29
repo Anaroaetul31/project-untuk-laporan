@@ -79,16 +79,16 @@
                         {{ $g->kode_gudang }}
                     </span>
                     <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="openModalEditGudang({{ json_encode($g) }})" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Data Gudang">
-                            <i class="fa-solid fa-pen-to-square text-xs shrink-0"></i>
-                            <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Edit</span>
+                        <button type="button" onclick="openModalEditGudang({{ json_encode($g) }})" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Data Gudang">
+                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            <span>Edit</span>
                         </button>
                         <form action="{{ route('gudang.destroy', $g->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus gudang {{ $g->nama_gudang }}? Seluruh alokasi stok di gudang ini akan ikut terhapus.')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Gudang">
-                                <i class="fa-solid fa-trash-can text-xs shrink-0"></i>
-                                <span class="max-w-0 opacity-0 ms-0 group-hover:max-w-40 group-hover:opacity-100 group-hover:ms-1.5 group-focus:max-w-40 group-focus:opacity-100 group-focus:ms-1.5 transition-all duration-200 overflow-hidden whitespace-nowrap">Hapus</span>
+                            <button type="submit" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Gudang">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                                <span>Hapus</span>
                             </button>
                         </form>
                     </div>
