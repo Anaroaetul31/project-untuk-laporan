@@ -705,7 +705,10 @@ function initSelect2OnRow(selectEl) {
         width: '100%',
         templateResult: formatSelect2BarangOption,
         templateSelection: formatSelect2BarangSelection
-    });function updateDisabledOptionsWT() {
+    });
+}
+
+function updateDisabledOptionsWT() {
     let selectedValues = [];
     $('.select-barang-wt').each(function() {
         let val = $(this).val();
@@ -851,7 +854,6 @@ function onBarangSelectChange(selectEl) {
     updateDisabledOptionsWT();
     updateAllStokHelpers();
     checkRowPemasanganVisibility(selectEl, true);
-}ctEl, true);
 }
 
 function checkRowPemasanganVisibility(selectEl, isBarangChange = false) {
