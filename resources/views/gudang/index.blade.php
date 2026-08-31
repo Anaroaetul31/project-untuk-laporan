@@ -23,8 +23,8 @@
             <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center text-sm font-bold shrink-0">
                 <i class="fa-solid fa-warehouse"></i>
             </div>
-            <div class="min-w-0 flex-1 overflow-hidden">
-                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate h-5 leading-5 mb-0.5" title="Total Gudang">TOTAL GUDANG</span>
+            <div class="min-w-0 flex-1">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-tight block leading-tight mb-1" title="Total Gudang">TOTAL GUDANG</span>
                 <p class="font-heading font-extrabold text-lg sm:text-xl lg:text-2xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
                     {{ $totalGudang }} <span class="text-xs font-semibold text-slate-500">Lokasi</span>
                 </p>
@@ -39,8 +39,8 @@
             <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 border border-sky-200/80 flex items-center justify-center text-sm font-bold shrink-0">
                 <i class="fa-solid fa-boxes-stacked"></i>
             </div>
-            <div class="min-w-0 flex-1 overflow-hidden">
-                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate h-5 leading-5 mb-0.5" title="Item Terkelola">ITEM TERKELOLA</span>
+            <div class="min-w-0 flex-1">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-tight block leading-tight mb-1" title="Item Terkelola">ITEM TERKELOLA</span>
                 <p class="font-heading font-extrabold text-lg sm:text-xl lg:text-2xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
                     {{ $totalItemTerkelola }} <span class="text-xs font-semibold text-slate-500">Alokasi</span>
                 </p>
@@ -55,8 +55,8 @@
             <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80 flex items-center justify-center text-sm font-bold shrink-0">
                 <i class="fa-solid fa-cubes"></i>
             </div>
-            <div class="min-w-0 flex-1 overflow-hidden">
-                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block whitespace-nowrap truncate h-5 leading-5 mb-0.5" title="Total Stok Fisik">TOTAL STOK GUDANG</span>
+            <div class="min-w-0 flex-1">
+                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-tight block leading-tight mb-1" title="Total Stok Fisik">TOTAL STOK GUDANG</span>
                 <p class="font-heading font-extrabold text-lg sm:text-xl lg:text-2xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
                     {{ number_format($totalStokFisikSemuaGudang, 0, ',', '.') }} <span class="text-xs font-semibold text-slate-500">Unit</span>
                 </p>
