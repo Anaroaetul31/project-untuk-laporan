@@ -8,6 +8,11 @@
     <link rel="shortcut icon" href="{{ asset('images/laravel-logomark.svg') }}" type="image/svg+xml">
     <title>@yield('title', 'Stoknesia — Sistem Inventoris & Gudang Enterprise')</title>
 
+    <!-- Favicon (Official Laravel Red Logo) -->
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+
     <!-- Google Fonts: Plus Jakarta Sans & Inter (Exact font from Daftar Barang) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

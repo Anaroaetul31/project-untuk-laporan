@@ -32,7 +32,7 @@ return new class extends Migration
                 $table->foreignId('barang_id')->nullable()->constrained('barang')->nullOnDelete();
                 $table->foreignId('purchase_order_id')->nullable()->constrained('purchase_orders')->nullOnDelete();
                 $table->foreignId('faktur_pemasok_id')->nullable()->constrained('faktur_pemasok')->nullOnDelete();
-                $table->foreignId('gudang_id')->nullable()->constrained('gudang')->nullOnDelete();
+                $table->foreignId('gudang_id')->nullable()->constrained('gudangs')->nullOnDelete();
                 
                 $table->enum('status', ['tersedia', 'terpasang', 'rusak', 'maintenance'])->default('tersedia');
                 

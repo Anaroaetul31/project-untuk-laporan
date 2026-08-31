@@ -6,6 +6,11 @@
     <link rel="icon" href="{{ asset('images/laravel-logomark.svg') }}" type="image/svg+xml">
     <link rel="shortcut icon" href="{{ asset('images/laravel-logomark.svg') }}" type="image/svg+xml">
     <title>Login — Akses Digital / InvPro</title>
+
+    <!-- Favicon (Official Laravel Red Logo) -->
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
