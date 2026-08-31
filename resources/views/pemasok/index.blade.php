@@ -16,7 +16,7 @@
 
 <!-- 4 Elevated Stat Cards Grid (100% Dynamic Real Data) -->
 @php
-    $totalPemasok = count($pemasok ?? []);
+    $totalPemasok = (is_object($pemasok) && method_exists($pemasok, 'total')) ? $pemasok->total() : count($pemasok ?? []);
     $supplierTerbanyakName = $mitraUtama['nama'] ?? '-';
     $supplierTerbanyakPoCount = $mitraUtama['total_po'] ?? 0;
 @endphp

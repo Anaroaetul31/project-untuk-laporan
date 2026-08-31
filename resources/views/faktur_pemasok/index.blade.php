@@ -19,7 +19,7 @@
 <!-- Clean Balanced Metric Summary Bar (100% Simple Everyday Indonesian & Perfectly Aligned) -->
 @php
     $fakturList = $fakturList ?? $fakturPemasok ?? [];
-    $totalFakturCount = $totalFakturCount ?? count($fakturList ?? []);
+    $totalFakturCount = $totalFakturCount ?? ((is_object($fakturList) && method_exists($fakturList, 'total')) ? $fakturList->total() : count($fakturList ?? []));
     $menungguCount = $belumDibayarCount ?? collect($fakturList ?? [])->where('status_pembayaran', 'menunggu')->count();
     $lunasCount = $fakturLunasCount ?? collect($fakturList ?? [])->where('status_pembayaran', 'lunas')->count();
     $totalNominalFaktur = $totalTagihanNilai ?? collect($fakturList ?? [])->sum('total_harga');

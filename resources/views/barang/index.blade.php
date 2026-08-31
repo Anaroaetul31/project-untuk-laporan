@@ -15,7 +15,7 @@
 </x-page-header>
 
 @php
-    $totalBarangCount = count($barang ?? []);
+    $totalBarangCount = (is_object($barang) && method_exists($barang, 'total')) ? $barang->total() : count($barang ?? []);
     $totalGudangTerhubung = \App\Models\Gudang::count();
     $totalStokSeluruhGudang = \App\Models\GudangBarang::sum('stok');
 
