@@ -866,9 +866,16 @@ function checkRowPemasanganVisibility(selectEl, isBarangChange = false) {
     const tipe = $selectedOpt.data('tipe') || 'stok';
     const $box = $row.find('.pemasangan-item-box');
 
-    if (jenis === 'KELUAR' && barangId && barangId !== '' && tipe === 'aset') {
+    if (jenis === 'KELUAR' && barangId && barangId !== '') {
         $box.removeClass('hidden');
-        renderAsetUnitSelectors(selectEl, isBarangChange);
+        if (tipe === 'aset') {
+            $row.find('.box-pilih-aset-unit').removeClass('hidden');
+            renderAsetUnitSelectors(selectEl, isBarangChange);
+        } else {
+            $row.find('.box-pilih-aset-unit').addClass('hidden');
+            $row.find('.container-select-aset-units').empty();
+            $row.find('.label-aset-count').text('0 Unit Dipilih');
+        }
         initMapPickerRow(rowId);
     } else {
         $box.addClass('hidden');
