@@ -679,6 +679,7 @@ function toggleFormPindahGudang() {
     }
 
     $('.select-barang-wt').each(function() {
+        renderItemOptions(this);
         checkRowPemasanganVisibility(this);
     });
 }
@@ -788,56 +789,61 @@ function renderItemOptions(selectEl) {
     let currentSelectedVal = $(selectEl).val();
     let gudangId = (jenis === 'PINDAH') ? $('#selectGudangAsalPindah').val() : $('#selectGudangStandard').val();
 
-    let optionsHtml = '<option value="">-- Pilih Barang --</option>';
+    if (!gudangId) {
+        $(selectEl).html('<option value="">-- Pilih Gudang Terlebih Dahulu --</option>').val('');
+        updateDisabledOptionsWT();
+        initSelect2OnRow(selectEl);
+        return;
+    }
+
+    let optionsHtml = '<option value="">Pilih Barang...</option>';
+    let validCount = 0;
 
     if (jenis === 'MASUK') {
         // Untuk Barang Masuk: Tampilkan SEMUA Master Barang agar user bisa menambah stok barang apapun ke gudang
-        if (allBarangMap.length > 0) {
+        if (allBarangMap && allBarangMap.length > 0) {
             let gudangBarangs = (gudangId && gudangDataMap[gudangId]) ? gudangDataMap[gudangId] : [];
             allBarangMap.forEach(b => {
+                validCount++;
                 let sel = (currentSelectedVal == b.id) ? 'selected' : '';
                 let existingGudangItem = gudangBarangs.find(gb => gb.id == b.id);
                 let stokSaatIni = existingGudangItem ? existingGudangItem.stok : (b.stok || 0);
                 let asetsList = existingGudangItem ? (existingGudangItem.asets_list || []) : (b.asets_list || []);
                 let asetsJson = JSON.stringify(asetsList);
                 let labelTipe = (b.tipe === 'aset') ? '[ASET]' : '[STOK]';
-                let labelText = `${b.nama} (${b.kode}) — ${labelTipe} (Stok: ${stokSaatIni})`;
+                let labelText = `${b.nama} (${b.kode}) — ${labelTipe} (Stok Saat Ini: ${stokSaatIni})`;
                 optionsHtml += `<option value="${b.id}" data-stok="${stokSaatIni}" data-tipe="${b.tipe || 'stok'}" data-asets='${asetsJson}' ${sel}>${labelText}</option>`;
             });
         } else {
             optionsHtml = '<option value="">-- Belum Ada Data Barang Master --</option>';
         }
     } else {
-        // Untuk Barang Keluar & Pindah Gudang: Tampilkan hanya barang yang ada di gudang terpilih
-        if (gudangId && gudangDataMap[gudangId]) {
-            let barangs = gudangDataMap[gudangId];
-            if (barangs.length > 0) {
-                barangs.forEach(b => {
+        // Untuk Barang Keluar & Pindah Gudang: Tampilkan hanya barang yang ada di gudang terpilih dengan stok > 0
+        let barangs = (gudangId && gudangDataMap[gudangId]) ? gudangDataMap[gudangId] : [];
+        if (barangs.length > 0) {
+            barangs.forEach(b => {
+                if (parseInt(b.stok, 10) > 0) {
+                    validCount++;
                     let sel = (currentSelectedVal == b.id) ? 'selected' : '';
                     let asetsJson = JSON.stringify(b.asets_list || []);
                     let labelTipe = (b.tipe === 'aset') ? '[ASET]' : '[STOK]';
                     let labelText = `${b.nama} (${b.kode}) — ${labelTipe} (Stok: ${b.stok})`;
                     optionsHtml += `<option value="${b.id}" data-stok="${b.stok}" data-tipe="${b.tipe || 'stok'}" data-asets='${asetsJson}' ${sel}>${labelText}</option>`;
-                });
-            } else {
-                optionsHtml = '<option value="">-- Belum Ada Barang di Gudang Ini --</option>';
-            }
-        } else {
-            if (allBarangMap.length > 0) {
-                allBarangMap.forEach(b => {
-                    let sel = (currentSelectedVal == b.id) ? 'selected' : '';
-                    let asetsJson = JSON.stringify(b.asets_list || []);
-                    let labelTipe = (b.tipe === 'aset') ? '[ASET]' : '[STOK]';
-                    let labelText = `${b.nama} (${b.kode}) — ${labelTipe} (Stok: ${b.stok})`;
-                    optionsHtml += `<option value="${b.id}" data-stok="${b.stok}" data-tipe="${b.tipe || 'stok'}" data-asets='${asetsJson}' ${sel}>${labelText}</option>`;
-                });
-            } else {
-                optionsHtml = '<option value="">-- Belum Ada Barang Master --</option>';
-            }
+                }
+            });
+        }
+
+        if (validCount === 0) {
+            optionsHtml = '<option value="">-- Tidak ada barang ber-stok di gudang ini --</option>';
         }
     }
 
     $(selectEl).html(optionsHtml);
+    if (currentSelectedVal && $(selectEl).find(`option[value="${currentSelectedVal}"]`).length > 0) {
+        $(selectEl).val(currentSelectedVal);
+    } else {
+        $(selectEl).val('');
+    }
     updateDisabledOptionsWT();
     initSelect2OnRow(selectEl);
 }

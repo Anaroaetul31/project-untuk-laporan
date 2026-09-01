@@ -266,7 +266,7 @@
         </x-table>
 
         <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50">
-            {{ $asets->links() }}
+            {{ $asets->appends(request()->except(['page', 'tab']))->appends(['tab' => 'tabel'])->links() }}
         </div>
     </div>
 
@@ -509,6 +509,11 @@ $(document.body).ready(function() {
         $(this).removeClass('text-slate-500 bg-transparent').addClass('bg-white text-slate-900 border border-slate-200 shadow-xs');
         $('#btnTogglePeta').removeClass('bg-white text-slate-900 border border-slate-200 shadow-xs').addClass('text-slate-500');
         $('#inputActiveTab').val('tabel');
+        if (window.history && window.history.replaceState) {
+            let url = new URL(window.location);
+            url.searchParams.set('tab', 'tabel');
+            window.history.replaceState({}, '', url);
+        }
     });
 
     $('#btnTogglePeta').on('click', function() {
@@ -517,6 +522,11 @@ $(document.body).ready(function() {
         $(this).removeClass('text-slate-500 bg-transparent').addClass('bg-white text-slate-900 border border-slate-200 shadow-xs');
         $('#btnToggleTabel').removeClass('bg-white text-slate-900 border border-slate-200 shadow-xs').addClass('text-slate-500');
         $('#inputActiveTab').val('peta');
+        if (window.history && window.history.replaceState) {
+            let url = new URL(window.location);
+            url.searchParams.set('tab', 'peta');
+            window.history.replaceState({}, '', url);
+        }
 
         // Init Leaflet map if not initialized yet
         initLeafletMap();

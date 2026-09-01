@@ -237,41 +237,51 @@
                     {{ \Carbon\Carbon::parse($t->tanggal_transaksi)->locale('id')->translatedFormat('d F Y H:i') }}
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
-                    @if($t->jenis_transaksi === 'PINDAH' || str_contains($t->keterangan, 'Pindah Stok'))
-                        <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold inline-block">
-                            Pindah Gudang
-                        </span>
-                    @elseif($t->jenis_transaksi === 'MASUK')
-                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold inline-block">
-                            Barang Masuk
-                        </span>
-                    @else
-                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold inline-block">
-                            Barang Keluar
-                        </span>
-                    @endif
-
                     @php
-                        $hasAsetItems = $t->detailItems->contains(function($detail) {
-                            return ($detail->barang->tipe_item ?? 'stok') === 'aset';
-                        });
+                        $ketLower = strtolower($t->keterangan ?? '');
+                        $isRusak = str_contains($ketLower, 'rusak');
+                        $isMaintenance = str_contains($ketLower, 'maintenance');
+                        $isKembali = str_contains($ketLower, 'pengembalian') || str_contains($ketLower, 'retur') || str_contains($ketLower, 'kembali');
+                        $isPasang = str_contains($ketLower, 'pemasangan') || str_contains($ketLower, 'pelanggan') || str_contains($ketLower, 'pasang');
                     @endphp
 
-                    @if($t->jenis_transaksi === 'MASUK')
-                        @if($hasAsetItems && $t->status_pelabelan)
-                            @php
-                                $barcoded = $t->barcoded_qty ?? 0;
-                                $total = $t->total_qty ?? $t->detailItems->sum('jumlah');
-                                $statusLabel = $t->status_pelabelan;
-                                $bgLabel = $statusLabel === 'selesai' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200';
-                                $displayText = $statusLabel === 'selesai' ? 'SELESAI' : 'PENDING';
-                            @endphp
-                            <span class="block mt-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold border {{ $bgLabel }}">
-                                <i class="fa-solid fa-barcode text-[9px] me-1"></i> Barcode: {{ $displayText }} ({{ $barcoded }}/{{ $total }})
+                    @if($t->jenis_transaksi === 'PINDAH' || str_contains($t->keterangan, 'Pindah Stok'))
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200/80 text-xs font-bold shadow-2xs">
+                            <i class="fa-solid fa-right-left text-[11px] text-sky-600"></i>
+                            <span>Pindah Gudang</span>
+                        </span>
+                    @elseif($t->jenis_transaksi === 'MASUK')
+                        @if($isRusak)
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-300/80 text-xs font-bold shadow-2xs">
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                <span>Barang Masuk (Rusak)</span>
                             </span>
-                        @elseif(!$hasAsetItems)
-                            <span class="block mt-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold border bg-slate-100/90 text-slate-700 border-slate-200/80">
-                                <i class="fa-solid fa-boxes-stacked text-[9px] me-1 text-emerald-600"></i> +{{ number_format($t->detailItems->sum('jumlah'), 0, ',', '.') }} {{ $t->detailItems->first()->barang->satuan ?? 'Unit' }} • Aset Tidak Tetap
+                        @elseif($isMaintenance)
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-300/80 text-xs font-bold shadow-2xs">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                <span>Barang Masuk (Maintenance)</span>
+                            </span>
+                        @elseif($isKembali)
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-300/80 text-xs font-bold shadow-2xs">
+                                <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                                <span>Barang Masuk (Pengembalian)</span>
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-300/80 text-xs font-bold shadow-2xs">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                <span>Barang Masuk</span>
+                            </span>
+                        @endif
+                    @else
+                        @if($isPasang)
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-300/80 text-xs font-bold shadow-2xs">
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                <span>Barang Keluar (Pemasangan)</span>
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50/70 text-rose-700 border border-rose-200/80 text-xs font-bold shadow-2xs">
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                <span>Barang Keluar</span>
                             </span>
                         @endif
                     @endif
@@ -281,8 +291,45 @@
                         {{ $t->detailItems->count() }} Jenis Item ({{ $t->detailItems->sum('jumlah') }} Unit)
                     </span>
                 </td>
-                <td class="px-5 py-4 text-xs font-medium text-slate-600 max-w-sm whitespace-normal break-words" title="{{ $t->keterangan }}">
-                    {{ $t->keterangan ?: '-' }}
+                <td class="px-5 py-4 text-xs font-medium text-slate-700 max-w-xs sm:max-w-sm whitespace-normal break-words" title="{{ $t->keterangan }}">
+                    @if($isRusak)
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap">
+                            <i class="fa-solid fa-triangle-exclamation text-[9px] text-rose-600"></i> RUSAK
+                        </span>
+                        <span class="text-rose-950 font-semibold">{{ $t->keterangan }}</span>
+                    @elseif($isMaintenance)
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap">
+                            <i class="fa-solid fa-screwdriver-wrench text-[9px] text-amber-600"></i> MAINTENANCE
+                        </span>
+                        <span class="text-amber-950 font-semibold">{{ $t->keterangan }}</span>
+                    @elseif($isKembali)
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap">
+                            <i class="fa-solid fa-arrow-rotate-left text-[9px] text-sky-600"></i> RETUR
+                        </span>
+                        <span class="text-slate-800 font-medium">{{ $t->keterangan }}</span>
+                    @elseif($t->jenis_transaksi === 'KELUAR')
+                        @if($isPasang)
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap">
+                                <i class="fa-solid fa-tower-cell text-[9px] text-rose-600"></i> PEMASANGAN
+                            </span>
+                            <span class="text-slate-800 font-semibold">{{ $t->keterangan ?: 'Pemasangan / Pengeluaran Aset Lapangan' }}</span>
+                        @else
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap">
+                                <i class="fa-solid fa-arrow-up text-[9px] text-slate-500"></i> KELUAR
+                            </span>
+                            <span class="text-slate-800 font-medium">{{ $t->keterangan ?: 'Transaksi Gudang KELUAR' }}</span>
+                        @endif
+                    @elseif($t->jenis_transaksi === 'PINDAH')
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap">
+                            <i class="fa-solid fa-right-left text-[9px] text-sky-600"></i> PINDAH
+                        </span>
+                        <span class="text-slate-800 font-medium">{{ $t->keterangan }}</span>
+                    @else
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap">
+                            <i class="fa-solid fa-arrow-down text-[9px] text-emerald-600"></i> MASUK
+                        </span>
+                        <span class="text-slate-800 font-medium">{{ $t->keterangan ?: '-' }}</span>
+                    @endif
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
                     <div class="flex items-center gap-1.5">
@@ -532,6 +579,8 @@ function toggleFormPindahGudang() {
         
         $('#btnSubmitTrx').attr('class', 'px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer').text('Simpan Barang Masuk');
     }
+
+    filterBarangByGudang();
 }
 
 function tambahBarisItemWT() {

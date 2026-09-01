@@ -41,17 +41,17 @@ class AsetController extends Controller
             });
         }
 
-        // Jika '-- Semua Status --' dipilih, utamakan status 'terpasang' di posisi paling atas
+        // Jika '-- Semua Status --' dipilih, utamakan status 'terpasang', 'rusak', dan 'maintenance' di posisi paling atas
         if (!$request->filled('status')) {
-            $query->orderByRaw("CASE WHEN status = 'terpasang' THEN 0 ELSE 1 END");
+            $query->orderByRaw("CASE WHEN status = 'terpasang' THEN 0 WHEN status IN ('rusak', 'maintenance') THEN 1 ELSE 2 END");
         }
 
         $asets = $query->latest()->paginate(20)->withQueryString();
 
-        // Data aset untuk Peta GIS (Aset yang memiliki koordinat atau terpasang)
+        // Data aset untuk Peta GIS (Aset yang memiliki koordinat, terpasang, rusak, atau maintenance)
         $mapQuery = Aset::where(function ($q) {
             $q->whereNotNull('latitude')->whereNotNull('longitude')
-              ->orWhere('status', 'terpasang');
+              ->orWhereIn('status', ['terpasang', 'rusak', 'maintenance']);
         });
 
         if ($request->filled('status')) {
@@ -70,11 +70,41 @@ class AsetController extends Controller
         }
 
         $mapAsets = $mapQuery->get()->map(function ($aset) {
-            // Fallback koordinat jika belum diisi agar aset terpasang tetap muncul di peta GIS
+            // Pulihkan latitude & longitude dari riwayat pemasangan/aksi terakhir jika kosong
+            if (empty($aset->latitude) || empty($aset->longitude)) {
+                $riwayat = RiwayatAset::where('aset_id', $aset->id)
+                    ->whereNotNull('latitude')
+                    ->whereNotNull('longitude')
+                    ->latest()
+                    ->first();
+
+                if ($riwayat) {
+                    $aset->latitude = $riwayat->latitude;
+                    $aset->longitude = $riwayat->longitude;
+                }
+            }
+
+            // Fallback koordinat jika belum diisi agar aset terpasang/rusak tetap muncul di peta GIS
             if (empty($aset->latitude) || empty($aset->longitude)) {
                 $aset->latitude = -6.737240 + (($aset->id % 10) * 0.002);
                 $aset->longitude = 108.550712 + (($aset->id % 7) * 0.003);
             }
+
+            // Pulihkan nama_pelanggan dari riwayat jika kosong (misal aset berstatus rusak/maintenance)
+            if (empty($aset->nama_pelanggan)) {
+                $riwayatPel = RiwayatAset::where('aset_id', $aset->id)
+                    ->where('aksi', 'terpasang')
+                    ->latest()
+                    ->first();
+                if ($riwayatPel) {
+                    if (preg_match('/ke\s+([^\)\.]+)/i', $riwayatPel->keterangan, $m)) {
+                        $aset->nama_pelanggan = trim($m[1]);
+                    } elseif (preg_match('/pelanggan\s+([^\)\.]+)/i', $riwayatPel->keterangan, $m)) {
+                        $aset->nama_pelanggan = trim($m[1]);
+                    }
+                }
+            }
+
             return $aset;
         });
 
@@ -270,19 +300,21 @@ class AsetController extends Controller
 
             $aset->update([
                 'status' => $newStatus,
-                'nama_pelanggan' => $isTerpasang ? null : $aset->nama_pelanggan,
-                'telepon_pelanggan' => $isTerpasang ? null : $aset->telepon_pelanggan,
-                'alamat_pemasangan' => $isTerpasang ? null : $aset->alamat_pemasangan,
-                'latitude' => $isTerpasang ? null : $aset->latitude,
-                'longitude' => $isTerpasang ? null : $aset->longitude,
-                'tanggal_pemasangan' => $isTerpasang ? null : $aset->tanggal_pemasangan,
+                'nama_pelanggan' => $aset->nama_pelanggan,
+                'telepon_pelanggan' => $aset->telepon_pelanggan,
+                'alamat_pemasangan' => $aset->alamat_pemasangan,
+                'latitude' => $aset->latitude,
+                'longitude' => $aset->longitude,
+                'tanggal_pemasangan' => $aset->tanggal_pemasangan,
                 'catatan' => $request->catatan ?: $aset->catatan,
             ]);
 
             RiwayatAset::create([
                 'aset_id' => $aset->id,
                 'aksi' => $newStatus === 'rusak' ? 'rusak' : 'maintenance',
-                'keterangan' => 'Status aset diubah menjadi ' . strtoupper($newStatus) . ($isTerpasang ? (' (Pengembalian dari pelanggan ' . ($pelangganLama ?: 'Pelanggan') . ')') : '') . '. Catatan: ' . ($request->catatan ?: '-'),
+                'keterangan' => 'Status aset diubah menjadi ' . strtoupper($newStatus) . ($isTerpasang ? (' (Pengembalian/Perbaikan dari pelanggan ' . ($pelangganLama ?: 'Pelanggan') . ')') : '') . '. Catatan: ' . ($request->catatan ?: '-'),
+                'latitude' => $aset->latitude,
+                'longitude' => $aset->longitude,
                 'user_id' => Auth::id(),
             ]);
 
