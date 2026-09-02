@@ -352,75 +352,80 @@
                             </label>
                         </div>
 
-                        <!-- Container Pengaturan Termin (Hidden by default, shown when 'termin' selected) -->
+                        <!-- Container Pengaturan Termin -->
                         <div id="boxOptionsTermin" class="hidden space-y-3 pt-3 border-t border-slate-200/60">
-                            <!-- Row 1: 4 columns uniform -->
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                <!-- Col 1: Jumlah Termin -->
+
+                            <!-- Row 1: Jumlah Termin & Estimasi -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <!-- Jumlah Termin -->
                                 <div>
-                                    <label class="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
-                                        <i class="fa-solid fa-layer-group text-indigo-500"></i> Jumlah Termin <span class="text-rose-500">*</span>
+                                    <label class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5 whitespace-nowrap">
+                                        <i class="fa-solid fa-layer-group text-indigo-500 shrink-0"></i> Jumlah Termin <span class="text-rose-500">*</span>
                                     </label>
-                                    <div class="relative h-[42px] flex items-center">
+                                    <div class="relative h-[42px]">
                                         <input type="number" name="jumlah_termin" id="inputJumlahTermin" min="2" max="60" value="2"
-                                            class="w-full h-full pl-3.5 pr-10 bg-white border border-indigo-200/80 rounded-xl text-xs font-extrabold text-indigo-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-2xs"
+                                            class="w-full h-full pl-4 pr-12 bg-white border border-indigo-200/80 rounded-xl text-sm font-extrabold text-indigo-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-2xs"
                                             placeholder="2">
-                                        <span class="absolute right-3 text-[10px] font-bold text-indigo-500 pointer-events-none">Kali</span>
+                                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-[11px] font-bold text-indigo-500 pointer-events-none">Kali</span>
                                     </div>
                                 </div>
 
-                                <!-- Col 2: Estimasi Per Termin -->
+                                <!-- Estimasi Per Termin -->
                                 <div>
-                                    <label class="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
-                                        <i class="fa-solid fa-calculator text-indigo-500"></i> Estimasi/Termin
+                                    <label class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5 whitespace-nowrap">
+                                        <i class="fa-solid fa-calculator text-indigo-500 shrink-0"></i> Estimasi / Termin
                                     </label>
-                                    <div class="h-[42px] px-3 bg-indigo-50/80 border border-indigo-200/80 rounded-xl flex items-center gap-1.5 shadow-2xs">
-                                        <span class="text-slate-400 text-sm font-light shrink-0">≈</span>
-                                        <span id="textKeteranganPerPembayaran" class="font-mono font-extrabold text-indigo-900 text-xs">Rp 0</span>
-                                    </div>
-                                </div>
-
-                                <!-- Col 3: Nominal DP -->
-                                <div>
-                                    <label class="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-700 mb-1.5">
-                                        <i class="fa-solid fa-hand-holding-dollar text-amber-500"></i> Nominal DP <span class="text-slate-400 font-normal normal-case">(opsional)</span>
-                                    </label>
-                                    <div class="relative h-[42px] flex items-center">
-                                        <span class="absolute left-3 text-slate-400 font-bold text-[10px] pointer-events-none">Rp</span>
-                                        <input type="text" inputmode="numeric" name="nominal_dp" id="inputNominalDp"
-                                            class="w-full h-full pl-8 pr-3 bg-amber-50/60 border border-amber-200/80 rounded-xl text-xs font-extrabold text-amber-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all shadow-2xs input-rupiah"
-                                            placeholder="0">
-                                    </div>
-                                </div>
-
-                                <!-- Col 4: Info DP -->
-                                <div>
-                                    <label class="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-transparent mb-1.5 select-none">&nbsp;</label>
-                                    <div class="h-[42px] px-3 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center gap-2 shadow-2xs">
-                                        <i class="fa-solid fa-circle-info text-indigo-400 text-xs shrink-0"></i>
-                                        <span class="text-slate-400 text-[10px] leading-snug">Sisa dibagi rata ke termin berikutnya</span>
+                                    <div class="h-[42px] px-4 bg-indigo-50/80 border border-indigo-200/80 rounded-xl flex items-center gap-2 shadow-2xs">
+                                        <span class="text-slate-400 text-base font-light shrink-0">≈</span>
+                                        <span id="textKeteranganPerPembayaran" class="font-mono font-extrabold text-indigo-900 text-sm">Rp 0</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Row 2: Ringkasan skema + MOU -->
+                            <!-- Row 2: Nominal DP & Info -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <!-- Nominal DP -->
+                                <div>
+                                    <label class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-700 mb-1.5 whitespace-nowrap">
+                                        <i class="fa-solid fa-hand-holding-dollar text-amber-500 shrink-0"></i> Nominal DP <span class="text-slate-400 font-normal normal-case">(opsional)</span>
+                                    </label>
+                                    <div class="relative h-[42px]">
+                                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs pointer-events-none">Rp</span>
+                                        <input type="text" inputmode="numeric" name="nominal_dp" id="inputNominalDp"
+                                            class="w-full h-full pl-9 pr-4 bg-amber-50/60 border border-amber-200/80 rounded-xl text-sm font-extrabold text-amber-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all shadow-2xs input-rupiah"
+                                            placeholder="0">
+                                    </div>
+                                </div>
+
+                                <!-- Info -->
+                                <div>
+                                    <label class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-transparent mb-1.5 select-none whitespace-nowrap">·</label>
+                                    <div class="h-[42px] px-4 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center gap-2 shadow-2xs">
+                                        <i class="fa-solid fa-circle-info text-indigo-400 text-xs shrink-0"></i>
+                                        <span class="text-slate-400 text-[11px] leading-tight">Sisa setelah DP dibagi rata</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Row 3: Ringkasan & MOU -->
                             <div class="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs space-y-2">
                                 <div class="flex items-center justify-between text-[11px]">
                                     <span class="text-slate-600 font-medium flex items-center gap-1.5">
                                         <i class="fa-solid fa-circle-info text-indigo-500 shrink-0"></i>
-                                        Skema: <strong id="lblSkemaRingkas" class="text-indigo-900 font-extrabold">Dicicil 2 Kali</strong>
+                                        Skema: <strong id="lblSkemaRingkas" class="text-indigo-900 font-extrabold ml-1">Dicicil 2 Kali</strong>
                                     </span>
-                                    <span class="text-slate-400 text-[10px] font-normal">*Disesuaikan saat Faktur</span>
+                                    <span class="text-slate-400 text-[10px] font-normal whitespace-nowrap ml-2">*Disesuaikan saat Faktur</span>
                                 </div>
                                 <div id="boxFilePerjanjian" class="pt-2 border-t border-slate-100">
                                     <label class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
-                                        <i class="fa-solid fa-file-contract text-indigo-500"></i> Berkas MOU / Surat Perjanjian <span class="text-slate-300 font-normal normal-case">(opsional)</span>
+                                        <i class="fa-solid fa-file-contract text-indigo-500 shrink-0"></i> Berkas MOU <span class="text-slate-300 font-normal normal-case">(opsional)</span>
                                     </label>
                                     <input type="file" name="file_perjanjian"
                                         class="w-full px-3 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 file:mr-2.5 file:py-0.5 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200 focus:outline-none shadow-2xs cursor-pointer"
                                         accept=".pdf,.png,.jpg,.jpeg">
                                 </div>
                             </div>
+
                         </div>
                     </div>
 
