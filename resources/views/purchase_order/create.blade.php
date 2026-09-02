@@ -409,12 +409,15 @@
 
                             <!-- Row 3: Ringkasan & MOU -->
                             <div class="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs space-y-2">
-                                <div class="flex items-center justify-between text-[11px]">
-                                    <span class="text-slate-600 font-medium flex items-center gap-1.5">
-                                        <i class="fa-solid fa-circle-info text-indigo-500 shrink-0"></i>
-                                        Skema: <strong id="lblSkemaRingkas" class="text-indigo-900 font-extrabold ml-1">Dicicil 2 Kali</strong>
-                                    </span>
-                                    <span class="text-slate-400 text-[10px] font-normal whitespace-nowrap ml-2">*Disesuaikan saat Faktur</span>
+                                <div class="flex items-start gap-2">
+                                    <i class="fa-solid fa-circle-info text-indigo-500 shrink-0 mt-0.5 text-xs"></i>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">Skema:</span>
+                                            <span class="text-[10px] font-normal text-slate-400 whitespace-nowrap">*Disesuaikan saat Faktur</span>
+                                        </div>
+                                        <strong id="lblSkemaRingkas" class="block text-xs font-extrabold text-indigo-900 truncate mt-0.5">Dicicil 2 Kali</strong>
+                                    </div>
                                 </div>
                                 <div id="boxFilePerjanjian" class="pt-2 border-t border-slate-100">
                                     <label class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
