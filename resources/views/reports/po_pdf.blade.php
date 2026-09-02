@@ -146,7 +146,7 @@
     <table class="kop-table">
         <tr>
             <td style="width: 55%;">
-                <div class="company-name">STOKNESIA LOGISTIK</div>
+                <div class="company-name">Aksesdigital LOGISTIK</div>
                 <div class="company-dept">Departemen Pengadaan (Procurement) & Logistik</div>
             </td>
             <td style="width: 45%;">
@@ -184,7 +184,19 @@
                     <tr>
                         <td style="padding: 1px 0; color: #475569;">Skema Pembayaran:</td>
                         <td style="padding: 1px 0; text-align: right;" class="font-bold">
-                            {{ strtolower($po->tipe_pembayaran ?? 'lunas') === 'termin' ? 'TERMIN (Pembayaran Bertahap)' : 'LUNAS (Pembayaran Sekaligus)' }}
+                            @php
+                                $tPo = strtolower($po->tipe_pembayaran ?? 'lunas');
+                                if ($tPo === 'termin') {
+                                    $labelPoSkema = 'TERM OF PAYMENT (' . ($po->jumlah_termin ?? 1) . ' KALI)';
+                                } elseif ($tPo === 'cbd') {
+                                    $labelPoSkema = 'CBD (CASH BEFORE DELIVERY - DIMUKA)';
+                                } elseif ($tPo === 'cod') {
+                                    $labelPoSkema = 'COD (CASH ON DELIVERY - DI TEMPAT)';
+                                } else {
+                                    $labelPoSkema = 'CASH / LUNAS (SEKALIGUS)';
+                                }
+                            @endphp
+                            {{ $labelPoSkema }}
                         </td>
                     </tr>
                     <tr>
@@ -308,7 +320,7 @@
 
     <!-- Footer -->
     <div class="footer">
-        Dokumen Purchase Order Resmi &bull; Stoknesia Procurement System &bull; Dicetak otomatis pada {{ date('d/m/Y H:i') }} WIB
+        Dokumen Purchase Order Resmi &bull; Aksesdigital Procurement System &bull; Dicetak otomatis pada {{ date('d/m/Y H:i') }} WIB
     </div>
 
 </body>

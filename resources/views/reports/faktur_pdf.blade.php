@@ -195,7 +195,7 @@
     <table class="kop-table">
         <tr>
             <td style="width: 55%;">
-                <div class="company-name">STOKNESIA LOGISTIK</div>
+                <div class="company-name">Aksesdigital LOGISTIK</div>
                 <div class="company-dept">Dokumen Resmi Faktur Pemasok & Penerimaan Barang</div>
             </td>
             <td style="width: 45%;">
@@ -276,6 +276,25 @@
                         </td>
                     </tr>
 
+                    <tr>
+                        <td style="padding: 2px 0; color: #475569;">Skema Pembayaran:</td>
+                        <td style="padding: 2px 0; text-align: right;" class="font-bold">
+                            @php
+                                $tF = strtolower($faktur->tipe_pembayaran ?? 'lunas');
+                                $jT = $faktur->jumlah_termin ?? ($po->jumlah_termin ?? 1);
+                                if ($tF === 'termin') {
+                                    $labelFSkema = 'TERM OF PAYMENT (' . $jT . ' KALI)';
+                                } elseif ($tF === 'cbd') {
+                                    $labelFSkema = 'CBD (CASH BEFORE DELIVERY - DIMUKA)';
+                                } elseif ($tF === 'cod') {
+                                    $labelFSkema = 'COD (CASH ON DELIVERY - DI TEMPAT)';
+                                } else {
+                                    $labelFSkema = 'CASH / LUNAS (SEKALIGUS)';
+                                }
+                            @endphp
+                            {{ $labelFSkema }}
+                        </td>
+                    </tr>
                     <tr>
                         <td style="padding: 2px 0; color: #475569;">Tanggal Diterima:</td>
                         <td style="padding: 2px 0; text-align: right;" class="font-bold">
@@ -433,7 +452,7 @@
     <div class="footer">
         <table style="width: 100%;">
             <tr>
-                <td style="width: 60%;">Dokumen ini diterbitkan secara resmi oleh Sistem Manajemen Logistik Stoknesia.</td>
+                <td style="width: 60%;">Dokumen ini diterbitkan secara resmi oleh Sistem Manajemen Logistik Aksesdigital.</td>
                 <td style="width: 40%; text-align: right;">Dicetak pada: {{ date('d F Y H:i') }} WIB</td>
             </tr>
         </table>

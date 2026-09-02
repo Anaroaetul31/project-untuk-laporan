@@ -20,6 +20,7 @@ class FakturPemasok extends Model
         'file_faktur',
         'foto_barang',
         'tipe_pembayaran',
+        'jumlah_termin',
         'metode_pembayaran',
         'status_pembayaran',
         'status_penerimaan',

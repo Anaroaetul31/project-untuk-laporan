@@ -25,6 +25,7 @@ class PurchaseOrder extends Model
         'total_harga',
         'metode_pembayaran',
         'tipe_pembayaran',
+        'jumlah_termin',
         'file_perjanjian',
         'catatan',
         'status',

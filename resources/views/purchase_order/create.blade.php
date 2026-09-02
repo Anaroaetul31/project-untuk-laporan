@@ -295,38 +295,106 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 border-t border-slate-100">
                 <!-- Left Column (6 Cols): Metode Pembayaran & Catatan Pemesanan -->
                 <div class="lg:col-span-6 flex flex-col gap-5">
-                    <!-- Skema Pembayaran (LUNAS vs TERMIN) Card -->
-                    <div class="bg-slate-50/70 rounded-2xl p-5 border border-slate-200/70 space-y-3">
+                    <!-- Skema Pembayaran (CASH vs TERM OF PAYMENT) Card -->
+                    <div class="bg-slate-50/70 rounded-2xl p-5 border border-slate-200/70 space-y-4">
                         <div class="flex items-center gap-2 pb-2 border-b border-slate-200/50">
                             <i class="fa-solid fa-clock-rotate-left text-indigo-600 text-sm"></i>
-                            <label class="font-heading font-extrabold text-slate-900 text-xs uppercase tracking-wider">SKEMA PEMBAYARAN PO</label>
+                            <label class="font-heading font-extrabold text-slate-900 text-xs uppercase tracking-wider">SKEMA PEMBAYARAN (TERMS OF PAYMENT)</label>
                             <span class="text-rose-500 text-xs font-bold">*</span>
                         </div>
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <!-- Option 1: Cash / Tunai -->
                             <label class="cursor-pointer">
                                 <input type="radio" name="tipe_pembayaran" value="lunas" class="peer hidden" checked>
-                                <div class="px-4 py-3 bg-white border border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/70 peer-checked:text-emerald-800 rounded-xl text-left transition-all shadow-2xs hover:border-slate-300">
-                                    <div class="font-extrabold text-xs flex items-center gap-1.5 mb-0.5">
-                                        <i class="fa-solid fa-circle-check text-emerald-600"></i> LUNAS
+                                <div class="p-3 bg-white border border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/80 peer-checked:text-emerald-900 rounded-xl text-center transition-all shadow-2xs hover:border-slate-300 flex flex-col items-center justify-center gap-1.5 h-full">
+                                    <i class="fa-solid fa-money-bill-wave text-emerald-600 text-lg"></i>
+                                    <div>
+                                        <div class="font-extrabold text-xs text-slate-800">Cash / Tunai</div>
+                                        <span class="text-[10px] text-slate-400 font-medium block">Lunas Sekaligus</span>
                                     </div>
-                                    <span class="text-[11px] text-slate-500 block">Pembayaran Sekaligus</span>
                                 </div>
                             </label>
 
+                            <!-- Option 2: CBD -->
+                            <label class="cursor-pointer">
+                                <input type="radio" name="tipe_pembayaran" value="cbd" class="peer hidden">
+                                <div class="p-3 bg-white border border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/80 peer-checked:text-amber-900 rounded-xl text-center transition-all shadow-2xs hover:border-slate-300 flex flex-col items-center justify-center gap-1.5 h-full">
+                                    <i class="fa-solid fa-hand-holding-dollar text-amber-600 text-lg"></i>
+                                    <div>
+                                        <div class="font-extrabold text-xs text-slate-800">CBD</div>
+                                        <span class="text-[10px] text-slate-400 font-medium block">Bayar Dimuka</span>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <!-- Option 3: COD -->
+                            <label class="cursor-pointer">
+                                <input type="radio" name="tipe_pembayaran" value="cod" class="peer hidden">
+                                <div class="p-3 bg-white border border-slate-200 peer-checked:border-sky-500 peer-checked:bg-sky-50/80 peer-checked:text-sky-900 rounded-xl text-center transition-all shadow-2xs hover:border-slate-300 flex flex-col items-center justify-center gap-1.5 h-full">
+                                    <i class="fa-solid fa-truck-ramp-box text-sky-600 text-lg"></i>
+                                    <div>
+                                        <div class="font-extrabold text-xs text-slate-800">COD</div>
+                                        <span class="text-[10px] text-slate-400 font-medium block">Bayar Di Tempat</span>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <!-- Option 4: Termin (Tempo) -->
                             <label class="cursor-pointer">
                                 <input type="radio" name="tipe_pembayaran" value="termin" class="peer hidden">
-                                <div class="px-4 py-3 bg-white border border-slate-200 peer-checked:border-indigo-500 peer-checked:bg-indigo-50/70 peer-checked:text-indigo-800 rounded-xl text-left transition-all shadow-2xs hover:border-slate-300">
-                                    <div class="font-extrabold text-xs flex items-center gap-1.5 mb-0.5">
-                                        <i class="fa-solid fa-file-contract text-indigo-600"></i> TERMIN (CICILAN)
+                                <div class="p-3 bg-white border border-slate-200 peer-checked:border-indigo-500 peer-checked:bg-indigo-50/80 peer-checked:text-indigo-900 rounded-xl text-center transition-all shadow-2xs hover:border-slate-300 flex flex-col items-center justify-center gap-1.5 h-full">
+                                    <i class="fa-solid fa-calendar-days text-indigo-600 text-lg"></i>
+                                    <div>
+                                        <div class="font-extrabold text-xs text-slate-800">Termin (Tempo)</div>
+                                        <span class="text-[10px] text-slate-400 font-medium block">Cicilan Bertahap</span>
                                     </div>
-                                    <span class="text-[11px] text-slate-500 block">Pembayaran Bertahap</span>
                                 </div>
                             </label>
                         </div>
 
-                        <div id="boxFilePerjanjian" class="hidden pt-1">
-                            <label class="block text-[11px] font-bold text-indigo-700 mb-1"><i class="fa-solid fa-file-contract me-1"></i> File Surat Perjanjian / Kontrak MOU <span class="text-slate-400 font-medium">(Opsional)</span></label>
-                            <input type="file" name="file_perjanjian" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 focus:outline-none focus:border-indigo-500 shadow-2xs cursor-pointer" accept=".pdf,.png,.jpg,.jpeg">
+                        <!-- Container Pengaturan Termin (Hidden by default, shown when 'termin' selected) -->
+                        <div id="boxOptionsTermin" class="hidden space-y-3 pt-3 border-t border-slate-200/60">
+                            <!-- Row 1: Jumlah Termin & Nominal Per Cicilan (2 Equal Columns) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <!-- Kolom 1: Jumlah Termin -->
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                                        <i class="fa-solid fa-layer-group text-indigo-600 me-1"></i> JUMLAH TERMIN <span class="text-rose-500">*</span>
+                                    </label>
+                                    <div class="relative h-[42px] flex items-center">
+                                        <input type="number" name="jumlah_termin" id="inputJumlahTermin" min="2" max="60" value="2" class="w-full h-full pl-3.5 pr-14 bg-white border border-indigo-200/80 rounded-xl text-xs font-extrabold text-indigo-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-2xs" placeholder="Misal: 2">
+                                        <span class="absolute right-3.5 text-[11px] font-bold text-indigo-600 pointer-events-none">Kali</span>
+                                    </div>
+                                </div>
+
+                                <!-- Kolom 2: Nominal Per Cicilan -->
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                                        <i class="fa-solid fa-calculator text-indigo-600 me-1"></i> ESTIMASI PER TERMIN
+                                    </label>
+                                    <div class="h-[42px] px-3.5 bg-indigo-50/80 border border-indigo-200/80 rounded-xl text-xs flex items-center justify-between shadow-2xs">
+                                        <span class="text-slate-500 font-semibold text-[11px] shrink-0 me-2">Nominal:</span>
+                                        <span id="textKeteranganPerPembayaran" class="font-mono font-extrabold text-indigo-900 text-xs truncate">Rp 0 / Termin</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Row 2: File Contract MOU & Info Banner Combined -->
+                            <div class="p-3 bg-white rounded-xl border border-slate-200/80 space-y-2 shadow-2xs">
+                                <div class="flex items-center justify-between gap-2 text-[11px]">
+                                    <span class="text-slate-600 font-medium flex items-center gap-1.5 min-w-0">
+                                        <i class="fa-solid fa-circle-info text-indigo-600 shrink-0"></i>
+                                        <span class="truncate">Skema: <strong id="lblSkemaRingkas" class="text-indigo-950 font-bold">Dicicil 2 Kali</strong></span>
+                                    </span>
+                                    <span class="text-slate-400 text-[10px] shrink-0 font-normal">*Disesuaikan saat Faktur</span>
+                                </div>
+                                <div id="boxFilePerjanjian" class="pt-2 border-t border-slate-100">
+                                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                                        <i class="fa-solid fa-file-contract text-indigo-600 me-1"></i> BERKAS SURAT PERJANJIAN / MOU <span class="text-slate-400 font-normal me-1">(OPSIONAL)</span>
+                                    </label>
+                                    <input type="file" name="file_perjanjian" class="w-full px-3 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 file:mr-2.5 file:py-0.5 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200 focus:outline-none shadow-2xs cursor-pointer" accept=".pdf,.png,.jpg,.jpeg">
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -700,15 +768,37 @@ $(document).ready(function() {
         updateDetailMetodePembayaran();
     });
 
-    // Toggle File Perjanjian upload container based on Skema Pembayaran (Lunas vs Termin)
+    // Toggle File Perjanjian & Options container based on Skema Pembayaran (Cash vs Term of Payment)
     $('input[name="tipe_pembayaran"]').on('change', function() {
         if ($(this).val() === 'termin') {
-            $('#boxFilePerjanjian').removeClass('hidden');
+            $('#boxOptionsTermin').removeClass('hidden');
+            updatePreviewTermin();
         } else {
-            $('#boxFilePerjanjian').addClass('hidden');
+            $('#boxOptionsTermin').addClass('hidden');
             $('#boxFilePerjanjian input[type="file"]').val('');
         }
     });
+
+    // Custom number input listener for Jumlah Termin
+    $('#inputJumlahTermin').on('input change', function() {
+        updatePreviewTermin();
+    });
+
+    function updatePreviewTermin() {
+        let tipe = $('input[name="tipe_pembayaran"]:checked').val();
+        if (tipe !== 'termin') return;
+
+        let n = parseInt($('#inputJumlahTermin').val()) || 2;
+        if (n < 2) n = 2;
+
+        let grandTotalStr = $('#textGrandTotal').text().replace(/\D/g, '');
+        let grandTotal = parseFloat(grandTotalStr) || 0;
+
+        let nominalPerTermin = Math.round(grandTotal / n);
+
+        $('#textKeteranganPerPembayaran').text('Rp ' + formatRupiahNumber(nominalPerTermin) + ' / Termin');
+        $('#lblSkemaRingkas').text(`Dicicil ${n} Kali (± Rp ${formatRupiahNumber(nominalPerTermin)} / termin)`);
+    }
 
     // Show Pemasok Detail Info on Change
     $('#selectPemasok').on('change', function() {
@@ -941,6 +1031,8 @@ $(document).ready(function() {
         $('#labelPPNPersen').text(persenPpn);
         $('#textPPN').text('Rp ' + formatRupiahNumber(ppn));
         $('#textGrandTotal').text('Rp ' + formatRupiahNumber(grandTotal));
+
+        updatePreviewTermin();
     }
 
     // Clean formatting before submit

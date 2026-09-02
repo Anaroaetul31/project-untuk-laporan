@@ -148,6 +148,7 @@ class PurchaseOrderController extends Controller
                 'total_harga' => $totalHarga,
                 'metode_pembayaran' => $request->metode_pembayaran ?? 'transfer',
                 'tipe_pembayaran' => $request->tipe_pembayaran ?? 'lunas',
+                'jumlah_termin' => ($request->tipe_pembayaran === 'termin') ? max(1, (int) ($request->jumlah_termin ?? 2)) : 1,
                 'file_perjanjian' => $filePerjanjianPath,
                 'catatan' => $request->catatan,
                 'status' => 'menunggu_supplier',

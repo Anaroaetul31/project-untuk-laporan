@@ -131,7 +131,7 @@
     <!-- Document Header -->
     <div class="header">
         <h1>LAPORAN EKSEKUTIF INVENTORIS & LOGISTIK GUDANG</h1>
-        <p>STOKNESIA • Tanggal Ekspor: {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y - H:i') }} WIB</p>
+        <p>Aksesdigital • Tanggal Ekspor: {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y - H:i') }} WIB</p>
     </div>
 
     <!-- Section 1: KPI Metrik Ringkasan Utama -->
@@ -257,7 +257,7 @@
     </table>
 
     <div class="footer">
-        Dokumen ini dihasilkan secara otomatis oleh Sistem Manajemen PENGADAAN & LOGISTIK STOKNESIA pada {{ date('d/m/Y H:i:s') }}.
+        Dokumen ini dihasilkan secara otomatis oleh Sistem Manajemen PENGADAAN & LOGISTIK Aksesdigital pada {{ date('d/m/Y H:i:s') }}.
     </div>
 
 </body>

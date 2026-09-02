@@ -131,6 +131,7 @@ class FakturPemasokController extends Controller
             'gudang_id' => $po->gudang_id,
             'metode_pembayaran' => $po->metode_pembayaran,
             'tipe_pembayaran' => $po->tipe_pembayaran ?? 'lunas',
+            'jumlah_termin' => $po->jumlah_termin ?? 1,
             'file_perjanjian' => $po->file_perjanjian,
             'subtotal' => $po->subtotal,
             'diskon' => $po->diskon,
@@ -198,6 +199,7 @@ class FakturPemasokController extends Controller
             }
 
             $tipePembayaran = $po ? ($po->tipe_pembayaran ?? 'lunas') : $request->input('tipe_pembayaran', 'lunas');
+            $jumlahTermin = $po ? ($po->jumlah_termin ?? 1) : ($tipePembayaran === 'termin' ? max(1, (int) $request->input('jumlah_termin', 2)) : 1);
             $statusPembayaran = 'menunggu';
 
             $subtotalFaktur = 0;
@@ -263,6 +265,7 @@ class FakturPemasokController extends Controller
                 'file_perjanjian' => $filePathPerjanjian,
                 'foto_barang' => null,
                 'tipe_pembayaran' => $tipePembayaran,
+                'jumlah_termin' => $jumlahTermin,
                 'metode_pembayaran' => $request->metode_pembayaran ?? ($po ? $po->metode_pembayaran : 'transfer'),
                 'status_pembayaran' => $statusPembayaran,
                 'status_penerimaan' => 'belum',

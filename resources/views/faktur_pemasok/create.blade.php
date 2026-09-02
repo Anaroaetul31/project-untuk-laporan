@@ -223,13 +223,24 @@ $(document).ready(function() {
 
                 if (data.tipe_pembayaran) {
                     let tipe = data.tipe_pembayaran.toLowerCase();
+                    let nTermin = data.jumlah_termin || 1;
                     $('#inputTipePembayaran').val(tipe);
                     if (tipe === 'termin') {
-                        $('#textTipePembayaran').html('<i class="fa-solid fa-clock-rotate-left text-amber-600 me-1"></i> TERMIN (Dicicil / Bertahap)');
+                        $('#textTipePembayaran').html('<i class="fa-solid fa-calendar-days text-indigo-600 me-1"></i> TERM OF PAYMENT (' + nTermin + ' KALI)');
                         $('#boxNominalDp').removeClass('hidden');
                         $('#boxFilePerjanjianFaktur').removeClass('hidden');
+                    } else if (tipe === 'cbd') {
+                        $('#textTipePembayaran').html('<i class="fa-solid fa-hand-holding-dollar text-amber-600 me-1"></i> CBD (CASH BEFORE DELIVERY - DIMUKA)');
+                        $('#boxNominalDp').addClass('hidden');
+                        $('#inputNominalDp').val('');
+                        $('#boxFilePerjanjianFaktur').addClass('hidden');
+                    } else if (tipe === 'cod') {
+                        $('#textTipePembayaran').html('<i class="fa-solid fa-truck-ramp-box text-sky-600 me-1"></i> COD (CASH ON DELIVERY - DI TEMPAT)');
+                        $('#boxNominalDp').addClass('hidden');
+                        $('#inputNominalDp').val('');
+                        $('#boxFilePerjanjianFaktur').addClass('hidden');
                     } else {
-                        $('#textTipePembayaran').html('<i class="fa-solid fa-circle-check text-emerald-600 me-1"></i> LUNAS (Sekaligus / Cash)');
+                        $('#textTipePembayaran').html('<i class="fa-solid fa-money-bill-wave text-emerald-600 me-1"></i> CASH / LUNAS (100% Sekaligus)');
                         $('#boxNominalDp').addClass('hidden');
                         $('#inputNominalDp').val('');
                         $('#boxFilePerjanjianFaktur').addClass('hidden');

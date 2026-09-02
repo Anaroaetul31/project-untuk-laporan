@@ -114,16 +114,32 @@
                         'ewallet' => 'E-Wallet / QRIS',
                     ];
                     $mLabel = $mFormat[$po->metode_pembayaran] ?? strtoupper($po->metode_pembayaran ?? 'Transfer Bank');
-                    $isTermin = strtolower($po->tipe_pembayaran ?? 'lunas') === 'termin';
-                    $tipeLabel = $isTermin ? 'TERMIN (Pembayaran Bertahap)' : 'LUNAS (Pembayaran Sekaligus)';
-                    $tipeBg = $isTermin ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    $tipe = strtolower($po->tipe_pembayaran ?? 'lunas');
+                    $jumlahTermin = $po->jumlah_termin ?? 1;
+                    if ($tipe === 'termin') {
+                        $tipeLabel = 'TERM OF PAYMENT (' . $jumlahTermin . ' KALI)';
+                        $tipeBg = 'bg-indigo-50 text-indigo-800 border-indigo-200/90';
+                        $tipeIcon = 'fa-calendar-days';
+                    } elseif ($tipe === 'cbd') {
+                        $tipeLabel = 'CBD (CASH BEFORE DELIVERY - DIMUKA)';
+                        $tipeBg = 'bg-amber-50 text-amber-800 border-amber-200/90';
+                        $tipeIcon = 'fa-hand-holding-dollar';
+                    } elseif ($tipe === 'cod') {
+                        $tipeLabel = 'COD (CASH ON DELIVERY - DI TEMPAT)';
+                        $tipeBg = 'bg-sky-50 text-sky-800 border-sky-200/90';
+                        $tipeIcon = 'fa-truck-ramp-box';
+                    } else {
+                        $tipeLabel = 'CASH / LUNAS (SEKALIGUS)';
+                        $tipeBg = 'bg-emerald-50 text-emerald-800 border-emerald-200/90';
+                        $tipeIcon = 'fa-money-bill-wave';
+                    }
                 @endphp
                 <div class="text-xs font-extrabold text-emerald-700">
                     <i class="fa-solid fa-credit-card me-1 text-[11px]"></i> {{ $mLabel }}
                 </div>
                 <div class="pt-1">
                     <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border inline-block {{ $tipeBg }}">
-                        <i class="fa-solid fa-clock-rotate-left text-[9px] me-1"></i> {{ $tipeLabel }}
+                        <i class="fa-solid {{ $tipeIcon }} text-[9px] me-1"></i> {{ $tipeLabel }}
                     </span>
                 </div>
                 @if($po->file_perjanjian)

@@ -46,8 +46,29 @@
 
             <!-- Status Badges Row -->
             <div class="flex items-center gap-2 flex-wrap py-4 border-b border-slate-100">
-                <span class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold {{ $faktur->tipe_pembayaran === 'termin' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/80' : 'bg-slate-100 text-slate-700 border border-slate-200' }} shadow-2xs">
-                    <i class="fa-solid fa-clock-rotate-left text-[10px]"></i> Skema: {{ strtoupper($faktur->tipe_pembayaran ?? 'lunas') }}
+                @php
+                    $tipeFaktur = strtolower($faktur->tipe_pembayaran ?? 'lunas');
+                    $jumlahTermin = $faktur->jumlah_termin ?? ($faktur->purchaseOrder->jumlah_termin ?? 1);
+                    if ($tipeFaktur === 'termin') {
+                        $tipeText = 'TERM OF PAYMENT (' . $jumlahTermin . ' KALI)';
+                        $tipeBadgeStyle = 'bg-indigo-50 text-indigo-700 border border-indigo-200/80';
+                        $tipeBadgeIcon = 'fa-calendar-days';
+                    } elseif ($tipeFaktur === 'cbd') {
+                        $tipeText = 'CBD (CASH BEFORE DELIVERY)';
+                        $tipeBadgeStyle = 'bg-amber-50 text-amber-700 border border-amber-200/80';
+                        $tipeBadgeIcon = 'fa-hand-holding-dollar';
+                    } elseif ($tipeFaktur === 'cod') {
+                        $tipeText = 'COD (CASH ON DELIVERY)';
+                        $tipeBadgeStyle = 'bg-sky-50 text-sky-700 border border-sky-200/80';
+                        $tipeBadgeIcon = 'fa-truck-ramp-box';
+                    } else {
+                        $tipeText = 'CASH / TUNAI (LUNAS)';
+                        $tipeBadgeStyle = 'bg-emerald-50 text-emerald-700 border border-emerald-200/80';
+                        $tipeBadgeIcon = 'fa-money-bill-wave';
+                    }
+                @endphp
+                <span class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold {{ $tipeBadgeStyle }} shadow-2xs">
+                    <i class="fa-solid {{ $tipeBadgeIcon }} text-[10px]"></i> Skema: {{ $tipeText }}
                 </span>
 
                 @if($faktur->status_pembayaran === 'lunas')
