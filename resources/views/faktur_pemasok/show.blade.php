@@ -209,6 +209,10 @@
     $totalDibayar = (float) $faktur->pembayaranTermins->sum('jumlah_dibayar');
     $sisaTagihan = (float) ($faktur->sisa_pembayaran ?? max(0, $faktur->total_harga - $totalDibayar));
     $persenLunas = $faktur->total_harga > 0 ? min(100, round(($totalDibayar / $faktur->total_harga) * 100)) : 0;
+    $jumlahTerminRencana = $faktur->jumlah_termin ?? ($faktur->purchaseOrder->jumlah_termin ?? 1);
+    $jumlahTerminTerbayar = $faktur->pembayaranTermins->count();
+    $nominalPerTermin = $jumlahTerminRencana > 0 ? round($faktur->total_harga / $jumlahTerminRencana) : $faktur->total_harga;
+    $isTerminPertama = $jumlahTerminTerbayar === 0;
 @endphp
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_20px_rgb(0,0,0,0.03)] p-6 mb-6">
     <div class="flex items-center justify-between gap-4 mb-4 border-b border-slate-100 pb-3.5">
@@ -228,18 +232,49 @@
         @endif
     </div>
 
+    <!-- Rencana Termin Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        @for($t = 1; $t <= $jumlahTerminRencana; $t++)
+        @php
+            $bayaranKe = $faktur->pembayaranTermins->get($t - 1);
+            $isDP = ($t === 1);
+            $isDone = !is_null($bayaranKe);
+        @endphp
+        <div class="p-2.5 rounded-xl border {{ $isDone ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200' }} flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider {{ $isDone ? 'text-emerald-700' : 'text-slate-500' }}">Termin {{ $t }}{{ $isDP ? ' (DP)' : '' }}</span>
+                <i class="fa-solid {{ $isDone ? 'fa-circle-check text-emerald-500' : 'fa-circle-dot text-slate-300' }} text-xs"></i>
+            </div>
+            <div class="font-mono font-extrabold text-xs {{ $isDone ? 'text-emerald-900' : 'text-slate-400' }}">
+                @if($isDone)
+                    Rp {{ number_format($bayaranKe->jumlah_dibayar, 0, ',', '.') }}
+                @else
+                    ≈ Rp {{ number_format($nominalPerTermin, 0, ',', '.') }}
+                @endif
+            </div>
+            <div class="text-[9px] font-medium {{ $isDone ? 'text-emerald-600' : 'text-slate-400' }}">
+                @if($isDone)
+                    {{ \Carbon\Carbon::parse($bayaranKe->tanggal_pembayaran)->format('d M Y') }}
+                @else
+                    Belum Dibayar
+                @endif
+            </div>
+        </div>
+        @endfor
+    </div>
+
     <!-- Progress Bar Card -->
     <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 mb-5 space-y-3">
         <div class="flex items-center justify-between text-xs font-bold text-slate-800">
-            <span>Progres Pelunasan ({{ $persenLunas }}%)</span>
+            <span>Progres Pelunasan <span class="text-indigo-600">({{ $jumlahTerminTerbayar }}/{{ $jumlahTerminRencana }} Termin)</span> — {{ $persenLunas }}%</span>
             <span class="font-mono text-indigo-700">Rp {{ number_format($totalDibayar, 0, ',', '.') }} / Rp {{ number_format($faktur->total_harga, 0, ',', '.') }}</span>
         </div>
-        <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5">
+        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5">
             <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: {{ $persenLunas }}%"></div>
         </div>
         <div class="flex justify-between items-center text-[11px] text-slate-500 font-medium pt-1">
-            <span>Sudah Dibayar: <strong class="text-emerald-700 font-bold">Rp {{ number_format($totalDibayar, 0, ',', '.') }}</strong></span>
-            <span>Sisa Tagihan: <strong class="text-rose-600 font-extrabold">Rp {{ number_format($sisaTagihan, 0, ',', '.') }}</strong></span>
+            <span>Terbayar: <strong class="text-emerald-700 font-bold">Rp {{ number_format($totalDibayar, 0, ',', '.') }}</strong></span>
+            <span>Sisa: <strong class="text-rose-600 font-extrabold">Rp {{ number_format($sisaTagihan, 0, ',', '.') }}</strong></span>
         </div>
     </div>
 
@@ -705,77 +740,103 @@
         <form id="formCatatTerminShow" action="{{ route('faktur_pemasok.catat_termin', $faktur->id) }}" method="POST" enctype="multipart/form-data" class="p-5 space-y-4">
             @csrf
             <input type="hidden" name="_method" id="methodTerminModalShow" value="POST">
-            
-            <!-- Header Sisa Tagihan -->
-            <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200/70 text-xs flex justify-between items-center">
-                <div>
-                    <span class="text-slate-500 font-medium block text-[10px]">FAKTUR: <span class="font-bold font-mono text-indigo-700">{{ $faktur->kode_faktur }}</span></span>
-                    <span class="text-slate-700 font-bold">Sisa Tagihan Saat Ini:</span>
+
+            <!-- Header: Info Termin ke-berapa & Sisa Tagihan -->
+            @php
+                $jTerminRencana = $faktur->jumlah_termin ?? ($faktur->purchaseOrder->jumlah_termin ?? 1);
+                $jTerminTerbayar = $faktur->pembayaranTermins->count();
+                $terminKe = $jTerminTerbayar + 1;
+                $isModalDP = ($jTerminTerbayar === 0);
+                $nominalDpPo = (int) ($faktur->purchaseOrder->nominal_dp ?? 0);
+                // If first payment and PO has a preset nominal_dp, use that — otherwise divide evenly
+                if ($isModalDP && $nominalDpPo > 0) {
+                    $nominSaran = $nominalDpPo;
+                } else {
+                    $nominSaran = $jTerminRencana > 0
+                        ? round(($faktur->sisa_pembayaran ?? $faktur->total_harga) / max(1, $jTerminRencana - $jTerminTerbayar))
+                        : ($faktur->sisa_pembayaran ?? $faktur->total_harga);
+                }
+            @endphp
+            <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200/70 text-xs space-y-1">
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500 font-medium text-[10px]">FAKTUR: <span class="font-bold font-mono text-indigo-700">{{ $faktur->kode_faktur }}</span></span>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg {{ $isModalDP ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800' }}">
+                        {{ $isModalDP ? '⭐ DP / Termin 1' : 'Termin ke-' . $terminKe }} dari {{ $jTerminRencana }}
+                    </span>
                 </div>
-                <strong class="font-mono text-indigo-700 text-sm font-black">Rp {{ number_format($faktur->sisa_pembayaran ?? $faktur->total_harga, 0, ',', '.') }}</strong>
+                <div class="flex justify-between items-center pt-1 border-t border-indigo-200/60">
+                    <span class="text-slate-700 font-bold">Sisa Tagihan:</span>
+                    <strong class="font-mono text-indigo-700 text-sm font-black">Rp {{ number_format($faktur->sisa_pembayaran ?? $faktur->total_harga, 0, ',', '.') }}</strong>
+                </div>
+                @if($isModalDP && $nominalDpPo > 0)
+                <div class="flex items-center gap-1.5 pt-1 border-t border-amber-200/60">
+                    <i class="fa-solid fa-circle-check text-amber-600 text-xs shrink-0"></i>
+                    <span class="text-amber-800 font-semibold text-[10px]">DP disepakati di PO: <strong class="font-mono">Rp {{ number_format($nominalDpPo, 0, ',', '.') }}</strong> — sudah diisikan otomatis.</span>
+                </div>
+                @endif
             </div>
 
-            <!-- Pilihan Metode / Aksi Pembayaran -->
+            <!-- Pilihan Aksi Pembayaran -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-2">Pilih Aksi Pembayaran <span class="text-rose-500">*</span></label>
                 <div class="grid grid-cols-2 gap-2.5">
-                    <!-- Option 1: Pelunasan Penuh -->
-                    <label id="labelOptLunasiShow" class="relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[76px]">
+                    <label id="labelOptLunasiShow" class="relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[72px]">
                         <input type="radio" name="opsi_pembayaran_termin_show" value="lunasi" class="sr-only" onchange="toggleFormTerminOpsiShow('lunasi')">
-                        <div class="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-800">
-                            <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                            <span>Pelunasan Penuh</span>
-                        </div>
-                        <span class="text-[10px] text-slate-500 font-medium mt-1">Pelunasan Total</span>
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-base mb-1"></i>
+                        <span class="text-xs font-bold text-slate-800">Lunasi Semua</span>
+                        <span class="text-[10px] text-slate-400 font-medium">Selesaikan Sisa Tagihan</span>
                     </label>
-
-                    <!-- Option 2: Pembayaran Cicilan -->
-                    <label id="labelOptCicilShow" class="relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[76px]">
+                    <label id="labelOptCicilShow" class="relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[72px]">
                         <input type="radio" name="opsi_pembayaran_termin_show" value="cicil" class="sr-only" onchange="toggleFormTerminOpsiShow('cicil')">
-                        <div class="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-800">
-                            <i class="fa-solid fa-credit-card text-indigo-600"></i>
-                            <span>Pembayaran Cicilan</span>
-                        </div>
-                        <span class="text-[10px] text-slate-500 font-medium mt-1">Pembayaran Parsial</span>
+                        <i class="fa-solid fa-credit-card text-indigo-600 text-base mb-1"></i>
+                        <span class="text-xs font-bold text-slate-800">{{ $isModalDP ? 'Bayar DP' : 'Cicil Termin ' . $terminKe }}</span>
+                        <span class="text-[10px] text-slate-400 font-medium">≈ Rp {{ number_format($nominSaran, 0, ',', '.') }}</span>
                     </label>
                 </div>
             </div>
 
-            <!-- Box Info Dilunasi Semua (Tampil jika 'lunasi' dipilih) -->
+            <!-- Box Info Lunasi Semua -->
             <div id="boxInfoLunasiSemuaShow" class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 hidden">
                 <div class="flex items-center gap-2 font-bold mb-1">
                     <i class="fa-solid fa-circle-info text-emerald-600 text-sm"></i>
                     <span>Pelunasan Sisa Tagihan Faktur</span>
                 </div>
                 <p class="text-[11px] text-emerald-700 leading-relaxed">
-                    Sisa tagihan sebesar <strong class="font-mono text-emerald-900 font-extrabold">Rp {{ number_format($faktur->sisa_pembayaran ?? $faktur->total_harga, 0, ',', '.') }}</strong> akan langsung dilunasi secara keseluruhan. Status faktur akan diperbarui menjadi <span class="bg-emerald-200/80 text-emerald-950 px-1.5 py-0.5 rounded font-bold">LUNAS</span>.
+                    Sisa tagihan sebesar <strong class="font-mono text-emerald-900 font-extrabold">Rp {{ number_format($faktur->sisa_pembayaran ?? $faktur->total_harga, 0, ',', '.') }}</strong> akan langsung dilunasi. Status faktur → <span class="bg-emerald-200/80 text-emerald-950 px-1.5 py-0.5 rounded font-bold">LUNAS</span>.
                 </p>
             </div>
 
-            <!-- Container Fields Cicilan (BARU TAMPIL JIKA 'PEMBAYARAN CICILAN' DIPILIH) -->
-            <div id="boxFieldsCicilanShow" class="space-y-4 hidden">
+            <!-- Container Fields Cicilan -->
+            <div id="boxFieldsCicilanShow" class="space-y-3.5 hidden">
+                <!-- Nominal dengan saran otomatis -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Nominal Pembayaran <span class="text-rose-500">*</span></label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nominal {{ $isModalDP ? 'DP / Uang Muka' : 'Pembayaran Termin ' . $terminKe }} <span class="text-rose-500">*</span></label>
                     <div class="relative">
                         <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">Rp</span>
-                        <input type="text" inputmode="numeric" name="jumlah_dibayar" id="inputJumlahDibayarTerminShow" value="{{ number_format($faktur->sisa_pembayaran ?? $faktur->total_harga, 0, ',', '.') }}" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 shadow-2xs input-rupiah" placeholder="0">
+                        <input type="text" inputmode="numeric" name="jumlah_dibayar" id="inputJumlahDibayarTerminShow"
+                            value="{{ number_format($nominSaran, 0, ',', '.') }}"
+                            class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 shadow-2xs input-rupiah" placeholder="0">
                     </div>
-                    <p class="text-[10px] text-slate-400 mt-1 font-medium">* Masukkan nominal cicilan yang ingin dibayarkan.</p>
+                    <p class="text-[10px] text-indigo-600 mt-1 font-semibold">💡 Saran nominal: Rp {{ number_format($nominSaran, 0, ',', '.') }} ({{ $jTerminRencana > 0 ? round(($nominSaran / $faktur->total_harga) * 100, 1) : 100 }}% dari total)</p>
                 </div>
 
+                <!-- Keterangan / Label Termin (DP atau Cicilan ke-X) -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Pembayaran <span class="text-rose-500">*</span></label>
-                    <input type="date" name="tanggal_pembayaran" id="inputTanggalPembayaranTerminShow" value="{{ date('Y-m-d') }}" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Label Pembayaran <span class="text-slate-400 font-medium">(Opsional)</span></label>
+                    <input type="text" name="catatan" id="inputCatatanTerminShow"
+                        value="{{ $isModalDP ? 'DP / Uang Muka (Termin 1 dari ' . $jTerminRencana . ')' : 'Cicilan Termin ke-' . $terminKe . ' dari ' . $jTerminRencana }}"
+                        class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs">
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Upload Bukti Transfer / Resi <span class="text-slate-400 font-medium">(Opsional)</span></label>
-                    <input type="file" name="bukti_pembayaran" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 focus:outline-none focus:border-indigo-500 shadow-2xs cursor-pointer" accept=".pdf,.png,.jpg,.jpeg">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Pembayaran <span class="text-slate-400 font-medium">(Opsional)</span></label>
-                    <input type="text" name="catatan" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs" placeholder="Misal: Cicilan ke-2 via Transfer BCA">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Bayar <span class="text-rose-500">*</span></label>
+                        <input type="date" name="tanggal_pembayaran" id="inputTanggalPembayaranTerminShow" value="{{ date('Y-m-d') }}" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Bukti Transfer <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                        <input type="file" name="bukti_pembayaran" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 file:mr-2 file:py-0.5 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200 focus:outline-none shadow-2xs cursor-pointer" accept=".pdf,.png,.jpg,.jpeg">
+                    </div>
                 </div>
             </div>
 

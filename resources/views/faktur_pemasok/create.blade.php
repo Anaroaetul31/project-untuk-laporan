@@ -78,7 +78,7 @@
                     <!-- Row 2: Tipe Pembayaran (Diteruskan dari PO) & Nominal DP & File Perjanjian -->
                     <input type="hidden" name="tipe_pembayaran" id="inputTipePembayaran" value="lunas">
                     
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-2 border-t border-slate-100">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-slate-100">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5">Skema Pembayaran PO <span class="text-rose-500">*</span></label>
                             <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-indigo-700 flex items-center justify-between shadow-2xs">
@@ -86,14 +86,6 @@
                                     <i class="fa-solid fa-circle-check text-emerald-600"></i> LUNAS (Sekaligus / Cash)
                                 </span>
                                 <span class="text-[10px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md font-extrabold">Ditetapkan PO</span>
-                            </div>
-                        </div>
-
-                        <div id="boxNominalDp" class="hidden">
-                            <label class="block text-xs font-bold text-amber-700 mb-1.5">Nominal Uang Muka (DP 1) <span class="text-slate-400 font-medium">(Opsional)</span></label>
-                            <div class="relative">
-                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">Rp</span>
-                                <input type="text" inputmode="numeric" name="nominal_dp" id="inputNominalDp" class="w-full pl-9 pr-3 py-2.5 bg-amber-50/50 border border-amber-200 rounded-xl text-xs font-bold text-amber-900 focus:outline-none focus:bg-white focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all shadow-2xs input-rupiah" placeholder="0">
                             </div>
                         </div>
 
@@ -231,18 +223,12 @@ $(document).ready(function() {
                         $('#boxFilePerjanjianFaktur').removeClass('hidden');
                     } else if (tipe === 'cbd') {
                         $('#textTipePembayaran').html('<i class="fa-solid fa-hand-holding-dollar text-amber-600 me-1"></i> CBD (CASH BEFORE DELIVERY - DIMUKA)');
-                        $('#boxNominalDp').addClass('hidden');
-                        $('#inputNominalDp').val('');
                         $('#boxFilePerjanjianFaktur').addClass('hidden');
                     } else if (tipe === 'cod') {
                         $('#textTipePembayaran').html('<i class="fa-solid fa-truck-ramp-box text-sky-600 me-1"></i> COD (CASH ON DELIVERY - DI TEMPAT)');
-                        $('#boxNominalDp').addClass('hidden');
-                        $('#inputNominalDp').val('');
                         $('#boxFilePerjanjianFaktur').addClass('hidden');
                     } else {
                         $('#textTipePembayaran').html('<i class="fa-solid fa-money-bill-wave text-emerald-600 me-1"></i> CASH / LUNAS (100% Sekaligus)');
-                        $('#boxNominalDp').addClass('hidden');
-                        $('#inputNominalDp').val('');
                         $('#boxFilePerjanjianFaktur').addClass('hidden');
                     }
                 }

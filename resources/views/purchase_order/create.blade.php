@@ -367,7 +367,7 @@
                                     </div>
                                 </div>
 
-                                <!-- Kolom 2: Nominal Per Cicilan -->
+                                <!-- Kolom 2: Nominal Per Cicilan (Estimasi) -->
                                 <div>
                                     <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
                                         <i class="fa-solid fa-calculator text-indigo-600 me-1"></i> ESTIMASI PER TERMIN
@@ -379,7 +379,27 @@
                                 </div>
                             </div>
 
-                            <!-- Row 2: File Contract MOU & Info Banner Combined -->
+                            <!-- Nominal DP (Uang Muka Termin 1) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                <div>
+                                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-700 mb-1.5">
+                                        <i class="fa-solid fa-hand-holding-dollar text-amber-600 me-1"></i> NOMINAL DP / UANG MUKA <span class="text-slate-400 font-normal">(Opsional)</span>
+                                    </label>
+                                    <div class="relative h-[42px] flex items-center">
+                                        <span class="absolute left-3.5 text-slate-400 font-bold text-xs pointer-events-none">Rp</span>
+                                        <input type="text" inputmode="numeric" name="nominal_dp" id="inputNominalDp" class="w-full h-full pl-9 pr-3.5 bg-amber-50/60 border border-amber-200/80 rounded-xl text-xs font-extrabold text-amber-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all shadow-2xs input-rupiah" placeholder="0 (jika tidak ada DP)">
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-1 font-medium">Nominal DP yang disepakati di awal (Termin 1)</p>
+                                </div>
+                                <div class="flex items-end pb-1">
+                                    <div class="w-full h-[42px] px-3.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs flex items-center gap-2 shadow-2xs">
+                                        <i class="fa-solid fa-circle-info text-indigo-400 shrink-0"></i>
+                                        <span class="text-slate-500 text-[10px] leading-tight">Sisa setelah DP akan dibagi rata ke termin berikutnya.</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Row: Info Banner & File MOU -->
                             <div class="p-3 bg-white rounded-xl border border-slate-200/80 space-y-2 shadow-2xs">
                                 <div class="flex items-center justify-between gap-2 text-[11px]">
                                     <span class="text-slate-600 font-medium flex items-center gap-1.5 min-w-0">
