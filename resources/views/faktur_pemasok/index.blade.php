@@ -173,8 +173,17 @@
                                         $jTerminRencana = $f->jumlah_termin ?? ($f->purchaseOrder->jumlah_termin ?? 1);
                                         $catatanAuto = ($terminKe == 1) ? 'DP / Uang Muka (Termin 1 dari ' . $jTerminRencana . ')' : 'Cicilan ke-' . $terminKe . ' dari ' . $jTerminRencana;
                                         $terminKeInfo = ($terminKe == 1) ? '⭐ DP / Uang Muka' : 'Cicilan ke-' . $terminKe;
+                                        
+                                        $isDP = ($terminKe == 1);
+                                        $nominalDpPo = (int) ($f->purchaseOrder->nominal_dp ?? 0);
+                                        $sisaTermin = max(1, $jTerminRencana - ($terminKe - 1));
+                                        if ($isDP && $nominalDpPo > 0) {
+                                            $nominSaran = $nominalDpPo;
+                                        } else {
+                                            $nominSaran = round(($f->sisa_pembayaran ?? $f->total_harga) / $sisaTermin);
+                                        }
                                     @endphp
-                                    <button type="button" onclick="openModalTermin('{{ route('faktur_pemasok.catat_termin', $f->id) }}', '{{ $f->kode_faktur }}', '{{ number_format($nominalPelunasan, 0, ',', '.') }}', '{{ $terminKeInfo }}', '{{ $catatanAuto }}', '{{ $jTerminRencana }}')" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Bayar Termin">
+                                    <button type="button" onclick="openModalTermin('{{ route('faktur_pemasok.catat_termin', $f->id) }}', '{{ $f->kode_faktur }}', '{{ number_format($nominalPelunasan, 0, ',', '.') }}', '{{ number_format($nominSaran, 0, ',', '.') }}', '{{ $terminKeInfo }}', '{{ $catatanAuto }}', '{{ $jTerminRencana }}')" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Bayar Termin">
                                         <i class="fa-solid fa-credit-card text-xs"></i>
                                         <span>Bayar Termin</span>
                                     </button>
@@ -413,7 +422,7 @@
 let currentActionCatatTermin = '';
 let currentActionLunasi = '';
 
-function openModalTermin(actionUrlCatat, kodeFaktur, sisaFormatted, terminKeInfo, catatanAuto, jTerminRencana) {
+function openModalTermin(actionUrlCatat, kodeFaktur, sisaFormatted, nominSaranFormatted, terminKeInfo, catatanAuto, jTerminRencana) {
     document.getElementById('formCatatTermin').setAttribute('action', actionUrlCatat);
     
     document.getElementById('modalTerminKodeFakturHeader').innerText = kodeFaktur;
@@ -422,12 +431,7 @@ function openModalTermin(actionUrlCatat, kodeFaktur, sisaFormatted, terminKeInfo
     document.getElementById('modalTerminKeInfo').innerText = terminKeInfo;
     document.getElementById('modalTerminRencanaInfo').innerText = 'dari ' + jTerminRencana;
     
-    // Convert to unformatted integer for approximation if needed, but here we can just leave it blank or let user type. 
-    // Wait, let's prefill if we can. Actually sisaFormatted is already given.
-    // It's better to just leave the nominal field empty or prefilled with a suggested amount.
-    // Let's prefill with nothing and let user type, or parse sisaFormatted. We will prefill with 0 for now.
-    
-    document.getElementById('inputJumlahDibayarTermin').value = sisaFormatted; // prefill with full remaining amount by default, or you can implement logic to divide. Let's prefill with remaining amount for now.
+    document.getElementById('inputJumlahDibayarTermin').value = nominSaranFormatted;
     
     document.getElementById('inputCatatanTermin').value = catatanAuto;
 
