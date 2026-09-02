@@ -651,7 +651,7 @@ function openModalRincianAset(barang, asets, mutasis) {
             tbody = `
                 <tr>
                     <td colspan="5" class="px-4 py-8 text-center text-slate-400 text-xs font-medium">
-                        Belum ada unit aset ber-barcode yang tersedia di gudang ini. Silakan cetak label QR terlebih dahulu di Manajemen Aset.
+                        Belum ada unit aset ber-QR Code yang tersedia di gudang ini. Silakan cetak label QR terlebih dahulu di Manajemen Aset.
                     </td>
                 </tr>
             `;

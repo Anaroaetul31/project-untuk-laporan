@@ -56,7 +56,7 @@
                     <i class="fa-solid fa-barcode"></i>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-tight block leading-tight mb-1" title="BELUM CETAK BARCODE">BELUM CETAK BARCODE</span>
+                    <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-tight block leading-tight mb-1" title="BELUM CETAK QR CODE">BELUM CETAK QR CODE</span>
                     <p class="font-heading font-extrabold text-lg sm:text-xl lg:text-2xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
                         {{ number_format($totalBelumCetak ?? 0) }} <span class="text-xs font-semibold text-slate-500">Unit</span>
                     </p>
@@ -234,9 +234,9 @@
                                 </a>
                                 <!-- Cetak Barcode Button (Hanya muncul jika aset SUDAH pernah dicetak / is_qr_printed = true) -->
                                 @if($aset->is_qr_printed)
-                                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap btn-cetak-barcode-modal" title="Cetak Ulang Label Barcode QR">
-                                        <i class="fa-solid fa-barcode text-xs"></i>
-                                        <span>Cetak Barcode</span>
+                                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap btn-cetak-barcode-modal" title="Cetak Ulang Label QR Code">
+                                        <i class="fa-solid fa-qrcode text-xs"></i>
+                                        <span>Cetak QR Code</span>
                                     </a>
                                 @endif
                                 <!-- Pemasangan / Scan Button (Hanya muncul jika aset SUDAH TERPASANG di pelanggan) -->

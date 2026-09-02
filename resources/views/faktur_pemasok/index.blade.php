@@ -137,6 +137,15 @@
                     <td class="px-5 py-4">
                         @if($f->status_penerimaan === 'diterima')
                             <x-badge-status status="selesai" />
+                            @php
+                                $trxMasuk = $f->transaksiGudang ? $f->transaksiGudang->where('jenis_transaksi', 'MASUK')->first() : null;
+                                $tglTerima = $f->tanggal_terima ?? ($trxMasuk ? $trxMasuk->tanggal_transaksi : $f->updated_at);
+                            @endphp
+                            @if($tglTerima)
+                                <span class="block text-[10px] text-teal-700 font-bold mt-1 whitespace-nowrap">
+                                    <i class="fa-regular fa-calendar-check text-[10px] me-0.5"></i> {{ \Carbon\Carbon::parse($tglTerima)->locale('id')->translatedFormat('d M Y') }}
+                                </span>
+                            @endif
                         @else
                             <x-badge-status status="menunggu_barang_diterima" />
                         @endif
@@ -258,7 +267,7 @@
         <form id="formTerimaBarang" method="POST" enctype="multipart/form-data" class="p-5 space-y-4">
             @csrf
             @method('PATCH')
-            
+
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Bukti Foto Barang Fisik <span class="text-rose-500">*</span></label>
                 <div class="border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-5 text-center bg-slate-50 relative transition-all flex flex-col items-center justify-center cursor-pointer group">
