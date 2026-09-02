@@ -185,7 +185,13 @@
                 @endif
             @endif
 
-            @if($faktur->status_penerimaan !== 'diterima')
+            @php
+                $showTerimaBarang = true;
+                if ($faktur->tipe_pembayaran === 'cbd' && $faktur->status_pembayaran !== 'lunas') {
+                    $showTerimaBarang = false;
+                }
+            @endphp
+            @if($faktur->status_penerimaan !== 'diterima' && $showTerimaBarang)
                 <button type="button" onclick="openModalTerima('{{ route('faktur_pemasok.terima_barang', $faktur->id) }}')" class="w-full px-4 py-3 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold transition-all shadow-md hover:shadow-teal-500/25 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5">
                     <i class="fa-solid fa-boxes-packing text-sm"></i> Terima Fisik Barang ke Gudang
                 </button>

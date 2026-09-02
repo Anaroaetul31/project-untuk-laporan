@@ -196,7 +196,13 @@
                             @endif
 
                             <!-- Terima Barang -->
-                            @if($f->status_penerimaan !== 'diterima')
+                            @php
+                                $showTerimaBarang = true;
+                                if ($f->tipe_pembayaran === 'cbd' && $f->status_pembayaran !== 'lunas') {
+                                    $showTerimaBarang = false;
+                                }
+                            @endphp
+                            @if($f->status_penerimaan !== 'diterima' && $showTerimaBarang)
                                 <button type="button" onclick="openModalTerima('{{ route('faktur_pemasok.terima_barang', $f->id) }}')" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Terima Barang ke Gudang (Upload Foto)">
                                     <i class="fa-solid fa-boxes-stacked text-xs"></i>
                                     <span>Terima Barang</span>
