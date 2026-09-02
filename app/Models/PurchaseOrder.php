@@ -22,7 +22,6 @@ class PurchaseOrder extends Model
         'ongkir',
         'nilai_ppn',
         'persen_ppn',
-        'tipe_ppn',
         'total_harga',
         'metode_pembayaran',
         'tipe_pembayaran',
