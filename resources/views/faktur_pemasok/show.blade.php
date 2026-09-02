@@ -749,7 +749,7 @@
             <div>
                 <p class="text-[10px] font-bold text-indigo-200 uppercase tracking-widest mb-0.5">{{ $faktur->kode_faktur }}</p>
                 <h3 class="font-heading font-extrabold text-base leading-tight">
-                    {{ $isDP ? '⭐ DP / Uang Muka' : 'Cicilan ke-' . $terminKe }}
+                    {{ $isDP ? 'DP / Uang Muka' : 'Cicilan ke-' . $terminKe }}
                     <span class="text-indigo-200 font-medium text-sm">dari {{ $jTerminRencana }}</span>
                 </h3>
             </div>
@@ -782,7 +782,7 @@
                         placeholder="0" required>
                 </div>
                 @if($isDP && $nominalDpPo > 0)
-                    <p class="text-[10px] text-amber-600 mt-1 font-semibold">⭐ DP disepakati di PO: Rp {{ number_format($nominalDpPo, 0, ',', '.') }}</p>
+                    <p class="text-[10px] text-amber-600 mt-1 font-semibold"><i class="fa-solid fa-star me-1"></i> DP disepakati di PO: Rp {{ number_format($nominalDpPo, 0, ',', '.') }}</p>
                 @else
                     <p class="text-[10px] text-indigo-500 mt-1 font-medium">≈ Rp {{ number_format($nominSaran, 0, ',', '.') }} per termin ({{ $jTerminRencana }}× cicilan)</p>
                 @endif

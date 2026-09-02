@@ -172,7 +172,7 @@
                                         $terminKe = $f->pembayaranTermins ? $f->pembayaranTermins->count() + 1 : 1;
                                         $jTerminRencana = $f->jumlah_termin ?? ($f->purchaseOrder->jumlah_termin ?? 1);
                                         $catatanAuto = ($terminKe == 1) ? 'DP / Uang Muka (Termin 1 dari ' . $jTerminRencana . ')' : 'Cicilan ke-' . $terminKe . ' dari ' . $jTerminRencana;
-                                        $terminKeInfo = ($terminKe == 1) ? '⭐ DP / Uang Muka' : 'Cicilan ke-' . $terminKe;
+                                        $terminKeInfo = ($terminKe == 1) ? 'DP / Uang Muka' : 'Cicilan ke-' . $terminKe;
                                         
                                         $isDP = ($terminKe == 1);
                                         $nominalDpPo = (int) ($f->purchaseOrder->nominal_dp ?? 0);
