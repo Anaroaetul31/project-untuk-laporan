@@ -722,130 +722,106 @@
     </div>
 </div>
 
-<!-- Modal Catat Pembayaran Termin (Pilihan Dilunasi Semua / Nyicil Lagi) -->
+<!-- Modal Catat Pembayaran Termin -->
 <div id="modalCatatTermin" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="display:none; background:rgba(15,23,42,0.55); backdrop-filter:blur(4px);">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-card overflow-hidden transition-all transform duration-300">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+
+        @php
+            $jTerminRencana  = $faktur->jumlah_termin ?? ($faktur->purchaseOrder->jumlah_termin ?? 1);
+            $jTerminTerbayar = $faktur->pembayaranTermins->count();
+            $terminKe        = $jTerminTerbayar + 1;
+            $isDP            = ($jTerminTerbayar === 0);
+            $nominalDpPo     = (int) ($faktur->purchaseOrder->nominal_dp ?? 0);
+            $sisaTagihan     = (float) ($faktur->sisa_pembayaran ?? $faktur->total_harga);
+            $sisaTermin      = max(1, $jTerminRencana - $jTerminTerbayar);
+            if ($isDP && $nominalDpPo > 0) {
+                $nominSaran = $nominalDpPo;
+            } else {
+                $nominSaran = round($sisaTagihan / $sisaTermin);
+            }
+            $catatanAuto = $isDP
+                ? 'DP / Uang Muka (Termin 1 dari ' . $jTerminRencana . ')'
+                : 'Cicilan ke-' . $terminKe . ' dari ' . $jTerminRencana;
+        @endphp
+
         <!-- Header -->
         <div class="px-5 py-4 bg-gradient-to-r from-indigo-600 to-teal-600 text-white flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <i class="fa-solid fa-credit-card text-base"></i>
-                <h3 class="font-heading font-extrabold text-sm uppercase tracking-wider">Catat Pembayaran Termin</h3>
+            <div>
+                <p class="text-[10px] font-bold text-indigo-200 uppercase tracking-widest mb-0.5">{{ $faktur->kode_faktur }}</p>
+                <h3 class="font-heading font-extrabold text-base leading-tight">
+                    {{ $isDP ? '⭐ DP / Uang Muka' : 'Cicilan ke-' . $terminKe }}
+                    <span class="text-indigo-200 font-medium text-sm">dari {{ $jTerminRencana }}</span>
+                </h3>
             </div>
-            <button type="button" onclick="closeModalTermin()" class="text-white/80 hover:text-white transition-all cursor-pointer">
-                <i class="fa-solid fa-xmark text-lg"></i>
+            <button type="button" onclick="closeModalTermin()" class="text-white/70 hover:text-white transition-all cursor-pointer ml-4 shrink-0">
+                <i class="fa-solid fa-xmark text-xl"></i>
             </button>
         </div>
-        
+
+        <!-- Info bar: sisa tagihan -->
+        <div class="px-5 py-2.5 bg-indigo-50 border-b border-indigo-100 flex items-center justify-between">
+            <span class="text-[11px] font-medium text-slate-500">Sisa Tagihan</span>
+            <strong class="font-mono text-indigo-700 text-sm font-extrabold">Rp {{ number_format($sisaTagihan, 0, ',', '.') }}</strong>
+        </div>
+
         <!-- Form -->
         <form id="formCatatTerminShow" action="{{ route('faktur_pemasok.catat_termin', $faktur->id) }}" method="POST" enctype="multipart/form-data" class="p-5 space-y-4">
             @csrf
-            <input type="hidden" name="_method" id="methodTerminModalShow" value="POST">
 
-            <!-- Header: Info Termin ke-berapa & Sisa Tagihan -->
-            @php
-                $jTerminRencana = $faktur->jumlah_termin ?? ($faktur->purchaseOrder->jumlah_termin ?? 1);
-                $jTerminTerbayar = $faktur->pembayaranTermins->count();
-                $terminKe = $jTerminTerbayar + 1;
-                $isModalDP = ($jTerminTerbayar === 0);
-                $nominalDpPo = (int) ($faktur->purchaseOrder->nominal_dp ?? 0);
-                // If first payment and PO has a preset nominal_dp, use that — otherwise divide evenly
-                if ($isModalDP && $nominalDpPo > 0) {
-                    $nominSaran = $nominalDpPo;
-                } else {
-                    $nominSaran = $jTerminRencana > 0
-                        ? round(($faktur->sisa_pembayaran ?? $faktur->total_harga) / max(1, $jTerminRencana - $jTerminTerbayar))
-                        : ($faktur->sisa_pembayaran ?? $faktur->total_harga);
-                }
-            @endphp
-            <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200/70 text-xs space-y-1">
-                <div class="flex justify-between items-center">
-                    <span class="text-slate-500 font-medium text-[10px]">FAKTUR: <span class="font-bold font-mono text-indigo-700">{{ $faktur->kode_faktur }}</span></span>
-                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg {{ $isModalDP ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800' }}">
-                        {{ $isModalDP ? '⭐ DP / Termin 1' : 'Termin ke-' . $terminKe }} dari {{ $jTerminRencana }}
-                    </span>
+            <!-- Nominal Pembayaran -->
+            <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1.5">
+                    Nominal {{ $isDP ? 'DP / Uang Muka' : 'Cicilan ke-' . $terminKe }}
+                    <span class="text-rose-500">*</span>
+                </label>
+                <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">Rp</span>
+                    <input type="text" inputmode="numeric" name="jumlah_dibayar" id="inputJumlahDibayarTerminShow"
+                        value="{{ number_format($nominSaran, 0, ',', '.') }}"
+                        class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 shadow-2xs input-rupiah"
+                        placeholder="0" required>
                 </div>
-                <div class="flex justify-between items-center pt-1 border-t border-indigo-200/60">
-                    <span class="text-slate-700 font-bold">Sisa Tagihan:</span>
-                    <strong class="font-mono text-indigo-700 text-sm font-black">Rp {{ number_format($faktur->sisa_pembayaran ?? $faktur->total_harga, 0, ',', '.') }}</strong>
-                </div>
-                @if($isModalDP && $nominalDpPo > 0)
-                <div class="flex items-center gap-1.5 pt-1 border-t border-amber-200/60">
-                    <i class="fa-solid fa-circle-check text-amber-600 text-xs shrink-0"></i>
-                    <span class="text-amber-800 font-semibold text-[10px]">DP disepakati di PO: <strong class="font-mono">Rp {{ number_format($nominalDpPo, 0, ',', '.') }}</strong> — sudah diisikan otomatis.</span>
-                </div>
+                @if($isDP && $nominalDpPo > 0)
+                    <p class="text-[10px] text-amber-600 mt-1 font-semibold">⭐ DP disepakati di PO: Rp {{ number_format($nominalDpPo, 0, ',', '.') }}</p>
+                @else
+                    <p class="text-[10px] text-indigo-500 mt-1 font-medium">≈ Rp {{ number_format($nominSaran, 0, ',', '.') }} per termin ({{ $jTerminRencana }}× cicilan)</p>
                 @endif
             </div>
 
-            <!-- Pilihan Aksi Pembayaran -->
+            <!-- Keterangan / Label -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-2">Pilih Aksi Pembayaran <span class="text-rose-500">*</span></label>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <label id="labelOptLunasiShow" class="relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[72px]">
-                        <input type="radio" name="opsi_pembayaran_termin_show" value="lunasi" class="sr-only" onchange="toggleFormTerminOpsiShow('lunasi')">
-                        <i class="fa-solid fa-circle-check text-emerald-600 text-base mb-1"></i>
-                        <span class="text-xs font-bold text-slate-800">Lunasi Semua</span>
-                        <span class="text-[10px] text-slate-400 font-medium">Selesaikan Sisa Tagihan</span>
-                    </label>
-                    <label id="labelOptCicilShow" class="relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[72px]">
-                        <input type="radio" name="opsi_pembayaran_termin_show" value="cicil" class="sr-only" onchange="toggleFormTerminOpsiShow('cicil')">
-                        <i class="fa-solid fa-credit-card text-indigo-600 text-base mb-1"></i>
-                        <span class="text-xs font-bold text-slate-800">{{ $isModalDP ? 'Bayar DP' : 'Cicil Termin ' . $terminKe }}</span>
-                        <span class="text-[10px] text-slate-400 font-medium">≈ Rp {{ number_format($nominSaran, 0, ',', '.') }}</span>
-                    </label>
-                </div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Keterangan Pembayaran</label>
+                <input type="text" name="catatan" id="inputCatatanTerminShow"
+                    value="{{ $catatanAuto }}"
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs">
             </div>
 
-            <!-- Box Info Lunasi Semua -->
-            <div id="boxInfoLunasiSemuaShow" class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 hidden">
-                <div class="flex items-center gap-2 font-bold mb-1">
-                    <i class="fa-solid fa-circle-info text-emerald-600 text-sm"></i>
-                    <span>Pelunasan Sisa Tagihan Faktur</span>
-                </div>
-                <p class="text-[11px] text-emerald-700 leading-relaxed">
-                    Sisa tagihan sebesar <strong class="font-mono text-emerald-900 font-extrabold">Rp {{ number_format($faktur->sisa_pembayaran ?? $faktur->total_harga, 0, ',', '.') }}</strong> akan langsung dilunasi. Status faktur → <span class="bg-emerald-200/80 text-emerald-950 px-1.5 py-0.5 rounded font-bold">LUNAS</span>.
-                </p>
-            </div>
-
-            <!-- Container Fields Cicilan -->
-            <div id="boxFieldsCicilanShow" class="space-y-3.5 hidden">
-                <!-- Nominal dengan saran otomatis -->
+            <!-- Tanggal & Bukti -->
+            <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Nominal {{ $isModalDP ? 'DP / Uang Muka' : 'Pembayaran Termin ' . $terminKe }} <span class="text-rose-500">*</span></label>
-                    <div class="relative">
-                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">Rp</span>
-                        <input type="text" inputmode="numeric" name="jumlah_dibayar" id="inputJumlahDibayarTerminShow"
-                            value="{{ number_format($nominSaran, 0, ',', '.') }}"
-                            class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 shadow-2xs input-rupiah" placeholder="0">
-                    </div>
-                    <p class="text-[10px] text-indigo-600 mt-1 font-semibold">💡 Saran nominal: Rp {{ number_format($nominSaran, 0, ',', '.') }} ({{ $jTerminRencana > 0 ? round(($nominSaran / $faktur->total_harga) * 100, 1) : 100 }}% dari total)</p>
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Tanggal Bayar <span class="text-rose-500">*</span></label>
+                    <input type="date" name="tanggal_pembayaran" id="inputTanggalPembayaranTerminShow"
+                        value="{{ date('Y-m-d') }}"
+                        class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs"
+                        required>
                 </div>
-
-                <!-- Keterangan / Label Termin (DP atau Cicilan ke-X) -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Label Pembayaran <span class="text-slate-400 font-medium">(Opsional)</span></label>
-                    <input type="text" name="catatan" id="inputCatatanTerminShow"
-                        value="{{ $isModalDP ? 'DP / Uang Muka (Termin 1 dari ' . $jTerminRencana . ')' : 'Cicilan Termin ke-' . $terminKe . ' dari ' . $jTerminRencana }}"
-                        class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs">
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Bayar <span class="text-rose-500">*</span></label>
-                        <input type="date" name="tanggal_pembayaran" id="inputTanggalPembayaranTerminShow" value="{{ date('Y-m-d') }}" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Bukti Transfer <span class="text-slate-400 font-normal">(Opsional)</span></label>
-                        <input type="file" name="bukti_pembayaran" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 file:mr-2 file:py-0.5 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200 focus:outline-none shadow-2xs cursor-pointer" accept=".pdf,.png,.jpg,.jpeg">
-                    </div>
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Bukti Transfer <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                    <input type="file" name="bukti_pembayaran"
+                        class="w-full px-2 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 file:mr-2 file:py-0.5 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200 focus:outline-none shadow-2xs cursor-pointer"
+                        accept=".pdf,.png,.jpg,.jpeg">
                 </div>
             </div>
 
+            <!-- Footer Buttons -->
             <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="closeModalTermin()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[11px] uppercase tracking-wider rounded-xl transition-all cursor-pointer">
+                <button type="button" onclick="closeModalTermin()"
+                    class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-xl transition-all cursor-pointer">
                     Batal
                 </button>
-                <button type="submit" id="btnSubmitTerminModalShow" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] uppercase tracking-wider rounded-xl shadow-md transition-all cursor-pointer hidden">
-                    Simpan Pembayaran
+                <button type="submit"
+                    class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-all cursor-pointer flex items-center gap-2">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan Pembayaran
                 </button>
             </div>
         </form>
@@ -859,68 +835,11 @@ const urlCatatTerminShow = "{{ route('faktur_pemasok.catat_termin', $faktur->id)
 const urlLunasiShow = "{{ route('faktur_pemasok.lunasi', $faktur->id) }}";
 
 function openModalTermin() {
-    let radios = document.getElementsByName('opsi_pembayaran_termin_show');
-    for (let r of radios) {
-        r.checked = false;
-    }
-    document.getElementById('labelOptLunasiShow').className = "relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[76px]";
-    document.getElementById('labelOptCicilShow').className = "relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[76px]";
-    
-    document.getElementById('boxInfoLunasiSemuaShow').classList.add('hidden');
-    document.getElementById('boxFieldsCicilanShow').classList.add('hidden');
-    document.getElementById('btnSubmitTerminModalShow').classList.add('hidden');
-
     document.getElementById('modalCatatTermin').style.display = 'flex';
 }
 
 function closeModalTermin() {
     document.getElementById('modalCatatTermin').style.display = 'none';
-}
-
-function toggleFormTerminOpsiShow(val) {
-    let form = document.getElementById('formCatatTerminShow');
-    let methodInput = document.getElementById('methodTerminModalShow');
-    let labelLunasi = document.getElementById('labelOptLunasiShow');
-    let labelCicil = document.getElementById('labelOptCicilShow');
-    let boxInfoLunasi = document.getElementById('boxInfoLunasiSemuaShow');
-    let boxFieldsCicilan = document.getElementById('boxFieldsCicilanShow');
-    let btnSubmit = document.getElementById('btnSubmitTerminModalShow');
-    let inputJumlah = document.getElementById('inputJumlahDibayarTerminShow');
-    let inputTanggal = document.getElementById('inputTanggalPembayaranTerminShow');
-
-    btnSubmit.classList.remove('hidden');
-
-    if (val === 'lunasi') {
-        labelLunasi.className = "relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 text-emerald-900 font-bold cursor-pointer transition-all text-center shadow-2xs min-h-[76px]";
-        labelCicil.className = "relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[76px]";
-        
-        boxInfoLunasi.classList.remove('hidden');
-        boxFieldsCicilan.classList.add('hidden');
-        
-        if (inputJumlah) inputJumlah.removeAttribute('required');
-        if (inputTanggal) inputTanggal.removeAttribute('required');
-        
-        form.setAttribute('action', urlLunasiShow);
-        if (methodInput) methodInput.value = 'PATCH';
-        
-        btnSubmit.className = "px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] uppercase tracking-wider rounded-xl shadow-md transition-all cursor-pointer";
-        btnSubmit.innerHTML = '<i class="fa-solid fa-check-double me-1"></i> Langsung Lunasi';
-    } else if (val === 'cicil') {
-        labelLunasi.className = "relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 cursor-pointer hover:border-slate-300 transition-all text-center min-h-[76px]";
-        labelCicil.className = "relative flex flex-col items-center justify-center p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-indigo-900 font-bold cursor-pointer transition-all text-center shadow-2xs min-h-[76px]";
-        
-        boxInfoLunasi.classList.add('hidden');
-        boxFieldsCicilan.classList.remove('hidden');
-        
-        if (inputJumlah) inputJumlah.setAttribute('required', 'required');
-        if (inputTanggal) inputTanggal.setAttribute('required', 'required');
-        
-        form.setAttribute('action', urlCatatTerminShow);
-        if (methodInput) methodInput.value = 'POST';
-        
-        btnSubmit.className = "px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] uppercase tracking-wider rounded-xl shadow-md transition-all cursor-pointer";
-        btnSubmit.innerHTML = 'Simpan Pembayaran';
-    }
 }
 
 function openModalLunasi(actionUrl, kodeFaktur, totalHargaFormatted, metodePembayaran) {
