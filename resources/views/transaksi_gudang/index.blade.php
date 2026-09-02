@@ -95,11 +95,11 @@
                 <i class="fa-solid fa-barcode"></i>
             </div>
             <div class="min-w-0 flex-1">
-                <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-tight block leading-tight mb-0.5">BELUM CETAK</span>
+                <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-tight block leading-tight mb-0.5">BELUM CETAK QR</span>
                 <p class="font-heading font-extrabold text-sm sm:text-base xl:text-lg text-slate-900 tracking-tight leading-tight my-0.5">
                     {{ number_format($belmCetakBarcodeCount ?? 0, 0, ',', '.') }} <span class="text-[10px] sm:text-xs font-semibold text-slate-500">Unit</span>
                 </p>
-                <span class="text-[9px] sm:text-[10px] font-bold text-purple-600 block leading-tight">Menunggu Pelabelan</span>
+                <span class="text-[9px] sm:text-[10px] font-bold text-purple-600 block leading-tight">Menunggu Label QR</span>
             </div>
         </div>
 
@@ -120,32 +120,32 @@
     </div>
 </div>
 
-<!-- SECTION 1: Daftar Unit Aset Menunggu Cetak Barcode (Di Atas) -->
+<!-- SECTION 1: Daftar Unit Aset Menunggu Cetak QR Code (Di Atas) -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
     <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-            <h3 class="font-heading font-extrabold text-slate-900 text-sm">Daftar Unit Aset Menunggu Cetak Barcode</h3>
+            <h3 class="font-heading font-extrabold text-slate-900 text-sm">Daftar Unit Aset Menunggu Cetak Stiker QR Code</h3>
         </div>
         @if(isset($unprintedAsets) && $unprintedAsets->count() > 0)
             <div class="flex items-center gap-2.5">
                 <span class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200/80 text-xs font-bold rounded-lg shadow-2xs">
-                    {{ $unprintedAsets->count() }} Unit Belum Cetak
+                    {{ $unprintedAsets->count() }} Unit Belum Cetak QR
                 </span>
                 <a href="{{ route('aset.cetak_qr', ['ids' => implode(',', $unprintedAsets->pluck('id')->toArray())]) }}" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/90 hover:border-emerald-600 font-extrabold text-xs rounded-xl shadow-2xs hover:shadow-md transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95 group btn-cetak-barcode-modal">
                     <i class="fa-solid fa-print text-xs text-emerald-600 group-hover:text-white transition-colors"></i>
-                    <span>Cetak Semua Barcode Pending ({{ $unprintedAsets->count() }})</span>
+                    <span>Cetak Semua QR Code ({{ $unprintedAsets->count() }})</span>
                 </a>
             </div>
         @else
             <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-bold rounded-lg inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-circle-check text-xs text-emerald-600"></i>
-                <span>Semua Barcode Sudah Dicetak</span>
+                <span>Semua QR Code Sudah Dicetak</span>
             </span>
         @endif
     </div>
 
-    <x-table :headers="['KODE ASET / BARCODE', 'NAMA BARANG', 'GUDANG LOKASI', 'PO / FAKTUR ASAL', 'STATUS PELABELAN', 'AKSI CETAK']">
+    <x-table :headers="['KODE ASET / QR CODE', 'NAMA BARANG', 'GUDANG LOKASI', 'PO / FAKTUR ASAL', 'STATUS PELABELAN', 'AKSI CETAK']">
         @forelse($unprintedAsets as $aset)
             <tr class="hover:bg-slate-50/80 transition-colors">
                 <td class="px-5 py-4 whitespace-nowrap">
@@ -178,13 +178,13 @@
                 <td class="px-5 py-4 whitespace-nowrap">
                     <span class="px-2.5 py-1 bg-amber-50/90 text-amber-700 border border-amber-200/80 text-[11px] font-bold rounded-lg inline-flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                        Belum Cetak
+                        Belum Cetak QR
                     </span>
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
                     <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/90 hover:border-emerald-600 font-extrabold text-xs rounded-xl shadow-2xs hover:shadow-md transition-all duration-200 inline-flex items-center gap-1.5 cursor-pointer active:scale-95 group btn-cetak-barcode-modal">
                         <i class="fa-solid fa-print text-xs text-emerald-600 group-hover:text-white transition-colors"></i>
-                        <span>Cetak Barcode</span>
+                        <span>Cetak QR Code</span>
                     </a>
                 </td>
             </tr>
@@ -193,8 +193,8 @@
                 <td colspan="6" class="px-5 py-8 text-center text-slate-400">
                     <div class="flex flex-col items-center justify-center space-y-1">
                         <i class="fa-solid fa-circle-check text-2xl text-emerald-500 mb-1"></i>
-                        <p class="font-bold text-xs text-slate-700">Tidak ada antrean cetak barcode</p>
-                        <p class="text-[11px] text-slate-500">Semua unit aset yang diterima telah ditempeli stiker barcode.</p>
+                        <p class="font-bold text-xs text-slate-700">Tidak ada antrean cetak QR Code</p>
+                        <p class="text-[11px] text-slate-500">Semua unit aset yang diterima telah ditempeli stiker QR Code.</p>
                     </div>
                 </td>
             </tr>

@@ -9,7 +9,7 @@
     subtitle="Gudang: {{ $transaksi->gudang->nama_gudang ?? 'Gudang Utama' }} • Tgl: {{ \Carbon\Carbon::parse($transaksi->tanggal_transaksi)->locale('id')->translatedFormat('d F Y H:i') }}">
     <x-slot:actions>
         <a href="{{ route('transaksi_gudang.cetak_barcode', $transaksi->id) }}" class="px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-2 btn-cetak-barcode-modal">
-            <i class="fa-solid fa-barcode text-sm"></i> Cetak Barcode / Label QR
+            <i class="fa-solid fa-qrcode text-sm"></i> Cetak Stiker QR Code
         </a>
         <a href="{{ route('transaksi_gudang.index') }}" class="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all shadow-xs">
             <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Transaksi
@@ -67,7 +67,7 @@
                 });
             @endphp
             @if($hasAsetItems)
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Status Pelabelan Barcode</span>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Status Pelabelan QR Code</span>
                 @if($transaksi->jenis_transaksi === 'MASUK')
                     @php
                         $barcoded = $transaksi->barcoded_qty ?? 0;
@@ -143,19 +143,19 @@
 </div>
 
 @if(isset($asets) && $asets->count() > 0)
-<!-- Rincian Unit Barcode Aset Card -->
+<!-- Rincian Unit QR Code Aset Card -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
     <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-            <h3 class="font-heading font-extrabold text-slate-900 text-sm">Label Barcode Unit Aset Per-Item (Total {{ $asets->count() }} Unit)</h3>
+            <h3 class="font-heading font-extrabold text-slate-900 text-sm">Label QR Code Unit Aset Per-Item (Total {{ $asets->count() }} Unit)</h3>
         </div>
         <a href="{{ route('transaksi_gudang.cetak_barcode', $transaksi->id) }}" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs rounded-xl border border-emerald-200/80 transition-all inline-flex items-center gap-2 shadow-2xs btn-cetak-barcode-modal">
-            <i class="fa-solid fa-barcode text-xs"></i> Cetak Semua Stiker ({{ $asets->count() }})
+            <i class="fa-solid fa-qrcode text-xs"></i> Cetak Semua QR Code ({{ $asets->count() }})
         </a>
     </div>
 
-    <x-table :headers="['NO', 'KODE ASET / BARCODE', 'NAMA BARANG', 'GUDANG', 'STATUS PELABELAN', 'AKSI CETAK PER UNIT']">
+    <x-table :headers="['NO', 'KODE ASET / QR CODE', 'NAMA BARANG', 'GUDANG', 'STATUS PELABELAN', 'AKSI CETAK PER UNIT']">
         @foreach($asets as $index => $aset)
             <tr class="hover:bg-slate-50 transition-colors">
                 <td class="px-5 py-4 font-bold text-slate-500 text-xs">{{ $index + 1 }}</td>

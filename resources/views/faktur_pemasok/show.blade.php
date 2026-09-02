@@ -60,9 +60,13 @@
                     </span>
                 @endif
 
+                @php
+                    $trxMasuk = $faktur->transaksiGudang ? $faktur->transaksiGudang->where('jenis_transaksi', 'MASUK')->first() : null;
+                    $tglTerimaFaktur = $faktur->tanggal_terima ?? ($trxMasuk ? $trxMasuk->tanggal_transaksi : ($faktur->status_penerimaan === 'diterima' ? $faktur->updated_at : null));
+                @endphp
                 @if($faktur->status_penerimaan === 'diterima')
                     <span class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
-                        <i class="fa-solid fa-box-check text-[10px]"></i> Barang Diterima
+                        <i class="fa-solid fa-box-check text-[10px]"></i> Barang Diterima {{ $tglTerimaFaktur ? '(' . \Carbon\Carbon::parse($tglTerimaFaktur)->locale('id')->translatedFormat('d M Y') . ')' : '' }}
                     </span>
                 @else
                     <span class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80 shadow-2xs">
@@ -130,8 +134,13 @@
                         <i class="fa-regular fa-calendar-check"></i>
                     </div>
                     <div class="min-w-0">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Tanggal Faktur</span>
-                        <span class="text-xs font-bold text-slate-900 truncate block">{{ $faktur->tanggal_faktur ? \Carbon\Carbon::parse($faktur->tanggal_faktur)->locale('id')->translatedFormat('d F Y') : '-' }}</span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Tanggal Faktur / Penerimaan</span>
+                        <span class="text-xs font-bold text-slate-900 truncate block">
+                            {{ $faktur->tanggal_faktur ? \Carbon\Carbon::parse($faktur->tanggal_faktur)->locale('id')->translatedFormat('d F Y') : '-' }}
+                            @if($tglTerimaFaktur)
+                                <span class="text-emerald-700 font-extrabold text-[11px] block">(Diterima: {{ \Carbon\Carbon::parse($tglTerimaFaktur)->locale('id')->translatedFormat('d M Y') }})</span>
+                            @endif
+                        </span>
                     </div>
                 </div>
             </div>
@@ -365,9 +374,17 @@
 
         <!-- Bukti Foto Barang Physical -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_20px_rgb(0,0,0,0.03)] p-5 hover:shadow-md transition-shadow group">
-            <div class="flex items-center gap-2.5 mb-4 border-b border-slate-100 pb-3">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                <h3 class="font-heading font-extrabold text-slate-900 text-sm">Bukti Foto Fisik Barang (Diterima)</h3>
+            <div class="flex items-center justify-between gap-3 mb-4 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <h3 class="font-heading font-extrabold text-slate-900 text-sm">Bukti Foto Fisik Barang (Diterima)</h3>
+                </div>
+                @if($tglTerimaFaktur)
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
+                        <i class="fa-regular fa-calendar-check text-[10px]"></i>
+                        Diterima: {{ \Carbon\Carbon::parse($tglTerimaFaktur)->locale('id')->translatedFormat('d F Y') }}
+                    </span>
+                @endif
             </div>
             @if(count($fotos) > 0)
                 <div class="flex gap-3 overflow-x-auto py-2 px-1 pb-4 scrollbar-hide">
@@ -391,9 +408,17 @@
 @else
     <!-- Bukti Foto Barang Physical (Full Width if no invoice file) -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_20px_rgb(0,0,0,0.03)] p-5 mb-6 hover:shadow-md transition-shadow group">
-        <div class="flex items-center gap-2.5 mb-4 border-b border-slate-100 pb-3">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-            <h3 class="font-heading font-extrabold text-slate-900 text-sm">Bukti Foto Fisik Barang (Diterima)</h3>
+        <div class="flex items-center justify-between gap-3 mb-4 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <h3 class="font-heading font-extrabold text-slate-900 text-sm">Bukti Foto Fisik Barang (Diterima)</h3>
+            </div>
+            @if($tglTerimaFaktur)
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
+                    <i class="fa-regular fa-calendar-check text-[10px]"></i>
+                    Diterima: {{ \Carbon\Carbon::parse($tglTerimaFaktur)->locale('id')->translatedFormat('d F Y') }}
+                </span>
+            @endif
         </div>
         @if(count($fotos) > 0)
             <div class="flex gap-3 overflow-x-auto py-2 px-1 pb-4 scrollbar-hide">
@@ -556,7 +581,7 @@
         <form id="formTerimaBarang" method="POST" enctype="multipart/form-data" class="p-5 space-y-4">
             @csrf
             @method('PATCH')
-            
+
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Bukti Foto Barang Fisik <span class="text-rose-500">*</span></label>
                 <div class="border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-5 text-center bg-slate-50 relative transition-all flex flex-col items-center justify-center cursor-pointer group">

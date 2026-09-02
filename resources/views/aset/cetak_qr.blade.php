@@ -526,7 +526,7 @@
                 <i class="fa-solid fa-barcode"></i>
             </div>
             <div class="brand-text">
-                <h1>Pratinjau Stiker Barcode</h1>
+                <h1>Pratinjau Stiker QR Code</h1>
                 <p>{{ count($asets) }} Unit Aset Siap Cetak</p>
             </div>
         </div>

@@ -425,6 +425,7 @@ class FakturPemasokController extends Controller
     public function terimaBarang(Request $request, $id)
     {
         $request->validate([
+            'tanggal_terima' => 'nullable|date',
             'foto_barang' => 'nullable|array',
             'foto_barang.*' => 'nullable|file|mimes:jpeg,png,jpg,webp|max:10240',
             'lokasi_rak' => 'nullable|array',
@@ -443,6 +444,8 @@ class FakturPemasokController extends Controller
             if (!$faktur->gudang_id) {
                 return redirect()->back()->with('error', 'Gudang penerimaan belum diatur pada faktur ini.');
             }
+
+            $tanggalTerimaInput = $request->input('tanggal_terima', date('Y-m-d'));
 
             // Handle optional file upload
             $filePathFotoBarang = null;
@@ -465,7 +468,7 @@ class FakturPemasokController extends Controller
                 'purchase_order_id' => $faktur->purchase_order_id,
                 'faktur_pemasok_id' => $faktur->id,
                 'jenis_transaksi' => 'MASUK',
-                'tanggal_transaksi' => now(),
+                'tanggal_transaksi' => $tanggalTerimaInput . ' ' . date('H:i:s'),
                 'status_pelabelan' => 'pending',
                 'total_qty' => $totalQtyFaktur,
                 'barcoded_qty' => 0,
@@ -624,7 +627,8 @@ class FakturPemasokController extends Controller
 
             $faktur->update([
                 'status_penerimaan' => 'diterima',
-                'foto_barang' => $filePathFotoBarang
+                'foto_barang' => $filePathFotoBarang,
+                'tanggal_terima' => $tanggalTerimaInput,
             ]);
 
             if ($faktur->purchaseOrder) {

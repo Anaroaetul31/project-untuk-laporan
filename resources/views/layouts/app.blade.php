@@ -1279,7 +1279,7 @@
             <div class="relative flex-1 bg-slate-100 overflow-hidden">
                 <div id="loadingCetakBarcode" class="absolute inset-0 bg-white/90 backdrop-blur-xs flex flex-col items-center justify-center gap-2 z-10">
                     <i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-600"></i>
-                    <span class="text-xs font-bold text-slate-600">Memuat Pratinjau Barcode...</span>
+                    <span class="text-xs font-bold text-slate-600">Memuat Pratinjau QR Code...</span>
                 </div>
                 <iframe id="iframeCetakBarcode" class="w-full h-full border-0" onload="const loader = document.getElementById('loadingCetakBarcode'); if(loader) loader.classList.add('hidden');"></iframe>
             </div>

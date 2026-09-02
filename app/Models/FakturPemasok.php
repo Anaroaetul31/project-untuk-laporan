@@ -26,10 +26,12 @@ class FakturPemasok extends Model
         'total_harga',
         'file_perjanjian',
         'sisa_pembayaran',
+        'tanggal_terima',
     ];
 
     protected $casts = [
         'tanggal_faktur' => 'date',
+        'tanggal_terima' => 'date',
     ];
 
     public function purchaseOrder()
