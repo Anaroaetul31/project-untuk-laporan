@@ -165,7 +165,6 @@ class FakturPemasokController extends Controller
             'nomor_faktur_toko' => 'nullable|string|max:255',
             'tanggal_faktur' => 'required|date',
             'file_faktur' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:10240',
-            'file_perjanjian' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:10240',
             'barang_id' => 'required|array|min:1',
             'barang_id.*' => 'required|exists:barang,id',
             'jumlah' => 'required|array|min:1',
@@ -175,7 +174,6 @@ class FakturPemasokController extends Controller
         ], [
             'purchase_order_id.required' => 'Silakan pilih Purchase Order (PO) terlebih dahulu.',
             'file_faktur.mimes' => 'File faktur harus berformat JPG, PNG, atau PDF.',
-            'file_perjanjian.mimes' => 'File surat perjanjian harus berformat JPG, PNG, atau PDF.',
         ]);
 
         try {
@@ -194,9 +192,7 @@ class FakturPemasokController extends Controller
             }
 
             $filePathPerjanjian = null;
-            if ($request->hasFile('file_perjanjian')) {
-                $filePathPerjanjian = $request->file('file_perjanjian')->store('perjanjian_pemasok', 'public');
-            } elseif ($po && $po->file_perjanjian) {
+            if ($po && $po->file_perjanjian) {
                 $filePathPerjanjian = $po->file_perjanjian;
             }
 

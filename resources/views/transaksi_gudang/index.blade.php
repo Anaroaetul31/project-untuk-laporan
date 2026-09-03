@@ -333,14 +333,14 @@
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
                     <div class="flex items-center gap-1.5">
-                        <a href="{{ route('transaksi_gudang.show', $t->id) }}" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Lihat Detail Transaksi">
-                            Detail
+                        <a href="{{ route('transaksi_gudang.show', $t->id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Lihat Detail Transaksi">
+                            <i class="fa-solid fa-eye text-xs"></i>
                         </a>
                         <form action="{{ route('transaksi_gudang.destroy', $t->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus transaksi gudang {{ $t->kode_transaksi }}? Stok barang akan disesuaikan kembali secara otomatis.');">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="group inline-flex items-center h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Transaksi Gudang">
-                                Hapus
+                            <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Transaksi Gudang">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
                             </button>
                         </form>
                     </div>

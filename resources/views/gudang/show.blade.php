@@ -176,20 +176,18 @@
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
                     <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="openModalRincianAset({{ json_encode($b) }}, {{ json_encode($b->asets) }}, {{ json_encode($b->detailTransaksiGudangs) }})" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg {{ $isAset ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80' }} text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="{{ $isAset ? 'Lihat Unit QR Aset (' . $b->asets->count() . ' Unit)' : 'Lihat Riwayat Pergerakan Stok Barang Ini' }}">
+                        <button type="button" onclick="openModalRincianAset({{ json_encode($b) }}, {{ json_encode($b->asets) }}, {{ json_encode($b->detailTransaksiGudangs) }})" class="inline-flex items-center justify-center w-8 h-8 rounded-lg {{ $isAset ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80' }} text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="{{ $isAset ? 'Lihat Unit QR Aset (' . $b->asets->count() . ' Unit)' : 'Lihat Riwayat Pergerakan Stok Barang Ini' }}">
                             <i class="fa-solid {{ $isAset ? 'fa-barcode' : 'fa-clock-rotate-left' }} text-xs"></i>
                             <span>{{ $isAset ? 'Aset Unit' : 'Riwayat Stok' }}</span>
                         </button>
-                        <button type="button" onclick="openModalEditBarangGudang({{ json_encode($b) }})" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Parameter Barang di Gudang Ini">
+                        <button type="button" onclick="openModalEditBarangGudang({{ json_encode($b) }})" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Parameter Barang di Gudang Ini">
                             <i class="fa-solid fa-pen-to-square text-xs"></i>
-                            <span>Edit</span>
                         </button>
                         <form action="{{ route('gudang.remove_barang', [$gudang->id, $b->id]) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus barang ini dari gudang?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Hapus Barang dari Gudang">
+                            <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Hapus Barang dari Gudang">
                                 <i class="fa-solid fa-trash-can text-xs"></i>
-                                <span>Hapus</span>
                             </button>
                         </form>
                     </div>
@@ -365,7 +363,7 @@
                 <button type="submit"
                     class="h-10 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white transition-all shadow-md shadow-emerald-500/10 hover:shadow-lg hover:shadow-emerald-500/20 active:scale-95 cursor-pointer inline-flex items-center justify-center gap-2">
                     <i class="fa-solid fa-plus text-[10px]"></i>
-                    <span>Alokasikan Barang</span>
+                    
                 </button>
             </div>
         </form>

@@ -268,20 +268,17 @@
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
                     <div class="flex items-center gap-1.5">
-                        <button type="button" data-bs-toggle="modal" data-bs-target="#modalPreviewBarang_{{ $b->id }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Preview Detail Barang">
+                        <button type="button" data-bs-toggle="modal" data-bs-target="#modalPreviewBarang_{{ $b->id }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Preview Detail Barang">
                             <i class="fa-solid fa-eye text-xs"></i>
-                            <span>Detail</span>
                         </button>
-                        <button type="button" data-bs-toggle="modal" data-bs-target="#modalEditBarang_{{ $b->id }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Master Barang">
+                        <button type="button" data-bs-toggle="modal" data-bs-target="#modalEditBarang_{{ $b->id }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Master Barang">
                             <i class="fa-solid fa-pen-to-square text-xs"></i>
-                            <span>Edit</span>
                         </button>
                         <form action="{{ route('barang.destroy', $b->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus barang {{ $b->nama_barang }}?');">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Hapus Barang">
+                            <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Hapus Barang">
                                 <i class="fa-solid fa-trash-can text-xs"></i>
-                                <span>Hapus</span>
                             </button>
                         </form>
                     </div>
@@ -424,7 +421,7 @@
                                 <div class="p-4 px-6 bg-white border-t border-slate-100 flex items-center justify-between gap-3">
                                     <a href="{{ route('barang.show', $b->id) }}" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-2xs transition-all flex items-center gap-2 cursor-pointer">
                                         <i class="fa-solid fa-clock-rotate-left text-xs"></i>
-                                        <span>Lihat Riwayat Transaksi</span>
+                                        
                                     </a>
                                     <button type="button" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer shadow-2xs" data-bs-dismiss="modal">
                                         Tutup
