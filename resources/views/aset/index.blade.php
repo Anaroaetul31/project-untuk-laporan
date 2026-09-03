@@ -228,22 +228,19 @@
                         <td class="px-5 py-4 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center gap-1.5">
                                 <!-- Detail Button -->
-                                <a href="{{ route('aset.show', $aset->id) }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Lihat Detail Lengkap Aset">
+                                <a href="{{ route('aset.show', $aset->id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Lihat Detail Lengkap Aset">
                                     <i class="fa-solid fa-eye text-xs"></i>
-                                    <span>Detail</span>
                                 </a>
                                 <!-- Cetak Barcode Button (Hanya muncul jika aset SUDAH pernah dicetak / is_qr_printed = true) -->
                                 @if($aset->is_qr_printed)
-                                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap btn-cetak-barcode-modal" title="Cetak Ulang Label QR Code">
+                                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap btn-cetak-barcode-modal" title="Cetak Ulang Label QR Code">
                                         <i class="fa-solid fa-qrcode text-xs"></i>
-                                        <span>Cetak QR Code</span>
                                     </a>
                                 @endif
                                 <!-- Pemasangan / Scan Button (Hanya muncul jika aset SUDAH TERPASANG di pelanggan) -->
                                 @if($aset->status === 'terpasang')
-                                    <a href="{{ route('aset.pemasangan', ['qr_code' => $aset->qr_code]) }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Kelola Aset Lapangan">
+                                    <a href="{{ route('aset.pemasangan', ['qr_code' => $aset->qr_code]) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Kelola Aset Lapangan">
                                         <i class="fa-solid fa-arrow-right-arrow-left text-xs"></i>
-                                        <span>Kelola Aset</span>
                                     </a>
                                 @endif
                             </div>
@@ -319,7 +316,7 @@
                 <iframe id="iframeModalStreetView" src="" width="100%" height="380" frameborder="0" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
             </div>
             <div class="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600">
-                <span>Gunakan mouse atau geser layar untuk melihat peta lokasi.</span>
+                
                 <button type="button" onclick="$('#modalStreetView360').addClass('hidden')" class="px-4 py-1.5 bg-slate-800 text-white font-bold rounded-lg text-xs hover:bg-slate-900 transition-all cursor-pointer">
                     Tutup
                 </button>

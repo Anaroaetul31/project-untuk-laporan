@@ -88,12 +88,6 @@
                                 <span class="text-[10px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md font-extrabold">Ditetapkan PO</span>
                             </div>
                         </div>
-
-                        <div id="boxFilePerjanjianFaktur" class="hidden">
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">File Surat Perjanjian / MOU <span class="text-slate-400 font-medium">(Opsional)</span></label>
-                            <input type="file" name="file_perjanjian" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 focus:outline-none focus:bg-white focus:border-indigo-500 transition-all shadow-2xs cursor-pointer" accept=".pdf,.png,.jpg,.jpeg">
-                            <span id="infoFilePerjanjian" class="text-[10px] text-emerald-600 font-semibold block mt-1 hidden"><i class="fa-solid fa-file-pdf me-1"></i> Surat perjanjian sudah terlampir di dokumen PO.</span>
-                        </div>
                     </div>
 
                     <div>
@@ -220,23 +214,13 @@ $(document).ready(function() {
                     if (tipe === 'termin') {
                         $('#textTipePembayaran').html('<i class="fa-solid fa-calendar-days text-indigo-600 me-1"></i> TERM OF PAYMENT (' + nTermin + ' KALI)');
                         $('#boxNominalDp').removeClass('hidden');
-                        $('#boxFilePerjanjianFaktur').removeClass('hidden');
                     } else if (tipe === 'cbd') {
                         $('#textTipePembayaran').html('<i class="fa-solid fa-hand-holding-dollar text-amber-600 me-1"></i> CBD (CASH BEFORE DELIVERY - DIMUKA)');
-                        $('#boxFilePerjanjianFaktur').addClass('hidden');
                     } else if (tipe === 'cod') {
                         $('#textTipePembayaran').html('<i class="fa-solid fa-truck-ramp-box text-sky-600 me-1"></i> COD (CASH ON DELIVERY - DI TEMPAT)');
-                        $('#boxFilePerjanjianFaktur').addClass('hidden');
                     } else {
                         $('#textTipePembayaran').html('<i class="fa-solid fa-money-bill-wave text-emerald-600 me-1"></i> CASH / LUNAS (100% Sekaligus)');
-                        $('#boxFilePerjanjianFaktur').addClass('hidden');
                     }
-                }
-
-                if (data.file_perjanjian) {
-                    $('#infoFilePerjanjian').removeClass('hidden');
-                } else {
-                    $('#infoFilePerjanjian').addClass('hidden');
                 }
 
                 if (data.pemasok) {

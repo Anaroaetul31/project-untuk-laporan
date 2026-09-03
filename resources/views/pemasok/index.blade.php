@@ -138,20 +138,17 @@
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
                     <div class="flex items-center gap-1.5">
-                        <a href="{{ route('pemasok.show', $p->id) }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Detail Supplier">
+                        <a href="{{ route('pemasok.show', $p->id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Detail Supplier">
                             <i class="fa-solid fa-eye text-xs"></i>
-                            <span>Detail</span>
                         </a>
-                        <button type="button" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" data-bs-toggle="modal" data-bs-target="#modalEditPemasok{{ $p->id }}" title="Edit Supplier">
+                        <button type="button" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" data-bs-toggle="modal" data-bs-target="#modalEditPemasok{{ $p->id }}" title="Edit Supplier">
                             <i class="fa-solid fa-pen text-xs"></i>
-                            <span>Edit</span>
                         </button>
                         <form action="{{ route('pemasok.destroy', $p->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus supplier {{ $p->nama_pemasok }}? Data yang dihapus tidak dapat dikembalikan.');">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Supplier">
+                            <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Supplier">
                                 <i class="fa-solid fa-trash-can text-xs"></i>
-                                <span>Hapus</span>
                             </button>
                         </form>
                     </div>

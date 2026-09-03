@@ -153,15 +153,13 @@
                     <td class="px-5 py-4 whitespace-nowrap">
                         <div class="flex items-center gap-1.5">
                             <!-- Detail -->
-                            <a href="{{ route('faktur_pemasok.show', $f->id) }}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Lihat Detail Supplier Invoice">
+                            <a href="{{ route('faktur_pemasok.show', $f->id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Lihat Detail Supplier Invoice">
                                 <i class="fa-solid fa-eye text-xs"></i>
-                                <span>Detail</span>
                             </a>
 
                             <!-- Print -->
-                            <a href="{{ route('faktur_pemasok.export_pdf', $f->id) }}" target="_blank" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Cetak / Print Supplier Invoice">
+                            <a href="{{ route('faktur_pemasok.export_pdf', $f->id) }}" target="_blank" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Cetak / Print Supplier Invoice">
                                 <i class="fa-solid fa-file-pdf text-xs"></i>
-                                <span>Print</span>
                             </a>
 
                             <!-- Lunasi / Bayar Termin Pembayaran -->
@@ -192,14 +190,12 @@
                                             $nominSaran = round(($f->sisa_pembayaran ?? $f->total_harga) / $sisaTermin);
                                         }
                                     @endphp
-                                    <button type="button" onclick="openModalTermin('{{ route('faktur_pemasok.catat_termin', $f->id) }}', '{{ $f->kode_faktur }}', '{{ number_format($nominalPelunasan, 0, ',', '.') }}', '{{ number_format($nominSaran, 0, ',', '.') }}', '{{ $terminKeInfo }}', '{{ $catatanAuto }}', '{{ $jTerminRencana }}')" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Bayar Termin">
+                                    <button type="button" onclick="openModalTermin('{{ route('faktur_pemasok.catat_termin', $f->id) }}', '{{ $f->kode_faktur }}', '{{ number_format($nominalPelunasan, 0, ',', '.') }}', '{{ number_format($nominSaran, 0, ',', '.') }}', '{{ $terminKeInfo }}', '{{ $catatanAuto }}', '{{ $jTerminRencana }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Bayar Termin">
                                         <i class="fa-solid fa-credit-card text-xs"></i>
-                                        <span>Bayar Termin</span>
                                     </button>
                                 @else
-                                    <button type="button" onclick="openModalLunasi('{{ route('faktur_pemasok.lunasi', $f->id) }}', '{{ $f->kode_faktur }}', 'Rp {{ number_format($nominalPelunasan, 0, ',', '.') }}', '{{ $metodeText }}')" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Lunasi Pembayaran Faktur">
+                                    <button type="button" onclick="openModalLunasi('{{ route('faktur_pemasok.lunasi', $f->id) }}', '{{ $f->kode_faktur }}', 'Rp {{ number_format($nominalPelunasan, 0, ',', '.') }}', '{{ $metodeText }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Lunasi Pembayaran Faktur">
                                         <i class="fa-solid fa-credit-card text-xs"></i>
-                                        <span>Lunasi</span>
                                     </button>
                                 @endif
                             @endif
@@ -212,9 +208,8 @@
                                 }
                             @endphp
                             @if($f->status_penerimaan !== 'diterima' && $showTerimaBarang)
-                                <button type="button" onclick="openModalTerima('{{ route('faktur_pemasok.terima_barang', $f->id) }}')" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Terima Barang ke Gudang (Upload Foto)">
+                                <button type="button" onclick="openModalTerima('{{ route('faktur_pemasok.terima_barang', $f->id) }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Terima Barang ke Gudang (Upload Foto)">
                                     <i class="fa-solid fa-boxes-stacked text-xs"></i>
-                                    <span>Terima Barang</span>
                                 </button>
                             @endif
 
@@ -222,9 +217,8 @@
                             <form action="{{ route('faktur_pemasok.destroy', $f->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus faktur ini?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Supplier Invoice">
+                                <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Supplier Invoice">
                                     <i class="fa-solid fa-trash-can text-xs"></i>
-                                    <span>Hapus</span>
                                 </button>
                             </form>
                         </div>
@@ -330,7 +324,7 @@
             <!-- Detail Box -->
             <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2 text-xs">
                 <div class="flex justify-between items-center text-slate-600">
-                    <span>Metode Pembayaran:</span>
+                    
                     <span id="modalMetodePembayaran" class="font-bold text-slate-800">Transfer Bank</span>
                 </div>
                 <div class="flex justify-between items-center text-slate-600 border-t border-slate-200/60 pt-2">

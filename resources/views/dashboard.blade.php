@@ -108,8 +108,8 @@
                 Periode {{ request('periode', '6') }} Bulan
             </span>
         </div>
-        <div class="h-72 w-full">
-            <canvas id="chartPengeluaran"></canvas>
+        <div class="flex-1 w-full min-h-[288px] relative">
+            <canvas id="chartPengeluaran" class="absolute inset-0"></canvas>
         </div>
     </div>
 
@@ -193,7 +193,7 @@
                             <span class="block text-[11px] text-slate-500 mt-0.5">Ringkasan tabel spreadsheet untuk olah data</span>
                         </div>
                         <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-600 group-hover:text-emerald-700 pt-1">
-                            <span>Unduh Excel/CSV</span>
+                            
                             <i class="fa-solid fa-arrow-right text-[10px] transition-transform group-hover:translate-x-1"></i>
                         </div>
                     </a>
@@ -320,6 +320,7 @@
                         backgroundColor: 'rgba(5, 150, 105, 0.08)',
                         fill: true,
                         tension: 0.4,
+                        cubicInterpolationMode: 'monotone',
                         borderWidth: 2.5,
                         pointBackgroundColor: '#059669',
                         pointHoverRadius: 6
