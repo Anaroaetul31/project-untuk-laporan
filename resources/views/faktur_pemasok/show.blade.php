@@ -226,8 +226,9 @@
     $persenLunas = $faktur->total_harga > 0 ? min(100, round(($totalDibayar / $faktur->total_harga) * 100)) : 0;
     $jumlahTerminRencana = $faktur->jumlah_termin ?? ($faktur->purchaseOrder->jumlah_termin ?? 1);
     $jumlahTerminTerbayar = $faktur->pembayaranTermins->count();
-    $nominalPerTermin = $jumlahTerminRencana > 0 ? round($faktur->total_harga / $jumlahTerminRencana) : $faktur->total_harga;
     $isTerminPertama = $jumlahTerminTerbayar === 0;
+    // Ambil jadwal jatuh tempo yang ditetapkan saat PO
+    $jadwalJatuhTempo = $faktur->purchaseOrder->jadwal_jatuh_tempo_termin ?? [];
 @endphp
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_20px_rgb(0,0,0,0.03)] p-6 mb-6">
     <div class="flex items-center justify-between gap-4 mb-4 border-b border-slate-100 pb-3.5">
@@ -254,6 +255,7 @@
             $bayaranKe = $faktur->pembayaranTermins->get($t - 1);
             $isDP = ($t === 1);
             $isDone = !is_null($bayaranKe);
+            $jadwalTermin = $jadwalJatuhTempo[$t - 1] ?? null;
         @endphp
         <div class="px-3 py-2 rounded-md border {{ $isDone ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-slate-200' }} flex flex-col justify-center min-w-[120px] shadow-[0_1px_2px_rgb(0,0,0,0.02)]">
             <div class="flex items-center gap-1.5 mb-1">
@@ -261,27 +263,87 @@
                 <span class="text-[10px] font-bold uppercase tracking-wider {{ $isDone ? 'text-emerald-700' : 'text-slate-500' }}">Termin {{ $t }}{{ $isDP ? ' (DP)' : '' }}</span>
             </div>
             <div class="font-mono font-extrabold text-[11px] {{ $isDone ? 'text-emerald-800' : 'text-slate-600' }} leading-none">
-                {{ $isDone ? 'Rp ' . number_format($bayaranKe->jumlah_dibayar, 0, ',', '.') : '≈ Rp ' . number_format($nominalPerTermin, 0, ',', '.') }}
+                {{ $isDone ? 'Rp ' . number_format($bayaranKe->jumlah_dibayar, 0, ',', '.') : 'Menunggu Pembayaran' }}
             </div>
-            <div class="text-[9px] font-medium {{ $isDone ? 'text-emerald-600' : 'text-slate-400' }} mt-1 leading-none">
-                {{ $isDone ? \Carbon\Carbon::parse($bayaranKe->tanggal_pembayaran)->format('d M Y') : 'Belum Dibayar' }}
+            <div class="text-[9px] font-medium {{ $isDone ? 'text-emerald-600' : 'text-amber-600' }} mt-1 leading-none">
+                @if($isDone)
+                    {{ \Carbon\Carbon::parse($bayaranKe->tanggal_pembayaran)->format('d M Y') }}
+                @elseif($jadwalTermin)
+                    <i class="fa-solid fa-calendar-day text-[8px]"></i> Jatuh Tempo: {{ \Carbon\Carbon::parse($jadwalTermin)->locale('id')->translatedFormat('d M Y') }}
+                @else
+                    @php
+                        $baseDateObj = $faktur->tanggal_faktur ? \Carbon\Carbon::parse($faktur->tanggal_faktur) : ($faktur->purchaseOrder && $faktur->purchaseOrder->tanggal_po ? \Carbon\Carbon::parse($faktur->purchaseOrder->tanggal_po) : \Carbon\Carbon::parse($faktur->created_at));
+                        $fallbackDate = $baseDateObj->copy()->addDays($t * 30);
+                    @endphp
+                    <i class="fa-solid fa-calendar-day text-[8px]"></i> Jatuh Tempo: {{ $fallbackDate->locale('id')->translatedFormat('d M Y') }}
+                @endif
             </div>
         </div>
         @endfor
     </div>
 
-    <!-- Progress Bar Card -->
-    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 mb-5 space-y-3">
-        <div class="flex items-center justify-between text-xs font-bold text-slate-800">
-            <span>Progres Pelunasan <span class="text-indigo-600">({{ $jumlahTerminTerbayar }}/{{ $jumlahTerminRencana }} Termin)</span> — {{ $persenLunas }}%</span>
-            <span class="font-mono text-indigo-700">Rp {{ number_format($totalDibayar, 0, ',', '.') }} / Rp {{ number_format($faktur->total_harga, 0, ',', '.') }}</span>
+    <!-- Timeline Steps Progress Card -->
+    <div class="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm mb-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-4">
+            <div>
+                <h4 class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Progres Pelunasan</h4>
+                <div class="flex items-baseline gap-2">
+                    <span class="text-3xl font-black text-slate-800 tracking-tighter">{{ $persenLunas }}%</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-5">
+                <div class="text-right">
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Terbayar</div>
+                    <div class="text-sm font-extrabold font-mono text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">Rp {{ number_format($totalDibayar, 0, ',', '.') }}</div>
+                </div>
+                <div class="text-right">
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Sisa Tagihan</div>
+                    <div class="text-sm font-extrabold font-mono {{ $sisaTagihan > 0 ? 'text-rose-600 bg-rose-50 border border-rose-100' : 'text-slate-500 bg-slate-50 border border-slate-100' }} px-2.5 py-1 rounded-lg">Rp {{ number_format($sisaTagihan, 0, ',', '.') }}</div>
+                </div>
+            </div>
         </div>
-        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5">
-            <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: {{ $persenLunas }}%"></div>
-        </div>
-        <div class="flex justify-between items-center text-[11px] text-slate-500 font-medium pt-1">
-            <span>Terbayar: <strong class="text-emerald-700 font-bold">Rp {{ number_format($totalDibayar, 0, ',', '.') }}</strong></span>
-            <span>Sisa: <strong class="text-rose-600 font-extrabold">Rp {{ number_format($sisaTagihan, 0, ',', '.') }}</strong></span>
+
+        <div class="px-2 sm:px-6 mt-10 mb-4">
+            <div class="relative w-full">
+                <!-- Garis Background -->
+                <div class="absolute top-4 left-0 right-0 h-1.5 bg-slate-100 rounded-full -mt-0.75"></div>
+                
+                <!-- Garis Progres Aktif -->
+                @php
+                    $stepPercent = $jumlahTerminRencana > 1 ? ($jumlahTerminTerbayar / ($jumlahTerminRencana - 1)) * 100 : 100;
+                    if ($stepPercent > 100) $stepPercent = 100;
+                @endphp
+                <div class="absolute top-4 left-0 h-1.5 bg-indigo-500 rounded-full -mt-0.75 transition-all duration-1000 ease-out shadow-[0_0_8px_rgba(99,102,241,0.6)]" style="width: {{ $stepPercent }}%;"></div>
+                
+                <!-- Titik-titik Termin -->
+                <div class="relative flex justify-between w-full">
+                    @for($t = 1; $t <= $jumlahTerminRencana; $t++)
+                        @php
+                            $isCompleted = $t <= $jumlahTerminTerbayar;
+                            $isActive = $t === $jumlahTerminTerbayar + 1;
+                        @endphp
+                        <div class="flex flex-col items-center relative z-10">
+                            <!-- Lingkaran -->
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-all duration-500 {{ $isCompleted ? 'bg-indigo-600 text-white shadow-md ring-4 ring-indigo-50' : ($isActive ? 'bg-white text-indigo-600 border-[3px] border-indigo-500 shadow-md ring-4 ring-indigo-50 scale-110' : 'bg-white text-slate-300 border-[3px] border-slate-100') }}">
+                                @if($isCompleted)
+                                    <i class="fa-solid fa-check"></i>
+                                @else
+                                    {{ $t }}
+                                @endif
+                            </div>
+                            
+                            <!-- Label Teks di Bawah Lingkaran -->
+                            <div class="absolute top-10 text-center w-24 left-1/2 -ml-12 mt-1">
+                                <div class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider {{ $isCompleted ? 'text-indigo-700' : ($isActive ? 'text-indigo-600' : 'text-slate-400') }}">
+                                    Termin {{ $t }}
+                                </div>
+                            </div>
+                        </div>
+                    @endfor
+                </div>
+            </div>
+            <div class="h-10"></div> <!-- Spacer agar label teks tidak terpotong -->
         </div>
     </div>
 

@@ -133,6 +133,33 @@
                                 (Sisa: Rp {{ number_format($f->sisa_pembayaran, 0, ',', '.') }})
                             @endif
                         </span>
+                        @if($f->tipe_pembayaran === 'termin' && $f->status_pembayaran !== 'lunas')
+                            @php
+                                $sudahBayarCount = $f->pembayaranTermins ? $f->pembayaranTermins->count() : 0;
+                                $nextTerminKe = $sudahBayarCount + 1;
+                                
+                                // Gunakan jadwal jatuh tempo yang ditetapkan saat PO
+                                $jadwalTerminPO = $f->purchaseOrder->jadwal_jatuh_tempo_termin ?? [];
+                                $tglJatuhTempoTerdekat = null;
+                                
+                                if (!empty($jadwalTerminPO) && isset($jadwalTerminPO[$nextTerminKe - 1]) && $jadwalTerminPO[$nextTerminKe - 1]) {
+                                    $tglJatuhTempoTerdekat = \Carbon\Carbon::parse($jadwalTerminPO[$nextTerminKe - 1]);
+                                } else {
+                                    // Fallback: estimasi +30 hari per termin
+                                    $baseDateObj = $f->tanggal_faktur ? \Carbon\Carbon::parse($f->tanggal_faktur) : ($f->purchaseOrder && $f->purchaseOrder->tanggal_po ? \Carbon\Carbon::parse($f->purchaseOrder->tanggal_po) : \Carbon\Carbon::parse($f->created_at));
+                                    $tglJatuhTempoTerdekat = $baseDateObj->copy()->addDays(($nextTerminKe - 1) * 30);
+                                }
+                                
+                                $isOverdue = $tglJatuhTempoTerdekat && $tglJatuhTempoTerdekat->isPast();
+                            @endphp
+                            @if($tglJatuhTempoTerdekat)
+                            <div class="mt-1.5 flex items-center gap-1.5 text-[10px] font-extrabold {{ $isOverdue ? 'text-red-700 bg-red-50 border-red-200/80' : 'text-amber-700 bg-amber-50 border-amber-200/80' }} px-2 py-0.5 rounded-lg border shadow-2xs whitespace-nowrap">
+                                <i class="fa-regular fa-clock {{ $isOverdue ? 'text-red-600' : 'text-amber-600' }} text-[10px]"></i>
+                                <span>Jatuh Tempo: <strong class="font-mono {{ $isOverdue ? 'text-red-900' : 'text-amber-900' }}">{{ $tglJatuhTempoTerdekat->locale('id')->translatedFormat('d M Y') }}</strong>{{ $isOverdue ? ' ⚠ Terlambat' : '' }}</span>
+                            </div>
+                            @endif
+                        @endif
+
                     </td>
                     <td class="px-5 py-4">
                         @if($f->status_penerimaan === 'diterima')

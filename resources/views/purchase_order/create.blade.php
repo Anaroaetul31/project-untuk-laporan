@@ -370,44 +370,40 @@
                                     </div>
                                 </div>
 
-                                <!-- Estimasi Per Termin -->
+                                <!-- Tipe Transaksi ERP -->
                                 <div>
                                     <label class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5 whitespace-nowrap">
-                                        <i class="fa-solid fa-calculator text-indigo-500 shrink-0"></i> Estimasi / Termin
+                                        <i class="fa-solid fa-file-invoice text-indigo-500 shrink-0"></i> Tipe Transaksi
                                     </label>
-                                    <div class="h-[42px] px-4 bg-indigo-50/80 border border-indigo-200/80 rounded-xl flex items-center gap-2 shadow-2xs">
-                                        <span class="text-slate-400 text-base font-light shrink-0">≈</span>
-                                        <span id="textKeteranganPerPembayaran" class="font-mono font-extrabold text-indigo-900 text-sm">Rp 0</span>
+                                    <div class="h-[42px] px-3 bg-indigo-50/80 border border-indigo-200/80 rounded-xl flex items-center justify-between shadow-2xs whitespace-nowrap overflow-hidden">
+                                        <span class="font-extrabold text-indigo-900 text-xs flex items-center gap-1.5 shrink-0">
+                                            <i class="fa-solid fa-shield-halved text-indigo-600 shrink-0"></i> Pembayaran Tempo
+                                        </span>
+                                        <span class="text-[9px] font-extrabold text-indigo-700 bg-white px-2 py-0.5 rounded-md border border-indigo-100/80 uppercase tracking-wider shrink-0 ml-1">Bertahap</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Row 2: Nominal DP & Info -->
-                            <div class="grid grid-cols-2 gap-3">
-                                <!-- Nominal DP -->
-                                <div>
-                                    <label class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-700 mb-1.5 whitespace-nowrap">
-                                        <i class="fa-solid fa-hand-holding-dollar text-amber-500 shrink-0"></i> Nominal DP <span class="text-slate-400 font-normal normal-case">(opsional)</span>
-                                    </label>
-                                    <div class="relative h-[42px]">
-                                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs pointer-events-none">Rp</span>
-                                        <input type="text" inputmode="numeric" name="nominal_dp" id="inputNominalDp"
-                                            class="w-full h-full pl-9 pr-4 bg-amber-50/60 border border-amber-200/80 rounded-xl text-sm font-extrabold text-amber-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all shadow-2xs input-rupiah"
-                                            placeholder="0">
+                            <!-- Row 2: Rincian Timeline Jatuh Tempo Per Termin -->
+                            <div class="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
+                                <div class="flex items-center justify-between pb-3 border-b border-slate-200/60">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shadow-2xs shrink-0">
+                                            <i class="fa-solid fa-timeline text-[10px]"></i>
+                                        </div>
+                                        <div>
+                                            <h5 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Jadwal Tempo Cicilan</h5>
+                                            <p class="text-[10px] text-slate-500 font-medium -mt-0.5">Tentukan tanggal jatuh tempo untuk setiap tahap termin</p>
+                                        </div>
                                     </div>
+                                    <span class="text-[10px] font-extrabold text-indigo-700 bg-indigo-100/80 px-2.5 py-1 rounded-lg border border-indigo-200/60 shrink-0" id="badgeJumlahTermin">2 Termin</span>
                                 </div>
-
-                                <!-- Info -->
-                                <div>
-                                    <label class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-transparent mb-1.5 select-none whitespace-nowrap">·</label>
-                                    <div class="h-[42px] px-4 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center gap-2 shadow-2xs">
-                                        <i class="fa-solid fa-circle-info text-indigo-400 text-xs shrink-0"></i>
-                                        <span class="text-slate-400 text-[11px] leading-tight">Sisa setelah DP dibagi rata</span>
-                                    </div>
+                                <div id="boxListTerminPreview" class="relative pl-6 space-y-3.5 before:absolute before:left-3 before:top-3 before:bottom-3 before:w-0.5 before:bg-indigo-200/80">
+                                    <!-- Populated dynamically via JS -->
                                 </div>
                             </div>
 
-                            <!-- Row 3: Ringkasan & MOU -->
+                            <!-- Row 3: Ringkasan -->
                             <div class="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs space-y-2">
                                 <div class="flex items-start gap-2">
                                     <i class="fa-solid fa-circle-info text-indigo-500 shrink-0 mt-0.5 text-xs"></i>
@@ -416,16 +412,8 @@
                                             <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">Skema:</span>
                                             <span class="text-[10px] font-normal text-slate-400 whitespace-nowrap">*Disesuaikan saat Faktur</span>
                                         </div>
-                                        <strong id="lblSkemaRingkas" class="block text-xs font-extrabold text-indigo-900 truncate mt-0.5">Dicicil 2 Kali</strong>
+                                        <strong id="lblSkemaRingkas" class="block text-xs font-extrabold text-indigo-900 truncate mt-0.5">Penagihan Berkelanjutan (2x Cicilan Tempo)</strong>
                                     </div>
-                                </div>
-                                <div id="boxFilePerjanjian" class="pt-2 border-t border-slate-100">
-                                    <label class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
-                                        <i class="fa-solid fa-file-contract text-indigo-500 shrink-0"></i> Berkas MOU <span class="text-slate-300 font-normal normal-case">(opsional)</span>
-                                    </label>
-                                    <input type="file" name="file_perjanjian"
-                                        class="w-full px-3 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 file:mr-2.5 file:py-0.5 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200 focus:outline-none shadow-2xs cursor-pointer"
-                                        accept=".pdf,.png,.jpg,.jpeg">
                                 </div>
                             </div>
 
@@ -809,19 +797,20 @@ $(document).ready(function() {
             updatePreviewTermin();
         } else {
             $('#boxOptionsTermin').addClass('hidden');
-            $('#boxFilePerjanjian input[type="file"]').val('');
         }
     });
 
-    // Custom number input listener for Jumlah Termin
-    $('#inputJumlahTermin').on('input change', function() {
+    // Custom number input listener for Jumlah Termin & Tanggal PO
+    $('#inputJumlahTermin, input[name="tanggal_po"]').on('input change', function() {
         updatePreviewTermin();
     });
 
-    // Re-calculate on DP change
-    $('#inputNominalDp').on('input change', function() {
-        updatePreviewTermin();
-    });
+    function formatDateToYYYYMMDD(d) {
+        let year = d.getFullYear();
+        let month = String(d.getMonth() + 1).padStart(2, '0');
+        let day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
 
     function updatePreviewTermin() {
         let tipe = $('input[name="tipe_pembayaran"]:checked').val();
@@ -830,25 +819,56 @@ $(document).ready(function() {
         let n = parseInt($('#inputJumlahTermin').val()) || 2;
         if (n < 2) n = 2;
 
-        let grandTotalStr = $('#textGrandTotal').text().replace(/\D/g, '');
-        let grandTotal = parseFloat(grandTotalStr) || 0;
-
-        let dpStr = ($('#inputNominalDp').val() || '0').replace(/\D/g, '');
-        let dp = parseFloat(dpStr) || 0;
-
-        // If DP set: remaining divided by (n-1) termins; else divide evenly
-        let nominalPerTermin;
-        if (dp > 0 && n > 1) {
-            nominalPerTermin = Math.round((grandTotal - dp) / (n - 1));
-        } else {
-            nominalPerTermin = Math.round(grandTotal / n);
-        }
-
-        $('#textKeteranganPerPembayaran').text('Rp ' + formatRupiahNumber(nominalPerTermin));
-        let skemaLabel = dp > 0
-            ? `DP Rp ${formatRupiahNumber(dp)} + ${n-1}x cicilan ≈ Rp ${formatRupiahNumber(nominalPerTermin)}`
-            : `Dicicil ${n} Kali (≈ Rp ${formatRupiahNumber(nominalPerTermin)}/termin)`;
+        let skemaLabel = `Penagihan Berkelanjutan (${n}x Cicilan Tempo)`;
         $('#lblSkemaRingkas').text(skemaLabel);
+
+        // Get base date from tanggal_po input or today
+        let poDateVal = $('input[name="tanggal_po"]').val();
+        let baseDate = poDateVal ? new Date(poDateVal + 'T00:00:00') : new Date();
+
+        // Render dynamic timeline items with interactive date inputs
+        let listHtml = '';
+        for (let i = 1; i <= n; i++) {
+            let isTerdekat = (i === 1);
+            let isFinal = (i === n);
+
+            // Calculate default due date for each termin (+ (i-1)*30 days)
+            let dueDate = new Date(baseDate);
+            dueDate.setDate(dueDate.getDate() + (i - 1) * 30);
+            let formattedDueDate = formatDateToYYYYMMDD(dueDate);
+
+            listHtml += `
+                <div class="relative group">
+                    <!-- Timeline Node Icon -->
+                    <div class="absolute -left-[31px] top-2.5 w-6 h-6 rounded-full ${isTerdekat ? 'bg-indigo-600 ring-4 ring-indigo-100 text-white' : 'bg-white border-2 border-indigo-400 text-indigo-600'} flex items-center justify-center text-[10px] font-black shadow-2xs z-10">
+                        ${i}
+                    </div>
+
+                    <!-- Timeline Content Card -->
+                    <div class="p-3.5 bg-white rounded-xl border ${isTerdekat ? 'border-indigo-300 ring-1 ring-indigo-500/10 shadow-xs' : 'border-slate-200/80'} transition-all hover:border-indigo-300">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-extrabold ${isTerdekat ? 'text-indigo-900' : 'text-slate-800'} whitespace-nowrap">Termin ${i}</span>
+                                    ${isTerdekat ? '<span class="px-2 py-0.5 bg-indigo-600 text-white rounded-md text-[9px] font-extrabold uppercase tracking-wider whitespace-nowrap"><i class="fa-solid fa-clock me-1"></i>Pembayaran Terdekat</span>' : (isFinal ? '<span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md text-[9px] font-bold uppercase tracking-wider whitespace-nowrap">Pelunasan Akhir</span>' : '')}
+                                </div>
+                                <span class="text-[10px] ${isTerdekat ? 'text-indigo-600 font-semibold' : 'text-slate-400'} block mt-0.5">
+                                    ${isTerdekat ? 'Tahap 1 — Tagihan awal penyerahan barang' : `Tahap ${i} — Tagihan susulan`}
+                                </span>
+                            </div>
+
+                            <!-- Date Picker Field -->
+                            <div class="flex items-center gap-2 min-w-[200px] shrink-0">
+                                <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap"><i class="fa-regular fa-calendar text-indigo-500"></i> Jatuh Tempo:</label>
+                                <input type="date" name="tanggal_jatuh_tempo_termin[]" value="${formattedDueDate}" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-2xs cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        $('#boxListTerminPreview').html(listHtml);
+        $('#badgeJumlahTermin').text(n + ' Termin');
     }
 
     // Show Pemasok Detail Info on Change
@@ -1088,7 +1108,7 @@ $(document).ready(function() {
 
     // Clean formatting before submit
     $('#formPO').on('submit', function() {
-        $('.input-rupiah, #inputDiskon, #inputOngkir, #inputNilaiPPN').each(function() {
+        $('.input-rupiah, #inputDiskon, #inputOngkir, #inputNilaiPPN, .input-nominal-termin').each(function() {
             let rawVal = $(this).val();
             let cleanVal = rawVal.replace(/[^0-9]/g, '');
             $(this).val(cleanVal);
