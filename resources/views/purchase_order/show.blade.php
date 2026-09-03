@@ -5,13 +5,13 @@
 @section('content')
 <!-- Header Actions Bar (Hidden on Print) -->
 <div class="no-print mb-6">
-    <div class="bg-white/90 backdrop-blur-md rounded-2xl px-6 py-4 shadow-card border border-slate-200/80 border-l-4 border-l-emerald-500 flex items-center justify-between gap-4">
+    <div class="bg-white/90 backdrop-blur-xl rounded-2xl px-6 py-5 shadow-sm border border-slate-200/80 border-l-[6px] border-l-emerald-500 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all hover:shadow-md">
         <div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-mono font-bold uppercase tracking-wider mb-1.5">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-mono font-bold uppercase tracking-wider mb-2">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 Dokumen Resmi Purchase Order
             </div>
-            <h1 class="font-heading font-black text-xl text-slate-900 tracking-tight">{{ $po->kode_po }}</h1>
+            <h1 class="font-heading font-black text-2xl text-slate-900 tracking-tight">{{ $po->kode_po }}</h1>
             <p class="text-slate-500 text-xs font-medium">Dokumen pemesanan resmi · {{ $po->tanggal_po ? \Carbon\Carbon::parse($po->tanggal_po)->locale('id')->translatedFormat('d F Y') : '-' }}</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -39,107 +39,99 @@
 
 
 <!-- Master PO Document Sheet Canvas (Ultra Clean & Minimalist) -->
-<div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200/80 shadow-lg overflow-hidden mb-8 print-canvas">
+<div class="max-w-4xl mx-auto bg-white border border-slate-300 shadow-sm overflow-hidden mb-8 print-canvas">
     
     <!-- Clean Structured Invoice Header Bar -->
-    <div class="p-6 sm:p-8 bg-white border-b border-slate-200/80 space-y-6">
+    <div class="p-8 sm:p-10 bg-white space-y-8">
         
         <!-- Top Row: Code, Badge, Date (Symmetrical & Aligned) -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b border-slate-100">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b-2 border-slate-800">
             <div>
-                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1">PURCHASE ORDER</span>
-                <div class="flex items-center gap-3 flex-wrap">
-                    <h2 class="font-heading font-black text-2xl text-slate-900 tracking-tight leading-none">{{ $po->kode_po }}</h2>
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-1">PURCHASE ORDER</span>
+                <div class="flex items-center gap-4 flex-wrap">
+                    <h2 class="font-serif font-bold text-3xl text-slate-900 tracking-tight leading-none">{{ $po->kode_po }}</h2>
                     @if($po->status === 'menunggu_proses')
-                        <x-badge-status status="draft" />
+                        <span class="border border-slate-400 text-slate-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">Draft</span>
                     @elseif(in_array($po->status, ['menunggu_pembayaran', 'menunggu_supplier']))
-                        <x-badge-status :status="$po->status" />
+                        <span class="border border-blue-400 text-blue-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">{{ str_replace('_', ' ', $po->status) }}</span>
                     @elseif($po->status === 'disiapkan_toko')
-                        <x-badge-status status="disiapkan_toko" />
+                        <span class="border border-indigo-400 text-indigo-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">Disiapkan Toko</span>
                     @elseif($po->status === 'dibatalkan')
-                        <x-badge-status status="dibatalkan" />
+                        <span class="border border-rose-400 text-rose-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">Dibatalkan</span>
                     @else
-                        <x-badge-status status="selesai" />
+                        <span class="border border-emerald-500 text-emerald-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">Selesai</span>
                     @endif
                 </div>
             </div>
             
             <div class="text-left sm:text-right shrink-0">
-                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1">TANGGAL PO</span>
-                <span class="font-bold text-slate-900 text-sm leading-none block">{{ $po->tanggal_po ? \Carbon\Carbon::parse($po->tanggal_po)->locale('id')->translatedFormat('d F Y') : '-' }}</span>
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-1">TANGGAL PO</span>
+                <span class="font-bold text-slate-900 text-base leading-none block">{{ $po->tanggal_po ? \Carbon\Carbon::parse($po->tanggal_po)->locale('id')->translatedFormat('d F Y') : '-' }}</span>
             </div>
         </div>
 
         <!-- 3-Column Info Block in Light Card -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 bg-slate-50/80 p-4 sm:p-5 rounded-xl border border-slate-200/70">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 p-0 mb-6">
             <!-- Left: Pemasok -->
-            <div class="space-y-1">
-                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Pemasok (Vendor)</span>
-                <h4 class="font-heading font-extrabold text-slate-900 text-sm">{{ $po->pemasok->nama_pemasok ?? '-' }}</h4>
-                <p class="text-xs text-slate-600 font-medium leading-relaxed">
+            <div class="space-y-1.5">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block border-b border-slate-200 pb-1 mb-2">Pemasok (Vendor)</span>
+                <h4 class="font-bold text-slate-900 text-sm">{{ $po->pemasok->nama_pemasok ?? '-' }}</h4>
+                <p class="text-xs text-slate-700 leading-relaxed">
                     {{ $po->pemasok->alamat ?? 'Alamat tidak diisi' }}
                 </p>
-                <div class="text-xs text-slate-500 pt-0.5">
-                    No. Telepon: <span class="font-semibold text-slate-800">{{ $po->pemasok->telepon ?? '-' }}</span>
+                <div class="text-xs text-slate-600 pt-1">
+                    Telepon: <span class="font-semibold text-slate-900">{{ $po->pemasok->telepon ?? '-' }}</span>
                 </div>
             </div>
 
             <!-- Middle: Gudang Penyimpanan -->
-            <div class="space-y-1 border-t md:border-t-0 md:border-x border-slate-200/60 pt-3 md:pt-0 md:px-6">
-                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Gudang Tujuan Penerimaan</span>
-                <h4 class="font-heading font-extrabold text-slate-900 text-sm">
+            <div class="space-y-1.5 md:px-4">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block border-b border-slate-200 pb-1 mb-2">Gudang Penerimaan</span>
+                <h4 class="font-bold text-slate-900 text-sm">
                     @if($po->gudang)
                         {{ ucwords(strtolower($po->gudang->nama_gudang)) }}
                     @else
                         -
                     @endif
                 </h4>
-                <p class="text-xs text-slate-600 font-medium leading-relaxed">
-                    Kode: <span class="font-mono font-bold text-slate-800">{{ $po->gudang->kode_gudang ?? '-' }}</span>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                    Kode: <span class="font-mono text-slate-900">{{ $po->gudang->kode_gudang ?? '-' }}</span>
                 </p>
                 @if($po->gudang && $po->gudang->deskripsi)
-                    <div class="text-xs text-slate-500 pt-0.5">
+                    <div class="text-xs text-slate-600 pt-1">
                         {{ $po->gudang->deskripsi }}
                     </div>
                 @endif
             </div>
 
             <!-- Right: Rekening Pembayaran & Skema -->
-            <div class="space-y-1 md:text-right border-t md:border-t-0 border-slate-200/60 pt-3 md:pt-0">
-                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Skema & Metode Pembayaran</span>
+            <div class="space-y-1.5 md:text-right">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block border-b border-slate-200 pb-1 mb-2">Metode Pembayaran</span>
                 @php
                     $mFormat = [
-                        'cash' => 'Cash / Tunai',
+                        'cash' => 'Tunai',
                         'transfer' => 'Transfer Bank',
-                        'ewallet' => 'E-Wallet / QRIS',
+                        'ewallet' => 'E-Wallet',
                     ];
                     $mLabel = $mFormat[$po->metode_pembayaran] ?? strtoupper($po->metode_pembayaran ?? 'Transfer Bank');
                     $tipe = strtolower($po->tipe_pembayaran ?? 'lunas');
                     $jumlahTermin = $po->jumlah_termin ?? 1;
                     if ($tipe === 'termin') {
-                        $tipeLabel = 'TERM OF PAYMENT (' . $jumlahTermin . ' KALI)';
-                        $tipeBg = 'bg-indigo-50 text-indigo-800 border-indigo-200/90';
-                        $tipeIcon = 'fa-calendar-days';
+                        $tipeLabel = 'Termin (' . $jumlahTermin . 'x)';
                     } elseif ($tipe === 'cbd') {
-                        $tipeLabel = 'CBD (CASH BEFORE DELIVERY - DIMUKA)';
-                        $tipeBg = 'bg-amber-50 text-amber-800 border-amber-200/90';
-                        $tipeIcon = 'fa-hand-holding-dollar';
+                        $tipeLabel = 'Cash Before Delivery (CBD)';
                     } elseif ($tipe === 'cod') {
-                        $tipeLabel = 'COD (CASH ON DELIVERY - DI TEMPAT)';
-                        $tipeBg = 'bg-sky-50 text-sky-800 border-sky-200/90';
-                        $tipeIcon = 'fa-truck-ramp-box';
+                        $tipeLabel = 'Cash on Delivery (COD)';
                     } else {
-                        $tipeLabel = 'CASH / LUNAS (SEKALIGUS)';
-                        $tipeBg = 'bg-emerald-50 text-emerald-800 border-emerald-200/90';
-                        $tipeIcon = 'fa-money-bill-wave';
+                        $tipeLabel = 'Lunas / Tunai';
                     }
                 @endphp
-                <div class="text-xs font-extrabold text-emerald-700">
-                    <i class="fa-solid fa-credit-card me-1 text-[11px]"></i> {{ $mLabel }}
+                <div class="text-sm font-bold text-slate-900">
+                    {{ $mLabel }}
                 </div>
                 <div class="pt-1">
-                    <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border inline-block {{ $tipeBg }}">
-                        <i class="fa-solid {{ $tipeIcon }} text-[9px] me-1"></i> {{ $tipeLabel }}
+                    <span class="px-2 py-0.5 border border-slate-400 bg-slate-50 text-[10px] font-bold text-slate-800 uppercase tracking-wider inline-block">
+                        {{ $tipeLabel }}
                     </span>
                 </div>
                 @if($po->file_perjanjian)
@@ -155,68 +147,80 @@
             </div>
         </div>
 
-        <!-- Table Items (Clean & Simple) -->
-        <div class="rounded-xl border border-slate-200/80 overflow-hidden mb-6">
-            <x-table :headers="['NO.', 'KODE & NAMA BARANG', 'KUANTITAS', 'SATUAN', 'HARGA SATUAN', 'SUBTOTAL']">
-                @foreach($po->detailItems as $index => $item)
-                    <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="px-5 py-3.5 text-center font-semibold text-slate-400 text-xs w-12">{{ $index + 1 }}</td>
-                        <td class="px-5 py-3.5">
-                            <div class="font-heading font-bold text-slate-900 text-sm">{{ $item->barang->nama_barang ?? '-' }}</div>
-                            <span class="text-[11px] text-slate-400 font-mono font-medium block mt-0.5">
-                                {{ $item->barang->kode_barang ?? '-' }}
-                            </span>
-                        </td>
-                        <td class="px-5 py-3.5 text-center font-bold text-slate-900 text-sm whitespace-nowrap">{{ number_format($item->jumlah, 0, ',', '.') }}</td>
-                        <td class="px-5 py-3.5 text-center text-xs font-semibold text-slate-600 whitespace-nowrap">
-                            {{ $item->barang->satuan ?? '-' }}
-                        </td>
-                        <td class="px-5 py-3.5 text-right font-medium text-slate-600 text-sm whitespace-nowrap">Rp {{ number_format($item->harga_satuan, 0, ',', '.') }}</td>
-                        <td class="px-5 py-3.5 text-right font-bold text-slate-900 text-sm whitespace-nowrap">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
+        <!-- Table Items (Formal) -->
+        <div class="border-y-2 border-slate-800 mb-8 py-2">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-slate-300">
+                        <th class="py-2 px-2 text-center text-[11px] font-bold text-slate-700 uppercase tracking-wider w-10">No</th>
+                        <th class="py-2 px-2 text-[11px] font-bold text-slate-700 uppercase tracking-wider">Deskripsi Barang</th>
+                        <th class="py-2 px-2 text-center text-[11px] font-bold text-slate-700 uppercase tracking-wider">Qty</th>
+                        <th class="py-2 px-2 text-center text-[11px] font-bold text-slate-700 uppercase tracking-wider">Satuan</th>
+                        <th class="py-2 px-2 text-right text-[11px] font-bold text-slate-700 uppercase tracking-wider">Harga</th>
+                        <th class="py-2 px-2 text-right text-[11px] font-bold text-slate-700 uppercase tracking-wider">Total</th>
                     </tr>
-                @endforeach
-            </x-table>
+                </thead>
+                <tbody>
+                    @foreach($po->detailItems as $index => $item)
+                        <tr class="border-b border-slate-100 last:border-0">
+                            <td class="py-3 px-2 text-center text-xs text-slate-600 align-top">{{ $index + 1 }}</td>
+                            <td class="py-3 px-2 align-top">
+                                <div class="font-bold text-slate-900 text-sm">{{ $item->barang->nama_barang ?? '-' }}</div>
+                                <span class="text-[11px] text-slate-500 font-mono block mt-0.5">
+                                    {{ $item->barang->kode_barang ?? '-' }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-2 text-center font-semibold text-slate-900 text-sm align-top">{{ number_format($item->jumlah, 0, ',', '.') }}</td>
+                            <td class="py-3 px-2 text-center text-xs text-slate-700 align-top">
+                                {{ $item->barang->satuan ?? '-' }}
+                            </td>
+                            <td class="py-3 px-2 text-right text-slate-800 text-sm align-top">Rp {{ number_format($item->harga_satuan, 0, ',', '.') }}</td>
+                            <td class="py-3 px-2 text-right font-bold text-slate-900 text-sm align-top">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
         </div>
 
-        <!-- Footer Calculation & Notes Section (Clean Light Layout, No Dark Box) -->
-        <div class="flex flex-col sm:flex-row items-start justify-between gap-6 pt-2 mb-8">
-            <div class="w-full sm:max-w-md space-y-4">
-                <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200/70">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1">CATATAN & INSTRUKSI PEMESANAN:</span>
-                    <p class="text-xs text-slate-600 font-medium leading-relaxed">{{ $po->catatan ?? 'Tidak ada catatan tambahan.' }}</p>
+        <!-- Footer Calculation & Notes Section (Formal Layout) -->
+        <div class="flex flex-col sm:flex-row items-start justify-between gap-8 pt-2 mb-10">
+            <div class="w-full sm:max-w-md">
+                <div class="border border-slate-400 p-4 min-h-[120px]">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-800 block border-b border-slate-300 pb-1 mb-2">Catatan / Instruksi Khusus</span>
+                    <p class="text-sm text-slate-700 leading-relaxed italic">{{ $po->catatan ?? 'Tidak ada instruksi tambahan.' }}</p>
                 </div>
             </div>
 
-            <div class="w-full sm:w-72 bg-slate-50/70 p-4 rounded-xl border border-slate-200/70 space-y-2 text-right">
-                <div class="flex justify-between items-center text-xs text-slate-600 font-medium">
+            <div class="w-full sm:w-80 space-y-2 text-right">
+                <div class="flex justify-between items-center text-sm text-slate-700 pb-1">
                     <span>Subtotal Barang:</span>
                     <span class="font-bold text-slate-900">Rp {{ number_format($po->subtotal, 0, ',', '.') }}</span>
                 </div>
 
                 @if($po->diskon > 0)
-                    <div class="flex justify-between items-center text-xs text-rose-600 font-medium border-t border-slate-200/60 pt-1.5">
+                    <div class="flex justify-between items-center text-sm text-slate-700 pb-1 border-t border-slate-200 pt-1">
                         <span>Diskon:</span>
                         <span class="font-bold">- Rp {{ number_format($po->diskon, 0, ',', '.') }}</span>
                     </div>
                 @endif
 
                 @if(($po->ongkir ?? 0) > 0)
-                    <div class="flex justify-between items-center text-xs text-sky-600 font-medium border-t border-slate-200/60 pt-1.5">
+                    <div class="flex justify-between items-center text-sm text-slate-700 pb-1 border-t border-slate-200 pt-1">
                         <span>Ongkos Kirim:</span>
-                        <span class="font-bold">Rp {{ number_format($po->ongkir, 0, ',', '.') }}</span>
+                        <span class="font-bold text-slate-900">Rp {{ number_format($po->ongkir, 0, ',', '.') }}</span>
                     </div>
                 @endif
 
                 @if($po->kena_ppn)
-                    <div class="flex justify-between items-center text-xs text-slate-600 font-medium border-t border-slate-200/60 pt-1.5">
+                    <div class="flex justify-between items-center text-sm text-slate-700 pb-1 border-t border-slate-200 pt-1">
                         <span>PPN ({{ number_format($po->persen_ppn, 0) }}%):</span>
                         <span class="font-bold text-slate-900">Rp {{ number_format($po->nilai_ppn, 0, ',', '.') }}</span>
                     </div>
                 @endif
 
-                <div class="flex justify-between items-center border-t border-slate-200 pt-2 text-slate-900">
-                    <span class="text-xs font-extrabold uppercase tracking-wider">TOTAL KESELURUHAN PO:</span>
-                    <span class="font-heading font-black text-lg text-emerald-700">Rp {{ number_format($po->total_harga, 0, ',', '.') }}</span>
+                <div class="flex justify-between items-center border-t-2 border-slate-800 pt-3 mt-1 text-slate-900">
+                    <span class="text-sm font-bold uppercase tracking-wider text-slate-800">Total Akhir:</span>
+                    <span class="font-serif font-bold text-xl text-slate-900">Rp {{ number_format($po->total_harga, 0, ',', '.') }}</span>
                 </div>
             </div>
         </div>

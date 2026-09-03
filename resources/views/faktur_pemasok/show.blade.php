@@ -248,31 +248,23 @@
     </div>
 
     <!-- Rencana Termin Cards -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+    <div class="flex flex-wrap gap-2 mb-4">
         @for($t = 1; $t <= $jumlahTerminRencana; $t++)
         @php
             $bayaranKe = $faktur->pembayaranTermins->get($t - 1);
             $isDP = ($t === 1);
             $isDone = !is_null($bayaranKe);
         @endphp
-        <div class="p-2.5 rounded-xl border {{ $isDone ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200' }} flex flex-col gap-1">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider {{ $isDone ? 'text-emerald-700' : 'text-slate-500' }}">Termin {{ $t }}{{ $isDP ? ' (DP)' : '' }}</span>
-                <i class="fa-solid {{ $isDone ? 'fa-circle-check text-emerald-500' : 'fa-circle-dot text-slate-300' }} text-xs"></i>
+        <div class="px-3 py-2 rounded-md border {{ $isDone ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-slate-200' }} flex flex-col justify-center min-w-[120px] shadow-[0_1px_2px_rgb(0,0,0,0.02)]">
+            <div class="flex items-center gap-1.5 mb-1">
+                <i class="fa-solid {{ $isDone ? 'fa-circle-check text-emerald-500' : 'fa-circle-dot text-slate-300' }} text-[10px]"></i>
+                <span class="text-[10px] font-bold uppercase tracking-wider {{ $isDone ? 'text-emerald-700' : 'text-slate-500' }}">Termin {{ $t }}{{ $isDP ? ' (DP)' : '' }}</span>
             </div>
-            <div class="font-mono font-extrabold text-xs {{ $isDone ? 'text-emerald-900' : 'text-slate-400' }}">
-                @if($isDone)
-                    Rp {{ number_format($bayaranKe->jumlah_dibayar, 0, ',', '.') }}
-                @else
-                    ≈ Rp {{ number_format($nominalPerTermin, 0, ',', '.') }}
-                @endif
+            <div class="font-mono font-extrabold text-[11px] {{ $isDone ? 'text-emerald-800' : 'text-slate-600' }} leading-none">
+                {{ $isDone ? 'Rp ' . number_format($bayaranKe->jumlah_dibayar, 0, ',', '.') : '≈ Rp ' . number_format($nominalPerTermin, 0, ',', '.') }}
             </div>
-            <div class="text-[9px] font-medium {{ $isDone ? 'text-emerald-600' : 'text-slate-400' }}">
-                @if($isDone)
-                    {{ \Carbon\Carbon::parse($bayaranKe->tanggal_pembayaran)->format('d M Y') }}
-                @else
-                    Belum Dibayar
-                @endif
+            <div class="text-[9px] font-medium {{ $isDone ? 'text-emerald-600' : 'text-slate-400' }} mt-1 leading-none">
+                {{ $isDone ? \Carbon\Carbon::parse($bayaranKe->tanggal_pembayaran)->format('d M Y') : 'Belum Dibayar' }}
             </div>
         </div>
         @endfor
