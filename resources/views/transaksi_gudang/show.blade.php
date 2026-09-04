@@ -3,14 +3,21 @@
 @section('title', 'Detail Transaksi Gudang ' . $transaksi->kode_transaksi . ' - Stoknesia')
 
 @section('content')
+@php
+    $hasAsetItems = $transaksi->detailItems->contains(function($detail) {
+        return ($detail->barang->tipe_item ?? 'stok') === 'aset';
+    });
+@endphp
 <!-- Page Header Component -->
 <x-page-header 
     title="Detail Transaksi {{ $transaksi->kode_transaksi }}" 
     subtitle="Gudang: {{ $transaksi->gudang->nama_gudang ?? 'Gudang Utama' }} • Tgl: {{ \Carbon\Carbon::parse($transaksi->tanggal_transaksi)->locale('id')->translatedFormat('d F Y H:i') }}">
     <x-slot:actions>
+        @if($hasAsetItems)
         <a href="{{ route('transaksi_gudang.cetak_barcode', $transaksi->id) }}" class="px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-2 btn-cetak-barcode-modal">
             <i class="fa-solid fa-qrcode text-sm"></i> Cetak Stiker QR Code
         </a>
+        @endif
         <a href="{{ route('transaksi_gudang.index') }}" class="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all shadow-xs">
             <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Transaksi
         </a>
@@ -61,11 +68,6 @@
         </div>
 
         <div>
-            @php
-                $hasAsetItems = $transaksi->detailItems->contains(function($detail) {
-                    return ($detail->barang->tipe_item ?? 'stok') === 'aset';
-                });
-            @endphp
             @if($hasAsetItems)
                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Status Pelabelan QR Code</span>
                 @if($transaksi->jenis_transaksi === 'MASUK')
