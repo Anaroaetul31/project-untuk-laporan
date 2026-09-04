@@ -150,6 +150,7 @@ class PurchaseOrderController extends Controller
                 'tipe_pembayaran' => $request->tipe_pembayaran ?? 'lunas',
                 'jumlah_termin' => ($request->tipe_pembayaran === 'termin') ? max(2, (int) ($request->jumlah_termin ?? 2)) : 1,
                 'nominal_dp' => ($request->tipe_pembayaran === 'termin') ? (int) preg_replace('/[^\d]/', '', (string) ($request->nominal_dp ?? 0)) : 0,
+                'jadwal_jatuh_tempo_termin' => ($request->tipe_pembayaran === 'termin' && $request->filled('tanggal_jatuh_tempo_termin')) ? array_values(array_filter($request->tanggal_jatuh_tempo_termin ?? [])) : null,
                 'file_perjanjian' => $filePerjanjianPath,
                 'catatan' => $request->catatan,
                 'status' => 'menunggu_supplier',

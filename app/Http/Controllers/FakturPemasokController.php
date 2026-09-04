@@ -48,9 +48,10 @@ class FakturPemasokController extends Controller
             }
         }
 
-        $fakturPemasok = FakturPemasok::with(['purchaseOrder.pemasok', 'detailItems.barang'])
+        $fakturPemasok = FakturPemasok::with(['purchaseOrder.pemasok', 'detailItems.barang', 'pembayaranTermins'])
             ->latest('tanggal_faktur')
             ->paginate(15);
+
 
         // Calculate summary metrics
         $totalFakturCount = $fakturPemasok->total();
@@ -73,7 +74,7 @@ class FakturPemasokController extends Controller
     public function create()
     {
         $purchaseOrders = PurchaseOrder::where('status', '!=', 'selesai')
-            ->whereDoesntHave('fakturPemasok')
+            ->doesntHave('fakturPemasok')
             ->with(['pemasok', 'detailItems.barang'])
             ->latest('tanggal_po')
             ->get();
@@ -627,6 +628,7 @@ class FakturPemasokController extends Controller
 
             $faktur->update([
                 'status_penerimaan' => 'diterima',
+                'tanggal_terima' => $tanggalTerimaInput,
                 'foto_barang' => $filePathFotoBarang,
             ]);
 

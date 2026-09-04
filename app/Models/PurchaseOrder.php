@@ -27,6 +27,7 @@ class PurchaseOrder extends Model
         'tipe_pembayaran',
         'jumlah_termin',
         'nominal_dp',
+        'jadwal_jatuh_tempo_termin',
         'file_perjanjian',
         'catatan',
         'status',
@@ -35,6 +36,7 @@ class PurchaseOrder extends Model
     protected $casts = [
         'kena_ppn' => 'boolean',
         'tanggal_po' => 'date',
+        'jadwal_jatuh_tempo_termin' => 'array',
     ];
 
     public function pemasok()
