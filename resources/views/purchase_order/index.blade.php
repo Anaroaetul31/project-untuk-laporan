@@ -86,61 +86,27 @@
     </div>
 </div>
 
+<!-- Filter and Search -->
+<x-search-filter 
+    :action="route('purchase_order.index')"
+    placeholder="Cari nomor PO, vendor/supplier, atau gudang..."
+    filterLabel="Filter Status"
+    :options="[
+        'menunggu_proses' => 'Draft',
+        'menunggu_supplier' => 'Menunggu Supplier',
+        'selesai' => 'PO Selesai'
+    ]"
+/>
+
 <!-- Master Table Card Clean & Simple -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm mb-8 relative z-10">
-    <!-- Header Tabel dengan Filter Status Dropdown Ringkas -->
-    <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/50 rounded-t-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-20">
+    <!-- Header Tabel -->
+    <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/50 rounded-t-2xl flex items-center justify-between gap-3">
         <div class="flex items-center gap-2">
             <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
             <h3 class="font-heading font-bold text-slate-900 text-sm">Daftar Purchase Order</h3>
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-200/70 text-slate-700 text-xs font-semibold">{{ $purchaseOrders->total() }} Data</span>
         </div>
-
-        <!-- Filter Status Custom Floating Dropdown (Clean & Simple) -->
-        <div class="relative inline-block text-left">
-            <button type="button" id="btnFilterDropdown" onclick="$('#filterDropdownMenu').toggleClass('hidden');" class="inline-flex items-center gap-2 bg-white border border-slate-300 hover:border-emerald-500 rounded-xl px-3.5 py-1.5 shadow-2xs transition-all cursor-pointer">
-                <i class="fa-solid fa-sliders text-emerald-600 text-xs"></i>
-                <span class="text-xs font-medium text-slate-500">Filter Status:</span>
-                <span class="text-xs font-bold text-slate-900">
-                    @if(request('status') == 'menunggu_proses') Draft
-                    @elseif(in_array(request('status'), ['menunggu_supplier', 'disiapkan_toko'])) Menunggu Supplier
-                    @elseif(request('status') == 'selesai') PO Selesai
-                    @else Semua Status
-                    @endif
-                </span>
-                <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
-            </button>
-
-            <!-- Menu Dropdown Floating Custom Card -->
-            <div id="filterDropdownMenu" class="hidden absolute right-0 top-full mt-1.5 w-52 bg-white border border-slate-200/90 rounded-2xl shadow-xl z-50 p-1.5 space-y-0.5">
-                <a href="{{ route('purchase_order.index') }}" 
-                    class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ !request('status') ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                    <span>Semua Status</span>
-                    @if(!request('status')) <i class="fa-solid fa-check text-emerald-600 text-xs"></i> @endif
-                </a>
-                <a href="{{ route('purchase_order.index', ['status' => 'menunggu_proses']) }}" 
-                    class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ request('status') == 'menunggu_proses' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                    <span class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> Draft
-                    </span>
-                    @if(request('status') == 'menunggu_proses') <i class="fa-solid fa-check text-emerald-600 text-xs"></i> @endif
-                </a>
-                <a href="{{ route('purchase_order.index', ['status' => 'menunggu_supplier']) }}" 
-                    class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ in_array(request('status'), ['menunggu_supplier', 'disiapkan_toko']) ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                    <span class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> Menunggu Supplier
-                    </span>
-                    @if(in_array(request('status'), ['menunggu_supplier', 'disiapkan_toko'])) <i class="fa-solid fa-check text-emerald-600 text-xs"></i> @endif
-                </a>
-                <a href="{{ route('purchase_order.index', ['status' => 'selesai']) }}" 
-                    class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors {{ request('status') == 'selesai' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                    <span class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> PO Selesai
-                    </span>
-                    @if(request('status') == 'selesai') <i class="fa-solid fa-check text-emerald-600 text-xs"></i> @endif
-                </a>
-            </div>
-        </div>
+        <span class="px-2.5 py-0.5 rounded-full bg-slate-200/70 text-slate-700 text-xs font-semibold">{{ $purchaseOrders->total() }} Data</span>
     </div>
 
     <x-table :headers="['NOMOR PO', 'PEMASOK (VENDOR)', 'TANGGAL PO', 'TOTAL HARGA', 'STATUS PO', 'AKSI']">

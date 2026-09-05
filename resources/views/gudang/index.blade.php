@@ -69,6 +69,17 @@
     </div>
 </div>
 
+<!-- Filter and Search -->
+<x-search-filter 
+    :action="route('gudang.index')"
+    placeholder="Cari nama gudang, kode, atau alamat lokasi..."
+    filterLabel="Filter Status"
+    :options="[
+        'ada_stok' => 'Gudang Berisi Stok',
+        'kosong' => 'Gudang Kosong'
+    ]"
+/>
+
 <!-- Warehouse Grid Cards -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
     @forelse($gudangs as $g)

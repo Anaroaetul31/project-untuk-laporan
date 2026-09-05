@@ -9,9 +9,33 @@ use Illuminate\Support\Facades\DB;
 
 class PemasokController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $pemasok = Pemasok::latest()->paginate(10);
+        $query = Pemasok::query();
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function($q) use ($search) {
+                $q->where('kode_pemasok', 'like', "%{$search}%")
+                  ->orWhere('nama_pemasok', 'like', "%{$search}%")
+                  ->orWhere('telepon', 'like', "%{$search}%")
+                  ->orWhere('nama_bank', 'like', "%{$search}%")
+                  ->orWhere('nomor_rekening', 'like', "%{$search}%")
+                  ->orWhere('alamat', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            if ($request->status === 'ada_rekening') {
+                $query->whereNotNull('nomor_rekening')->where('nomor_rekening', '!=', '');
+            } elseif ($request->status === 'tanpa_rekening') {
+                $query->where(function($q) {
+                    $q->whereNull('nomor_rekening')->orWhere('nomor_rekening', '');
+                });
+            }
+        }
+
+        $pemasok = $query->latest()->paginate(10)->withQueryString();
         $kodeOtomatis = LayananKodeOtomatis::buatKodePemasok();
         return view('pemasok.index', compact('pemasok', 'kodeOtomatis'));
     }

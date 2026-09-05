@@ -48,9 +48,38 @@ class FakturPemasokController extends Controller
             }
         }
 
-        $fakturPemasok = FakturPemasok::with(['purchaseOrder.pemasok', 'detailItems.barang', 'pembayaranTermins'])
-            ->latest('tanggal_faktur')
-            ->paginate(15);
+        $query = FakturPemasok::with(['purchaseOrder.pemasok', 'detailItems.barang', 'pembayaranTermins']);
+
+        if (request()->filled('search')) {
+            $search = request('search');
+            $query->where(function($q) use ($search) {
+                $q->where('kode_faktur', 'like', "%{$search}%")
+                  ->orWhere('nomor_faktur_toko', 'like', "%{$search}%")
+                  ->orWhereHas('purchaseOrder', function($qPo) use ($search) {
+                      $qPo->where('kode_po', 'like', "%{$search}%")
+                          ->orWhereHas('pemasok', function($qPemasok) use ($search) {
+                              $qPemasok->where('nama_pemasok', 'like', "%{$search}%");
+                          });
+                  });
+            });
+        }
+
+        if (request()->filled('status')) {
+            $query->where('status_pembayaran', request('status'));
+        }
+
+        if (request()->filled('nomor_po')) {
+            $kodePo = request('nomor_po');
+            $query->whereHas('purchaseOrder', function($q) use ($kodePo) {
+                $q->where('kode_po', 'like', "%{$kodePo}%");
+            });
+        }
+
+        if (request()->filled('kode_faktur')) {
+            $query->where('kode_faktur', 'like', "%" . request('kode_faktur') . "%");
+        }
+
+        $fakturPemasok = $query->latest('tanggal_faktur')->paginate(15)->withQueryString();
 
 
         // Calculate summary metrics

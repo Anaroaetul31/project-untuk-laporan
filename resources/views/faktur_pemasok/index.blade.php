@@ -94,6 +94,18 @@
 
     </div>
 </div>
+
+<!-- Filter and Search -->
+<x-search-filter 
+    :action="route('faktur_pemasok.index')"
+    placeholder="Cari nama toko, supplier, nomor PO, atau faktur..."
+    filterLabel="Filter Status"
+    :options="[
+        'menunggu' => 'Belum Lunas',
+        'lunas' => 'Sudah Lunas'
+    ]"
+/>
+
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden mb-8">
     <x-table :headers="['KODE FAKTUR', 'NO. INVOICE TOKO', 'REF PURCHASE ORDER', 'TOTAL HARGA (RP)', 'STATUS PEMBAYARAN', 'STATUS BARANG', 'AKSI']">
         <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">

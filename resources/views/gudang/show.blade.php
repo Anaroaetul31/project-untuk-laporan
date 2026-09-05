@@ -99,25 +99,28 @@
             </span>
         </div>
 
-        <div class="flex items-center gap-3 flex-wrap">
+        <div class="flex items-center gap-3 flex-wrap w-full sm:w-auto">
+            <!-- Search Input -->
+            <div class="w-full sm:w-72 relative group">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-emerald-500 transition-colors">
+                    <i class="fa-solid fa-search text-[13px]"></i>
+                </span>
+                <input type="search" id="searchBarangGudangInput" onkeyup="filterGudangTable()" onsearch="filterGudangTable()" placeholder="Cari nama atau kode barang..." class="w-full pl-10 pr-3.5 py-2.5 bg-white border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-sm placeholder:text-slate-400">
+            </div>
+
             <!-- Filter Tipe Barang -->
-            <div class="relative">
-                <select id="filterTipeBarangGudang" onchange="filterGudangTable()" class="h-9 pl-3 pr-8 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer appearance-none shadow-2xs">
+            <div class="w-full sm:w-48 relative group shrink-0">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-emerald-500 transition-colors">
+                    <i class="fa-solid fa-circle-half-stroke text-[13px]"></i>
+                </span>
+                <select id="filterTipeBarangGudang" onchange="filterGudangTable()" class="w-full pl-10 pr-8 py-2.5 bg-white border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-sm appearance-none cursor-pointer">
                     <option value="all">Semua Tipe Barang</option>
                     <option value="aset">Aset Tetap</option>
                     <option value="stok">Aset Tidak Tetap</option>
                 </select>
-                <div class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 pointer-events-none">
                     <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                </div>
-            </div>
-
-            <!-- Search Input -->
-            <div class="relative">
-                <input type="text" id="searchBarangGudangInput" onkeyup="filterGudangTable()" placeholder="Cari kode / nama barang..." class="h-9 pl-8 pr-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 w-52 sm:w-64 transition-all shadow-2xs">
-                <div class="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
-                </div>
+                </span>
             </div>
         </div>
     </div>
@@ -178,7 +181,6 @@
                     <div class="flex items-center gap-1.5">
                         <button type="button" onclick="openModalRincianAset({{ json_encode($b) }}, {{ json_encode($b->asets) }}, {{ json_encode($b->detailTransaksiGudangs) }})" class="inline-flex items-center justify-center w-8 h-8 rounded-lg {{ $isAset ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80' }} text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="{{ $isAset ? 'Lihat Unit QR Aset (' . $b->asets->count() . ' Unit)' : 'Lihat Riwayat Pergerakan Stok Barang Ini' }}">
                             <i class="fa-solid {{ $isAset ? 'fa-barcode' : 'fa-clock-rotate-left' }} text-xs"></i>
-                            <span>{{ $isAset ? 'Aset Unit' : 'Riwayat Stok' }}</span>
                         </button>
                         <button type="button" onclick="openModalEditBarangGudang({{ json_encode($b) }})" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Parameter Barang di Gudang Ini">
                             <i class="fa-solid fa-pen-to-square text-xs"></i>

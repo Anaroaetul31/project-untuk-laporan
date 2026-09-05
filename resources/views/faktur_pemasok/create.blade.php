@@ -11,11 +11,8 @@
         subtitle="Proses pengiriman barang dari pemasok & rekonsiliasi penyesuaian harga riil.">
         <x-slot:actions>
             <a href="{{ route('faktur_pemasok.index') }}" class="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all shadow-xs">
-                Batal
+                <i class="fa-solid fa-arrow-left me-1"></i> Kembali
             </a>
-            <button type="submit" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-600/25 transition-all transform hover:-translate-y-0.5 cursor-pointer">
-                <i class="fa-solid fa-floppy-disk me-1.5"></i> Simpan Faktur
-            </button>
         </x-slot:actions>
     </x-page-header>
 
@@ -156,6 +153,16 @@
 
         <!-- Dynamic Complete PO Calculation Summary & Notes Box -->
         <div id="ringkasanKalkulasiPoBox" class="mt-5 border-t border-slate-100 pt-4 hidden"></div>
+    </div>
+
+    <!-- Form Actions Footer -->
+    <div class="mt-6 flex items-center justify-end gap-3 pb-8">
+        <a href="{{ route('faktur_pemasok.index') }}" class="px-6 py-3 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm">
+            Batal
+        </a>
+        <button type="submit" class="px-6 py-3 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-600/25 transition-all transform hover:-translate-y-0.5 cursor-pointer flex items-center gap-2">
+            <i class="fa-solid fa-floppy-disk text-base"></i> SIMPAN FAKTUR
+        </button>
     </div>
 </form>
 @endsection

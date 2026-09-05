@@ -20,8 +20,9 @@ class BarangController extends Controller
             $query->where('tipe_item', $request->tipe_item);
         }
 
-        if ($request->filled('q')) {
-            $q = trim($request->q);
+        $search = $request->input('search', $request->input('q'));
+        if (!empty($search)) {
+            $q = trim($search);
             $query->where(function($builder) use ($q) {
                 $builder->where('nama_barang', 'like', "%{$q}%")
                        ->orWhere('kode_barang', 'like', "%{$q}%");
@@ -40,9 +41,29 @@ class BarangController extends Controller
         return view('barang.index', compact('barang', 'kodeOtomatis', 'gudangList', 'countAsetTetap', 'countAsetTidakTetap'));
     }
 
-    public function stok()
+    public function stok(Request $request)
     {
-        $barang = Barang::with('gudangs')->orderBy('nama_barang', 'asc')->paginate(15);
+        $query = Barang::with('gudangs')->orderBy('nama_barang', 'asc');
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function($q) use ($search) {
+                $q->where('nama_barang', 'like', "%{$search}%")
+                  ->orWhere('kode_barang', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            if ($request->status === 'kritis') {
+                $query->where('stok', 0);
+            } elseif ($request->status === 'menipis') {
+                $query->where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum');
+            } elseif ($request->status === 'optimal') {
+                $query->whereColumn('stok', '>', 'stok_minimum');
+            }
+        }
+
+        $barang = $query->paginate(15)->withQueryString();
         return view('barang.stok', compact('barang'));
     }
 

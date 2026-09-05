@@ -13,6 +13,18 @@
     </x-slot:actions>
 </x-page-header>
 
+<!-- Filter and Search -->
+<x-search-filter 
+    :action="route('barang.stok')"
+    placeholder="Cari nama atau kode barang..."
+    filterLabel="Filter Ketersediaan"
+    :options="[
+        'optimal' => 'Stok Optimal',
+        'menipis' => 'Stok Menipis',
+        'kritis' => 'Stok Habis / Kritis'
+    ]"
+/>
+
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
     <x-table :headers="['KODE BARANG', 'NAMA BARANG', 'SATUAN', 'HARGA BELI BASE', 'JUMLAH STOK', 'STATUS KETERSEDIAAN']">
         @forelse($barang as $b)

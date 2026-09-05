@@ -76,6 +76,17 @@
     </div>
 </div>
 
+<!-- Filter and Search -->
+<x-search-filter 
+    :action="route('pemasok.index')"
+    placeholder="Cari nama supplier, kode, telepon, atau rekening..."
+    filterLabel="Filter Status"
+    :options="[
+        'ada_rekening' => 'Ada Rekening',
+        'tanpa_rekening' => 'Tanpa Rekening'
+    ]"
+/>
+
 <!-- Table Card Component (Full Width Master Table Card) -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
     <x-table :headers="['KODE SUPPLIER', 'NAMA SUPPLIER / TOKO', 'KONTAK TELEPON', 'REKENING BANK', 'ALAMAT LOKASI TOKO', 'AKSI']">

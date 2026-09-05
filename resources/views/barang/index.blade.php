@@ -118,34 +118,17 @@
     </div>
 </div>
 
-<!-- Filter Tabs & Quick Search Bar -->
-<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6">
-    <div class="flex items-center gap-2.5 overflow-x-auto pb-1 sm:pb-0">
-        <a href="{{ route('barang.index') }}" class="px-5 py-2.5 rounded-full text-xs font-extrabold transition-all whitespace-nowrap inline-flex items-center gap-2.5 {{ !request('tipe_item') ? 'bg-slate-900 text-white shadow-md' : 'bg-white text-slate-700 border border-slate-200/90 hover:bg-slate-50 shadow-2xs' }}">
-            <i class="fa-solid fa-list-check text-xs"></i>
-            <span>Semua Barang</span>
-            <span class="px-3 py-0.5 rounded-full text-xs font-extrabold {{ !request('tipe_item') ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700' }}">{{ $totalBarangCount }}</span>
-        </a>
-        <a href="{{ route('barang.index', ['tipe_item' => 'aset']) }}" class="px-5 py-2.5 rounded-full text-xs font-extrabold transition-all whitespace-nowrap inline-flex items-center gap-2.5 {{ request('tipe_item') === 'aset' ? 'bg-[#7C3AED] text-white shadow-md shadow-purple-600/25 border border-[#7C3AED]' : 'bg-white text-[#6D28D9] border border-[#E9D5FF] hover:bg-purple-50/60 shadow-2xs' }}">
-            <i class="fa-solid fa-qrcode text-xs"></i>
-            <span>Aset Tetap</span>
-            <span class="px-3 py-0.5 rounded-full text-xs font-extrabold {{ request('tipe_item') === 'aset' ? 'bg-white/20 text-white' : 'bg-[#F3E8FF] text-[#6D28D9]' }}">{{ $countAsetTetap ?? 0 }}</span>
-        </a>
-        <a href="{{ route('barang.index', ['tipe_item' => 'stok']) }}" class="px-5 py-2.5 rounded-full text-xs font-extrabold transition-all whitespace-nowrap inline-flex items-center gap-2.5 {{ request('tipe_item') === 'stok' ? 'bg-[#059669] text-white shadow-md shadow-emerald-600/25 border border-[#059669]' : 'bg-white text-[#059669] border border-[#A7F3D0] hover:bg-emerald-50/60 shadow-2xs' }}">
-            <i class="fa-solid fa-boxes-stacked text-xs"></i>
-            <span>Aset Tidak Tetap</span>
-            <span class="px-3 py-0.5 rounded-full text-xs font-extrabold {{ request('tipe_item') === 'stok' ? 'bg-[#046C4E]/60 text-white' : 'bg-[#D1FAE5] text-[#047857]' }}">{{ $countAsetTidakTetap ?? 0 }}</span>
-        </a>
-    </div>
-
-    <form action="{{ route('barang.index') }}" method="GET" class="relative w-full sm:w-72">
-        @if(request('tipe_item'))
-            <input type="hidden" name="tipe_item" value="{{ request('tipe_item') }}">
-        @endif
-        <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama atau kode barang..." class="w-full ps-10 pe-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 shadow-2xs transition-all">
-        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-xs text-slate-400"></i>
-    </form>
-</div>
+<!-- Filter and Search -->
+<x-search-filter 
+    :action="route('barang.index')"
+    placeholder="Cari nama atau kode barang..."
+    filterName="tipe_item"
+    filterLabel="Filter Tipe Barang"
+    :options="[
+        'aset' => 'Aset Tetap',
+        'stok' => 'Aset Tidak Tetap'
+    ]"
+/>
 
 <!-- Main Content Card Component -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">

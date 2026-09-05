@@ -17,6 +17,19 @@ class PurchaseOrderController extends Controller
     {
         $query = PurchaseOrder::with(['pemasok', 'gudang', 'detailItems.barang', 'fakturPemasok']);
 
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('kode_po', 'like', "%{$search}%")
+                  ->orWhereHas('pemasok', function($qPemasok) use ($search) {
+                      $qPemasok->where('nama_pemasok', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('gudang', function($qGudang) use ($search) {
+                      $qGudang->where('nama_gudang', 'like', "%{$search}%");
+                  });
+            });
+        }
+
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }

@@ -13,11 +13,32 @@ use Illuminate\Support\Facades\DB;
 
 class TransaksiGudangController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $transaksiGudang = TransaksiGudang::with(['gudang', 'gudangTujuan', 'detailItems.barang', 'purchaseOrder', 'fakturPemasok'])
-            ->latest('tanggal_transaksi')
-            ->paginate(15);
+        $query = TransaksiGudang::with(['gudang', 'gudangTujuan', 'detailItems.barang', 'purchaseOrder', 'fakturPemasok']);
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function($q) use ($search) {
+                $q->where('kode_transaksi', 'like', "%{$search}%")
+                  ->orWhere('keterangan', 'like', "%{$search}%")
+                  ->orWhereHas('gudang', function($qG) use ($search) {
+                      $qG->where('nama_gudang', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('detailItems.barang', function($qB) use ($search) {
+                      $qB->where('nama_barang', 'like', "%{$search}%")
+                         ->orWhere('kode_barang', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('jenis_transaksi', $request->status);
+        }
+
+        $transaksiGudang = $query->latest('tanggal_transaksi')
+            ->paginate(15)
+            ->withQueryString();
 
         $gudangList = Gudang::with('barangs')->orderBy('nama_gudang', 'asc')->get();
         $barangList = Barang::orderBy('nama_barang', 'asc')->get();
@@ -45,10 +66,29 @@ class TransaksiGudangController extends Controller
         $belmCetakBarcodeCount = \App\Models\Aset::where('is_qr_printed', false)->count();
         $belmTerpasangCount = \App\Models\Aset::where('status', '!=', 'terpasang')->count();
 
-        $unprintedAsets = \App\Models\Aset::with(['barang', 'gudang', 'purchaseOrder', 'fakturPemasok'])
-            ->where('is_qr_printed', false)
-            ->latest()
-            ->get();
+        $unprintedQuery = \App\Models\Aset::with(['barang', 'gudang', 'purchaseOrder', 'fakturPemasok'])
+            ->where('is_qr_printed', false);
+
+        if ($request->filled('search_qr')) {
+            $sQr = trim($request->search_qr);
+            $unprintedQuery->where(function($q) use ($sQr) {
+                $q->where('kode_aset', 'like', "%{$sQr}%")
+                  ->orWhere('qr_code', 'like', "%{$sQr}%")
+                  ->orWhere('nama_aset', 'like', "%{$sQr}%")
+                  ->orWhereHas('gudang', function($qG) use ($sQr) {
+                      $qG->where('nama_gudang', 'like', "%{$sQr}%");
+                  })
+                  ->orWhereHas('purchaseOrder', function($qP) use ($sQr) {
+                      $qP->where('kode_po', 'like', "%{$sQr}%");
+                  });
+            });
+        }
+
+        if ($request->filled('gudang_qr')) {
+            $unprintedQuery->where('gudang_id', $request->gudang_qr);
+        }
+
+        $unprintedAsets = $unprintedQuery->latest()->get();
 
         $nextKodeWT = LayananKodeOtomatis::buatKodeWT();
 

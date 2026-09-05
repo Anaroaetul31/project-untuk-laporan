@@ -13,7 +13,7 @@ class GudangController extends Controller
     /**
      * Display a listing of all warehouses.
      */
-    public function index()
+    public function index(Request $request)
     {
         // Sync physical warehouse stocks for printed assets
         $asetsInGudang = \App\Models\Aset::where('is_qr_printed', true)
@@ -26,7 +26,26 @@ class GudangController extends Controller
             AsetController::syncStokGudang($ag->gudang_id, $ag->barang_id);
         }
 
-        $gudangs = Gudang::with('barangs')->orderBy('created_at', 'desc')->get();
+        $query = Gudang::with('barangs');
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function($q) use ($search) {
+                $q->where('nama_gudang', 'like', "%{$search}%")
+                  ->orWhere('kode_gudang', 'like', "%{$search}%")
+                  ->orWhere('alamat_lokasi', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            if ($request->status === 'ada_stok') {
+                $query->has('barangs');
+            } elseif ($request->status === 'kosong') {
+                $query->doesntHave('barangs');
+            }
+        }
+
+        $gudangs = $query->orderBy('created_at', 'desc')->get();
         $totalGudang = $gudangs->count();
         $totalItemTerkelola = GudangBarang::count();
         $totalStokFisikSemuaGudang = GudangBarang::sum('stok');

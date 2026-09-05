@@ -120,6 +120,21 @@
     </div>
 </div>
 
+<!-- Filter and Search for Daftar Unit Aset Menunggu Cetak QR Code -->
+<x-search-filter 
+    :action="route('transaksi_gudang.index')"
+    placeholder="Cari kode aset, nama barang, gudang, atau nomor PO..."
+    searchName="search_qr"
+    searchId="inputSearchQr"
+    oninput="filterQrRows()"
+    filterName="gudang_qr"
+    filterId="selectGudangQr"
+    onchange="filterQrRows(); this.form.submit();"
+    filterLabel="Filter Lokasi Gudang"
+    allLabel="Semua Gudang"
+    :options="$gudangList->pluck('nama_gudang', 'id')->toArray()"
+/>
+
 <!-- SECTION 1: Daftar Unit Aset Menunggu Cetak QR Code (Di Atas) -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
     <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
@@ -147,7 +162,7 @@
 
     <x-table :headers="['KODE ASET / QR CODE', 'NAMA BARANG', 'GUDANG LOKASI', 'PO / FAKTUR ASAL', 'STATUS PELABELAN', 'AKSI CETAK']">
         @forelse($unprintedAsets as $aset)
-            <tr class="hover:bg-slate-50/80 transition-colors">
+            <tr class="hover:bg-slate-50/80 transition-colors row-unprinted-qr" data-gudang="{{ $aset->gudang_id }}" data-search="{{ strtolower($aset->kode_aset . ' ' . $aset->qr_code . ' ' . $aset->nama_aset . ' ' . ($aset->gudang->nama_gudang ?? '') . ' ' . ($aset->purchaseOrder->kode_po ?? '')) }}">
                 <td class="px-5 py-4 whitespace-nowrap">
                     <div class="font-mono font-extrabold text-slate-900 text-xs">{{ $aset->kode_aset }}</div>
                     <div class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md mt-0.5">
@@ -201,6 +216,18 @@
         @endforelse
     </x-table>
 </div>
+
+<!-- Filter and Search -->
+<x-search-filter 
+    :action="route('transaksi_gudang.index')"
+    placeholder="Cari kode catatan, barang, gudang, atau keterangan..."
+    filterLabel="Filter Jenis Transaksi"
+    :options="[
+        'MASUK' => 'Barang Masuk',
+        'KELUAR' => 'Barang Keluar',
+        'PINDAH' => 'Pindah Gudang'
+    ]"
+/>
 
 <!-- SECTION 2: Table Card Component for Warehouse Transactions (WT) (Riwayat Catatan Barang) -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
@@ -595,8 +622,8 @@ function tambahBarisItemWT() {
                     <input type="number" name="jumlah[]" value="1" min="1" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900 text-center input-jumlah-wt" placeholder="Jumlah" required>
                 </div>
                 <div class="w-8 flex justify-center">
-                    <button type="button" onclick="hapusBarisItemWT(this)" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center transition-all text-xs font-bold cursor-pointer">
-                        Hapus
+                    <button type="button" onclick="hapusBarisItemWT(this)" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center transition-all text-xs font-bold cursor-pointer" title="Hapus Baris">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
                     </button>
                 </div>
             </div>
@@ -636,6 +663,19 @@ function hapusBarisItemWT(btn) {
             alert('Transaksi harus memiliki minimal 1 item barang!');
         }
     }
+}
+
+function filterQrRows() {
+    const q = (document.getElementById('inputSearchQr')?.value || '').toLowerCase();
+    const g = document.getElementById('selectGudangQr')?.value || '';
+    
+    document.querySelectorAll('.row-unprinted-qr').forEach(row => {
+        const text = (row.getAttribute('data-search') || '').toLowerCase();
+        const gudang = row.getAttribute('data-gudang') || '';
+        const matchText = !q || text.includes(q);
+        const matchGudang = !g || gudang === g;
+        row.style.display = (matchText && matchGudang) ? '' : 'none';
+    });
 }
 </script>
 @endsection
