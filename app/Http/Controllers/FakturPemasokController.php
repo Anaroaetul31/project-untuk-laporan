@@ -100,6 +100,255 @@ class FakturPemasokController extends Controller
         ));
     }
 
+    public function getDataJson(Request $request)
+    {
+        try {
+            $draw = intval($request->input('draw', 1));
+            $start = max(0, intval($request->input('start', 0)));
+            $length = intval($request->input('length', 10));
+            if ($length <= 0) {
+                $length = 10;
+            }
+
+            $searchParam = $request->input('search');
+            $searchValue = '';
+            if (is_array($searchParam) && isset($searchParam['value'])) {
+                $searchValue = trim((string)$searchParam['value']);
+            } elseif (is_string($searchParam)) {
+                $searchValue = trim($searchParam);
+            }
+
+            if (!$searchValue && $request->filled('q') && is_string($request->input('q'))) {
+                $searchValue = trim($request->input('q'));
+            }
+
+            $statusFilter = $request->input('status');
+
+            $query = FakturPemasok::with([
+                'purchaseOrder.pemasok',
+                'pembayaranTermins',
+                'transaksiGudang'
+            ]);
+
+            if ($statusFilter) {
+                $query->where('status_pembayaran', $statusFilter);
+            }
+
+            if ($searchValue !== '') {
+                $query->where(function($q) use ($searchValue) {
+                    $q->where('kode_faktur', 'like', "%{$searchValue}%")
+                      ->orWhere('nomor_faktur_toko', 'like', "%{$searchValue}%")
+                      ->orWhereHas('purchaseOrder', function($qPo) use ($searchValue) {
+                          $qPo->where('kode_po', 'like', "%{$searchValue}%")
+                              ->orWhereHas('pemasok', function($qPemasok) use ($searchValue) {
+                                  $qPemasok->where('nama_pemasok', 'like', "%{$searchValue}%");
+                              });
+                      });
+                });
+            }
+
+            $totalRecords = FakturPemasok::count();
+            $totalFiltered = $query->count();
+
+            $orderParam = $request->input('order');
+            $orderColIdx = null;
+            $orderDir = 'desc';
+            if (is_array($orderParam) && isset($orderParam[0])) {
+                $orderColIdx = isset($orderParam[0]['column']) ? intval($orderParam[0]['column']) : null;
+                $orderDir = (isset($orderParam[0]['dir']) && strtolower($orderParam[0]['dir']) === 'asc') ? 'asc' : 'desc';
+            }
+
+            $colMap = [
+                0 => 'kode_faktur',
+                1 => 'nomor_faktur_toko',
+                2 => 'purchase_order_id',
+                3 => 'total_harga',
+                4 => 'status_pembayaran',
+                5 => 'status_penerimaan',
+            ];
+
+            if ($orderColIdx !== null && isset($colMap[$orderColIdx])) {
+                $query->orderBy($colMap[$orderColIdx], $orderDir);
+            } else {
+                $query->latest('tanggal_faktur')->latest('id');
+            }
+
+            $fakturs = $query->skip($start)->take($length)->get();
+
+            $data = [];
+            $metodeFormat = [
+                'cash' => 'Cash / Tunai',
+                'transfer' => 'Transfer Bank',
+                'ewallet' => 'E-Wallet / QRIS',
+            ];
+            $csrfToken = csrf_token();
+
+            foreach ($fakturs as $f) {
+                // Col 0: Kode Faktur
+                $col0 = '<span class="font-mono font-extrabold text-emerald-700">' . e($f->kode_faktur) . '</span>';
+
+                // Col 1: No. Invoice Toko & Tanggal
+                $nomorToko = $f->nomor_faktur_toko ? e($f->nomor_faktur_toko) : '-';
+                $tglFaktur = $f->tanggal_faktur ? \Carbon\Carbon::parse($f->tanggal_faktur)->locale('id')->translatedFormat('d F Y') : '-';
+                $col1 = '<div class="font-bold text-slate-900">' . $nomorToko . '</div>'
+                      . '<div class="text-[11px] text-slate-400 font-medium mt-0.5">' . $tglFaktur . '</div>';
+
+                // Col 2: Ref Purchase Order
+                if ($f->purchaseOrder) {
+                    $poShowUrl = route('purchase_order.show', $f->purchase_order_id);
+                    $col2 = '<a href="' . $poShowUrl . '" class="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:text-emerald-900 hover:underline">'
+                          . '<i class="fa-solid fa-file-invoice text-xs"></i> '
+                          . e($f->purchaseOrder->kode_po)
+                          . '</a>';
+                } else {
+                    $col2 = '<span class="text-slate-400">-</span>';
+                }
+
+                // Col 3: Total Harga
+                $col3 = '<span class="font-mono font-extrabold text-slate-900">Rp ' . number_format($f->total_harga, 0, ',', '.') . '</span>';
+
+                // Col 4: Status Pembayaran
+                if ($f->status_pembayaran === 'lunas') {
+                    $badgePembayaran = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border shadow-2xs transition-all bg-emerald-50 text-emerald-700 border-emerald-200/80"><span class="relative flex h-2 w-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span></span>Lunas</span>';
+                } else {
+                    $badgePembayaran = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border shadow-2xs transition-all bg-amber-50 text-amber-700 border-amber-200/80"><span class="relative flex h-2 w-2"><span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span></span>Menunggu Pembayaran</span>';
+                }
+
+                $tipeText = strtoupper($f->tipe_pembayaran ?? 'lunas');
+                $tipeClass = $f->tipe_pembayaran === 'termin' ? 'text-indigo-600' : 'text-slate-400';
+                $sisaText = ($f->tipe_pembayaran === 'termin' && ($f->sisa_pembayaran ?? 0) > 0)
+                    ? ' (Sisa: Rp ' . number_format($f->sisa_pembayaran, 0, ',', '.') . ')'
+                    : '';
+
+                $terminExtra = '<span class="block mt-1 text-[10px] font-extrabold font-mono ' . $tipeClass . '">' . e($tipeText . $sisaText) . '</span>';
+
+                if ($f->tipe_pembayaran === 'termin' && $f->status_pembayaran !== 'lunas') {
+                    $sudahBayarCount = $f->pembayaranTermins ? $f->pembayaranTermins->count() : 0;
+                    $nextTerminKe = $sudahBayarCount + 1;
+                    $jadwalTerminPO = $f->purchaseOrder->jadwal_jatuh_tempo_termin ?? [];
+                    $tglJatuhTempoTerdekat = null;
+                    if (!empty($jadwalTerminPO) && isset($jadwalTerminPO[$nextTerminKe - 1]) && $jadwalTerminPO[$nextTerminKe - 1]) {
+                        try {
+                            $tglJatuhTempoTerdekat = \Carbon\Carbon::parse($jadwalTerminPO[$nextTerminKe - 1]);
+                        } catch (\Exception $e) {}
+                    } else {
+                        $baseDateObj = $f->tanggal_faktur ? \Carbon\Carbon::parse($f->tanggal_faktur) : ($f->purchaseOrder && $f->purchaseOrder->tanggal_po ? \Carbon\Carbon::parse($f->purchaseOrder->tanggal_po) : \Carbon\Carbon::parse($f->created_at));
+                        $tglJatuhTempoTerdekat = $baseDateObj->copy()->addDays(($nextTerminKe - 1) * 30);
+                    }
+
+                    if ($tglJatuhTempoTerdekat) {
+                        $isOverdue = $tglJatuhTempoTerdekat->isPast();
+                        $boxClass = $isOverdue ? 'text-red-700 bg-red-50 border-red-200/80' : 'text-amber-700 bg-amber-50 border-amber-200/80';
+                        $iconClass = $isOverdue ? 'text-red-600' : 'text-amber-600';
+                        $strongClass = $isOverdue ? 'text-red-900' : 'text-amber-900';
+                        $terlambatText = $isOverdue ? ' ⚠ Terlambat' : '';
+                        $terminExtra .= '<div class="mt-1.5 flex items-center gap-1.5 text-[10px] font-extrabold ' . $boxClass . ' px-2 py-0.5 rounded-lg border shadow-2xs whitespace-nowrap"><i class="fa-regular fa-clock ' . $iconClass . ' text-[10px]"></i><span>Jatuh Tempo: <strong class="font-mono ' . $strongClass . '">' . $tglJatuhTempoTerdekat->locale('id')->translatedFormat('d M Y') . '</strong>' . $terlambatText . '</span></div>';
+                    }
+                }
+                $col4 = $badgePembayaran . $terminExtra;
+
+                // Col 5: Status Barang
+                if ($f->status_penerimaan === 'diterima') {
+                    $col5 = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border shadow-2xs transition-all bg-emerald-50 text-emerald-700 border-emerald-200/80"><span class="relative flex h-2 w-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span></span>Sudah Diterima</span>';
+                    $trxMasuk = $f->transaksiGudang ? $f->transaksiGudang->where('jenis_transaksi', 'MASUK')->first() : null;
+                    $tglTerima = $f->tanggal_terima ?? ($trxMasuk ? $trxMasuk->tanggal_transaksi : $f->updated_at);
+                    if ($tglTerima) {
+                        $col5 .= '<span class="block text-[10px] text-teal-700 font-bold mt-1 whitespace-nowrap"><i class="fa-regular fa-calendar-check text-[10px] me-0.5"></i> ' . \Carbon\Carbon::parse($tglTerima)->locale('id')->translatedFormat('d M Y') . '</span>';
+                    }
+                } else {
+                    $col5 = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border shadow-2xs transition-all bg-amber-50 text-amber-700 border-amber-200/80"><span class="relative flex h-2 w-2"><span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span></span>Menunggu Barang Diterima</span>';
+                }
+
+                // Col 6: Aksi
+                $col6 = '<div class="flex items-center gap-1.5">';
+
+                // Detail
+                $showUrl = route('faktur_pemasok.show', $f->id);
+                $col6 .= '<a href="' . $showUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Lihat Detail Supplier Invoice">'
+                      . '<i class="fa-solid fa-eye text-xs"></i></a>';
+
+                // Print
+                $pdfUrl = route('faktur_pemasok.export_pdf', $f->id);
+                $col6 .= '<a href="' . $pdfUrl . '" target="_blank" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Cetak / Print Supplier Invoice">'
+                      . '<i class="fa-solid fa-file-pdf text-xs"></i></a>';
+
+                // Lunasi / Bayar Termin
+                if ($f->status_pembayaran !== 'lunas') {
+                    $nominalPelunasan = $f->sisa_pembayaran ?? $f->total_harga;
+                    if ($f->tipe_pembayaran === 'termin') {
+                        $terminKe = $f->pembayaranTermins ? $f->pembayaranTermins->count() + 1 : 1;
+                        $jTerminRencana = $f->jumlah_termin ?? ($f->purchaseOrder->jumlah_termin ?? 1);
+                        $catatanAuto = ($terminKe == 1) ? 'DP / Uang Muka (Termin 1 dari ' . $jTerminRencana . ')' : 'Cicilan ke-' . $terminKe . ' dari ' . $jTerminRencana;
+                        $terminKeInfo = ($terminKe == 1) ? 'DP / Uang Muka' : 'Cicilan ke-' . $terminKe;
+                        $isDP = ($terminKe == 1);
+                        $nominalDpPo = (int) ($f->purchaseOrder->nominal_dp ?? 0);
+                        $sisaTermin = max(1, $jTerminRencana - ($terminKe - 1));
+                        if ($isDP && $nominalDpPo > 0) {
+                            $nominSaran = $nominalDpPo;
+                        } else {
+                            $nominSaran = round(($f->sisa_pembayaran ?? $f->total_harga) / $sisaTermin);
+                        }
+                        $actionTerminUrl = route('faktur_pemasok.catat_termin', $f->id);
+                        $col6 .= '<button type="button" onclick="openModalTermin(\'' . addslashes($actionTerminUrl) . '\', \'' . addslashes($f->kode_faktur) . '\', \'' . number_format($nominalPelunasan, 0, ',', '.') . '\', \'' . number_format($nominSaran, 0, ',', '.') . '\', \'' . addslashes($terminKeInfo) . '\', \'' . addslashes($catatanAuto) . '\', \'' . addslashes($jTerminRencana) . '\')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Bayar Termin">'
+                              . '<i class="fa-solid fa-credit-card text-xs"></i></button>';
+                    } else {
+                        $metodeText = $metodeFormat[$f->metode_pembayaran] ?? strtoupper($f->metode_pembayaran ?? 'Transfer Bank');
+                        $actionLunasiUrl = route('faktur_pemasok.lunasi', $f->id);
+                        $col6 .= '<button type="button" onclick="openModalLunasi(\'' . addslashes($actionLunasiUrl) . '\', \'' . addslashes($f->kode_faktur) . '\', \'Rp ' . number_format($nominalPelunasan, 0, ',', '.') . '\', \'' . addslashes($metodeText) . '\')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Lunasi Pembayaran Faktur">'
+                              . '<i class="fa-solid fa-credit-card text-xs"></i></button>';
+                    }
+                }
+
+                // Terima Barang
+                $showTerimaBarang = true;
+                if ($f->tipe_pembayaran === 'cbd' && $f->status_pembayaran !== 'lunas') {
+                    $showTerimaBarang = false;
+                }
+                if ($f->status_penerimaan !== 'diterima' && $showTerimaBarang) {
+                    $actionTerimaUrl = route('faktur_pemasok.terima_barang', $f->id);
+                    $col6 .= '<button type="button" onclick="openModalTerima(\'' . addslashes($actionTerimaUrl) . '\')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Terima Barang ke Gudang (Upload Foto)">'
+                          . '<i class="fa-solid fa-boxes-stacked text-xs"></i></button>';
+                }
+
+                // Hapus
+                $destroyUrl = route('faktur_pemasok.destroy', $f->id);
+                $col6 .= '<form action="' . $destroyUrl . '" method="POST" class="inline-block" onsubmit="return confirm(\'Apakah Anda yakin ingin menghapus faktur ini?\')">'
+                      . '<input type="hidden" name="_token" value="' . $csrfToken . '">'
+                      . '<input type="hidden" name="_method" value="DELETE">'
+                      . '<button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Supplier Invoice">'
+                      . '<i class="fa-solid fa-trash-can text-xs"></i></button></form>';
+
+                $col6 .= '</div>';
+
+                $data[] = [
+                    $col0,
+                    $col1,
+                    $col2,
+                    $col3,
+                    $col4,
+                    $col5,
+                    $col6
+                ];
+            }
+
+            return response()->json([
+                'draw' => $draw,
+                'recordsTotal' => $totalRecords,
+                'recordsFiltered' => $totalFiltered,
+                'data' => $data
+            ]);
+
+        } catch (\Throwable $e) {
+            return response()->json([
+                'draw' => intval($request->input('draw', 1)),
+                'recordsTotal' => 0,
+                'recordsFiltered' => 0,
+                'data' => [],
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
     public function create()
     {
         $purchaseOrders = PurchaseOrder::where('status', '!=', 'selesai')

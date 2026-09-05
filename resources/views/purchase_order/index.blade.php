@@ -88,7 +88,8 @@
 
 <!-- Filter and Search -->
 <x-search-filter 
-    :action="route('purchase_order.index')"
+    searchId="searchPoInput"
+    filterId="filterPoStatusSelect"
     placeholder="Cari nomor PO, vendor/supplier, atau gudang..."
     filterLabel="Filter Status"
     :options="[
@@ -99,102 +100,144 @@
 />
 
 <!-- Master Table Card Clean & Simple -->
-<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm mb-8 relative z-10">
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm mb-8 relative z-10 overflow-hidden">
     <!-- Header Tabel -->
     <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/50 rounded-t-2xl flex items-center justify-between gap-3">
         <div class="flex items-center gap-2">
             <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
             <h3 class="font-heading font-bold text-slate-900 text-sm">Daftar Purchase Order</h3>
         </div>
-        <span class="px-2.5 py-0.5 rounded-full bg-slate-200/70 text-slate-700 text-xs font-semibold">{{ $purchaseOrders->total() }} Data</span>
     </div>
 
-    <x-table :headers="['NOMOR PO', 'PEMASOK (VENDOR)', 'TANGGAL PO', 'TOTAL HARGA', 'STATUS PO', 'AKSI']">
-        @forelse($purchaseOrders as $po)
-            <tr class="hover:bg-slate-50/80 transition-colors">
-                <td class="px-5 py-3.5 whitespace-nowrap">
-                    <a href="{{ $po->status === 'selesai' ? route('faktur_pemasok.index') : route('faktur_pemasok.create', ['po_id' => $po->id]) }}" class="font-mono text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg inline-block">{{ $po->kode_po }}</a>
-                </td>
-                <td class="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap text-sm">
-                    <div>{{ $po->pemasok->nama_pemasok ?? '-' }}</div>
-                    @if($po->gudang)
-                        <div class="text-[10px] text-slate-400 font-medium mt-0.5 flex items-center gap-1">
-                            <i class="fa-solid fa-warehouse text-emerald-600/70 text-[9px]"></i>
-                            <span>{{ ucwords(strtolower($po->gudang->nama_gudang)) }}</span>
-                        </div>
-                    @endif
-                </td>
-                <td class="px-5 py-3.5 text-sm font-normal text-slate-500 whitespace-nowrap">{{ $po->tanggal_po ? \Carbon\Carbon::parse($po->tanggal_po)->locale('id')->translatedFormat('d F Y') : '-' }}</td>
-                <td class="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap text-sm">Rp {{ number_format($po->total_harga, 0, ',', '.') }}</td>
-                <td class="px-5 py-3.5 whitespace-nowrap">
-                    @if($po->status === 'menunggu_proses')
-                        <x-badge-status status="draft" />
-                    @elseif(in_array($po->status, ['menunggu_pembayaran', 'menunggu_supplier']))
-                        <x-badge-status :status="$po->status" />
-                    @elseif($po->status === 'disiapkan_toko')
-                        <x-badge-status status="disiapkan_toko" />
-                    @elseif($po->status === 'dibatalkan')
-                        <x-badge-status status="dibatalkan" />
-                    @else
-                        <x-badge-status status="selesai" />
-                    @endif
-                </td>
-                <td class="px-5 py-3.5 whitespace-nowrap">
-                    <div class="flex items-center gap-1.5">
-                        <!-- Lihat Detail PO -->
-                        <a href="{{ route('purchase_order.show', $po->id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Lihat Detail PO">
-                            <i class="fa-solid fa-eye text-xs"></i>
-                        </a>
+    <div class="w-full overflow-x-auto pb-2">
+        <table id="tabelPurchaseOrder" class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50/90 border-b border-slate-200/80">
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">NOMOR PO</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">PEMASOK (VENDOR)</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">TANGGAL PO</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">TOTAL HARGA</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">STATUS PO</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">AKSI</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+            </tbody>
+        </table>
+    </div>
 
-                        <!-- Cetak PDF PO -->
-                        <a href="{{ route('purchase_order.export_pdf', [$po->id, 'action' => 'print']) }}" target="_blank" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Cetak Dokumen PO">
-                            <i class="fa-solid fa-print text-xs"></i>
-                        </a>
-
-                        <!-- Lanjut ke Supplier Invoice (Hanya tampil jika PO belum selesai & faktur belum dibuat) -->
-                        @if($po->status !== 'selesai' && !$po->fakturPemasok)
-                            <a href="{{ route('faktur_pemasok.create', ['po_id' => $po->id]) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Lanjut ke Supplier Invoice">
-                                <i class="fa-solid fa-file-invoice text-xs"></i>
-                            </a>
-                        @endif
-
-                        <!-- Hapus PO -->
-                        <form action="{{ route('purchase_order.destroy', $po->id) }}" method="POST" class="inline-block" data-confirm-title="Konfirmasi Hapus Purchase Order" data-confirm-ok="Ya, Hapus PO" data-confirm-type="danger" data-confirm-icon="fa-trash-can" onsubmit="return confirm('Apakah Anda yakin ingin menghapus Purchase Order {{ $po->kode_po }}? Data yang dihapus tidak dapat dikembalikan.');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Purchase Order">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
-                            </button>
-                        </form>
-                    </div>
-                </td>
-            </tr>
-        @empty
-            <tr>
-                <td colspan="6" class="px-5 py-10 text-center text-slate-400">
-                    <i class="fa-solid fa-file-circle-xmark text-3xl mb-2 block text-slate-300"></i>
-                    <span class="text-sm">Belum ada data Purchase Order yang sesuai filter.</span>
-                </td>
-            </tr>
-        @endforelse
-    </x-table>
-
-    @if($purchaseOrders->hasPages())
-        <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/50">
-            {{ $purchaseOrders->links() }}
-        </div>
-    @endif
+    <!-- Custom Tailwind Pagination Bar -->
+    <div id="poTablePagination" class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-medium">
+        <div id="poTableInfo">Memuat data purchase order...</div>
+        <div id="poTablePages" class="flex items-center gap-1"></div>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
 <script>
-    $(document).ready(function() {
-        // Close filter dropdown when clicking outside
-        $(document).on('click', function(e) {
-            if (!$(e.target).closest('#btnFilterDropdown, #filterDropdownMenu').length) {
-                $('#filterDropdownMenu').addClass('hidden');
-            }
-        });
+let tablePo = null;
+
+$(document).ready(function() {
+    $.fn.dataTable.ext.errMode = 'none';
+    $('#tabelPurchaseOrder').on('error.dt', function(e, settings, techNote, message) {
+        console.error('DataTables PO Error:', message);
     });
+
+    tablePo = $('#tabelPurchaseOrder').DataTable({
+        processing: true,
+        serverSide: true,
+        dom: 't',
+        ajax: {
+            url: "{{ route('purchase_order.data_json') }}",
+            type: "GET",
+            data: function(d) {
+                d.status = $('#filterPoStatusSelect').val();
+            },
+            error: function(xhr, error, code) {
+                console.error("AJAX PO error:", error, code, xhr.responseText);
+            }
+        },
+        columns: [
+            { data: 'kode_po', name: 'kode_po', className: 'px-5 py-3.5 whitespace-nowrap' },
+            { data: 'pemasok', name: 'pemasok', className: 'px-5 py-3.5 whitespace-nowrap' },
+            { data: 'tanggal_po', name: 'tanggal_po', className: 'px-5 py-3.5 whitespace-nowrap' },
+            { data: 'total_harga', name: 'total_harga', className: 'px-5 py-3.5 whitespace-nowrap' },
+            { data: 'status', name: 'status', className: 'px-5 py-3.5 whitespace-nowrap' },
+            { data: 'aksi', name: 'aksi', orderable: false, searchable: false, className: 'px-5 py-3.5 whitespace-nowrap' }
+        ],
+        createdRow: function(row, data, dataIndex) {
+            $(row).addClass('hover:bg-slate-50/80 transition-colors');
+        },
+        language: {
+            zeroRecords: '<div class="p-10 text-center text-slate-400"><i class="fa-solid fa-file-circle-xmark text-3xl mb-2 block text-slate-300"></i><span class="text-sm">Belum ada data Purchase Order yang sesuai filter atau pencarian.</span></div>',
+            processing: '<div class="py-6 flex items-center justify-center gap-2 text-emerald-700 font-bold text-xs"><i class="fa-solid fa-circle-notch fa-spin text-base"></i> Memuat data purchase order...</div>'
+        },
+        drawCallback: function(settings) {
+            const api = this.api();
+            const info = api.page.info();
+            
+            if (info.recordsTotal === 0 || info.recordsDisplay === 0) {
+                $('#poTableInfo').text('Tidak ada data purchase order');
+                $('#poTablePages').empty();
+                return;
+            }
+
+            const start = info.start + 1;
+            const end = info.end;
+            const total = info.recordsDisplay;
+            $('#poTableInfo').html(`Menampilkan <span class="font-bold text-slate-800">${start}</span> sampai <span class="font-bold text-slate-800">${end}</span> dari <span class="font-bold text-slate-800">${total}</span> purchase order`);
+
+            const $pagination = $('#poTablePages');
+            $pagination.empty();
+
+            if (info.pages <= 1) {
+                return;
+            }
+
+            // Prev Button
+            const $prevBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page > 0 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page === 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left text-[10px]"></i></button>`);
+            $prevBtn.on('click', function() {
+                if (info.page > 0) api.page('previous').draw('page');
+            });
+            $pagination.append($prevBtn);
+
+            // Page Numbers
+            for (let i = 0; i < info.pages; i++) {
+                if (i === 0 || i === info.pages - 1 || (i >= info.page - 1 && i <= info.page + 1)) {
+                    const isActive = i === info.page;
+                    const $pageBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${isActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs'}">${i + 1}</button>`);
+                    $pageBtn.on('click', function() {
+                        api.page(i).draw('page');
+                    });
+                    $pagination.append($pageBtn);
+                } else if (i === info.page - 2 || i === info.page + 2) {
+                    $pagination.append(`<span class="w-6 text-center text-slate-400 text-xs">...</span>`);
+                }
+            }
+
+            // Next Button
+            const $nextBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page < info.pages - 1 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page >= info.pages - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right text-[10px]"></i></button>`);
+            $nextBtn.on('click', function() {
+                if (info.page < info.pages - 1) api.page('next').draw('page');
+            });
+            $pagination.append($nextBtn);
+        }
+    });
+
+    // Real-time Search Handler
+    let searchTimeout = null;
+    $('#searchPoInput').on('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            tablePo.search(this.value).draw();
+        }, 300);
+    });
+
+    // Filter Status Handler
+    $('#filterPoStatusSelect').on('change', function() {
+        tablePo.ajax.reload();
+    });
+});
 </script>
 @endsection

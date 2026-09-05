@@ -108,6 +108,199 @@ class TransaksiGudangController extends Controller
         ));
     }
 
+    public function getDataJson(Request $request)
+    {
+        try {
+            $draw = intval($request->input('draw', 1));
+            $start = max(0, intval($request->input('start', 0)));
+            $length = intval($request->input('length', 10));
+            if ($length <= 0) {
+                $length = 10;
+            }
+
+            $searchParam = $request->input('search');
+            $searchValue = '';
+            if (is_array($searchParam) && isset($searchParam['value'])) {
+                $searchValue = trim((string)$searchParam['value']);
+            } elseif (is_string($searchParam)) {
+                $searchValue = trim($searchParam);
+            }
+
+            if (!$searchValue && $request->filled('q') && is_string($request->input('q'))) {
+                $searchValue = trim($request->input('q'));
+            }
+
+            $statusFilter = $request->input('status');
+
+            $query = TransaksiGudang::with(['gudang', 'gudangTujuan', 'detailItems.barang']);
+
+            if ($statusFilter) {
+                $query->where('jenis_transaksi', $statusFilter);
+            }
+
+            if ($searchValue !== '') {
+                $query->where(function($q) use ($searchValue) {
+                    $q->where('kode_transaksi', 'like', "%{$searchValue}%")
+                      ->orWhere('keterangan', 'like', "%{$searchValue}%")
+                      ->orWhereHas('gudang', function($qG) use ($searchValue) {
+                          $qG->where('nama_gudang', 'like', "%{$searchValue}%");
+                      })
+                      ->orWhereHas('gudangTujuan', function($qGT) use ($searchValue) {
+                          $qGT->where('nama_gudang', 'like', "%{$searchValue}%");
+                      })
+                      ->orWhereHas('detailItems.barang', function($qB) use ($searchValue) {
+                          $qB->where('nama_barang', 'like', "%{$searchValue}%")
+                             ->orWhere('kode_barang', 'like', "%{$searchValue}%");
+                      });
+                });
+            }
+
+            $totalRecords = TransaksiGudang::count();
+            $totalFiltered = $query->count();
+
+            $orderParam = $request->input('order');
+            $orderColIdx = null;
+            $orderDir = 'desc';
+            if (is_array($orderParam) && isset($orderParam[0])) {
+                $orderColIdx = isset($orderParam[0]['column']) ? intval($orderParam[0]['column']) : null;
+                $orderDir = (isset($orderParam[0]['dir']) && strtolower($orderParam[0]['dir']) === 'asc') ? 'asc' : 'desc';
+            }
+
+            $columnsMap = [
+                0 => 'kode_transaksi',
+                1 => 'gudang_id',
+                2 => 'tanggal_transaksi',
+                3 => 'jenis_transaksi',
+                4 => 'id',
+                5 => 'keterangan',
+            ];
+            $orderColumn = $columnsMap[$orderColIdx] ?? 'tanggal_transaksi';
+            $query->orderBy($orderColumn, $orderDir);
+
+            $items = $query->offset($start)->limit($length)->get();
+
+            $data = [];
+            foreach ($items as $t) {
+                $colKode = '<span class="px-2.5 py-1 rounded-md bg-slate-100/90 text-slate-700 font-mono text-xs font-bold border border-slate-200/80 shadow-2xs whitespace-nowrap">' . e($t->kode_transaksi) . '</span>';
+
+                if ($t->jenis_transaksi === 'PINDAH') {
+                    $colGudang = '<div class="flex items-center gap-1.5 text-xs whitespace-nowrap">
+                        <span class="font-bold text-slate-800">' . e(ucwords(strtolower($t->gudang->nama_gudang ?? 'Gudang Asal'))) . '</span>
+                        <span class="text-xs text-sky-600 font-bold">➔</span>
+                        <span class="font-bold text-sky-700">' . e(ucwords(strtolower($t->gudangTujuan->nama_gudang ?? 'Gudang Tujuan'))) . '</span>
+                    </div>';
+                } else {
+                    $colGudang = '<span class="font-bold text-slate-900 whitespace-nowrap">' . e(ucwords(strtolower($t->gudang->nama_gudang ?? 'Gudang Utama'))) . '</span>';
+                }
+
+                $colTanggal = '<span class="text-xs font-medium text-slate-600 whitespace-nowrap">' . e(\Carbon\Carbon::parse($t->tanggal_transaksi)->locale('id')->translatedFormat('d F Y H:i')) . '</span>';
+
+                $ketLower = strtolower($t->keterangan ?? '');
+                $isRusak = str_contains($ketLower, 'rusak');
+                $isMaintenance = str_contains($ketLower, 'maintenance');
+                $isKembali = str_contains($ketLower, 'pengembalian') || str_contains($ketLower, 'retur') || str_contains($ketLower, 'kembali');
+                $isPasang = str_contains($ketLower, 'pemasangan') || str_contains($ketLower, 'pelanggan') || str_contains($ketLower, 'pasang');
+
+                if ($t->jenis_transaksi === 'PINDAH' || str_contains($t->keterangan ?? '', 'Pindah Stok')) {
+                    $colJenis = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200/80 text-xs font-bold shadow-2xs whitespace-nowrap">
+                        <i class="fa-solid fa-right-left text-[11px] text-sky-600"></i>
+                        <span>Pindah Gudang</span>
+                    </span>';
+                } elseif ($t->jenis_transaksi === 'MASUK') {
+                    if ($isRusak) {
+                        $colJenis = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-300/80 text-xs font-bold shadow-2xs whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span><span>Barang Masuk (Rusak)</span></span>';
+                    } elseif ($isMaintenance) {
+                        $colJenis = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-300/80 text-xs font-bold shadow-2xs whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Barang Masuk (Maintenance)</span></span>';
+                    } elseif ($isKembali) {
+                        $colJenis = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-300/80 text-xs font-bold shadow-2xs whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span><span>Barang Masuk (Pengembalian)</span></span>';
+                    } else {
+                        $colJenis = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-300/80 text-xs font-bold shadow-2xs whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Barang Masuk</span></span>';
+                    }
+                } else {
+                    if ($isPasang) {
+                        $colJenis = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-300/80 text-xs font-bold shadow-2xs whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span><span>Barang Keluar (Pemasangan)</span></span>';
+                    } else {
+                        $colJenis = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50/70 text-rose-700 border border-rose-200/80 text-xs font-bold shadow-2xs whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span><span>Barang Keluar</span></span>';
+                    }
+                }
+
+                $totalJumlahItem = $t->detailItems->sum('jumlah');
+                $colJumlah = '<span class="font-heading font-extrabold text-slate-900 text-xs px-2.5 py-1 bg-slate-100 rounded-lg border border-slate-200 whitespace-nowrap">
+                    ' . $t->detailItems->count() . ' Jenis Item (' . $totalJumlahItem . ' Unit)
+                </span>';
+
+                $badgeCatatan = '';
+                if ($isRusak) {
+                    $badgeCatatan = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap"><i class="fa-solid fa-triangle-exclamation text-[9px] text-rose-600"></i> RUSAK</span>';
+                } elseif ($isMaintenance) {
+                    $badgeCatatan = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap"><i class="fa-solid fa-screwdriver-wrench text-[9px] text-amber-600"></i> MAINTENANCE</span>';
+                } elseif ($isKembali) {
+                    $badgeCatatan = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap"><i class="fa-solid fa-arrow-rotate-left text-[9px] text-sky-600"></i> RETUR</span>';
+                } elseif ($t->jenis_transaksi === 'KELUAR') {
+                    if ($isPasang) {
+                        $badgeCatatan = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap"><i class="fa-solid fa-tower-cell text-[9px] text-rose-600"></i> PEMASANGAN</span>';
+                    } else {
+                        $badgeCatatan = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap"><i class="fa-solid fa-arrow-up text-[9px] text-slate-500"></i> KELUAR</span>';
+                    }
+                } elseif ($t->jenis_transaksi === 'PINDAH') {
+                    $badgeCatatan = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap"><i class="fa-solid fa-right-left text-[9px] text-sky-600"></i> MUTASI</span>';
+                } else {
+                    $badgeCatatan = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap"><i class="fa-solid fa-arrow-down text-[9px] text-emerald-600"></i> MASUK</span>';
+                }
+                $colCatatan = '<div class="text-xs font-medium text-slate-700 max-w-xs sm:max-w-sm whitespace-normal break-words">' . $badgeCatatan . '<span>' . e($t->keterangan ?? '-') . '</span></div>';
+
+                $showUrl = route('transaksi_gudang.show', $t->id);
+                $barcodeUrl = route('transaksi_gudang.cetak_barcode', $t->id);
+                $deleteUrl = route('transaksi_gudang.destroy', $t->id);
+                $csrfToken = csrf_token();
+
+                $colAksi = '<div class="flex items-center gap-1.5 whitespace-nowrap">
+                    <a href="' . $showUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Detail Mutasi & Transaksi">
+                        <i class="fa-solid fa-eye text-xs"></i>
+                    </a>
+                    <a href="' . $barcodeUrl . '" target="_blank" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Cetak Bukti Mutasi & Barcode">
+                        <i class="fa-solid fa-barcode text-xs"></i>
+                    </a>
+                    <form action="' . $deleteUrl . '" method="POST" class="inline-block" onsubmit="return confirm(\'Apakah Anda yakin ingin membatalkan/menghapus catatan transaksi gudang ' . e($t->kode_transaksi) . '? Stok fisik akan disesuaikan kembali secara otomatis.\');">
+                        <input type="hidden" name="_token" value="' . $csrfToken . '">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Catatan">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </form>
+                </div>';
+
+                $data[] = [
+                    'kode_transaksi'   => $colKode,
+                    'gudang'           => $colGudang,
+                    'tanggal'          => $colTanggal,
+                    'jenis_pergerakan' => $colJenis,
+                    'jumlah_item'      => $colJumlah,
+                    'catatan'          => $colCatatan,
+                    'aksi'             => $colAksi,
+                ];
+            }
+
+            return response()->json([
+                'draw'            => $draw,
+                'recordsTotal'    => $totalRecords,
+                'recordsFiltered' => $totalFiltered,
+                'data'            => $data,
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('DataTables Transaksi Gudang Error: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json([
+                'draw'            => intval($request->input('draw', 1)),
+                'recordsTotal'    => 0,
+                'recordsFiltered' => 0,
+                'data'            => [],
+                'error'           => 'Terjadi kesalahan saat memproses data transaksi gudang: ' . $e->getMessage(),
+            ], 200);
+        }
+    }
+
     public function create()
     {
         $gudangList = Gudang::with(['barangs.asets' => function($q) {

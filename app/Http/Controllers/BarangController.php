@@ -41,6 +41,215 @@ class BarangController extends Controller
         return view('barang.index', compact('barang', 'kodeOtomatis', 'gudangList', 'countAsetTetap', 'countAsetTidakTetap'));
     }
 
+    public function getDataJson(Request $request)
+    {
+        try {
+            $draw = intval($request->input('draw', 1));
+            $start = max(0, intval($request->input('start', 0)));
+            $length = intval($request->input('length', 10));
+            if ($length <= 0) {
+                $length = 10;
+            }
+
+            $searchParam = $request->input('search');
+            $searchValue = '';
+            if (is_array($searchParam) && isset($searchParam['value'])) {
+                $searchValue = trim((string)$searchParam['value']);
+            } elseif (is_string($searchParam)) {
+                $searchValue = trim($searchParam);
+            }
+
+            if (!$searchValue && $request->filled('q') && is_string($request->input('q'))) {
+                $searchValue = trim($request->input('q'));
+            }
+
+            $tipeItemFilter = $request->input('tipe_item');
+
+            $query = Barang::with('gudangs');
+
+            if ($tipeItemFilter && in_array($tipeItemFilter, ['stok', 'aset'])) {
+                $query->where('tipe_item', $tipeItemFilter);
+            }
+
+            if ($searchValue !== '') {
+                $query->where(function($q) use ($searchValue) {
+                    $q->where('nama_barang', 'like', "%{$searchValue}%")
+                      ->orWhere('kode_barang', 'like', "%{$searchValue}%")
+                      ->orWhere('satuan', 'like', "%{$searchValue}%");
+                });
+            }
+
+            $totalRecords = Barang::count();
+            $totalFiltered = $query->count();
+
+            $orderParam = $request->input('order');
+            $orderColIdx = null;
+            $orderDir = 'desc';
+            if (is_array($orderParam) && isset($orderParam[0])) {
+                $orderColIdx = isset($orderParam[0]['column']) ? intval($orderParam[0]['column']) : null;
+                $orderDir = (isset($orderParam[0]['dir']) && strtolower($orderParam[0]['dir']) === 'asc') ? 'asc' : 'desc';
+            }
+
+            $columnsMap = [
+                0 => 'kode_barang',
+                1 => 'nama_barang',
+                2 => 'satuan',
+                3 => 'harga_beli_terakhir',
+                4 => 'harga_beli',
+                5 => 'id',
+                6 => 'stok',
+            ];
+            $orderColumn = $columnsMap[$orderColIdx] ?? 'id';
+            $query->orderBy($orderColumn, $orderDir);
+
+            $items = $query->offset($start)->limit($length)->get();
+
+            $data = [];
+            foreach ($items as $b) {
+                $totalFakturDiterima = \App\Models\DetailFakturPemasok::where('barang_id', $b->id)->sum('jumlah');
+                $totalStokDiGudang = \App\Models\GudangBarang::where('barang_id', $b->id)->sum('stok');
+                $stokTerpasang = \App\Models\Aset::where('barang_id', $b->id)->where('status', 'terpasang')->count();
+                $stokKeluar = \App\Models\DetailTransaksiGudang::whereHas('transaksiGudang', function($q) {
+                    $q->where('jenis_transaksi', 'KELUAR');
+                })->where('barang_id', $b->id)->sum('jumlah');
+
+                if ($totalFakturDiterima > 0) {
+                    $stokBelumMasuk = max(0, $totalFakturDiterima - ($totalStokDiGudang + $stokTerpasang + $stokKeluar));
+                } else {
+                    $stokBelumMasuk = ($b->gudangs->count() == 0 && $stokTerpasang == 0) ? $b->stok : 0;
+                }
+
+                $hargaTerakhir = $b->harga_beli_terakhir ?? $b->harga_beli;
+                $hargaRataRata = $b->harga_beli;
+
+                $colKode = '<span class="px-2.5 py-1 rounded-md bg-slate-100/90 text-slate-700 font-mono text-xs font-bold border border-slate-200/80 shadow-2xs whitespace-nowrap">' . e($b->kode_barang) . '</span>';
+
+                $tipeBadge = (($b->tipe_item ?? 'stok') === 'aset')
+                    ? '<span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-extrabold text-[10px] border border-purple-200/80 inline-flex items-center gap-1.5 shadow-2xs"><i class="fa-solid fa-qrcode text-[10px] text-purple-600"></i> Aset Tetap</span>'
+                    : '<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold text-[10px] border border-emerald-200/80 inline-flex items-center gap-1.5 shadow-2xs"><i class="fa-solid fa-boxes-stacked text-[10px] text-emerald-600"></i> Aset Tidak Tetap</span>';
+                
+                $colNama = '<div class="font-bold text-slate-900">' . e($b->nama_barang) . '<div class="mt-1">' . $tipeBadge . '</div></div>';
+
+                $colSatuan = '<span class="px-2.5 py-1 rounded-md bg-slate-100/90 text-slate-700 font-semibold text-xs border border-slate-200/80 whitespace-nowrap">' . e($b->satuan) . '</span>';
+
+                $colHargaTerakhir = '<div class="font-mono font-bold text-slate-800 text-xs whitespace-nowrap">Rp ' . number_format($hargaTerakhir, 0, ',', '.') . '</div>';
+
+                $colHargaRataRata = '<div class="font-mono font-extrabold text-emerald-700 text-xs whitespace-nowrap">Rp ' . number_format($hargaRataRata, 0, ',', '.') . '</div>';
+
+                $sebaranHtml = '<div class="flex flex-col space-y-1.5">';
+                if ($b->gudangs->count() > 0) {
+                    foreach ($b->gudangs as $g) {
+                        $sebaranHtml .= '<div class="text-[11px] font-semibold text-slate-700 bg-slate-100/90 px-2.5 py-1 rounded-md border border-slate-200/80 w-fit inline-flex items-center gap-1.5 shadow-2xs whitespace-nowrap">
+                            <i class="fa-solid fa-warehouse text-[10px] text-slate-500"></i>
+                            <span>' . e(ucwords(strtolower($g->nama_gudang))) . '</span>
+                            <span class="font-bold text-slate-900">(' . e($g->pivot->stok) . ' ' . e($b->satuan) . ')</span>
+                        </div>';
+                    }
+                }
+                if ($stokTerpasang > 0) {
+                    $sebaranHtml .= '<div class="text-[11px] font-semibold text-sky-800 bg-sky-50 px-2.5 py-1 rounded-md border border-sky-200/80 w-fit inline-flex items-center gap-1.5 shadow-2xs whitespace-nowrap">
+                        <i class="fa-solid fa-location-dot text-[10px] text-sky-600"></i>
+                        <span>' . $stokTerpasang . ' ' . e($b->satuan) . ' Terpasang di Pelanggan</span>
+                    </div>';
+                }
+                if ($stokBelumMasuk > 0 || ($b->gudangs->count() == 0 && $stokTerpasang == 0)) {
+                    $unallocatedQty = $stokBelumMasuk > 0 ? $stokBelumMasuk : $b->stok;
+                    $sebaranHtml .= '<div class="text-[11px] font-semibold text-amber-800 bg-amber-50/80 px-2.5 py-1 rounded-md border border-amber-200/60 w-fit inline-flex items-center gap-1.5 shadow-2xs whitespace-nowrap">
+                        <i class="fa-solid fa-triangle-exclamation text-[10px] text-amber-600"></i>
+                        <span>' . number_format($unallocatedQty, 0, ',', '.') . ' ' . e($b->satuan) . ' Belum Masuk Gudang</span>
+                    </div>';
+                }
+                $sebaranHtml .= '</div>';
+
+                if ($stokBelumMasuk > 0 && $b->gudangs->count() > 0) {
+                    $colStatus = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50/80 text-amber-800 font-semibold text-xs border border-amber-200/60 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Sebagian Belum Masuk Gudang</span>';
+                } elseif ($b->gudangs->count() == 0 && $stokTerpasang == 0) {
+                    $colStatus = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50/80 text-amber-800 font-semibold text-xs border border-amber-200/60 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Belum Masuk Ke Gudang</span>';
+                } elseif ($b->stok <= 0 && $stokTerpasang > 0) {
+                    $colStatus = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-50/80 text-sky-800 font-semibold text-xs border border-sky-200/60 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>Terpasang di Pelanggan</span>';
+                } elseif ($b->stok <= 0) {
+                    $colStatus = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-50/80 text-rose-700 font-semibold text-xs border border-rose-200/60 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Stok Habis</span>';
+                } elseif ($b->stok <= 5) {
+                    $colStatus = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50/80 text-amber-800 font-semibold text-xs border border-amber-200/60 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Stok Menipis</span>';
+                } else {
+                    $colStatus = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50/80 text-emerald-800 font-semibold text-xs border border-emerald-200/60 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Tersedia di Gudang</span>';
+                }
+
+                $itemPayload = [
+                    'id'                  => $b->id,
+                    'kode_barang'         => $b->kode_barang,
+                    'nama_barang'         => $b->nama_barang,
+                    'satuan'              => $b->satuan,
+                    'tipe_item'           => $b->tipe_item ?? 'stok',
+                    'harga_beli'          => (float)$b->harga_beli,
+                    'harga_beli_terakhir' => (float)$hargaTerakhir,
+                    'harga_rata_rata'     => (float)$hargaRataRata,
+                    'stok'                => (int)$b->stok,
+                    'stok_terpasang'      => (int)$stokTerpasang,
+                    'stok_belum_masuk'    => (int)$stokBelumMasuk,
+                    'gudangs'             => $b->gudangs->map(function($g) {
+                        return [
+                            'nama_gudang' => $g->nama_gudang,
+                            'lokasi_rak' => $g->pivot->lokasi_rak ?: 'Utama',
+                            'stok' => $g->pivot->stok,
+                            'stok_minimum' => $g->pivot->stok_minimum,
+                        ];
+                    }),
+                    'detail_url'          => route('barang.show', $b->id),
+                    'update_url'          => route('barang.update', $b->id),
+                ];
+                $jsonPayloadEscaped = htmlspecialchars(json_encode($itemPayload), ENT_QUOTES, 'UTF-8');
+
+                $deleteUrl = route('barang.destroy', $b->id);
+                $csrfToken = csrf_token();
+                $colAksi = '<div class="flex items-center gap-1.5">
+                    <button type="button" onclick=\'openModalPreviewBarang(' . $jsonPayloadEscaped . ')\' class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Preview Detail Barang">
+                        <i class="fa-solid fa-eye text-xs"></i>
+                    </button>
+                    <button type="button" onclick=\'openModalEditBarang(' . $jsonPayloadEscaped . ')\' class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Master Barang">
+                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                    </button>
+                    <form action="' . $deleteUrl . '" method="POST" class="inline-block" onsubmit="return confirm(\'Apakah Anda yakin ingin menghapus barang ' . e($b->nama_barang) . '?\');">
+                        <input type="hidden" name="_token" value="' . $csrfToken . '">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Hapus Barang">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </form>
+                </div>';
+
+                $data[] = [
+                    'kode_barang'   => $colKode,
+                    'nama_barang'   => $colNama,
+                    'satuan'        => $colSatuan,
+                    'harga_terakhir'=> $colHargaTerakhir,
+                    'harga_rata_rata'=>$colHargaRataRata,
+                    'lokasi_gudang' => $sebaranHtml,
+                    'status_stok'   => $colStatus,
+                    'aksi'          => $colAksi,
+                ];
+            }
+
+            return response()->json([
+                'draw'            => $draw,
+                'recordsTotal'    => $totalRecords,
+                'recordsFiltered' => $totalFiltered,
+                'data'            => $data,
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('DataTables Barang Error: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json([
+                'draw'            => intval($request->input('draw', 1)),
+                'recordsTotal'    => 0,
+                'recordsFiltered' => 0,
+                'data'            => [],
+                'error'           => 'Terjadi kesalahan saat memproses data barang: ' . $e->getMessage(),
+            ], 200);
+        }
+    }
+
     public function stok(Request $request)
     {
         $query = Barang::with('gudangs')->orderBy('nama_barang', 'asc');

@@ -60,6 +60,185 @@ class PurchaseOrderController extends Controller
         return view('purchase_order.index', compact('purchaseOrders', 'pemasokList'));
     }
 
+    public function getDataJson(Request $request)
+    {
+        try {
+            $draw = intval($request->input('draw', 1));
+            $start = max(0, intval($request->input('start', 0)));
+            $length = intval($request->input('length', 10));
+            if ($length <= 0) {
+                $length = 10;
+            }
+
+            $searchParam = $request->input('search');
+            $searchValue = '';
+            if (is_array($searchParam) && isset($searchParam['value'])) {
+                $searchValue = trim((string)$searchParam['value']);
+            } elseif (is_string($searchParam)) {
+                $searchValue = trim($searchParam);
+            }
+
+            if (!$searchValue && $request->filled('q') && is_string($request->input('q'))) {
+                $searchValue = trim($request->input('q'));
+            }
+
+            $statusFilter = $request->input('status');
+
+            $query = PurchaseOrder::with(['pemasok', 'gudang', 'fakturPemasok']);
+
+            if ($statusFilter) {
+                $query->where('status', $statusFilter);
+            }
+
+            if ($searchValue !== '') {
+                $query->where(function($q) use ($searchValue) {
+                    $q->where('kode_po', 'like', "%{$searchValue}%")
+                      ->orWhereHas('pemasok', function($qp) use ($searchValue) {
+                          $qp->where('nama_pemasok', 'like', "%{$searchValue}%");
+                      })
+                      ->orWhereHas('gudang', function($qg) use ($searchValue) {
+                          $qg->where('nama_gudang', 'like', "%{$searchValue}%");
+                      });
+                });
+            }
+
+            $totalRecords = PurchaseOrder::count();
+            $totalFiltered = $query->count();
+
+            $orderParam = $request->input('order');
+            $orderColIdx = null;
+            $orderDir = 'desc';
+            if (is_array($orderParam) && isset($orderParam[0])) {
+                $orderColIdx = isset($orderParam[0]['column']) ? intval($orderParam[0]['column']) : null;
+                $orderDir = (isset($orderParam[0]['dir']) && strtolower($orderParam[0]['dir']) === 'asc') ? 'asc' : 'desc';
+            }
+
+            $columnsMap = [
+                0 => 'kode_po',
+                1 => 'pemasok_id',
+                2 => 'tanggal_po',
+                3 => 'total_harga',
+                4 => 'status',
+            ];
+            $orderColumn = $columnsMap[$orderColIdx] ?? 'id';
+            $query->orderBy($orderColumn, $orderDir);
+
+            $items = $query->offset($start)->limit($length)->get();
+
+            foreach ($items as $po) {
+                if ($po->fakturPemasok && $po->fakturPemasok->status_penerimaan === 'diterima' && $po->status !== 'selesai') {
+                    $po->update(['status' => 'selesai']);
+                    $po->status = 'selesai';
+                }
+            }
+
+            $data = [];
+            foreach ($items as $po) {
+                $poLink = $po->status === 'selesai' ? route('faktur_pemasok.index') : route('faktur_pemasok.create', ['po_id' => $po->id]);
+                $colKodePo = '<a href="' . $poLink . '" class="font-mono text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg inline-block">' . e($po->kode_po) . '</a>';
+
+                $namaPemasok = $po->pemasok->nama_pemasok ?? '-';
+                $gudangInfo = '';
+                if ($po->gudang) {
+                    $gudangInfo = '<div class="text-[10px] text-slate-400 font-medium mt-0.5 flex items-center gap-1">
+                        <i class="fa-solid fa-warehouse text-emerald-600/70 text-[9px]"></i>
+                        <span>' . e(ucwords(strtolower($po->gudang->nama_gudang))) . '</span>
+                    </div>';
+                }
+                $colPemasok = '<div class="font-semibold text-slate-900 whitespace-nowrap text-sm">
+                    <div>' . e($namaPemasok) . '</div>' . $gudangInfo . '
+                </div>';
+
+                $tglPo = $po->tanggal_po ? \Carbon\Carbon::parse($po->tanggal_po)->locale('id')->translatedFormat('d F Y') : '-';
+                $colTanggal = '<span class="text-sm font-normal text-slate-500 whitespace-nowrap">' . e($tglPo) . '</span>';
+
+                $colTotal = '<span class="font-semibold text-slate-900 whitespace-nowrap text-sm">Rp ' . number_format($po->total_harga, 0, ',', '.') . '</span>';
+
+                if ($po->status === 'menunggu_proses') {
+                    $badgeClass = 'bg-amber-50 text-amber-700 border-amber-200/80';
+                    $badgeDot = 'bg-amber-500 animate-pulse';
+                    $badgeLabel = 'Draft';
+                } elseif (in_array($po->status, ['menunggu_pembayaran', 'menunggu_supplier', 'disiapkan_toko'])) {
+                    $badgeClass = 'bg-amber-50 text-amber-700 border-amber-200/80';
+                    $badgeDot = 'bg-amber-500 animate-pulse';
+                    $badgeLabel = 'Menunggu Supplier';
+                } elseif ($po->status === 'dibatalkan') {
+                    $badgeClass = 'bg-rose-50 text-rose-700 border-rose-200/80';
+                    $badgeDot = 'bg-rose-500 animate-pulse';
+                    $badgeLabel = 'Dibatalkan';
+                } else {
+                    $badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200/80';
+                    $badgeDot = 'bg-emerald-500';
+                    $badgeLabel = 'Selesai';
+                }
+                $colStatus = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border shadow-2xs transition-all ' . $badgeClass . '">
+                    <span class="relative flex h-2 w-2">
+                        <span class="w-2 h-2 rounded-full ' . $badgeDot . '"></span>
+                    </span>
+                    ' . $badgeLabel . '
+                </span>';
+
+                $showUrl = route('purchase_order.show', $po->id);
+                $pdfUrl = route('purchase_order.export_pdf', [$po->id, 'action' => 'print']);
+                $fakturUrl = route('faktur_pemasok.create', ['po_id' => $po->id]);
+                $deleteUrl = route('purchase_order.destroy', $po->id);
+                $csrfToken = csrf_token();
+
+                $colAksi = '<div class="flex items-center gap-1.5">
+                    <a href="' . $showUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Lihat Detail PO">
+                        <i class="fa-solid fa-eye text-xs"></i>
+                    </a>
+                    <a href="' . $pdfUrl . '" target="_blank" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Cetak Dokumen PO">
+                        <i class="fa-solid fa-print text-xs"></i>
+                    </a>';
+
+                if ($po->status !== 'selesai' && !$po->fakturPemasok) {
+                    $colAksi .= '<a href="' . $fakturUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Lanjut ke Supplier Invoice">
+                        <i class="fa-solid fa-file-invoice text-xs"></i>
+                    </a>';
+                }
+
+                if ($po->status !== 'selesai') {
+                    $colAksi .= '<form action="' . $deleteUrl . '" method="POST" class="inline-block" onsubmit="return confirm(\'Apakah Anda yakin ingin membatalkan/menghapus PO ' . e($po->kode_po) . '?\');">
+                        <input type="hidden" name="_token" value="' . $csrfToken . '">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus PO">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </form>';
+                }
+                $colAksi .= '</div>';
+
+                $data[] = [
+                    'kode_po'     => $colKodePo,
+                    'pemasok'     => $colPemasok,
+                    'tanggal_po'  => $colTanggal,
+                    'total_harga' => $colTotal,
+                    'status'      => $colStatus,
+                    'aksi'        => $colAksi,
+                ];
+            }
+
+            return response()->json([
+                'draw'            => $draw,
+                'recordsTotal'    => $totalRecords,
+                'recordsFiltered' => $totalFiltered,
+                'data'            => $data,
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('DataTables PO Error: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json([
+                'draw'            => intval($request->input('draw', 1)),
+                'recordsTotal'    => 0,
+                'recordsFiltered' => 0,
+                'data'            => [],
+                'error'           => 'Terjadi kesalahan saat memproses data PO: ' . $e->getMessage(),
+            ], 200);
+        }
+    }
+
     public function create()
     {
         $pemasok = Pemasok::all();

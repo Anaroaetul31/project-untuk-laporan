@@ -77,8 +77,10 @@
 </div>
 
 <!-- Filter and Search -->
+<!-- Filter and Search -->
 <x-search-filter 
-    :action="route('pemasok.index')"
+    searchId="searchPemasokInput"
+    filterId="filterPemasokSelect"
     placeholder="Cari nama supplier, kode, telepon, atau rekening..."
     filterLabel="Filter Status"
     :options="[
@@ -89,174 +91,28 @@
 
 <!-- Table Card Component (Full Width Master Table Card) -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
-    <x-table :headers="['KODE SUPPLIER', 'NAMA SUPPLIER / TOKO', 'KONTAK TELEPON', 'REKENING BANK', 'ALAMAT LOKASI TOKO', 'AKSI']">
-        @forelse($pemasok as $p)
-            <tr class="hover:bg-slate-50/80 transition-colors">
-                <td class="px-5 py-4 whitespace-nowrap">
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-mono text-[11px] font-bold border border-slate-200/60 shadow-2xs">
-                        {{ $p->kode_pemasok }}
-                    </span>
-                </td>
-                <td class="px-5 py-4 font-bold text-slate-900">{{ $p->nama_pemasok }}</td>
-                <td class="px-5 py-4 whitespace-nowrap">
-                    @if($p->telepon)
-                        <a href="tel:{{ $p->telepon }}" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1.5">
-                            <i class="fa-solid fa-phone text-xs"></i>
-                            {{ $p->telepon }}
-                        </a>
-                    @else
-                        <span class="text-slate-400 font-medium text-xs">-</span>
-                    @endif
-                </td>
-                <td class="px-5 py-4 whitespace-nowrap">
-                    @if($p->nomor_rekening || $p->nomor_ewallet)
-                        <div class="flex flex-col space-y-1.5">
-                            @if($p->nomor_rekening)
-                                <div class="text-[10px] font-semibold text-emerald-800 bg-emerald-50/80 px-2.5 py-1 rounded-md border border-emerald-200/80 w-fit inline-flex items-center gap-1.5 shadow-2xs">
-                                    <i class="fa-solid fa-building-columns text-[9px]"></i>
-                                    <span>{{ $p->nama_bank ?: 'Bank' }}: {{ $p->nomor_rekening }}</span>
-                                    @if($p->nama_penerima)
-                                        <span class="text-emerald-700 font-bold">(a.n. {{ $p->nama_penerima }})</span>
-                                    @endif
-                                </div>
-                            @endif
-                            @if($p->nomor_ewallet)
-                                <div class="text-[10px] font-semibold text-indigo-700 bg-indigo-50/80 px-2.5 py-1 rounded-md border border-indigo-100/80 w-fit inline-flex items-center gap-1.5 shadow-2xs">
-                                    <i class="fa-solid fa-wallet text-[9px]"></i>
-                                    <span>{{ $p->nama_ewallet ?: 'E-Wallet' }}: {{ $p->nomor_ewallet }}</span>
-                                    @if($p->nama_akun_ewallet)
-                                        <span class="text-indigo-800 font-bold">(a.n. {{ $p->nama_akun_ewallet }})</span>
-                                    @endif
-                                </div>
-                            @endif
-                        </div>
-                    @else
-                        <span class="text-slate-400 font-medium text-xs">-</span>
-                    @endif
-                </td>
-                <td class="px-5 py-4">
-                    @if($p->alamat)
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-xs font-semibold text-slate-700 max-w-[150px] sm:max-w-[200px] truncate" title="{{ $p->alamat }}">{{ $p->alamat }}</span>
-                            <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($p->alamat) }}" target="_blank" class="px-3 py-1.5 bg-emerald-50/90 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/90 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all shrink-0">
-                                <span>Maps</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                            </a>
-                        </div>
-                    @else
-                        <span class="text-slate-400 font-medium text-xs">-</span>
-                    @endif
-                </td>
-                <td class="px-5 py-4 whitespace-nowrap">
-                    <div class="flex items-center gap-1.5">
-                        <a href="{{ route('pemasok.show', $p->id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Detail Supplier">
-                            <i class="fa-solid fa-eye text-xs"></i>
-                        </a>
-                        <button type="button" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" data-bs-toggle="modal" data-bs-target="#modalEditPemasok{{ $p->id }}" title="Edit Supplier">
-                            <i class="fa-solid fa-pen text-xs"></i>
-                        </button>
-                        <form action="{{ route('pemasok.destroy', $p->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus supplier {{ $p->nama_pemasok }}? Data yang dihapus tidak dapat dikembalikan.');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Supplier">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- Modal Edit Supplier -->
-                    <div class="modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto" id="modalEditPemasok{{ $p->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog w-full max-w-lg my-auto relative z-10 text-left">
-                            <div class="modal-content bg-white rounded-2xl border border-slate-200/80 shadow-2xl overflow-hidden transform transition-all">
-                                <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-                                    <div class="flex items-center gap-2.5">
-                                        <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold border border-emerald-500/30">
-                                            <i class="fa-solid fa-pen"></i>
-                                        </div>
-                                        <div>
-                                            <h4 class="font-heading font-extrabold text-white text-sm">Edit Data Supplier</h4>
-                                            <p class="text-slate-400 text-[11px] font-medium">Ubah informasi kontak & rekening supplier</p>
-                                        </div>
-                                    </div>
-                                    <button type="button" class="text-slate-400 hover:text-white transition-colors cursor-pointer" data-bs-dismiss="modal"><i class="fa-solid fa-xmark text-base"></i></button>
-                                </div>
-                                <form action="{{ route('pemasok.update', $p->id) }}" method="POST">
-                                    @csrf
-                                    @method('PUT')
-                                    <div class="p-6 bg-slate-50/70 space-y-4">
-                                        <div>
-                                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama Supplier (Toko) <span class="text-rose-500">*</span></label>
-                                            <input type="text" name="nama_pemasok" value="{{ $p->nama_pemasok }}" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" required>
-                                        </div>
-                                        <div class="grid grid-cols-2 gap-4">
-                                            <div>
-                                                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nomor Telepon</label>
-                                                <input type="text" name="telepon" value="{{ $p->telepon }}" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="08xxxxxxxxxx">
-                                            </div>
-                                            <div>
-                                                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama Bank</label>
-                                                <input type="text" name="nama_bank" value="{{ $p->nama_bank }}" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="BCA, Mandiri, BRI...">
-                                            </div>
-                                        </div>
-                                        <div class="grid grid-cols-2 gap-4">
-                                            <div>
-                                                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nomor Rekening</label>
-                                                <input type="text" name="nomor_rekening" value="{{ $p->nomor_rekening }}" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="Nomor rekening bank toko">
-                                            </div>
-                                            <div>
-                                                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama Penerima (Atas Nama)</label>
-                                                <input type="text" name="nama_penerima" value="{{ $p->nama_penerima }}" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="Contoh: PT Ana Jaya Abadi">
-                                            </div>
-                                        </div>
-                                        <div class="grid grid-cols-2 gap-4">
-                                            <div>
-                                                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama E-Wallet</label>
-                                                <input type="text" name="nama_ewallet" value="{{ $p->nama_ewallet }}" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="OVO, GoPay, Dana, ShopeePay...">
-                                            </div>
-                                            <div>
-                                                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nomor E-Wallet</label>
-                                                <input type="text" name="nomor_ewallet" value="{{ $p->nomor_ewallet }}" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="Contoh: 08123456789">
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama Akun E-Wallet (Atas Nama)</label>
-                                            <input type="text" name="nama_akun_ewallet" value="{{ $p->nama_akun_ewallet }}" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="Contoh: Toko Ana Jaya Abadi">
-                                        </div>
-                                        <div>
-                                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Alamat Lengkap Toko</label>
-                                            <textarea name="alamat" class="w-full p-3.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" rows="3" placeholder="Alamat lengkap toko supplier...">{{ $p->alamat }}</textarea>
-                                        </div>
-                                    </div>
-                                    <div class="p-4 px-6 bg-white border-t border-slate-100 flex items-center justify-end gap-3">
-                                        <button type="button" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all cursor-pointer" data-bs-dismiss="modal">Batal</button>
-                                        <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer">Simpan Perubahan</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </td>
-            </tr>
-        @empty
-            <tr>
-                <td colspan="6" class="px-5 py-12 text-center text-slate-400">
-                    <div class="max-w-xs mx-auto text-center space-y-2">
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mx-auto text-xl">
-                            <i class="fa-solid fa-store"></i>
-                        </div>
-                        <h4 class="font-heading font-extrabold text-slate-900 text-sm">Belum Ada Data Supplier</h4>
-                        <p class="text-xs text-slate-500">Klik tombol 'Tambah Supplier Baru' di atas untuk mendaftarkan toko mitra supplier.</p>
-                    </div>
-                </td>
-            </tr>
-        @endforelse
-    </x-table>
+    <div class="w-full overflow-x-auto pb-2">
+        <table id="tabelPemasok" class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50/90 border-b border-slate-200/80">
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">KODE SUPPLIER</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">NAMA SUPPLIER / TOKO</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">KONTAK TELEPON</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">REKENING BANK</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">ALAMAT LOKASI TOKO</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">AKSI</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+            </tbody>
+        </table>
+    </div>
     
-    @if(isset($pemasok) && method_exists($pemasok, 'links'))
-        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50">
-            {{ $pemasok->links() }}
-        </div>
-    @endif
+    <!-- Custom Tailwind Pagination Bar -->
+    <div id="pemasokTablePagination" class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-medium">
+        <div id="pemasokTableInfo">Memuat data...</div>
+        <div id="pemasokTablePages" class="flex items-center gap-1"></div>
+    </div>
 </div>
 
 <!-- Modal Tambah Pemasok (Premium Standard Corporate Header) -->
@@ -329,4 +185,213 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Edit Supplier (Single Reusable Modal) -->
+<div class="modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto" id="modalEditPemasok" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog w-full max-w-lg my-auto relative z-10 text-left">
+        <div class="modal-content bg-white rounded-2xl border border-slate-200/80 shadow-2xl overflow-hidden transform transition-all">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold border border-emerald-500/30">
+                        <i class="fa-solid fa-pen"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-heading font-extrabold text-white text-sm" id="editPemasokHeaderTitle">Edit Data Supplier</h4>
+                        <p class="text-slate-400 text-[11px] font-medium">Ubah informasi kontak & rekening supplier</p>
+                    </div>
+                </div>
+                <button type="button" class="text-slate-400 hover:text-white transition-colors cursor-pointer" onclick="closeModalEditPemasok()"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <form id="formEditPemasok" action="" method="POST">
+                @csrf
+                @method('PUT')
+                <div class="p-6 bg-slate-50/70 space-y-4">
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama Supplier (Toko) <span class="text-rose-500">*</span></label>
+                        <input type="text" id="edit_nama_pemasok" name="nama_pemasok" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" required>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nomor Telepon</label>
+                            <input type="text" id="edit_telepon" name="telepon" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="08xxxxxxxxxx">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama Bank</label>
+                            <input type="text" id="edit_nama_bank" name="nama_bank" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="BCA, Mandiri, BRI...">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nomor Rekening</label>
+                            <input type="text" id="edit_nomor_rekening" name="nomor_rekening" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="Nomor rekening bank toko">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama Penerima (Atas Nama)</label>
+                            <input type="text" id="edit_nama_penerima" name="nama_penerima" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="Contoh: PT Ana Jaya Abadi">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama E-Wallet</label>
+                            <input type="text" id="edit_nama_ewallet" name="nama_ewallet" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="OVO, GoPay, Dana, ShopeePay...">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nomor E-Wallet</label>
+                            <input type="text" id="edit_nomor_ewallet" name="nomor_ewallet" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="Contoh: 08123456789">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama Akun E-Wallet (Atas Nama)</label>
+                        <input type="text" id="edit_nama_akun_ewallet" name="nama_akun_ewallet" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="Contoh: Toko Ana Jaya Abadi">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Alamat Lengkap Toko</label>
+                        <textarea id="edit_alamat" name="alamat" class="w-full p-3.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" rows="3" placeholder="Alamat lengkap toko supplier..."></textarea>
+                    </div>
+                </div>
+                <div class="p-4 px-6 bg-white border-t border-slate-100 flex items-center justify-end gap-3">
+                    <button type="button" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all cursor-pointer" onclick="closeModalEditPemasok()">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('scripts')
+<script>
+let tablePemasok = null;
+
+$(document).ready(function() {
+    $.fn.dataTable.ext.errMode = 'none';
+    $('#tabelPemasok').on('error.dt', function(e, settings, techNote, message) {
+        console.error('DataTables Error:', message);
+    });
+
+    tablePemasok = $('#tabelPemasok').DataTable({
+        processing: true,
+        serverSide: true,
+        dom: 't', // Only render table itself, no default DataTables DOM controls
+        ajax: {
+            url: "{{ route('pemasok.data_json') }}",
+            type: "GET",
+            data: function(d) {
+                d.status = $('#filterPemasokSelect').val();
+            },
+            error: function(xhr, error, code) {
+                console.error("AJAX error:", error, code, xhr.responseText);
+            }
+        },
+        columns: [
+            { data: 'kode_pemasok', name: 'kode_pemasok', className: 'px-5 py-4 whitespace-nowrap' },
+            { data: 'nama_pemasok', name: 'nama_pemasok', className: 'px-5 py-4 font-bold text-slate-900' },
+            { data: 'telepon', name: 'telepon', className: 'px-5 py-4 whitespace-nowrap' },
+            { data: 'rekening', name: 'rekening', className: 'px-5 py-4 whitespace-nowrap' },
+            { data: 'alamat', name: 'alamat', className: 'px-5 py-4' },
+            { data: 'aksi', name: 'aksi', orderable: false, searchable: false, className: 'px-5 py-4 whitespace-nowrap' }
+        ],
+        createdRow: function(row, data, dataIndex) {
+            $(row).addClass('hover:bg-slate-50/80 transition-colors');
+        },
+        language: {
+            zeroRecords: '<div class="p-10 text-center"><div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mx-auto text-xl mb-2"><i class="fa-solid fa-store"></i></div><h4 class="font-heading font-extrabold text-slate-900 text-sm">Tidak Ada Data Supplier</h4><p class="text-xs text-slate-500 mt-1">Tidak ditemukan data supplier yang cocok dengan kata kunci atau filter Anda.</p></div>',
+            processing: '<div class="py-6 flex items-center justify-center gap-2 text-emerald-700 font-bold text-xs"><i class="fa-solid fa-circle-notch fa-spin text-base"></i> Memuat data supplier...</div>'
+        },
+        drawCallback: function(settings) {
+            const api = this.api();
+            const info = api.page.info();
+            
+            if (info.recordsTotal === 0 || info.recordsDisplay === 0) {
+                $('#pemasokTableInfo').text('Tidak ada data supplier');
+                $('#pemasokTablePages').empty();
+                return;
+            }
+
+            const start = info.start + 1;
+            const end = info.end;
+            const total = info.recordsDisplay;
+            $('#pemasokTableInfo').html(`Menampilkan <span class="font-bold text-slate-800">${start}</span> sampai <span class="font-bold text-slate-800">${end}</span> dari <span class="font-bold text-slate-800">${total}</span> supplier`);
+
+            const $pagination = $('#pemasokTablePages');
+            $pagination.empty();
+
+            if (info.pages <= 1) {
+                return;
+            }
+
+            // Prev Button
+            const $prevBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page > 0 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page === 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left text-[10px]"></i></button>`);
+            $prevBtn.on('click', function() {
+                if (info.page > 0) api.page('previous').draw('page');
+            });
+            $pagination.append($prevBtn);
+
+            // Page Buttons
+            for (let i = 0; i < info.pages; i++) {
+                if (i === 0 || i === info.pages - 1 || (i >= info.page - 1 && i <= info.page + 1)) {
+                    const isActive = i === info.page;
+                    const $pageBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${isActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs'}">${i + 1}</button>`);
+                    $pageBtn.on('click', function() {
+                        api.page(i).draw('page');
+                    });
+                    $pagination.append($pageBtn);
+                } else if (i === info.page - 2 || i === info.page + 2) {
+                    $pagination.append(`<span class="w-6 text-center text-slate-400 text-xs">...</span>`);
+                }
+            }
+
+            // Next Button
+            const $nextBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page < info.pages - 1 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page >= info.pages - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right text-[10px]"></i></button>`);
+            $nextBtn.on('click', function() {
+                if (info.page < info.pages - 1) api.page('next').draw('page');
+            });
+            $pagination.append($nextBtn);
+        }
+    });
+
+    // Real-time Search Handler
+    let searchTimeout = null;
+    $('#searchPemasokInput').on('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            tablePemasok.search(this.value).draw();
+        }, 250);
+    });
+
+    // Prevent default form submit on Enter
+    $('#searchPemasokInput').closest('form').on('submit', function(e) {
+        e.preventDefault();
+        tablePemasok.search($('#searchPemasokInput').val()).draw();
+    });
+
+    // Filter Status Handler
+    $('#filterPemasokSelect').on('change', function() {
+        tablePemasok.draw();
+    });
+});
+
+function openModalEditPemasok(p) {
+    $('#editPemasokHeaderTitle').text('Edit ' + p.nama_pemasok);
+    $('#edit_nama_pemasok').val(p.nama_pemasok || '');
+    $('#edit_telepon').val(p.telepon || '');
+    $('#edit_nama_bank').val(p.nama_bank || '');
+    $('#edit_nomor_rekening').val(p.nomor_rekening || '');
+    $('#edit_nama_penerima').val(p.nama_penerima || '');
+    $('#edit_nama_ewallet').val(p.nama_ewallet || '');
+    $('#edit_nomor_ewallet').val(p.nomor_ewallet || '');
+    $('#edit_nama_akun_ewallet').val(p.nama_akun_ewallet || '');
+    $('#edit_alamat').val(p.alamat || '');
+
+    let url = "{{ url('pemasok') }}/" + p.id;
+    $('#formEditPemasok').attr('action', url);
+    $('#modalEditPemasok').removeClass('hidden').addClass('flex');
+    $('body').addClass('overflow-hidden');
+}
+
+function closeModalEditPemasok() {
+    $('#modalEditPemasok').addClass('hidden').removeClass('flex');
+    $('body').removeClass('overflow-hidden');
+}
+</script>
 @endsection

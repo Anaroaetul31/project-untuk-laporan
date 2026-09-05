@@ -126,6 +126,183 @@ class AsetController extends Controller
         ));
     }
 
+    public function getDataJson(Request $request)
+    {
+        try {
+            $draw = intval($request->input('draw', 1));
+            $start = max(0, intval($request->input('start', 0)));
+            $length = intval($request->input('length', 10));
+            if ($length <= 0) {
+                $length = 10;
+            }
+
+            $searchParam = $request->input('search');
+            $searchValue = '';
+            if (is_array($searchParam) && isset($searchParam['value'])) {
+                $searchValue = trim((string)$searchParam['value']);
+            } elseif (is_string($searchParam)) {
+                $searchValue = trim($searchParam);
+            }
+
+            if (!$searchValue && $request->filled('q') && is_string($request->input('q'))) {
+                $searchValue = trim($request->input('q'));
+            }
+
+            $statusFilter = $request->input('status');
+
+            $query = Aset::with(['barang', 'purchaseOrder', 'gudang', 'fakturPemasok']);
+
+            if ($statusFilter) {
+                if ($statusFilter === 'rusak') {
+                    $query->whereIn('status', ['rusak', 'maintenance']);
+                } else {
+                    $query->where('status', $statusFilter);
+                }
+            }
+
+            if ($searchValue !== '') {
+                $query->where(function ($q) use ($searchValue) {
+                    $q->where('kode_aset', 'like', "%{$searchValue}%")
+                      ->orWhere('qr_code', 'like', "%{$searchValue}%")
+                      ->orWhere('nama_aset', 'like', "%{$searchValue}%")
+                      ->orWhere('nama_pelanggan', 'like', "%{$searchValue}%")
+                      ->orWhere('alamat_pemasangan', 'like', "%{$searchValue}%");
+                });
+            }
+
+            $totalRecords = Aset::count();
+            $totalFiltered = $query->count();
+
+            $orderParam = $request->input('order');
+            $orderColIdx = null;
+            $orderDir = 'desc';
+            if (is_array($orderParam) && isset($orderParam[0])) {
+                $orderColIdx = isset($orderParam[0]['column']) ? intval($orderParam[0]['column']) : null;
+                $orderDir = (isset($orderParam[0]['dir']) && strtolower($orderParam[0]['dir']) === 'asc') ? 'asc' : 'desc';
+            }
+
+            $colMap = [
+                0 => 'kode_aset',
+                1 => 'nama_aset',
+                2 => 'status',
+                3 => 'nama_pelanggan',
+                4 => 'gudang_id',
+            ];
+
+            if ($orderColIdx !== null && isset($colMap[$orderColIdx])) {
+                $query->orderBy($colMap[$orderColIdx], $orderDir);
+            } else {
+                if (!$statusFilter) {
+                    $query->orderByRaw("CASE WHEN status = 'terpasang' THEN 0 WHEN status IN ('rusak', 'maintenance') THEN 1 ELSE 2 END");
+                }
+                $query->latest('id');
+            }
+
+            $asets = $query->skip($start)->take($length)->get();
+
+            $data = [];
+            foreach ($asets as $aset) {
+                // Col 0: Kode Aset & QR Code
+                $col0 = '<div class="font-mono font-extrabold text-slate-900 text-xs">' . e($aset->kode_aset) . '</div>'
+                      . '<div class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md mt-1">'
+                      . '<i class="fa-solid fa-qrcode text-[9px] text-emerald-600"></i> '
+                      . '<span>' . e($aset->qr_code) . '</span>'
+                      . '</div>';
+
+                // Col 1: Nama Aset & Barang
+                $poAsal = $aset->purchaseOrder ? e($aset->purchaseOrder->kode_po) : '-';
+                $col1 = '<div class="font-bold text-slate-900 text-xs">' . e($aset->nama_aset) . '</div>'
+                      . '<div class="text-[11px] text-slate-500 font-medium mt-0.5">PO Asal: ' . $poAsal . '</div>';
+
+                // Col 2: Status
+                if ($aset->status === 'tersedia') {
+                    $col2 = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">'
+                          . '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> '
+                          . '<span>Tersedia (Gudang)</span>'
+                          . '</span>';
+                } elseif ($aset->status === 'terpasang') {
+                    $col2 = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-sky-50 text-sky-800 border border-sky-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">'
+                          . '<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> '
+                          . '<span>Terpasang (Pelanggan)</span>'
+                          . '</span>';
+                } else {
+                    $col2 = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 text-rose-800 border border-rose-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">'
+                          . '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> '
+                          . '<span>' . strtoupper(e($aset->status)) . '</span>'
+                          . '</span>';
+                }
+
+                // Col 3: Lokasi / Pelanggan
+                if ($aset->status === 'terpasang' && $aset->nama_pelanggan) {
+                    $gpsText = '';
+                    if ($aset->latitude && $aset->longitude) {
+                        $gpsText = '<div class="text-[10px] font-mono text-emerald-700 font-bold mt-0.5">GPS: ' . number_format($aset->latitude, 5) . ', ' . number_format($aset->longitude, 5) . '</div>';
+                    }
+                    $col3 = '<div class="font-bold text-slate-900 text-xs flex items-center gap-1.5">'
+                          . '<i class="fa-solid fa-user text-slate-400 text-[10px]"></i> '
+                          . '<span>' . e($aset->nama_pelanggan) . '</span>'
+                          . '</div>'
+                          . '<div class="text-[11px] text-slate-500 truncate font-medium mt-0.5">'
+                          . '<i class="fa-solid fa-location-dot text-rose-500 text-[10px]"></i> '
+                          . e($aset->alamat_pemasangan)
+                          . '</div>'
+                          . $gpsText;
+                } else {
+                    $col3 = '<span class="text-slate-400 italic text-[11px]">- Di Gudang -</span>';
+                }
+
+                // Col 4: Gudang Asal
+                $namaGudang = $aset->gudang ? e($aset->gudang->nama_gudang) : 'Gudang Utama';
+                $col4 = '<span class="font-semibold text-slate-700 text-xs">' . $namaGudang . '</span>';
+
+                // Col 5: Aksi
+                $col5 = '<div class="flex items-center justify-center gap-1.5">';
+                
+                $showUrl = route('aset.show', $aset->id);
+                $col5 .= '<a href="' . $showUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Lihat Detail Lengkap Aset">'
+                       . '<i class="fa-solid fa-eye text-xs"></i></a>';
+
+                if ($aset->is_qr_printed) {
+                    $cetakUrl = route('aset.cetak_qr', ['ids' => $aset->id]);
+                    $col5 .= '<a href="' . $cetakUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap btn-cetak-barcode-modal" title="Cetak Ulang Label QR Code">'
+                           . '<i class="fa-solid fa-qrcode text-xs"></i></a>';
+                }
+
+                if ($aset->status === 'terpasang') {
+                    $pasangUrl = route('aset.pemasangan', ['qr_code' => $aset->qr_code]);
+                    $col5 .= '<a href="' . $pasangUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Kelola Aset Lapangan">'
+                           . '<i class="fa-solid fa-arrow-right-arrow-left text-xs"></i></a>';
+                }
+                $col5 .= '</div>';
+
+                $data[] = [
+                    $col0,
+                    $col1,
+                    $col2,
+                    $col3,
+                    $col4,
+                    $col5
+                ];
+            }
+
+            return response()->json([
+                'draw' => $draw,
+                'recordsTotal' => $totalRecords,
+                'recordsFiltered' => $totalFiltered,
+                'data' => $data
+            ]);
+
+        } catch (\Throwable $e) {
+            return response()->json([
+                'draw' => intval($request->input('draw', 1)),
+                'recordsTotal' => 0,
+                'recordsFiltered' => 0,
+                'data' => [],
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
     /**
      * Sub-Menu 2: Pemasangan & Penarikan Aset (Scan QR & Transaksi Mutasi)
      */

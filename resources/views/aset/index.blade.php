@@ -134,6 +134,8 @@
     <!-- Filter and Search -->
     <x-search-filter 
         :action="route('aset.index')"
+        searchId="searchAsetInput"
+        filterId="filterStatusAsetSelect"
         placeholder="Cari kode aset, QR, nama barang, atau pelanggan..."
         filterLabel="Filter Status"
         :options="[
@@ -147,116 +149,34 @@
     <div id="containerTabel" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <h3 class="font-heading font-extrabold text-sm text-slate-900">Daftar Inventaris Unit Aset</h3>
-            <span class="text-xs font-medium text-slate-500">Menampilkan {{ $asets->firstItem() ?? 0 }} - {{ $asets->lastItem() ?? 0 }} dari {{ $asets->total() }} unit</span>
         </div>
 
-        <x-table :headers="['KODE ASET / QR CODE', 'NAMA ASET & BARANG', 'STATUS', 'LOKASI / PELANGGAN TERPASANG', 'GUDANG ASAL', 'AKSI']">
-            <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
-                @forelse($asets as $aset)
-                    <tr class="hover:bg-slate-50/80 transition-colors">
-                        <!-- Kode Aset & QR Code (Clean Light Badge) -->
-                        <td class="px-5 py-4">
-                            <div class="font-mono font-extrabold text-slate-900 text-xs">{{ $aset->kode_aset }}</div>
-                            <div class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md mt-1">
-                                <i class="fa-solid fa-qrcode text-[9px] text-emerald-600"></i>
-                                <span>{{ $aset->qr_code }}</span>
-                            </div>
-                        </td>
-
-                        <!-- Nama Aset -->
-                        <td class="px-5 py-4">
-                            <div class="font-bold text-slate-900 text-xs">{{ $aset->nama_aset }}</div>
-                            <div class="text-[11px] text-slate-500 font-medium mt-0.5">PO Asal: {{ $aset->purchaseOrder ? $aset->purchaseOrder->kode_po : '-' }}</div>
-                        </td>
-
-                        <!-- Status Badge -->
-                        <td class="px-5 py-4">
-                            <div class="flex flex-col gap-1 items-start whitespace-nowrap">
-                                @if($aset->status === 'tersedia')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                        <span>Tersedia (Gudang)</span>
-                                    </span>
-                                @elseif($aset->status === 'terpasang')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-sky-50 text-sky-800 border border-sky-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                                        <span>Terpasang (Pelanggan)</span>
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 text-rose-800 border border-rose-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                        <span>{{ strtoupper($aset->status) }}</span>
-                                    </span>
-                                @endif
-                            </div>
-                        </td>
-
-                        <!-- Lokasi / Pelanggan -->
-                        <td class="px-5 py-4 max-w-xs">
-                            @if($aset->status === 'terpasang' && $aset->nama_pelanggan)
-                                <div class="font-bold text-slate-900 text-xs flex items-center gap-1.5">
-                                    <i class="fa-solid fa-user text-slate-400 text-[10px]"></i>
-                                    <span>{{ $aset->nama_pelanggan }}</span>
-                                </div>
-                                <div class="text-[11px] text-slate-500 truncate font-medium mt-0.5">
-                                    <i class="fa-solid fa-location-dot text-rose-500 text-[10px]"></i>
-                                    {{ $aset->alamat_pemasangan }}
-                                </div>
-                                @if($aset->latitude && $aset->longitude)
-                                    <div class="text-[10px] font-mono text-emerald-700 font-bold mt-0.5">
-                                        GPS: {{ number_format($aset->latitude, 5) }}, {{ number_format($aset->longitude, 5) }}
-                                    </div>
-                                @endif
-                            @else
-                                <span class="text-slate-400 italic text-[11px]">- Di Gudang -</span>
-                            @endif
-                        </td>
-
-                        <!-- Gudang -->
-                        <td class="px-5 py-4">
-                            <span class="font-semibold text-slate-700 text-xs">{{ $aset->gudang ? $aset->gudang->nama_gudang : 'Gudang Utama' }}</span>
-                        </td>
-
-                        <!-- Action Buttons -->
-                        <td class="px-5 py-4 text-center whitespace-nowrap">
-                            <div class="flex items-center justify-center gap-1.5">
-                                <!-- Detail Button -->
-                                <a href="{{ route('aset.show', $aset->id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Lihat Detail Lengkap Aset">
-                                    <i class="fa-solid fa-eye text-xs"></i>
-                                </a>
-                                <!-- Cetak Barcode Button (Hanya muncul jika aset SUDAH pernah dicetak / is_qr_printed = true) -->
-                                @if($aset->is_qr_printed)
-                                    <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap btn-cetak-barcode-modal" title="Cetak Ulang Label QR Code">
-                                        <i class="fa-solid fa-qrcode text-xs"></i>
-                                    </a>
-                                @endif
-                                <!-- Pemasangan / Scan Button (Hanya muncul jika aset SUDAH TERPASANG di pelanggan) -->
-                                @if($aset->status === 'terpasang')
-                                    <a href="{{ route('aset.pemasangan', ['qr_code' => $aset->qr_code]) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Kelola Aset Lapangan">
-                                        <i class="fa-solid fa-arrow-right-arrow-left text-xs"></i>
-                                    </a>
-                                @endif
-                            </div>
-                        </td>
+        <div class="overflow-x-auto">
+            <table id="tabelAset" class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-slate-100 bg-slate-50/75 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                        <th class="px-5 py-3.5 whitespace-nowrap">KODE ASET / QR CODE</th>
+                        <th class="px-5 py-3.5 whitespace-nowrap">NAMA ASET & BARANG</th>
+                        <th class="px-5 py-3.5 whitespace-nowrap">STATUS</th>
+                        <th class="px-5 py-3.5 whitespace-nowrap">LOKASI / PELANGGAN TERPASANG</th>
+                        <th class="px-5 py-3.5 whitespace-nowrap">GUDANG ASAL</th>
+                        <th class="px-5 py-3.5 text-center whitespace-nowrap">AKSI</th>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="px-6 py-12 text-center">
-                            <div class="max-w-xs mx-auto text-center space-y-3">
-                                <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">
-                                    <i class="fa-solid fa-boxes-stacked"></i>
-                                </div>
-                                <h4 class="font-bold text-slate-800 text-xs">Belum Ada Data Aset</h4>
-                                <p class="text-[11px] text-slate-500">Data Aset akan otomatis tercipta saat Anda menetapkan barang bertipe <strong>Aset Tetap</strong> di Master Barang.</p>
-                            </div>
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </x-table>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+                    <!-- Populated via Server-Side DataTables -->
+                </tbody>
+            </table>
+        </div>
 
-        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50">
-            {{ $asets->appends(request()->except(['page', 'tab']))->appends(['tab' => 'tabel'])->links() }}
+        <!-- Custom Tailwind Pagination Container -->
+        <div id="tabelAset_custom_pagination" class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div id="asetTableInfo" class="text-xs font-medium text-slate-500">
+                Memuat data unit aset...
+            </div>
+            <div id="asetTablePages" class="flex items-center gap-1.5">
+                <!-- Page buttons dynamically rendered -->
+            </div>
         </div>
     </div>
 
@@ -535,6 +455,110 @@ $(document.body).ready(function() {
     $('#btnCloseStreetViewModal').on('click', function() {
         $('#modalStreetView360').addClass('hidden');
         $('#iframeModalStreetView').attr('src', '');
+    });
+
+    // Server-Side DataTables initialization
+    $.fn.dataTable.ext.errMode = 'none';
+
+    window.tableAset = $('#tabelAset').DataTable({
+        processing: true,
+        serverSide: true,
+        dom: 't',
+        ajax: {
+            url: "{{ route('aset.data_json') }}",
+            type: "GET",
+            data: function(d) {
+                d.status = $('#filterStatusAsetSelect').val();
+            },
+            error: function(xhr, error, code) {
+                console.error("AJAX Aset error:", error, code, xhr.responseText);
+            }
+        },
+        columns: [
+            { data: 0, name: 'kode_aset', className: 'px-5 py-4 whitespace-nowrap' },
+            { data: 1, name: 'nama_aset', className: 'px-5 py-4' },
+            { data: 2, name: 'status', className: 'px-5 py-4 whitespace-nowrap' },
+            { data: 3, name: 'nama_pelanggan', className: 'px-5 py-4 max-w-xs' },
+            { data: 4, name: 'gudang_id', className: 'px-5 py-4 whitespace-nowrap' },
+            { data: 5, name: 'aksi', orderable: false, searchable: false, className: 'px-5 py-4 text-center whitespace-nowrap' }
+        ],
+        createdRow: function(row, data, dataIndex) {
+            $(row).addClass('hover:bg-slate-50/80 transition-colors');
+        },
+        language: {
+            zeroRecords: '<div class="p-10 text-center"><div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl mb-2"><i class="fa-solid fa-boxes-stacked"></i></div><h4 class="font-bold text-slate-800 text-xs">Belum Ada Data Aset</h4><p class="text-[11px] text-slate-500 mt-1">Tidak ditemukan unit aset yang cocok dengan kata kunci atau filter pencarian.</p></div>',
+            processing: '<div class="py-6 flex items-center justify-center gap-2 text-emerald-700 font-bold text-xs"><i class="fa-solid fa-circle-notch fa-spin text-base"></i> Memuat data aset...</div>'
+        },
+        drawCallback: function(settings) {
+            const api = this.api();
+            const info = api.page.info();
+            
+            if (info.recordsTotal === 0 || info.recordsDisplay === 0) {
+                $('#asetTableInfo').text('Tidak ada data aset');
+                $('#asetTablePages').empty();
+                return;
+            }
+
+            const start = info.start + 1;
+            const end = info.end;
+            const total = info.recordsDisplay;
+            $('#asetTableInfo').html(`Menampilkan <span class="font-bold text-slate-800">${start}</span> sampai <span class="font-bold text-slate-800">${end}</span> dari <span class="font-bold text-slate-800">${total}</span> unit`);
+
+            const $pagination = $('#asetTablePages');
+            $pagination.empty();
+
+            if (info.pages <= 1) {
+                return;
+            }
+
+            // Prev Button
+            const $prevBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page > 0 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page === 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left text-[10px]"></i></button>`);
+            $prevBtn.on('click', function() {
+                if (info.page > 0) api.page('previous').draw('page');
+            });
+            $pagination.append($prevBtn);
+
+            // Page Numbers
+            for (let i = 0; i < info.pages; i++) {
+                if (i === 0 || i === info.pages - 1 || (i >= info.page - 1 && i <= info.page + 1)) {
+                    const isActive = i === info.page;
+                    const $pageBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${isActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs'}">${i + 1}</button>`);
+                    $pageBtn.on('click', function() {
+                        api.page(i).draw('page');
+                    });
+                    $pagination.append($pageBtn);
+                } else if (i === info.page - 2 || i === info.page + 2) {
+                    $pagination.append(`<span class="w-6 text-center text-slate-400 text-xs">...</span>`);
+                }
+            }
+
+            // Next Button
+            const $nextBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page < info.pages - 1 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page >= info.pages - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right text-[10px]"></i></button>`);
+            $nextBtn.on('click', function() {
+                if (info.page < info.pages - 1) api.page('next').draw('page');
+            });
+            $pagination.append($nextBtn);
+        }
+    });
+
+    // Real-time Search Handler
+    let searchTimeout = null;
+    $('#searchAsetInput').on('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            window.tableAset.search(this.value).draw();
+        }, 300);
+    });
+
+    // Prevent search form submit from triggering full-page reload
+    $('#searchAsetInput').closest('form').on('submit', function(e) {
+        e.preventDefault();
+        window.tableAset.search($('#searchAsetInput').val()).draw();
+    });
+
+    // Filter Status Handler
+    $('#filterStatusAsetSelect').on('change', function() {
+        window.tableAset.ajax.reload();
     });
 
 });
