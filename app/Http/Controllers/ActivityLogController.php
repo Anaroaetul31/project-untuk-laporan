@@ -45,9 +45,50 @@ class ActivityLogController extends Controller
                      $q->where('description', 'like', "%{$searchValue}%")
                        ->orWhere('subject_type', 'like', "%{$searchValue}%")
                        ->orWhere('properties', 'like', "%{$searchValue}%")
+                       ->orWhere('attribute_changes', 'like', "%{$searchValue}%")
                        ->orWhere('event', 'like', "%{$searchValue}%")
                        ->orWhereHasMorph('causer', [\App\Models\User::class], function($qUser) use ($searchValue) {
                            $qUser->where('name', 'like', "%{$searchValue}%");
+                       })
+                       ->orWhereHasMorph('subject', [
+                           \App\Models\TransaksiGudang::class,
+                           \App\Models\PurchaseOrder::class,
+                           \App\Models\FakturPemasok::class,
+                           \App\Models\Barang::class,
+                           \App\Models\Aset::class,
+                           \App\Models\Gudang::class,
+                           \App\Models\GudangBarang::class,
+                       ], function($qSub, $type) use ($searchValue) {
+                           if ($type === \App\Models\TransaksiGudang::class) {
+                               $qSub->where('kode_transaksi', 'like', "%{$searchValue}%")
+                                    ->orWhere('keterangan', 'like', "%{$searchValue}%")
+                                    ->orWhereHas('gudang', fn($g) => $g->where('nama_gudang', 'like', "%{$searchValue}%"))
+                                    ->orWhereHas('gudangTujuan', fn($g) => $g->where('nama_gudang', 'like', "%{$searchValue}%"))
+                                    ->orWhereHas('detailItems.barang', fn($b) => $b->where('nama_barang', 'like', "%{$searchValue}%"));
+                           } elseif ($type === \App\Models\PurchaseOrder::class) {
+                               $qSub->where('kode_po', 'like', "%{$searchValue}%")
+                                    ->orWhereHas('pemasok', fn($p) => $p->where('nama_pemasok', 'like', "%{$searchValue}%"))
+                                    ->orWhereHas('gudang', fn($g) => $g->where('nama_gudang', 'like', "%{$searchValue}%"));
+                           } elseif ($type === \App\Models\FakturPemasok::class) {
+                               $qSub->where('kode_faktur', 'like', "%{$searchValue}%")
+                                    ->orWhere('nomor_faktur_toko', 'like', "%{$searchValue}%")
+                                    ->orWhereHas('gudang', fn($g) => $g->where('nama_gudang', 'like', "%{$searchValue}%"))
+                                    ->orWhereHas('purchaseOrder.pemasok', fn($p) => $p->where('nama_pemasok', 'like', "%{$searchValue}%"));
+                           } elseif ($type === \App\Models\Barang::class) {
+                               $qSub->where('nama_barang', 'like', "%{$searchValue}%")
+                                    ->orWhere('kode_barang', 'like', "%{$searchValue}%");
+                           } elseif ($type === \App\Models\Aset::class) {
+                               $qSub->where('nama_aset', 'like', "%{$searchValue}%")
+                                    ->orWhere('kode_aset', 'like', "%{$searchValue}%")
+                                    ->orWhere('qr_code', 'like', "%{$searchValue}%")
+                                    ->orWhere('nama_pelanggan', 'like', "%{$searchValue}%");
+                           } elseif ($type === \App\Models\Gudang::class) {
+                               $qSub->where('nama_gudang', 'like', "%{$searchValue}%")
+                                    ->orWhere('kode_gudang', 'like', "%{$searchValue}%");
+                           } elseif ($type === \App\Models\GudangBarang::class) {
+                               $qSub->whereHas('barang', fn($b) => $b->where('nama_barang', 'like', "%{$searchValue}%"))
+                                    ->orWhereHas('gudang', fn($g) => $g->where('nama_gudang', 'like', "%{$searchValue}%"));
+                           }
                        });
                  });
              }
