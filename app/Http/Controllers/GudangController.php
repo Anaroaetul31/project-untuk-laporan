@@ -115,7 +115,7 @@ class GudangController extends Controller
         $totalBarangInGudang = $gudang->barangs->count();
         $totalStokInGudang = $gudang->barangs->sum('pivot.stok');
         $stokMenipisCount = $gudang->barangs->filter(function($b) {
-            return $b->pivot->stok > 0 && $b->pivot->stok <= $b->pivot->stok_minimum;
+            return $b->pivot->stok <= $b->pivot->stok_minimum;
         })->count();
         $totalNilaiGudang = $gudang->barangs->sum(function($b) {
             return $b->pivot->stok * $b->pivot->harga_beli;
