@@ -423,6 +423,40 @@ class TransaksiGudangController extends Controller
                         $totalStok = GudangBarang::where('barang_id', $bId)->sum('stok');
                         $barang->update(['stok' => $totalStok]);
                     }
+
+                    // Mutasi Unit Aset jika barang bertipe 'aset'
+                    $bObj = Barang::find($bId);
+                    if ($bObj && $bObj->tipe_item === 'aset') {
+                        $selectedAsetIds = [];
+                        if ($request->has('aset_ids') && is_array($request->aset_ids)) {
+                            if (isset($request->aset_ids[$index])) {
+                                $selectedAsetIds = array_filter((array) $request->aset_ids[$index]);
+                            }
+                        }
+
+                        if (!empty($selectedAsetIds)) {
+                            $assetsToMove = \App\Models\Aset::whereIn('id', $selectedAsetIds)->get();
+                        } else {
+                            $assetsToMove = \App\Models\Aset::where('barang_id', $bId)
+                                ->where('gudang_id', $gudangId)
+                                ->where('status', 'tersedia')
+                                ->limit($qty)
+                                ->get();
+                        }
+
+                        foreach ($assetsToMove as $astItem) {
+                            $astItem->update([
+                                'gudang_id' => $gudangTujuanId,
+                            ]);
+
+                            \App\Models\RiwayatAset::create([
+                                'aset_id' => $astItem->id,
+                                'aksi' => 'ditarik',
+                                'keterangan' => 'Mutasi pindah gudang dari ' . ($gudangAsal->nama_gudang ?? 'Gudang Asal') . ' ke ' . ($gudangTujuan->nama_gudang ?? 'Gudang Tujuan') . ' via Transaksi Pindah ' . $kodeWT,
+                                'user_id' => auth()->id(),
+                            ]);
+                        }
+                    }
                 }
 
                 DB::commit();
