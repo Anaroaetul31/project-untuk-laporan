@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class DetailFakturPemasok extends Model
 {
+
     use HasFactory;
 
     protected $table = 'detail_faktur_pemasok';
@@ -29,4 +31,6 @@ class DetailFakturPemasok extends Model
     {
         return $this->belongsTo(Barang::class, 'barang_id');
     }
+
 }
+

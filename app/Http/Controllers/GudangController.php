@@ -152,7 +152,7 @@ class GudangController extends Controller
             )->withInput();
         }
 
-        GudangBarang::create([
+        $gb = GudangBarang::create([
             'gudang_id'     => $gudang_id,
             'barang_id'     => $request->barang_id,
             'stok_awal'     => $stokAwal,
@@ -161,10 +161,17 @@ class GudangController extends Controller
             'harga_beli'    => (float) $request->harga_beli,
             'lokasi_rak'    => $request->lokasi_rak,
         ]);
+        
+        activity()
+            ->performedOn($gb)
+            ->event('created')
+            ->withProperties(['attributes' => $gb->toArray()])
+            ->log('created');
 
         // Sync main Barang total stock
         $totalStok = GudangBarang::where('barang_id', $barang->id)->sum('stok');
-        $barang->update(['stok' => $totalStok]);
+        $barang->stok = $totalStok;
+        $barang->saveQuietly();
 
         $satuanText = $barang->satuan ? " {$barang->satuan}" : " Unit";
 
@@ -197,6 +204,8 @@ class GudangController extends Controller
             'stok.max' => "Stok tidak boleh melebihi stok saat ini ({$stokSekarang} {$barang->satuan}). Gunakan Transaksi MASUK untuk menambah stok.",
         ]);
 
+        $oldGb = $gb->getOriginal();
+        
         $gb->update([
             'stok' => (int) $request->stok,
             'stok_minimum' => (int) $request->stok_minimum,
@@ -204,9 +213,22 @@ class GudangController extends Controller
             'lokasi_rak' => $request->lokasi_rak,
         ]);
 
+        $changes = $gb->getChanges();
+        if (!empty($changes)) {
+            activity()
+                ->performedOn($gb)
+                ->event('updated')
+                ->withProperties([
+                    'attributes' => $changes,
+                    'old' => array_intersect_key($oldGb, $changes)
+                ])
+                ->log('updated');
+        }
+
         // Sync main Barang total stock
         $totalStok = GudangBarang::where('barang_id', $barang->id)->sum('stok');
-        $barang->update(['stok' => $totalStok]);
+        $barang->stok = $totalStok;
+        $barang->saveQuietly();
 
         return redirect()->route('gudang.show', $gudang_id)->with('success', 'Data barang di gudang berhasil diperbarui!');
     }
@@ -216,15 +238,27 @@ class GudangController extends Controller
      */
     public function removeBarang($gudang_id, $barang_id)
     {
-        GudangBarang::where('gudang_id', $gudang_id)
+        $gb = GudangBarang::where('gudang_id', $gudang_id)
                     ->where('barang_id', $barang_id)
-                    ->delete();
+                    ->first();
+                    
+        if ($gb) {
+            $oldGb = $gb->toArray();
+            $gb->delete();
+            
+            activity()
+                ->performedOn($gb)
+                ->event('deleted')
+                ->withProperties(['attributes' => $oldGb])
+                ->log('deleted');
+        }
 
         // Sync main Barang total stock
         $barang = Barang::find($barang_id);
         if ($barang) {
             $totalStok = GudangBarang::where('barang_id', $barang->id)->sum('stok');
-            $barang->update(['stok' => $totalStok]);
+            $barang->stok = $totalStok;
+            $barang->saveQuietly();
         }
 
         return redirect()->route('gudang.show', $gudang_id)->with('success', 'Barang berhasil dihapus dari gudang ini!');

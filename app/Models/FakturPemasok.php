@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class FakturPemasok extends Model
 {
+    use LogsActivity;
+
     use HasFactory;
 
     protected $table = 'faktur_pemasok';
@@ -58,5 +63,13 @@ class FakturPemasok extends Model
     public function pembayaranTermins()
     {
         return $this->hasMany(PembayaranTermin::class, 'faktur_pemasok_id');
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logAll()
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 }

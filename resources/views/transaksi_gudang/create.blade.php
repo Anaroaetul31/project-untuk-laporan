@@ -928,7 +928,7 @@ function renderAsetUnitSelectors(selectEl, isBarangChange = false) {
         $container.html(`
             <div class="text-xs font-bold text-rose-700 bg-rose-50 p-2.5 rounded-xl border border-rose-200 flex items-center gap-2">
                 <i class="fa-solid fa-triangle-exclamation text-rose-500 text-sm shrink-0"></i>
-                
+                <span>Belum ada Unit Aset berlabel QR yang tersedia di gudang ini. Silakan cetak label QR terlebih dahulu.</span>
             </div>
         `);
         return;
@@ -965,7 +965,7 @@ function renderAsetUnitSelectors(selectEl, isBarangChange = false) {
                             onclick="openCameraQrModal(this)" 
                             class="w-full h-[44px] px-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-extrabold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98">
                         <i class="fa-solid fa-camera text-sm"></i>
-                        
+                        <span>Scan Kamera</span>
                     </button>
                 </div>
             </div>

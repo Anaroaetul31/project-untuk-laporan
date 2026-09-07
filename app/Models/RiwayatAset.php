@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class RiwayatAset extends Model
 {
+
     use HasFactory;
 
     protected $table = 'riwayat_asets';
@@ -38,4 +40,6 @@ class RiwayatAset extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
 }
+

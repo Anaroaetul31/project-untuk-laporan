@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class PembayaranTermin extends Model
 {
+
     use HasFactory;
 
     protected $table = 'pembayaran_termins';
@@ -29,4 +31,6 @@ class PembayaranTermin extends Model
     {
         return $this->belongsTo(FakturPemasok::class, 'faktur_pemasok_id');
     }
+
 }
+

@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TransaksiGudang extends Model
 {
+    use LogsActivity;
+
     use HasFactory;
 
     protected $table = 'transaksi_gudang';
@@ -54,5 +59,13 @@ class TransaksiGudang extends Model
     public function fakturPemasok(): BelongsTo
     {
         return $this->belongsTo(FakturPemasok::class, 'faktur_pemasok_id');
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logAll()
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 }
