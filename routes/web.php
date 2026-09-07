@@ -109,6 +109,7 @@ Route::get('/aset/{id}', [AsetController::class, 'show'])->name('aset.show');
 
 // Log Aktivitas Route
 Route::get('/activity-log', [ActivityLogController::class, 'index'])->name('activity_log.index');
+Route::get('/activity-log/data-json', [ActivityLogController::class, 'getDataJson'])->name('activity_log.data_json');
 
 Route::get('/pengaturan', function () {
     return view('pengaturan.index');
