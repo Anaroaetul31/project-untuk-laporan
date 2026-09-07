@@ -59,6 +59,51 @@ class GudangController extends Controller
     }
 
     /**
+     * Return warehouse cards data in JSON format for real-time AJAX.
+     */
+    public function getDataJson(Request $request)
+    {
+        $query = Gudang::with('barangs');
+
+        $search = '';
+        $searchParam = $request->input('search');
+        if (is_array($searchParam) && isset($searchParam['value'])) {
+            $search = trim((string)$searchParam['value']);
+        } elseif (is_string($searchParam)) {
+            $search = trim($searchParam);
+        }
+        if (!$search && $request->filled('q')) {
+            $search = trim((string)$request->input('q'));
+        }
+
+        if ($search !== '') {
+            $query->where(function($q) use ($search) {
+                $q->where('nama_gudang', 'like', "%{$search}%")
+                  ->orWhere('kode_gudang', 'like', "%{$search}%")
+                  ->orWhere('alamat_lokasi', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            if ($request->status === 'ada_stok') {
+                $query->has('barangs');
+            } elseif ($request->status === 'kosong') {
+                $query->doesntHave('barangs');
+            }
+        }
+
+        $gudangs = $query->orderBy('created_at', 'desc')->get();
+
+        $html = view('gudang.partials.cards', compact('gudangs'))->render();
+
+        return response()->json([
+            'status' => 'success',
+            'count' => $gudangs->count(),
+            'html' => $html,
+        ]);
+    }
+
+    /**
      * Store a newly created warehouse in storage.
      */
     public function store(Request $request)

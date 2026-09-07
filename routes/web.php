@@ -52,6 +52,7 @@ Route::delete('/pemasok/{id}', [PemasokController::class, 'destroy'])->name('pem
 
 // Gudang / Warehouse Routes
 Route::get('/gudang', [GudangController::class, 'index'])->name('gudang.index');
+Route::get('/gudang/data-json', [GudangController::class, 'getDataJson'])->name('gudang.data_json');
 Route::post('/gudang', [GudangController::class, 'store'])->name('gudang.store');
 Route::get('/gudang/{id}', [GudangController::class, 'show'])->name('gudang.show');
 Route::put('/gudang/{id}', [GudangController::class, 'update'])->name('gudang.update');
