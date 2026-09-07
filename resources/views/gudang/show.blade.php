@@ -395,7 +395,7 @@
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">STOK HARI INI <span class="text-rose-500">*</span></label>
-                    <input type="number" name="stok" id="editStok" min="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 text-center focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" required>
+                    <input type="number" name="stok" id="editStok" min="0" class="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-500 text-center cursor-not-allowed pointer-events-none focus:outline-none transition-all" readonly required title="Gunakan Transaksi Gudang untuk menambah stok">
                 </div>
                 <div>
                     <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">STOK MINIMUM <span class="text-rose-500">*</span></label>

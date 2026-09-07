@@ -417,8 +417,19 @@ class TransaksiGudangController extends Controller
                         ]);
 
                         // Deduct from Source, Add to Destination
+                        $oldStokAsal = $gbAsal->stok;
                         $gbAsal->decrement('stok', $qty);
+                        activity()->performedOn($gbAsal)->event('updated')->withProperties([
+                            'attributes' => ['stok' => $gbAsal->stok], 'old' => ['stok' => $oldStokAsal],
+                            'deskripsi_khusus' => "Stok berkurang dari Transaksi PINDAH ({$kodeWT})"
+                        ])->log('updated');
+
+                        $oldStokTujuan = $gbTujuan->stok;
                         $gbTujuan->increment('stok', $qty);
+                        activity()->performedOn($gbTujuan)->event('updated')->withProperties([
+                            'attributes' => ['stok' => $gbTujuan->stok], 'old' => ['stok' => $oldStokTujuan],
+                            'deskripsi_khusus' => "Stok bertambah dari Transaksi PINDAH ({$kodeWT})"
+                        ])->log('updated');
 
                         // Sync main barang total stock across all warehouses
                         $barang = Barang::find($bId);
@@ -505,7 +516,12 @@ class TransaksiGudangController extends Controller
                         ]);
 
                         if ($jenisTrx === 'MASUK') {
+                            $oldStok = $gb->stok;
                             $gb->increment('stok', $qty);
+                            activity()->performedOn($gb)->event('updated')->withProperties([
+                                'attributes' => ['stok' => $gb->stok], 'old' => ['stok' => $oldStok],
+                                'deskripsi_khusus' => "Stok bertambah dari Transaksi MASUK ({$kodeWT})"
+                            ])->log('updated');
 
                             // Generasi / Pembaharuan Unit Aset saat Barang Masuk (Tipe Item: Aset)
                             $bObj = Barang::find($bId);
@@ -572,7 +588,12 @@ class TransaksiGudangController extends Controller
                                 }
                             }
                         } else {
+                            $oldStok = $gb->stok;
                             $gb->decrement('stok', $qty);
+                            activity()->performedOn($gb)->event('updated')->withProperties([
+                                'attributes' => ['stok' => $gb->stok], 'old' => ['stok' => $oldStok],
+                                'deskripsi_khusus' => "Stok berkurang dari Transaksi KELUAR ({$kodeWT})"
+                            ])->log('updated');
 
                             // Integrasi Pemasangan Aset jika tipe_item adalah 'aset'
                             $bObj = Barang::find($bId);
@@ -700,7 +721,12 @@ class TransaksiGudangController extends Controller
                             ->where('barang_id', $detail->barang_id)
                             ->first();
                         if ($gbAsal) {
+                            $oldStokAsal = $gbAsal->stok;
                             $gbAsal->increment('stok', $detail->jumlah);
+                            activity()->performedOn($gbAsal)->event('updated')->withProperties([
+                                'attributes' => ['stok' => $gbAsal->stok], 'old' => ['stok' => $oldStokAsal],
+                                'deskripsi_khusus' => "Stok dikembalikan akibat penghapusan Transaksi PINDAH ({$transaksi->kode_transaksi})"
+                            ])->log('updated');
                         }
 
                         // Deduct stock from destination warehouse
@@ -709,8 +735,13 @@ class TransaksiGudangController extends Controller
                                 ->where('barang_id', $detail->barang_id)
                                 ->first();
                             if ($gbTujuan) {
+                                $oldStokTujuan = $gbTujuan->stok;
                                 $stokKurang = min($gbTujuan->stok, $detail->jumlah);
                                 $gbTujuan->decrement('stok', $stokKurang);
+                                activity()->performedOn($gbTujuan)->event('updated')->withProperties([
+                                    'attributes' => ['stok' => $gbTujuan->stok], 'old' => ['stok' => $oldStokTujuan],
+                                    'deskripsi_khusus' => "Stok dibatalkan akibat penghapusan Transaksi PINDAH ({$transaksi->kode_transaksi})"
+                                ])->log('updated');
                             }
                         }
                     } else {
@@ -721,11 +752,21 @@ class TransaksiGudangController extends Controller
                         if ($gb) {
                             if ($jenisTrx === 'MASUK') {
                                 // Revert incoming stock by subtracting
+                                $oldStok = $gb->stok;
                                 $stokKurang = min($gb->stok, $detail->jumlah);
                                 $gb->decrement('stok', $stokKurang);
+                                activity()->performedOn($gb)->event('updated')->withProperties([
+                                    'attributes' => ['stok' => $gb->stok], 'old' => ['stok' => $oldStok],
+                                    'deskripsi_khusus' => "Stok dibatalkan akibat penghapusan Transaksi MASUK ({$transaksi->kode_transaksi})"
+                                ])->log('updated');
                             } else {
                                 // Revert outgoing stock by adding back
+                                $oldStok = $gb->stok;
                                 $gb->increment('stok', $detail->jumlah);
+                                activity()->performedOn($gb)->event('updated')->withProperties([
+                                    'attributes' => ['stok' => $gb->stok], 'old' => ['stok' => $oldStok],
+                                    'deskripsi_khusus' => "Stok dikembalikan akibat penghapusan Transaksi KELUAR ({$transaksi->kode_transaksi})"
+                                ])->log('updated');
                             }
                         }
                     }
