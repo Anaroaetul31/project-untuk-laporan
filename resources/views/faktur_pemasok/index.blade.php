@@ -94,180 +94,109 @@
 
     </div>
 </div>
+
+<!-- Filter and Search Bar -->
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5 mb-8 space-y-3.5">
+    <!-- Top Row: General Search & Reset Button -->
+    <div class="flex flex-col sm:flex-row items-center gap-3">
+        <!-- Search Umum -->
+        <div class="w-full sm:flex-1 relative group">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-emerald-500 transition-colors">
+                <i class="fa-solid fa-search text-[13px]"></i>
+            </span>
+            <input type="search" id="searchFakturInput" placeholder="Pencarian cepat (nama toko, supplier, catatan)..." class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50/60 border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-2xs placeholder:text-slate-400">
+        </div>
+
+        <!-- Tombol Reset Filter -->
+        <button type="button" id="btnResetFilter" class="w-full sm:w-auto px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-2xs">
+            <i class="fa-solid fa-rotate-left text-xs"></i>
+            <span>Reset Filter</span>
+        </button>
+    </div>
+
+    <!-- Bottom Row: 3 Targeted Filters (Status, Nomor PO, Kode Faktur) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100">
+        <!-- 1. Filter Status -->
+        <div class="relative group">
+            <label for="filterStatusFakturSelect" class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">Filter Status</label>
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                    <i class="fa-solid fa-circle-half-stroke text-xs"></i>
+                </span>
+                <select id="filterStatusFakturSelect" class="w-full pl-9 pr-8 py-2 bg-slate-50/60 border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-2xs appearance-none cursor-pointer">
+                    <option value="">Semua Status</option>
+                    <option value="menunggu">Belum Lunas</option>
+                    <option value="lunas">Sudah Lunas</option>
+                </select>
+                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 pointer-events-none">
+                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </span>
+            </div>
+        </div>
+
+        <!-- 2. Filter Nomor PO -->
+        <div class="relative group">
+            <label for="filterNomorPoSelect" class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">Filter Nomor PO</label>
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 group-focus-within:text-emerald-500">
+                    <i class="fa-solid fa-file-invoice text-xs"></i>
+                </span>
+                <select id="filterNomorPoSelect" class="w-full pl-9 pr-8 py-2 bg-slate-50/60 border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-2xs appearance-none cursor-pointer">
+                    <option value="">Semua Nomor PO</option>
+                    @if(isset($poList) && count($poList) > 0)
+                        @foreach($poList as $po)
+                            <option value="{{ $po->kode_po }}">{{ $po->kode_po }} ({{ $po->pemasok->nama_pemasok ?? 'Pemasok' }})</option>
+                        @endforeach
+                    @endif
+                </select>
+                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 pointer-events-none">
+                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </span>
+            </div>
+        </div>
+
+        <!-- 3. Filter Kode Faktur -->
+        <div class="relative group">
+            <label for="filterKodeFakturInput" class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">Filter Kode Faktur</label>
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 group-focus-within:text-emerald-500">
+                    <i class="fa-solid fa-receipt text-xs"></i>
+                </span>
+                <input type="text" id="filterKodeFakturInput" placeholder="Ketik kode faktur (INV-...)" class="w-full pl-9 pr-3 py-2 bg-slate-50/60 border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-2xs placeholder:text-slate-400">
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden mb-8">
-    <x-table :headers="['KODE FAKTUR', 'NO. INVOICE TOKO', 'REF PURCHASE ORDER', 'TOTAL HARGA (RP)', 'STATUS PEMBAYARAN', 'STATUS BARANG', 'AKSI']">
-        <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
-            @forelse($fakturList as $f)
-                <tr class="hover:bg-slate-50/80 transition-colors">
-                    <td class="px-5 py-4 font-mono font-extrabold text-emerald-700">
-                        {{ $f->kode_faktur }}
-                    </td>
-                    <td class="px-5 py-4">
-                        <div class="font-bold text-slate-900">{{ $f->nomor_faktur_toko ?? '-' }}</div>
-                        <div class="text-[11px] text-slate-400 font-medium mt-0.5">
-                            {{ $f->tanggal_faktur ? \Carbon\Carbon::parse($f->tanggal_faktur)->locale('id')->translatedFormat('d F Y') : '-' }}
-                        </div>
-                    </td>
-                    <td class="px-5 py-4">
-                        @if($f->purchaseOrder)
-                            <a href="{{ route('purchase_order.show', $f->purchase_order_id) }}" class="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:text-emerald-900 hover:underline">
-                                <i class="fa-solid fa-file-invoice text-xs"></i>
-                                {{ $f->purchaseOrder->kode_po }}
-                            </a>
-                        @else
-                            <span class="text-slate-400">-</span>
-                        @endif
-                    </td>
-                    <td class="px-5 py-4 font-mono font-extrabold text-slate-900">
-                        Rp {{ number_format($f->total_harga, 0, ',', '.') }}
-                    </td>
-                    <td class="px-5 py-4">
-                        @if($f->status_pembayaran === 'lunas')
-                            <x-badge-status status="lunas" />
-                        @else
-                            <x-badge-status status="menunggu_pembayaran" />
-                        @endif
-                        <span class="block mt-1 text-[10px] font-extrabold font-mono {{ $f->tipe_pembayaran === 'termin' ? 'text-indigo-600' : 'text-slate-400' }}">
-                            {{ strtoupper($f->tipe_pembayaran ?? 'lunas') }}
-                            @if($f->tipe_pembayaran === 'termin' && ($f->sisa_pembayaran ?? 0) > 0)
-                                (Sisa: Rp {{ number_format($f->sisa_pembayaran, 0, ',', '.') }})
-                            @endif
-                        </span>
-                        @if($f->tipe_pembayaran === 'termin' && $f->status_pembayaran !== 'lunas')
-                            @php
-                                $sudahBayarCount = $f->pembayaranTermins ? $f->pembayaranTermins->count() : 0;
-                                $nextTerminKe = $sudahBayarCount + 1;
-                                
-                                // Gunakan jadwal jatuh tempo yang ditetapkan saat PO
-                                $jadwalTerminPO = $f->purchaseOrder->jadwal_jatuh_tempo_termin ?? [];
-                                $tglJatuhTempoTerdekat = null;
-                                
-                                if (!empty($jadwalTerminPO) && isset($jadwalTerminPO[$nextTerminKe - 1]) && $jadwalTerminPO[$nextTerminKe - 1]) {
-                                    $tglJatuhTempoTerdekat = \Carbon\Carbon::parse($jadwalTerminPO[$nextTerminKe - 1]);
-                                } else {
-                                    // Fallback: estimasi +30 hari per termin
-                                    $baseDateObj = $f->tanggal_faktur ? \Carbon\Carbon::parse($f->tanggal_faktur) : ($f->purchaseOrder && $f->purchaseOrder->tanggal_po ? \Carbon\Carbon::parse($f->purchaseOrder->tanggal_po) : \Carbon\Carbon::parse($f->created_at));
-                                    $tglJatuhTempoTerdekat = $baseDateObj->copy()->addDays(($nextTerminKe - 1) * 30);
-                                }
-                                
-                                $isOverdue = $tglJatuhTempoTerdekat && $tglJatuhTempoTerdekat->isPast();
-                            @endphp
-                            @if($tglJatuhTempoTerdekat)
-                            <div class="mt-1.5 flex items-center gap-1.5 text-[10px] font-extrabold {{ $isOverdue ? 'text-red-700 bg-red-50 border-red-200/80' : 'text-amber-700 bg-amber-50 border-amber-200/80' }} px-2 py-0.5 rounded-lg border shadow-2xs whitespace-nowrap">
-                                <i class="fa-regular fa-clock {{ $isOverdue ? 'text-red-600' : 'text-amber-600' }} text-[10px]"></i>
-                                <span>Jatuh Tempo: <strong class="font-mono {{ $isOverdue ? 'text-red-900' : 'text-amber-900' }}">{{ $tglJatuhTempoTerdekat->locale('id')->translatedFormat('d M Y') }}</strong>{{ $isOverdue ? ' ⚠ Terlambat' : '' }}</span>
-                            </div>
-                            @endif
-                        @endif
-
-                    </td>
-                    <td class="px-5 py-4">
-                        @if($f->status_penerimaan === 'diterima')
-                            <x-badge-status status="selesai" />
-                            @php
-                                $trxMasuk = $f->transaksiGudang ? $f->transaksiGudang->where('jenis_transaksi', 'MASUK')->first() : null;
-                                $tglTerima = $f->tanggal_terima ?? ($trxMasuk ? $trxMasuk->tanggal_transaksi : $f->updated_at);
-                            @endphp
-                            @if($tglTerima)
-                                <span class="block text-[10px] text-teal-700 font-bold mt-1 whitespace-nowrap">
-                                    <i class="fa-regular fa-calendar-check text-[10px] me-0.5"></i> {{ \Carbon\Carbon::parse($tglTerima)->locale('id')->translatedFormat('d M Y') }}
-                                </span>
-                            @endif
-                        @else
-                            <x-badge-status status="menunggu_barang_diterima" />
-                        @endif
-                    </td>
-                    <td class="px-5 py-4 whitespace-nowrap">
-                        <div class="flex items-center gap-1.5">
-                            <!-- Detail -->
-                            <a href="{{ route('faktur_pemasok.show', $f->id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Lihat Detail Supplier Invoice">
-                                <i class="fa-solid fa-eye text-xs"></i>
-                            </a>
-
-                            <!-- Print -->
-                            <a href="{{ route('faktur_pemasok.export_pdf', $f->id) }}" target="_blank" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Cetak / Print Supplier Invoice">
-                                <i class="fa-solid fa-file-pdf text-xs"></i>
-                            </a>
-
-                            <!-- Lunasi / Bayar Termin Pembayaran -->
-                            @if($f->status_pembayaran !== 'lunas')
-                                @php
-                                    $metodeFormat = [
-                                        'cash' => 'Cash / Tunai',
-                                        'transfer' => 'Transfer Bank',
-                                        'ewallet' => 'E-Wallet / QRIS',
-                                    ];
-                                    $metodeText = $metodeFormat[$f->metode_pembayaran] ?? strtoupper($f->metode_pembayaran ?? 'Transfer Bank');
-                                    $nominalPelunasan = $f->sisa_pembayaran ?? $f->total_harga;
-                                @endphp
-
-                                @if($f->tipe_pembayaran === 'termin')
-                                    @php
-                                        $terminKe = $f->pembayaranTermins ? $f->pembayaranTermins->count() + 1 : 1;
-                                        $jTerminRencana = $f->jumlah_termin ?? ($f->purchaseOrder->jumlah_termin ?? 1);
-                                        $catatanAuto = ($terminKe == 1) ? 'DP / Uang Muka (Termin 1 dari ' . $jTerminRencana . ')' : 'Cicilan ke-' . $terminKe . ' dari ' . $jTerminRencana;
-                                        $terminKeInfo = ($terminKe == 1) ? 'DP / Uang Muka' : 'Cicilan ke-' . $terminKe;
-                                        
-                                        $isDP = ($terminKe == 1);
-                                        $nominalDpPo = (int) ($f->purchaseOrder->nominal_dp ?? 0);
-                                        $sisaTermin = max(1, $jTerminRencana - ($terminKe - 1));
-                                        if ($isDP && $nominalDpPo > 0) {
-                                            $nominSaran = $nominalDpPo;
-                                        } else {
-                                            $nominSaran = round(($f->sisa_pembayaran ?? $f->total_harga) / $sisaTermin);
-                                        }
-                                    @endphp
-                                    <button type="button" onclick="openModalTermin('{{ route('faktur_pemasok.catat_termin', $f->id) }}', '{{ $f->kode_faktur }}', '{{ number_format($nominalPelunasan, 0, ',', '.') }}', '{{ number_format($nominSaran, 0, ',', '.') }}', '{{ $terminKeInfo }}', '{{ $catatanAuto }}', '{{ $jTerminRencana }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Bayar Termin">
-                                        <i class="fa-solid fa-credit-card text-xs"></i>
-                                    </button>
-                                @else
-                                    <button type="button" onclick="openModalLunasi('{{ route('faktur_pemasok.lunasi', $f->id) }}', '{{ $f->kode_faktur }}', 'Rp {{ number_format($nominalPelunasan, 0, ',', '.') }}', '{{ $metodeText }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Lunasi Pembayaran Faktur">
-                                        <i class="fa-solid fa-credit-card text-xs"></i>
-                                    </button>
-                                @endif
-                            @endif
-
-                            <!-- Terima Barang -->
-                            @php
-                                $showTerimaBarang = true;
-                                if ($f->tipe_pembayaran === 'cbd' && $f->status_pembayaran !== 'lunas') {
-                                    $showTerimaBarang = false;
-                                }
-                            @endphp
-                            @if($f->status_penerimaan !== 'diterima' && $showTerimaBarang)
-                                <button type="button" onclick="openModalTerima('{{ route('faktur_pemasok.terima_barang', $f->id) }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Terima Barang ke Gudang (Upload Foto)">
-                                    <i class="fa-solid fa-boxes-stacked text-xs"></i>
-                                </button>
-                            @endif
-
-                            <!-- Hapus -->
-                            <form action="{{ route('faktur_pemasok.destroy', $f->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus faktur ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Supplier Invoice">
-                                    <i class="fa-solid fa-trash-can text-xs"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </td>
+    <div class="overflow-x-auto">
+        <table id="tabelFakturPemasok" class="w-full text-left border-collapse">
+            <thead>
+                <tr class="border-b border-slate-100 bg-slate-50/75 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                    <th class="px-5 py-3.5 whitespace-nowrap">KODE FAKTUR</th>
+                    <th class="px-5 py-3.5 whitespace-nowrap">NO. INVOICE TOKO</th>
+                    <th class="px-5 py-3.5 whitespace-nowrap">REF PURCHASE ORDER</th>
+                    <th class="px-5 py-3.5 whitespace-nowrap">TOTAL HARGA (RP)</th>
+                    <th class="px-5 py-3.5 whitespace-nowrap">STATUS PEMBAYARAN</th>
+                    <th class="px-5 py-3.5 whitespace-nowrap">STATUS BARANG</th>
+                    <th class="px-5 py-3.5 text-center whitespace-nowrap">AKSI</th>
                 </tr>
-            @empty
-                <tr>
-                    <td colspan="6" class="px-5 py-12 text-center">
-                        <div class="max-w-xs mx-auto text-center space-y-3">
-                            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mx-auto text-xl">
-                                <i class="fa-solid fa-receipt"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-heading font-extrabold text-slate-900 text-sm">Belum Ada Supplier Invoice</h4>
-                                <p class="text-xs text-slate-500 mt-1">Belum ada Supplier Invoice terdaftar. Klik tombol 'Tambah Supplier Invoice' untuk membuat rekonsiliasi invoice.</p>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-            @endforelse
-        </tbody>
-    </x-table>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+                <!-- Data populated dynamically via Server-Side DataTables -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Custom Tailwind Pagination Container -->
+    <div id="tabelFakturPemasok_custom_pagination" class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div id="fakturTableInfo" class="text-xs font-medium text-slate-500">
+            Memuat data supplier invoice...
+        </div>
+        <div id="fakturTablePages" class="flex items-center gap-1.5">
+            <!-- Page buttons dynamically rendered -->
+        </div>
+    </div>
 </div>
 
 <!-- Modal Penerimaan Barang -->
@@ -524,6 +453,132 @@ document.getElementById('inputFotoBarangTerima').addEventListener('change', func
     } else {
         previewContainer.classList.add('hidden');
     }
+});
+
+$(document).ready(function() {
+    $.fn.dataTable.ext.errMode = 'none';
+
+    window.tableFakturPemasok = $('#tabelFakturPemasok').DataTable({
+        processing: true,
+        serverSide: true,
+        dom: 't',
+        ajax: {
+            url: "{{ route('faktur_pemasok.data_json') }}",
+            type: "GET",
+            data: function(d) {
+                d.status = $('#filterStatusFakturSelect').val();
+                d.nomor_po = $('#filterNomorPoSelect').val();
+                d.kode_faktur = $('#filterKodeFakturInput').val();
+            },
+            error: function(xhr, error, code) {
+                console.error("AJAX Faktur error:", error, code, xhr.responseText);
+            }
+        },
+        columns: [
+            { data: 0, name: 'kode_faktur', className: 'px-5 py-4 whitespace-nowrap' },
+            { data: 1, name: 'nomor_faktur_toko', className: 'px-5 py-4' },
+            { data: 2, name: 'purchase_order_id', orderable: false, className: 'px-5 py-4 whitespace-nowrap' },
+            { data: 3, name: 'total_harga', className: 'px-5 py-4 whitespace-nowrap' },
+            { data: 4, name: 'status_pembayaran', className: 'px-5 py-4' },
+            { data: 5, name: 'status_penerimaan', className: 'px-5 py-4 whitespace-nowrap' },
+            { data: 6, name: 'aksi', orderable: false, searchable: false, className: 'px-5 py-4 whitespace-nowrap' }
+        ],
+        createdRow: function(row, data, dataIndex) {
+            $(row).addClass('hover:bg-slate-50/80 transition-colors');
+        },
+        language: {
+            zeroRecords: '<div class="p-10 text-center"><div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mx-auto text-xl mb-2"><i class="fa-solid fa-receipt"></i></div><h4 class="font-heading font-extrabold text-slate-900 text-sm">Belum Ada Supplier Invoice</h4><p class="text-xs text-slate-500 mt-1">Belum ada Supplier Invoice yang cocok dengan kriteria pencarian.</p></div>',
+            processing: '<div class="py-6 flex items-center justify-center gap-2 text-emerald-700 font-bold text-xs"><i class="fa-solid fa-circle-notch fa-spin text-base"></i> Memuat data invoice...</div>'
+        },
+        drawCallback: function(settings) {
+            const api = this.api();
+            const info = api.page.info();
+            
+            if (info.recordsTotal === 0 || info.recordsDisplay === 0) {
+                $('#fakturTableInfo').text('Tidak ada data invoice');
+                $('#fakturTablePages').empty();
+                return;
+            }
+
+            const start = info.start + 1;
+            const end = info.end;
+            const total = info.recordsDisplay;
+            $('#fakturTableInfo').html(`Menampilkan <span class="font-bold text-slate-800">${start}</span> sampai <span class="font-bold text-slate-800">${end}</span> dari <span class="font-bold text-slate-800">${total}</span> faktur`);
+
+            const $pagination = $('#fakturTablePages');
+            $pagination.empty();
+
+            if (info.pages <= 1) {
+                return;
+            }
+
+            // Prev Button
+            const $prevBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page > 0 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page === 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left text-[10px]"></i></button>`);
+            $prevBtn.on('click', function() {
+                if (info.page > 0) api.page('previous').draw('page');
+            });
+            $pagination.append($prevBtn);
+
+            // Page Numbers
+            for (let i = 0; i < info.pages; i++) {
+                if (i === 0 || i === info.pages - 1 || (i >= info.page - 1 && i <= info.page + 1)) {
+                    const isActive = i === info.page;
+                    const $pageBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${isActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs'}">${i + 1}</button>`);
+                    $pageBtn.on('click', function() {
+                        api.page(i).draw('page');
+                    });
+                    $pagination.append($pageBtn);
+                } else if (i === info.page - 2 || i === info.page + 2) {
+                    $pagination.append(`<span class="w-6 text-center text-slate-400 text-xs">...</span>`);
+                }
+            }
+
+            // Next Button
+            const $nextBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page < info.pages - 1 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page >= info.pages - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right text-[10px]"></i></button>`);
+            $nextBtn.on('click', function() {
+                if (info.page < info.pages - 1) api.page('next').draw('page');
+            });
+            $pagination.append($nextBtn);
+        }
+    });
+
+    // Real-time Search Handler
+    let searchTimeout = null;
+    $('#searchFakturInput').on('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            window.tableFakturPemasok.search(this.value).draw();
+        }, 300);
+    });
+
+    // Prevent search form submit from triggering full-page reload
+    $('#searchFakturInput').closest('form').on('submit', function(e) {
+        e.preventDefault();
+        window.tableFakturPemasok.search($('#searchFakturInput').val()).draw();
+    });
+
+    // Filter Status & Nomor PO Handler
+    $('#filterStatusFakturSelect, #filterNomorPoSelect').on('change', function() {
+        window.tableFakturPemasok.ajax.reload();
+    });
+
+    // Filter Kode Faktur Handler (Debounced)
+    let kodeFakturTimeout = null;
+    $('#filterKodeFakturInput').on('input', function() {
+        clearTimeout(kodeFakturTimeout);
+        kodeFakturTimeout = setTimeout(() => {
+            window.tableFakturPemasok.ajax.reload();
+        }, 300);
+    });
+
+    // Tombol Reset Filter Handler
+    $('#btnResetFilter').on('click', function() {
+        $('#searchFakturInput').val('');
+        $('#filterStatusFakturSelect').val('');
+        $('#filterNomorPoSelect').val('');
+        $('#filterKodeFakturInput').val('');
+        window.tableFakturPemasok.search('').ajax.reload();
+    });
 });
 </script>
 @endsection

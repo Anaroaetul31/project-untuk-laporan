@@ -35,6 +35,7 @@ Route::get('/dashboard/export-pdf', [DashboardController::class, 'exportPdf'])->
 
 // Barang (Master Items & Stok) Routes
 Route::get('/barang', [BarangController::class, 'index'])->name('barang.index');
+Route::get('/barang/data-json', [BarangController::class, 'getDataJson'])->name('barang.data_json');
 Route::get('/barang/stok', [BarangController::class, 'stok'])->name('barang.stok');
 Route::post('/barang', [BarangController::class, 'store'])->name('barang.store');
 Route::get('/barang/{id}', [BarangController::class, 'show'])->name('barang.show');
@@ -43,6 +44,7 @@ Route::delete('/barang/{id}', [BarangController::class, 'destroy'])->name('baran
 
 // Pemasok / Supplier Routes
 Route::get('/pemasok', [PemasokController::class, 'index'])->name('pemasok.index');
+Route::get('/pemasok/data-json', [PemasokController::class, 'getDataJson'])->name('pemasok.data_json');
 Route::post('/pemasok', [PemasokController::class, 'store'])->name('pemasok.store');
 Route::get('/pemasok/{id}', [PemasokController::class, 'show'])->name('pemasok.show');
 Route::put('/pemasok/{id}', [PemasokController::class, 'update'])->name('pemasok.update');
@@ -61,6 +63,7 @@ Route::delete('/gudang/{gudang_id}/barang/{barang_id}', [GudangController::class
 
 // Purchase Order Routes
 Route::get('/purchase_order', [PurchaseOrderController::class, 'index'])->name('purchase_order.index');
+Route::get('/purchase_order/data-json', [PurchaseOrderController::class, 'getDataJson'])->name('purchase_order.data_json');
 Route::get('/purchase_order/create', [PurchaseOrderController::class, 'create'])->name('purchase_order.create');
 Route::post('/purchase_order', [PurchaseOrderController::class, 'store'])->name('purchase_order.store');
 Route::get('/purchase_order/{id}', [PurchaseOrderController::class, 'show'])->name('purchase_order.show');
@@ -70,6 +73,7 @@ Route::delete('/purchase_order/{id}', [PurchaseOrderController::class, 'destroy'
 
 // Faktur Pemasok / Supplier Invoice Routes
 Route::get('/faktur_pemasok', [FakturPemasokController::class, 'index'])->name('faktur_pemasok.index');
+Route::get('/faktur_pemasok/data-json', [FakturPemasokController::class, 'getDataJson'])->name('faktur_pemasok.data_json');
 Route::get('/faktur_pemasok/create', [FakturPemasokController::class, 'create'])->name('faktur_pemasok.create');
 Route::post('/faktur_pemasok', [FakturPemasokController::class, 'store'])->name('faktur_pemasok.store');
 Route::get('/faktur_pemasok/detail-po/{id}', [FakturPemasokController::class, 'getDetailPo'])->name('faktur_pemasok.detail_po');
@@ -83,6 +87,7 @@ Route::delete('/faktur_pemasok/{id}', [FakturPemasokController::class, 'destroy'
 
 // Transaksi Gudang Routes
 Route::get('/transaksi_gudang', [TransaksiGudangController::class, 'index'])->name('transaksi_gudang.index');
+Route::get('/transaksi_gudang/data-json', [TransaksiGudangController::class, 'getDataJson'])->name('transaksi_gudang.data_json');
 Route::get('/transaksi_gudang/create', [TransaksiGudangController::class, 'create'])->name('transaksi_gudang.create');
 Route::post('/transaksi_gudang', [TransaksiGudangController::class, 'store'])->name('transaksi_gudang.store');
 Route::get('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'show'])->name('transaksi_gudang.show');
@@ -92,6 +97,7 @@ Route::delete('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'dest
 // Pengaturan & Bantuan Routes
 // Manajemen Aset Lapangan Routes
 Route::get('/aset', [AsetController::class, 'index'])->name('aset.index');
+Route::get('/aset/data-json', [AsetController::class, 'getDataJson'])->name('aset.data_json');
 Route::get('/aset/pemasangan', [AsetController::class, 'pemasangan'])->name('aset.pemasangan');
 Route::post('/aset/pemasangan', [AsetController::class, 'storePemasangan'])->name('aset.store_pemasangan');
 Route::post('/aset/{id}/kembalikan', [AsetController::class, 'kembalikan'])->name('aset.kembalikan');

@@ -299,21 +299,23 @@ if (!function_exists('formatKodeAsetList')) {
                             </div>
                         </div>
 
-                        <!-- Dynamic Pemasangan & Map Box (Shows when KELUAR & Barang is selected) -->
+                        <!-- Dynamic Pemasangan & Map Box (Shows when KELUAR or PINDAH & Barang Aset is selected) -->
                         <div class="pemasangan-item-box hidden pt-3 border-t border-slate-200/60 bg-rose-50/40 rounded-xl p-3.5 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between border-b border-rose-200/60 pb-2 gap-2">
+                            <div class="flex flex-wrap items-center justify-between border-b border-rose-200/60 pb-2 gap-2 header-pemasangan-box">
                                 <div class="flex items-center gap-2">
-                                    <span class="text-xs font-extrabold text-rose-800 uppercase tracking-wider">
+                                    <span class="text-xs font-extrabold text-rose-800 uppercase tracking-wider title-pemasangan-box">
                                         INFORMASI PEMASANGAN ASET LAPANGAN & LOKASI GIS
                                     </span>
+                                    <span class="badge-kode-aset-header hidden px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-300 font-mono text-[10px] font-extrabold rounded-md shadow-2xs">
+                                    </span>
                                 </div>
-                                <span class="px-2 py-0.5 bg-rose-100 text-rose-700 text-[10px] font-bold rounded">Terhubung Ke Peta Aset</span>
+                                <span class="px-2 py-0.5 bg-rose-100 text-rose-700 text-[10px] font-bold rounded badge-pemasangan-box">Terhubung Ke Peta Aset</span>
                             </div>
 
-                            <!-- Pemilihan Unit Kode Aset Fisik Manual -->
+                            <!-- Pemilihan Unit Kode Aset Fisik Manual / Barcode Scan -->
                             <div class="box-pilih-aset-unit bg-amber-50/90 border border-amber-200/90 p-3.5 rounded-xl space-y-2.5">
                                 <div class="flex items-center justify-between">
-                                    <label class="block text-[11px] font-extrabold text-amber-900 uppercase tracking-wider flex items-center gap-1.5 mb-0">
+                                    <label class="block text-[11px] font-extrabold text-amber-900 uppercase tracking-wider flex items-center gap-1.5 mb-0 label-pilih-unit-title">
                                         <i class="fa-solid fa-qrcode text-amber-600"></i> PILIH UNIT KODE ASET FISIK YANG DIKELUARKAN <span class="text-rose-500">*</span>
                                     </label>
                                     <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-md border border-amber-200 label-aset-count">0 Unit Dipilih</span>
@@ -323,46 +325,49 @@ if (!function_exists('formatKodeAsetList')) {
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NAMA PELANGGAN / LOKASI PASANG</label>
-                                    <input type="text" name="nama_pelanggan[]" placeholder="e.g. Bp. Ahmad / Tower Site A" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NO. TELEPON / WA</label>
-                                    <input type="text" name="telepon_pelanggan[]" placeholder="e.g. 081234567890" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500">
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">ALAMAT PEMASANGAN LAPANGAN</label>
-                                <textarea name="alamat_pemasangan[]" rows="2" placeholder="Tuliskan alamat lengkap lokasi rumah/bangunan..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-rose-500"></textarea>
-                            </div>
-
-                            <div>
-                                <div class="flex items-center justify-between mb-1.5">
-                                    <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider">PETA LOKASI PEMASANGAN (INTERAKTIF GIS)</label>
-                                    <button type="button" onclick="deteksiLokasiGpsRow(this, 'row_0')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-lg transition-all cursor-pointer shadow-xs">
-                                        Ambil Lokasi GPS Saat Ini
-                                    </button>
-                                </div>
-                                
-                                <div class="mb-3 rounded-xl border border-rose-200 overflow-hidden shadow-xs relative">
-                                    <div id="mapPickerPemasangan_row_0" style="height: 220px; width: 100%;"></div>
-                                    <div class="bg-rose-50/90 px-3 py-1.5 border-t border-rose-200 flex items-center justify-between text-[11px] font-semibold text-rose-900">
-                                        <span>Geser pin / klik lokasi pada peta untuk memilih titik koordinat.</span>
-                                        <span id="labelMapCoords_row_0" class="font-mono font-bold bg-white px-2 py-0.5 rounded border border-rose-200">-6.737240, 108.550712</span>
-                                    </div>
-                                </div>
-
+                            <!-- Form Pelanggan & GIS (Hanya Muncul Jika Barang Keluar) -->
+                            <div class="form-pelanggan-gis-box space-y-3">
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
-                                        <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">LATITUDE (GPS KOORDINAT)</label>
-                                        <input type="text" name="latitude[]" id="inputLatitude_row_0" placeholder="e.g. -6.737240" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-rose-500" oninput="syncMapFromInputsRow('row_0')">
+                                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NAMA PELANGGAN / LOKASI PASANG</label>
+                                        <input type="text" name="nama_pelanggan[]" placeholder="e.g. Bp. Ahmad / Tower Site A" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500">
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">LONGITUDE (GPS KOORDINAT)</label>
-                                        <input type="text" name="longitude[]" id="inputLongitude_row_0" placeholder="e.g. 108.550712" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-rose-500" oninput="syncMapFromInputsRow('row_0')">
+                                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NO. TELEPON / WA</label>
+                                        <input type="text" name="telepon_pelanggan[]" placeholder="e.g. 081234567890" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">ALAMAT PEMASANGAN LAPANGAN</label>
+                                    <textarea name="alamat_pemasangan[]" rows="2" placeholder="Tuliskan alamat lengkap lokasi rumah/bangunan..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-rose-500"></textarea>
+                                </div>
+
+                                <div>
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider">PETA LOKASI PEMASANGAN (INTERAKTIF GIS)</label>
+                                        <button type="button" onclick="deteksiLokasiGpsRow(this, 'row_0')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-lg transition-all cursor-pointer shadow-xs">
+                                            Ambil Lokasi GPS Saat Ini
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="mb-3 rounded-xl border border-rose-200 overflow-hidden shadow-xs relative">
+                                        <div id="mapPickerPemasangan_row_0" style="height: 220px; width: 100%;"></div>
+                                        <div class="bg-rose-50/90 px-3 py-1.5 border-t border-rose-200 flex items-center justify-between text-[11px] font-semibold text-rose-900">
+                                            <span>Geser pin / klik lokasi pada peta untuk memilih titik koordinat.</span>
+                                            <span id="labelMapCoords_row_0" class="font-mono font-bold bg-white px-2 py-0.5 rounded border border-rose-200">-6.737240, 108.550712</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">LATITUDE (GPS KOORDINAT)</label>
+                                            <input type="text" name="latitude[]" id="inputLatitude_row_0" placeholder="e.g. -6.737240" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-rose-500" oninput="syncMapFromInputsRow('row_0')">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">LONGITUDE (GPS KOORDINAT)</label>
+                                            <input type="text" name="longitude[]" id="inputLongitude_row_0" placeholder="e.g. 108.550712" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-rose-500" oninput="syncMapFromInputsRow('row_0')">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -549,7 +554,12 @@ $(document).ready(function() {
             let hasDuplicateAset = false;
             let hasMissingAset = false;
 
-            if (jenis === 'KELUAR') {
+            if (jenis === 'KELUAR' || jenis === 'PINDAH') {
+                // Ensure proper indexing of hidden aset inputs before submission
+                $('.item-wt-row').each(function(idx) {
+                    $(this).find('input.hidden-aset-id-input').attr('name', `aset_ids[${idx}][]`);
+                });
+
                 $('.item-wt-row').each(function() {
                     let $row = $(this);
                     let $select = $row.find('.select-barang-wt');
@@ -558,7 +568,12 @@ $(document).ready(function() {
                     let barangId = $select.val();
 
                     if (barangId && tipe === 'aset') {
-                        $row.find('input.hidden-aset-id-input').each(function() {
+                        let rowAsetInputs = $row.find('input.hidden-aset-id-input');
+                        let expectedQty = parseInt($row.find('.input-jumlah-wt').val() || 0, 10);
+                        if (rowAsetInputs.length < expectedQty || rowAsetInputs.length === 0) {
+                            hasMissingAset = true;
+                        }
+                        rowAsetInputs.each(function() {
                             let asetVal = $(this).val();
                             if (!asetVal) {
                                 hasMissingAset = true;
@@ -575,11 +590,12 @@ $(document).ready(function() {
 
                 if (hasMissingAset) {
                     e.preventDefault();
+                    let actionText = (jenis === 'PINDAH') ? 'dipindahkan' : 'dikeluarkan';
                     if (typeof Swal !== 'undefined') {
                         Swal.fire({
                             icon: 'warning',
-                            title: 'Kode Aset Fisik Belum Dipilih!',
-                            text: 'Silakan pilih Kode Aset / QR Code fisik untuk setiap unit barang aset yang akan dikeluarkan.',
+                            title: 'Kode Aset Fisik Belum Dipilih / Belum Lengkap!',
+                            text: `Silakan pilih atau scan Kode Aset / QR Code fisik untuk setiap unit barang aset yang akan ${actionText}.`,
                             confirmButtonText: 'Tutup & Lengkapi',
                             confirmButtonColor: '#d97706',
                             customClass: {
@@ -589,7 +605,7 @@ $(document).ready(function() {
                             }
                         });
                     } else {
-                        alert('Silakan pilih Kode Aset / QR Code fisik untuk setiap unit barang aset yang akan dikeluarkan.');
+                        alert(`Silakan pilih atau scan Kode Aset / QR Code fisik untuk setiap unit barang aset yang akan ${actionText}.`);
                     }
                     return false;
                 }
@@ -872,10 +888,33 @@ function checkRowPemasanganVisibility(selectEl, isBarangChange = false) {
     const tipe = $selectedOpt.data('tipe') || 'stok';
     const $box = $row.find('.pemasangan-item-box');
 
-    if (jenis === 'KELUAR' && barangId && barangId !== '' && tipe === 'aset') {
+    if ((jenis === 'KELUAR' || jenis === 'PINDAH') && barangId && barangId !== '' && tipe === 'aset') {
         $box.removeClass('hidden');
+
+        if (jenis === 'PINDAH') {
+            // Tampilan Khusus Pindah Gudang (Tema Sky / Amber)
+            $box.removeClass('bg-rose-50/40 border-rose-200/60').addClass('bg-sky-50/40 border-sky-200/60');
+            $box.find('.header-pemasangan-box').removeClass('border-rose-200/60').addClass('border-sky-200/60');
+            $box.find('.title-pemasangan-box').removeClass('text-rose-800').addClass('text-sky-900').html('<i class="fa-solid fa-barcode text-sky-600 me-1.5"></i> MUTASI KODE ASET FISIK PINDAH GUDANG');
+            $box.find('.badge-pemasangan-box').removeClass('bg-rose-100 text-rose-700').addClass('bg-sky-100 text-sky-800').text('Mutasi Aset Antar Gudang');
+            $box.find('.label-pilih-unit-title').html('<i class="fa-solid fa-qrcode text-amber-600"></i> PILIH / SCAN UNIT KODE ASET FISIK YANG DIPINDAHKAN <span class="text-rose-500">*</span>');
+            
+            // Sembunyikan field pelanggan & peta GIS pada pindah gudang
+            $box.find('.form-pelanggan-gis-box').addClass('hidden');
+        } else {
+            // Tampilan Khusus Barang Keluar (Tema Rose)
+            $box.removeClass('bg-sky-50/40 border-sky-200/60').addClass('bg-rose-50/40 border-rose-200/60');
+            $box.find('.header-pemasangan-box').removeClass('border-sky-200/60').addClass('border-rose-200/60');
+            $box.find('.title-pemasangan-box').removeClass('text-sky-900').addClass('text-rose-800').html('INFORMASI PEMASANGAN ASET LAPANGAN & LOKASI GIS');
+            $box.find('.badge-pemasangan-box').removeClass('bg-sky-100 text-sky-800').addClass('bg-rose-100 text-rose-700').text('Terhubung Ke Peta Aset');
+            $box.find('.label-pilih-unit-title').html('<i class="fa-solid fa-qrcode text-amber-600"></i> PILIH UNIT KODE ASET FISIK YANG DIKELUARKAN <span class="text-rose-500">*</span>');
+            
+            // Tampilkan field pelanggan & peta GIS pada barang keluar
+            $box.find('.form-pelanggan-gis-box').removeClass('hidden');
+            initMapPickerRow(rowId);
+        }
+
         renderAsetUnitSelectors(selectEl, isBarangChange);
-        initMapPickerRow(rowId);
     } else {
         $box.addClass('hidden');
         $row.find('.container-select-aset-units').empty();
@@ -897,7 +936,7 @@ function renderAsetUnitSelectors(selectEl, isBarangChange = false) {
     const $container = $row.find('.container-select-aset-units');
     const $countLabel = $row.find('.label-aset-count');
 
-    if (jenis !== 'KELUAR' || !barangId || tipe !== 'aset') {
+    if ((jenis !== 'KELUAR' && jenis !== 'PINDAH') || !barangId || tipe !== 'aset') {
         $container.empty();
         $countLabel.text('0 Unit Dipilih');
         $row.find('.val-kode-aset').empty();
@@ -928,7 +967,7 @@ function renderAsetUnitSelectors(selectEl, isBarangChange = false) {
         $container.html(`
             <div class="text-xs font-bold text-rose-700 bg-rose-50 p-2.5 rounded-xl border border-rose-200 flex items-center gap-2">
                 <i class="fa-solid fa-triangle-exclamation text-rose-500 text-sm shrink-0"></i>
-                <span>Belum ada Unit Aset berlabel QR yang tersedia di gudang ini. Silakan cetak label QR terlebih dahulu.</span>
+                <span>Belum ada unit aset berlabel QR yang berstatus 'Tersedia' di gudang ini. Silakan cetak label QR terlebih dahulu di Manajemen Aset.</span>
             </div>
         `);
         return;
@@ -1442,23 +1481,23 @@ function tambahBarisItemWT() {
                 </div>
             </div>
 
-            <!-- Dynamic Pemasangan & Map Box -->
+            <!-- Dynamic Pemasangan & Map Box (Shows when KELUAR or PINDAH & Barang Aset is selected) -->
             <div class="pemasangan-item-box hidden pt-3 border-t border-slate-200/60 bg-rose-50/40 rounded-xl p-3.5 space-y-3">
-                <div class="flex flex-wrap items-center justify-between border-b border-rose-200/60 pb-2 gap-2">
+                <div class="flex flex-wrap items-center justify-between border-b border-rose-200/60 pb-2 gap-2 header-pemasangan-box">
                     <div class="flex items-center gap-2">
-                        <span class="text-xs font-extrabold text-rose-800 uppercase tracking-wider">
+                        <span class="text-xs font-extrabold text-rose-800 uppercase tracking-wider title-pemasangan-box">
                             INFORMASI PEMASANGAN ASET LAPANGAN & LOKASI GIS
                         </span>
                         <span class="badge-kode-aset-header hidden px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-300 font-mono text-[10px] font-extrabold rounded-md shadow-2xs">
                         </span>
                     </div>
-                    <span class="px-2 py-0.5 bg-rose-100 text-rose-700 text-[10px] font-bold rounded">Terhubung Ke Peta Aset</span>
+                    <span class="px-2 py-0.5 bg-rose-100 text-rose-700 text-[10px] font-bold rounded badge-pemasangan-box">Terhubung Ke Peta Aset</span>
                 </div>
 
-                <!-- Pemilihan Unit Kode Aset Fisik Manual -->
+                <!-- Pemilihan Unit Kode Aset Fisik Manual / Barcode Scan -->
                 <div class="box-pilih-aset-unit bg-amber-50/90 border border-amber-200/90 p-3.5 rounded-xl space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <label class="block text-[11px] font-extrabold text-amber-900 uppercase tracking-wider flex items-center gap-1.5 mb-0">
+                        <label class="block text-[11px] font-extrabold text-amber-900 uppercase tracking-wider flex items-center gap-1.5 mb-0 label-pilih-unit-title">
                             <i class="fa-solid fa-qrcode text-amber-600"></i> PILIH UNIT KODE ASET FISIK YANG DIKELUARKAN <span class="text-rose-500">*</span>
                         </label>
                         <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-md border border-amber-200 label-aset-count">0 Unit Dipilih</span>
@@ -1468,46 +1507,49 @@ function tambahBarisItemWT() {
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NAMA PELANGGAN / LOKASI PASANG</label>
-                        <input type="text" name="nama_pelanggan[]" placeholder="e.g. Bp. Ahmad / Tower Site A" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NO. TELEPON / WA</label>
-                        <input type="text" name="telepon_pelanggan[]" placeholder="e.g. 081234567890" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">ALAMAT PEMASANGAN LAPANGAN</label>
-                    <textarea name="alamat_pemasangan[]" rows="2" placeholder="Tuliskan alamat lengkap lokasi rumah/bangunan..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-rose-500"></textarea>
-                </div>
-
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider">PETA LOKASI PEMASANGAN (INTERAKTIF GIS)</label>
-                        <button type="button" onclick="deteksiLokasiGpsRow(this, '${rowId}')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-lg transition-all cursor-pointer shadow-xs">
-                            Ambil Lokasi GPS Saat Ini
-                        </button>
-                    </div>
-                    
-                    <div class="mb-3 rounded-xl border border-rose-200 overflow-hidden shadow-xs relative">
-                        <div id="mapPickerPemasangan_${rowId}" style="height: 220px; width: 100%;"></div>
-                        <div class="bg-rose-50/90 px-3 py-1.5 border-t border-rose-200 flex items-center justify-between text-[11px] font-semibold text-rose-900">
-                            <span>Geser pin / klik lokasi pada peta untuk memilih titik koordinat.</span>
-                            <span id="labelMapCoords_${rowId}" class="font-mono font-bold bg-white px-2 py-0.5 rounded border border-rose-200">-6.737240, 108.550712</span>
-                        </div>
-                    </div>
-
+                <!-- Form Pelanggan & GIS (Hanya Muncul Jika Barang Keluar) -->
+                <div class="form-pelanggan-gis-box space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">LATITUDE (GPS KOORDINAT)</label>
-                            <input type="text" name="latitude[]" id="inputLatitude_${rowId}" placeholder="e.g. -6.737240" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-rose-500" oninput="syncMapFromInputsRow('${rowId}')">
+                            <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NAMA PELANGGAN / LOKASI PASANG</label>
+                            <input type="text" name="nama_pelanggan[]" placeholder="e.g. Bp. Ahmad / Tower Site A" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">LONGITUDE (GPS KOORDINAT)</label>
-                            <input type="text" name="longitude[]" id="inputLongitude_${rowId}" placeholder="e.g. 108.550712" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-rose-500" oninput="syncMapFromInputsRow('${rowId}')">
+                            <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NO. TELEPON / WA</label>
+                            <input type="text" name="telepon_pelanggan[]" placeholder="e.g. 081234567890" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">ALAMAT PEMASANGAN LAPANGAN</label>
+                        <textarea name="alamat_pemasangan[]" rows="2" placeholder="Tuliskan alamat lengkap lokasi rumah/bangunan..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-rose-500"></textarea>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider">PETA LOKASI PEMASANGAN (INTERAKTIF GIS)</label>
+                            <button type="button" onclick="deteksiLokasiGpsRow(this, '${rowId}')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-lg transition-all cursor-pointer shadow-xs">
+                                Ambil Lokasi GPS Saat Ini
+                            </button>
+                        </div>
+                        
+                        <div class="mb-3 rounded-xl border border-rose-200 overflow-hidden shadow-xs relative">
+                            <div id="mapPickerPemasangan_${rowId}" style="height: 220px; width: 100%;"></div>
+                            <div class="bg-rose-50/90 px-3 py-1.5 border-t border-rose-200 flex items-center justify-between text-[11px] font-semibold text-rose-900">
+                                <span>Geser pin / klik lokasi pada peta untuk memilih titik koordinat.</span>
+                                <span id="labelMapCoords_${rowId}" class="font-mono font-bold bg-white px-2 py-0.5 rounded border border-rose-200">-6.737240, 108.550712</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">LATITUDE (GPS KOORDINAT)</label>
+                                <input type="text" name="latitude[]" id="inputLatitude_${rowId}" placeholder="e.g. -6.737240" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-rose-500" oninput="syncMapFromInputsRow('${rowId}')">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">LONGITUDE (GPS KOORDINAT)</label>
+                                <input type="text" name="longitude[]" id="inputLongitude_${rowId}" placeholder="e.g. 108.550712" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-rose-500" oninput="syncMapFromInputsRow('${rowId}')">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1526,6 +1568,9 @@ function hapusBarisItemWT(btn) {
         $(btn).closest('.item-wt-row').remove();
         updateDisabledOptionsWT();
         updateAllStokHelpers();
+        $('.item-wt-row').each(function(idx) {
+            $(this).find('input.hidden-aset-id-input').attr('name', `aset_ids[${idx}][]`);
+        });
     } else {
         // Clear/reset fields on the last remaining row instead of showing a popup alert
         const $row = $(btn).closest('.item-wt-row');

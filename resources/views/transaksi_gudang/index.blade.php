@@ -120,6 +120,21 @@
     </div>
 </div>
 
+<!-- Filter and Search for Daftar Unit Aset Menunggu Cetak QR Code -->
+<x-search-filter 
+    :action="route('transaksi_gudang.index')"
+    placeholder="Cari kode aset, nama barang, gudang, atau nomor PO..."
+    searchName="search_qr"
+    searchId="inputSearchQr"
+    oninput="filterQrRows()"
+    filterName="gudang_qr"
+    filterId="selectGudangQr"
+    onchange="filterQrRows(); this.form.submit();"
+    filterLabel="Filter Lokasi Gudang"
+    allLabel="Semua Gudang"
+    :options="$gudangList->pluck('nama_gudang', 'id')->toArray()"
+/>
+
 <!-- SECTION 1: Daftar Unit Aset Menunggu Cetak QR Code (Di Atas) -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
     <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
@@ -147,7 +162,7 @@
 
     <x-table :headers="['KODE ASET / QR CODE', 'NAMA BARANG', 'GUDANG LOKASI', 'PO / FAKTUR ASAL', 'STATUS PELABELAN', 'AKSI CETAK']">
         @forelse($unprintedAsets as $aset)
-            <tr class="hover:bg-slate-50/80 transition-colors">
+            <tr class="hover:bg-slate-50/80 transition-colors row-unprinted-qr" data-gudang="{{ $aset->gudang_id }}" data-search="{{ strtolower($aset->kode_aset . ' ' . $aset->qr_code . ' ' . $aset->nama_aset . ' ' . ($aset->gudang->nama_gudang ?? '') . ' ' . ($aset->purchaseOrder->kode_po ?? '')) }}">
                 <td class="px-5 py-4 whitespace-nowrap">
                     <div class="font-mono font-extrabold text-slate-900 text-xs">{{ $aset->kode_aset }}</div>
                     <div class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md mt-0.5">
@@ -202,6 +217,19 @@
     </x-table>
 </div>
 
+<!-- Filter and Search -->
+<x-search-filter 
+    searchId="searchTrxInput"
+    filterId="filterTrxStatusSelect"
+    placeholder="Cari kode catatan, barang, gudang, atau keterangan..."
+    filterLabel="Filter Jenis Transaksi"
+    :options="[
+        'MASUK' => 'Barang Masuk',
+        'KELUAR' => 'Barang Keluar',
+        'PINDAH' => 'Pindah Gudang'
+    ]"
+/>
+
 <!-- SECTION 2: Table Card Component for Warehouse Transactions (WT) (Riwayat Catatan Barang) -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
     <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
@@ -209,160 +237,31 @@
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
             <h3 class="font-heading font-extrabold text-slate-900 text-sm">Riwayat Catatan Barang</h3>
         </div>
-        <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold border border-slate-200">
-            Total {{ $transaksiGudang->total() }} Catatan
-        </span>
     </div>
 
-    <x-table :headers="['KODE CATATAN', 'GUDANG', 'TANGGAL', 'JENIS PERGERAKAN', 'JUMLAH ITEM', 'CATATAN / ALASAN', 'AKSI']">
-        @forelse($transaksiGudang as $t)
-            <tr class="hover:bg-slate-50/80 transition-colors">
-                <td class="px-5 py-4 whitespace-nowrap">
-                    <span class="px-2.5 py-1 rounded-md bg-slate-100/90 text-slate-700 font-mono text-xs font-bold border border-slate-200/80 shadow-2xs">
-                        {{ $t->kode_transaksi }}
-                    </span>
-                </td>
-                <td class="px-5 py-4 font-bold text-slate-900 whitespace-nowrap">
-                    @if($t->jenis_transaksi === 'PINDAH')
-                        <div class="flex items-center gap-1.5 text-xs">
-                            <span class="font-bold text-slate-800">{{ ucwords(strtolower($t->gudang->nama_gudang ?? 'Gudang Asal')) }}</span>
-                            <span class="text-xs text-sky-600 font-bold">➔</span>
-                            <span class="font-bold text-sky-700">{{ ucwords(strtolower($t->gudangTujuan->nama_gudang ?? 'Gudang Tujuan')) }}</span>
-                        </div>
-                    @else
-                        {{ ucwords(strtolower($t->gudang->nama_gudang ?? 'Gudang Utama')) }}
-                    @endif
-                </td>
-                <td class="px-5 py-4 text-xs font-medium text-slate-600 whitespace-nowrap">
-                    {{ \Carbon\Carbon::parse($t->tanggal_transaksi)->locale('id')->translatedFormat('d F Y H:i') }}
-                </td>
-                <td class="px-5 py-4 whitespace-nowrap">
-                    @php
-                        $ketLower = strtolower($t->keterangan ?? '');
-                        $isRusak = str_contains($ketLower, 'rusak');
-                        $isMaintenance = str_contains($ketLower, 'maintenance');
-                        $isKembali = str_contains($ketLower, 'pengembalian') || str_contains($ketLower, 'retur') || str_contains($ketLower, 'kembali');
-                        $isPasang = str_contains($ketLower, 'pemasangan') || str_contains($ketLower, 'pelanggan') || str_contains($ketLower, 'pasang');
-                    @endphp
+    <div class="w-full overflow-x-auto pb-2">
+        <table id="tabelTransaksiGudang" class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50/90 border-b border-slate-200/80">
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">KODE CATATAN</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">GUDANG</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">TANGGAL</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">JENIS PERGERAKAN</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">JUMLAH ITEM</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">CATATAN / ALASAN</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">AKSI</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+            </tbody>
+        </table>
+    </div>
 
-                    @if($t->jenis_transaksi === 'PINDAH' || str_contains($t->keterangan, 'Pindah Stok'))
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200/80 text-xs font-bold shadow-2xs">
-                            <i class="fa-solid fa-right-left text-[11px] text-sky-600"></i>
-                            <span>Pindah Gudang</span>
-                        </span>
-                    @elseif($t->jenis_transaksi === 'MASUK')
-                        @if($isRusak)
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-300/80 text-xs font-bold shadow-2xs">
-                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                <span>Barang Masuk (Rusak)</span>
-                            </span>
-                        @elseif($isMaintenance)
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-300/80 text-xs font-bold shadow-2xs">
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                <span>Barang Masuk (Maintenance)</span>
-                            </span>
-                        @elseif($isKembali)
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-300/80 text-xs font-bold shadow-2xs">
-                                <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                                <span>Barang Masuk (Pengembalian)</span>
-                            </span>
-                        @else
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-300/80 text-xs font-bold shadow-2xs">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                <span>Barang Masuk</span>
-                            </span>
-                        @endif
-                    @else
-                        @if($isPasang)
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-300/80 text-xs font-bold shadow-2xs">
-                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                <span>Barang Keluar (Pemasangan)</span>
-                            </span>
-                        @else
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50/70 text-rose-700 border border-rose-200/80 text-xs font-bold shadow-2xs">
-                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                <span>Barang Keluar</span>
-                            </span>
-                        @endif
-                    @endif
-                </td>
-                <td class="px-5 py-4 whitespace-nowrap">
-                    <span class="font-heading font-extrabold text-slate-900 text-xs px-2.5 py-1 bg-slate-100 rounded-lg border border-slate-200">
-                        {{ $t->detailItems->count() }} Jenis Item ({{ $t->detailItems->sum('jumlah') }} Unit)
-                    </span>
-                </td>
-                <td class="px-5 py-4 text-xs font-medium text-slate-700 max-w-xs sm:max-w-sm whitespace-normal break-words" title="{{ $t->keterangan }}">
-                    @if($isRusak)
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap">
-                            <i class="fa-solid fa-triangle-exclamation text-[9px] text-rose-600"></i> RUSAK
-                        </span>
-                        <span class="text-rose-950 font-semibold">{{ $t->keterangan }}</span>
-                    @elseif($isMaintenance)
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap">
-                            <i class="fa-solid fa-screwdriver-wrench text-[9px] text-amber-600"></i> MAINTENANCE
-                        </span>
-                        <span class="text-amber-950 font-semibold">{{ $t->keterangan }}</span>
-                    @elseif($isKembali)
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap">
-                            <i class="fa-solid fa-arrow-rotate-left text-[9px] text-sky-600"></i> RETUR
-                        </span>
-                        <span class="text-slate-800 font-medium">{{ $t->keterangan }}</span>
-                    @elseif($t->jenis_transaksi === 'KELUAR')
-                        @if($isPasang)
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap">
-                                <i class="fa-solid fa-tower-cell text-[9px] text-rose-600"></i> PEMASANGAN
-                            </span>
-                            <span class="text-slate-800 font-semibold">{{ $t->keterangan ?: 'Pemasangan / Pengeluaran Aset Lapangan' }}</span>
-                        @else
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap">
-                                <i class="fa-solid fa-arrow-up text-[9px] text-slate-500"></i> KELUAR
-                            </span>
-                            <span class="text-slate-800 font-medium">{{ $t->keterangan ?: 'Transaksi Gudang KELUAR' }}</span>
-                        @endif
-                    @elseif($t->jenis_transaksi === 'PINDAH')
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap">
-                            <i class="fa-solid fa-right-left text-[9px] text-sky-600"></i> PINDAH
-                        </span>
-                        <span class="text-slate-800 font-medium">{{ $t->keterangan }}</span>
-                    @else
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap">
-                            <i class="fa-solid fa-arrow-down text-[9px] text-emerald-600"></i> MASUK
-                        </span>
-                        <span class="text-slate-800 font-medium">{{ $t->keterangan ?: '-' }}</span>
-                    @endif
-                </td>
-                <td class="px-5 py-4 whitespace-nowrap">
-                    <div class="flex items-center gap-1.5">
-                        <a href="{{ route('transaksi_gudang.show', $t->id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Lihat Detail Transaksi">
-                            <i class="fa-solid fa-eye text-xs"></i>
-                        </a>
-                        <form action="{{ route('transaksi_gudang.destroy', $t->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus transaksi gudang {{ $t->kode_transaksi }}? Stok barang akan disesuaikan kembali secara otomatis.');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all duration-200 shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Transaksi Gudang">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
-                            </button>
-                        </form>
-                    </div>
-                </td>
-            </tr>
-        @empty
-            <tr>
-                <td colspan="7" class="px-5 py-12 text-center text-slate-400">
-                    <div class="max-w-xs mx-auto text-center space-y-2">
-                        <h4 class="font-heading font-extrabold text-slate-900 text-sm">Belum Ada Transaksi Gudang</h4>
-                        <p class="text-xs text-slate-500">Gunakan form di atas untuk mencatat pergerakan barang masuk atau keluar.</p>
-                    </div>
-                </td>
-            </tr>
-        @endforelse
-    </x-table>
-
-    @if($transaksiGudang->hasPages())
-        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50">
-            {{ $transaksiGudang->links() }}
-        </div>
-    @endif
+    <!-- Custom Tailwind Pagination Bar -->
+    <div id="trxTablePagination" class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-medium">
+        <div id="trxTableInfo">Memuat data riwayat transaksi...</div>
+        <div id="trxTablePages" class="flex items-center gap-1"></div>
+    </div>
 </div>
 @endsection
 
@@ -595,8 +494,8 @@ function tambahBarisItemWT() {
                     <input type="number" name="jumlah[]" value="1" min="1" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900 text-center input-jumlah-wt" placeholder="Jumlah" required>
                 </div>
                 <div class="w-8 flex justify-center">
-                    <button type="button" onclick="hapusBarisItemWT(this)" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center transition-all text-xs font-bold cursor-pointer">
-                        Hapus
+                    <button type="button" onclick="hapusBarisItemWT(this)" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center transition-all text-xs font-bold cursor-pointer" title="Hapus Baris">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
                     </button>
                 </div>
             </div>
@@ -637,5 +536,123 @@ function hapusBarisItemWT(btn) {
         }
     }
 }
+
+function filterQrRows() {
+    const q = (document.getElementById('inputSearchQr')?.value || '').toLowerCase();
+    const g = document.getElementById('selectGudangQr')?.value || '';
+    
+    document.querySelectorAll('.row-unprinted-qr').forEach(row => {
+        const text = (row.getAttribute('data-search') || '').toLowerCase();
+        const gudang = row.getAttribute('data-gudang') || '';
+        const matchText = !q || text.includes(q);
+        const matchGudang = !g || gudang === g;
+        row.style.display = (matchText && matchGudang) ? '' : 'none';
+    });
+}
+
+let tableTrx = null;
+
+$(document).ready(function() {
+    $.fn.dataTable.ext.errMode = 'none';
+    $('#tabelTransaksiGudang').on('error.dt', function(e, settings, techNote, message) {
+        console.error('DataTables Transaksi Gudang Error:', message);
+    });
+
+    tableTrx = $('#tabelTransaksiGudang').DataTable({
+        processing: true,
+        serverSide: true,
+        dom: 't',
+        ajax: {
+            url: "{{ route('transaksi_gudang.data_json') }}",
+            type: "GET",
+            data: function(d) {
+                d.status = $('#filterTrxStatusSelect').val();
+            },
+            error: function(xhr, error, code) {
+                console.error("AJAX Transaksi error:", error, code, xhr.responseText);
+            }
+        },
+        columns: [
+            { data: 'kode_transaksi', name: 'kode_transaksi', className: 'px-5 py-4 whitespace-nowrap' },
+            { data: 'gudang', name: 'gudang', className: 'px-5 py-4 font-bold text-slate-900 whitespace-nowrap' },
+            { data: 'tanggal', name: 'tanggal', className: 'px-5 py-4 text-xs font-medium text-slate-600 whitespace-nowrap' },
+            { data: 'jenis_pergerakan', name: 'jenis_pergerakan', className: 'px-5 py-4 whitespace-nowrap' },
+            { data: 'jumlah_item', name: 'jumlah_item', className: 'px-5 py-4 whitespace-nowrap' },
+            { data: 'catatan', name: 'catatan', className: 'px-5 py-4 text-xs font-medium text-slate-700 max-w-xs sm:max-w-sm whitespace-normal break-words' },
+            { data: 'aksi', name: 'aksi', orderable: false, searchable: false, className: 'px-5 py-4 whitespace-nowrap' }
+        ],
+        createdRow: function(row, data, dataIndex) {
+            $(row).addClass('hover:bg-slate-50/80 transition-colors');
+        },
+        language: {
+            zeroRecords: '<div class="p-10 text-center text-slate-400"><div class="max-w-xs mx-auto text-center space-y-2"><h4 class="font-heading font-extrabold text-slate-900 text-sm">Belum Ada Transaksi Gudang</h4><p class="text-xs text-slate-500">Tidak ditemukan transaksi yang cocok dengan filter atau pencarian Anda.</p></div></div>',
+            processing: '<div class="py-6 flex items-center justify-center gap-2 text-emerald-700 font-bold text-xs"><i class="fa-solid fa-circle-notch fa-spin text-base"></i> Memuat data transaksi gudang...</div>'
+        },
+        drawCallback: function(settings) {
+            const api = this.api();
+            const info = api.page.info();
+            
+            if (info.recordsTotal === 0 || info.recordsDisplay === 0) {
+                $('#trxTableInfo').text('Tidak ada data transaksi gudang');
+                $('#trxTablePages').empty();
+                return;
+            }
+
+            const start = info.start + 1;
+            const end = info.end;
+            const total = info.recordsDisplay;
+            $('#trxTableInfo').html(`Menampilkan <span class="font-bold text-slate-800">${start}</span> sampai <span class="font-bold text-slate-800">${end}</span> dari <span class="font-bold text-slate-800">${total}</span> catatan transaksi`);
+
+            const $pagination = $('#trxTablePages');
+            $pagination.empty();
+
+            if (info.pages <= 1) {
+                return;
+            }
+
+            // Prev Button
+            const $prevBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page > 0 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page === 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left text-[10px]"></i></button>`);
+            $prevBtn.on('click', function() {
+                if (info.page > 0) api.page('previous').draw('page');
+            });
+            $pagination.append($prevBtn);
+
+            // Page Numbers
+            for (let i = 0; i < info.pages; i++) {
+                if (i === 0 || i === info.pages - 1 || (i >= info.page - 1 && i <= info.page + 1)) {
+                    const isActive = i === info.page;
+                    const $pageBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${isActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs'}">${i + 1}</button>`);
+                    $pageBtn.on('click', function() {
+                        api.page(i).draw('page');
+                    });
+                    $pagination.append($pageBtn);
+                } else if (i === info.page - 2 || i === info.page + 2) {
+                    $pagination.append(`<span class="w-6 text-center text-slate-400 text-xs">...</span>`);
+                }
+            }
+
+            // Next Button
+            const $nextBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page < info.pages - 1 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page >= info.pages - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right text-[10px]"></i></button>`);
+            $nextBtn.on('click', function() {
+                if (info.page < info.pages - 1) api.page('next').draw('page');
+            });
+            $pagination.append($nextBtn);
+        }
+    });
+
+    // Real-time Search Handler
+    let searchTimeout = null;
+    $('#searchTrxInput').on('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            tableTrx.search(this.value).draw();
+        }, 300);
+    });
+
+    // Filter Status Handler
+    $('#filterTrxStatusSelect').on('change', function() {
+        tableTrx.ajax.reload();
+    });
+});
 </script>
 @endsection
