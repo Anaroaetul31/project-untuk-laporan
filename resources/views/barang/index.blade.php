@@ -556,18 +556,54 @@ $(document).ready(function() {
             $pagination.append($prevBtn);
 
             // Page Numbers
-            for (let i = 0; i < info.pages; i++) {
-                if (i === 0 || i === info.pages - 1 || (i >= info.page - 1 && i <= info.page + 1)) {
-                    const isActive = i === info.page;
-                    const $pageBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${isActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs'}">${i + 1}</button>`);
-                    $pageBtn.on('click', function() {
-                        api.page(i).draw('page');
-                    });
-                    $pagination.append($pageBtn);
-                } else if (i === info.page - 2 || i === info.page + 2) {
-                    $pagination.append(`<span class="w-6 text-center text-slate-400 text-xs">...</span>`);
+            let pagesToShow = [];
+            if (info.pages <= 8) {
+                for (let i = 0; i < info.pages; i++) {
+                    pagesToShow.push(i);
+                }
+            } else {
+                let startPage = Math.max(0, info.page - 2);
+                let endPage = Math.min(info.pages - 1, info.page + 2);
+
+                if (info.page <= 3) {
+                    startPage = 0;
+                    endPage = Math.min(info.pages - 1, 4);
+                } else if (info.page >= info.pages - 4) {
+                    startPage = Math.max(0, info.pages - 5);
+                    endPage = info.pages - 1;
+                }
+
+                if (startPage > 0) {
+                    pagesToShow.push(0);
+                    if (startPage > 1) {
+                        pagesToShow.push('...');
+                    }
+                }
+
+                for (let i = startPage; i <= endPage; i++) {
+                    pagesToShow.push(i);
+                }
+
+                if (endPage < info.pages - 1) {
+                    if (endPage < info.pages - 2) {
+                        pagesToShow.push('...');
+                    }
+                    pagesToShow.push(info.pages - 1);
                 }
             }
+
+            pagesToShow.forEach(item => {
+                if (item === '...') {
+                    $pagination.append(`<span class="w-6 text-center text-slate-400 text-xs font-bold">...</span>`);
+                } else {
+                    const isActive = item === info.page;
+                    const $pageBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${isActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs'}">${item + 1}</button>`);
+                    $pageBtn.on('click', function() {
+                        api.page(item).draw('page');
+                    });
+                    $pagination.append($pageBtn);
+                }
+            });
 
             // Next Button
             const $nextBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page < info.pages - 1 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page >= info.pages - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right text-[10px]"></i></button>`);
