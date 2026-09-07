@@ -220,7 +220,7 @@
             <!-- Detail Box -->
             <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2 text-xs">
                 <div class="flex justify-between items-center text-slate-600">
-                    
+                    <span>Metode Pembayaran:</span>
                     <span id="modalMetodePembayaran" class="font-bold text-slate-800">Transfer Bank</span>
                 </div>
                 <div class="flex justify-between items-center text-slate-600 border-t border-slate-200/60 pt-2">

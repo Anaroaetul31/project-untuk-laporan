@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Gudang extends Model
 {
+    use LogsActivity;
+
     protected $table = 'gudangs';
 
     protected $fillable = [
@@ -33,5 +38,13 @@ class Gudang extends Model
     public function transaksiGudangs(): HasMany
     {
         return $this->hasMany(TransaksiGudang::class, 'gudang_id');
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logAll()
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 }

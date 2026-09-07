@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class PurchaseOrder extends Model
 {
+    use LogsActivity;
+
     use HasFactory;
 
     protected $table = 'purchase_orders';
@@ -62,5 +67,13 @@ class PurchaseOrder extends Model
     public function transaksiGudang()
     {
         return $this->hasMany(TransaksiGudang::class, 'purchase_order_id');
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logAll()
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 }

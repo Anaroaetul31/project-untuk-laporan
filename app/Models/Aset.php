@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Aset extends Model
 {
+    use LogsActivity;
+
     use HasFactory;
 
     protected $table = 'asets';
@@ -67,5 +72,13 @@ class Aset extends Model
     public function riwayat()
     {
         return $this->hasMany(RiwayatAset::class, 'aset_id')->latest();
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logAll()
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 }

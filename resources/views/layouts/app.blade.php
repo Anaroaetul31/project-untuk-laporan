@@ -340,6 +340,12 @@
                     <i class="fa-solid fa-right-left text-sm w-4 text-center {{ request()->routeIs('transaksi_gudang.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
                     <span class="sidebar-label">Transaksi Gudang</span>
                 </a>
+
+                <!-- Log Aktivitas -->
+                <a href="{{ route('activity_log.index') }}" title="Log Aktivitas Sistem" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('activity_log.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                    <i class="fa-solid fa-clock-rotate-left text-sm w-4 text-center {{ request()->routeIs('activity_log.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
+                    <span class="sidebar-label">Log Aktivitas</span>
+                </a>
             </nav>
         </div>
 

@@ -10,6 +10,7 @@ use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\FakturPemasokController;
 use App\Http\Controllers\TransaksiGudangController;
 use App\Http\Controllers\AsetController;
+use App\Http\Controllers\ActivityLogController;
 
 /*
 |--------------------------------------------------------------------------
@@ -105,6 +106,9 @@ Route::get('/aset/scan-qr', [AsetController::class, 'scanQr'])->name('aset.scan_
 Route::get('/aset/cetak-qr', [AsetController::class, 'cetakQr'])->name('aset.cetak_qr');
 Route::post('/aset/mark-qr-printed', [AsetController::class, 'markQrPrinted'])->name('aset.mark_qr_printed');
 Route::get('/aset/{id}', [AsetController::class, 'show'])->name('aset.show');
+
+// Log Aktivitas Route
+Route::get('/activity-log', [ActivityLogController::class, 'index'])->name('activity_log.index');
 
 Route::get('/pengaturan', function () {
     return view('pengaturan.index');

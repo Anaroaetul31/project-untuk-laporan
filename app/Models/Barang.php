@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -9,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Barang extends Model
 {
+    use LogsActivity;
+
     use HasFactory;
 
     protected $table = 'barang';
@@ -58,5 +63,14 @@ class Barang extends Model
             return (int) $this->gudangs->sum('pivot.stok');
         }
         return (int) \DB::table('gudang_barang')->where('barang_id', $this->id)->sum('stok');
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logAll()
+            ->logExcept(['stok', 'harga_beli', 'harga_beli_terakhir', 'created_at', 'updated_at'])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 }

@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class GudangBarang extends Model
 {
+
     protected $table = 'gudang_barang';
 
     protected $fillable = [
@@ -29,4 +31,6 @@ class GudangBarang extends Model
     {
         return $this->belongsTo(Barang::class, 'barang_id');
     }
+
 }
+
