@@ -95,18 +95,78 @@
     </div>
 </div>
 
-<!-- Filter and Search -->
-<x-search-filter 
-    :action="route('faktur_pemasok.index')"
-    searchId="searchFakturInput"
-    filterId="filterStatusFakturSelect"
-    placeholder="Cari nama toko, supplier, nomor PO, atau faktur..."
-    filterLabel="Filter Status"
-    :options="[
-        'menunggu' => 'Belum Lunas',
-        'lunas' => 'Sudah Lunas'
-    ]"
-/>
+<!-- Filter and Search Bar -->
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5 mb-8 space-y-3.5">
+    <!-- Top Row: General Search & Reset Button -->
+    <div class="flex flex-col sm:flex-row items-center gap-3">
+        <!-- Search Umum -->
+        <div class="w-full sm:flex-1 relative group">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-emerald-500 transition-colors">
+                <i class="fa-solid fa-search text-[13px]"></i>
+            </span>
+            <input type="search" id="searchFakturInput" placeholder="Pencarian cepat (nama toko, supplier, catatan)..." class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50/60 border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-2xs placeholder:text-slate-400">
+        </div>
+
+        <!-- Tombol Reset Filter -->
+        <button type="button" id="btnResetFilter" class="w-full sm:w-auto px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-2xs">
+            <i class="fa-solid fa-rotate-left text-xs"></i>
+            <span>Reset Filter</span>
+        </button>
+    </div>
+
+    <!-- Bottom Row: 3 Targeted Filters (Status, Nomor PO, Kode Faktur) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100">
+        <!-- 1. Filter Status -->
+        <div class="relative group">
+            <label for="filterStatusFakturSelect" class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">Filter Status</label>
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                    <i class="fa-solid fa-circle-half-stroke text-xs"></i>
+                </span>
+                <select id="filterStatusFakturSelect" class="w-full pl-9 pr-8 py-2 bg-slate-50/60 border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-2xs appearance-none cursor-pointer">
+                    <option value="">Semua Status</option>
+                    <option value="menunggu">Belum Lunas</option>
+                    <option value="lunas">Sudah Lunas</option>
+                </select>
+                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 pointer-events-none">
+                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </span>
+            </div>
+        </div>
+
+        <!-- 2. Filter Nomor PO -->
+        <div class="relative group">
+            <label for="filterNomorPoSelect" class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">Filter Nomor PO</label>
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 group-focus-within:text-emerald-500">
+                    <i class="fa-solid fa-file-invoice text-xs"></i>
+                </span>
+                <select id="filterNomorPoSelect" class="w-full pl-9 pr-8 py-2 bg-slate-50/60 border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-2xs appearance-none cursor-pointer">
+                    <option value="">Semua Nomor PO</option>
+                    @if(isset($poList) && count($poList) > 0)
+                        @foreach($poList as $po)
+                            <option value="{{ $po->kode_po }}">{{ $po->kode_po }} ({{ $po->pemasok->nama_pemasok ?? 'Pemasok' }})</option>
+                        @endforeach
+                    @endif
+                </select>
+                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 pointer-events-none">
+                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </span>
+            </div>
+        </div>
+
+        <!-- 3. Filter Kode Faktur -->
+        <div class="relative group">
+            <label for="filterKodeFakturInput" class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">Filter Kode Faktur</label>
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 group-focus-within:text-emerald-500">
+                    <i class="fa-solid fa-receipt text-xs"></i>
+                </span>
+                <input type="text" id="filterKodeFakturInput" placeholder="Ketik kode faktur (INV-...)" class="w-full pl-9 pr-3 py-2 bg-slate-50/60 border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-2xs placeholder:text-slate-400">
+            </div>
+        </div>
+    </div>
+</div>
 
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden mb-8">
     <div class="overflow-x-auto">
@@ -407,6 +467,8 @@ $(document).ready(function() {
             type: "GET",
             data: function(d) {
                 d.status = $('#filterStatusFakturSelect').val();
+                d.nomor_po = $('#filterNomorPoSelect').val();
+                d.kode_faktur = $('#filterKodeFakturInput').val();
             },
             error: function(xhr, error, code) {
                 console.error("AJAX Faktur error:", error, code, xhr.responseText);
@@ -495,9 +557,27 @@ $(document).ready(function() {
         window.tableFakturPemasok.search($('#searchFakturInput').val()).draw();
     });
 
-    // Filter Status Handler
-    $('#filterStatusFakturSelect').on('change', function() {
+    // Filter Status & Nomor PO Handler
+    $('#filterStatusFakturSelect, #filterNomorPoSelect').on('change', function() {
         window.tableFakturPemasok.ajax.reload();
+    });
+
+    // Filter Kode Faktur Handler (Debounced)
+    let kodeFakturTimeout = null;
+    $('#filterKodeFakturInput').on('input', function() {
+        clearTimeout(kodeFakturTimeout);
+        kodeFakturTimeout = setTimeout(() => {
+            window.tableFakturPemasok.ajax.reload();
+        }, 300);
+    });
+
+    // Tombol Reset Filter Handler
+    $('#btnResetFilter').on('click', function() {
+        $('#searchFakturInput').val('');
+        $('#filterStatusFakturSelect').val('');
+        $('#filterNomorPoSelect').val('');
+        $('#filterKodeFakturInput').val('');
+        window.tableFakturPemasok.search('').ajax.reload();
     });
 });
 </script>

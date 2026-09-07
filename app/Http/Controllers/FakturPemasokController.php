@@ -83,16 +83,18 @@ class FakturPemasokController extends Controller
 
 
         // Calculate summary metrics
-        $totalFakturCount = $fakturPemasok->total();
+        $totalFakturCount = FakturPemasok::count();
         $belumDibayarCount = FakturPemasok::where('status_pembayaran', '!=', 'lunas')->count();
         $fakturLunasCount = FakturPemasok::where('status_pembayaran', 'lunas')->count();
         $totalTagihanNilai = FakturPemasok::where('status_pembayaran', '!=', 'lunas')->sum('total_harga');
 
         $fakturList = $fakturPemasok;
+        $poList = PurchaseOrder::with('pemasok')->select('id', 'kode_po', 'pemasok_id')->latest()->get();
 
         return view('faktur_pemasok.index', compact(
             'fakturPemasok',
             'fakturList',
+            'poList',
             'totalFakturCount',
             'belumDibayarCount',
             'fakturLunasCount',
@@ -123,6 +125,8 @@ class FakturPemasokController extends Controller
             }
 
             $statusFilter = $request->input('status');
+            $nomorPoFilter = $request->input('nomor_po');
+            $kodeFakturFilter = $request->input('kode_faktur');
 
             $query = FakturPemasok::with([
                 'purchaseOrder.pemasok',
@@ -132,6 +136,16 @@ class FakturPemasokController extends Controller
 
             if ($statusFilter) {
                 $query->where('status_pembayaran', $statusFilter);
+            }
+
+            if ($nomorPoFilter) {
+                $query->whereHas('purchaseOrder', function($q) use ($nomorPoFilter) {
+                    $q->where('kode_po', 'like', "%{$nomorPoFilter}%");
+                });
+            }
+
+            if ($kodeFakturFilter) {
+                $query->where('kode_faktur', 'like', "%{$kodeFakturFilter}%");
             }
 
             if ($searchValue !== '') {
