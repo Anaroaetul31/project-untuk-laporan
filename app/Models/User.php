@@ -41,4 +41,9 @@ class User extends Authenticatable
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }
+
+    public function wilayahPelayanan()
+    {
+        return $this->belongsTo(\App\Models\WilayahPelayanan::class, 'wilayah_pelayanan_id');
+    }
 }
