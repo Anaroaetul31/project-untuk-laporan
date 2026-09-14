@@ -1,15 +1,18 @@
 @extends('layouts.app')
-@section('title', 'Edit Data Pegawai')
+@section('title', 'Edit Data Pegawai - Stoknesia')
 
 @section('content')
-<div class="mb-6">
-    <div class="flex items-center gap-2 text-sm text-slate-500 mb-2">
-        <a href="{{ route('pegawai.index') }}" class="hover:text-emerald-600 transition-colors">Data Pegawai</a>
-        <i class="fa-solid fa-chevron-right text-[10px]"></i>
-        <span class="text-slate-800 font-medium">Edit Pegawai</span>
-    </div>
-    <h1 class="text-2xl font-bold text-slate-900 font-heading">Edit Pegawai: {{ $pegawai->name }}</h1>
-</div>
+
+<x-page-header
+    title="Edit Pegawai: {{ $pegawai->name }}"
+    subtitle="Perbarui informasi akun, jabatan, dan hak akses pegawai."
+    badge="MANAJEMEN SDM">
+    <x-slot:actions>
+        <a href="{{ route('pegawai.index') }}" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-600 font-bold text-xs rounded-xl hover:bg-slate-50 transition-all flex items-center gap-2 shadow-xs">
+            <i class="fa-solid fa-arrow-left text-xs"></i> Kembali
+        </a>
+    </x-slot:actions>
+</x-page-header>
 
 <form action="{{ route('pegawai.update', $pegawai->id) }}" method="POST" enctype="multipart/form-data" class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
     @csrf

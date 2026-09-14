@@ -1,103 +1,203 @@
 @extends('layouts.app')
-@section('title', 'Manajemen Data Pegawai')
+
+@section('title', 'Data Pegawai - Stoknesia')
 
 @section('content')
-<div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div>
-        <h1 class="text-2xl font-bold text-slate-900 font-heading">Data Pegawai</h1>
-        <p class="text-sm text-slate-500 mt-1">Kelola akun, role, dan hak akses karyawan</p>
-    </div>
-    <div class="flex items-center gap-2">
-        <a href="{{ route('pegawai.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5">
-            <i class="fa-solid fa-plus"></i> Tambah Pegawai
+
+{{-- Page Header --}}
+<x-page-header
+    title="Data Pegawai"
+    subtitle="Kelola akun, jabatan (role), dan hak akses seluruh karyawan."
+    badge="MANAJEMEN SDM">
+    <x-slot:actions>
+        <a href="{{ route('pegawai.create') }}" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-600/25 transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
+            <i class="fa-solid fa-plus text-xs"></i> Tambah Pegawai
         </a>
+    </x-slot:actions>
+</x-page-header>
+
+{{-- Summary Stats --}}
+@php
+    $totalPegawai = $pegawais->count();
+    $totalAktif   = $pegawais->where('status', true)->count();
+    $totalNonaktif = $pegawais->where('status', false)->count();
+    $totalWilayah = \App\Models\WilayahPelayanan::count();
+@endphp
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-slate-100">
+        <div class="p-4 sm:p-5 flex items-center gap-3 hover:bg-slate-50/70 transition-colors">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80 flex items-center justify-center text-sm font-bold shrink-0">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div>
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-tight block mb-0.5">TOTAL PEGAWAI</span>
+                <p class="font-heading font-extrabold text-xl text-slate-900 leading-tight">{{ $totalPegawai }} <span class="text-xs font-semibold text-slate-500">Orang</span></p>
+            </div>
+        </div>
+        <div class="p-4 sm:p-5 flex items-center gap-3 hover:bg-slate-50/70 transition-colors">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center text-sm font-bold shrink-0">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-tight block mb-0.5">AKTIF</span>
+                <p class="font-heading font-extrabold text-xl text-slate-900 leading-tight">{{ $totalAktif }} <span class="text-xs font-semibold text-slate-500">Orang</span></p>
+            </div>
+        </div>
+        <div class="p-4 sm:p-5 flex items-center gap-3 hover:bg-slate-50/70 transition-colors">
+            <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 border border-rose-200/80 flex items-center justify-center text-sm font-bold shrink-0">
+                <i class="fa-solid fa-circle-xmark"></i>
+            </div>
+            <div>
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-tight block mb-0.5">NON-AKTIF</span>
+                <p class="font-heading font-extrabold text-xl text-slate-900 leading-tight">{{ $totalNonaktif }} <span class="text-xs font-semibold text-slate-500">Orang</span></p>
+            </div>
+        </div>
+        <div class="p-4 sm:p-5 flex items-center gap-3 hover:bg-slate-50/70 transition-colors">
+            <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 border border-sky-200/80 flex items-center justify-center text-sm font-bold shrink-0">
+                <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div>
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-tight block mb-0.5">WILAYAH</span>
+                <p class="font-heading font-extrabold text-xl text-slate-900 leading-tight">{{ $totalWilayah }} <span class="text-xs font-semibold text-slate-500">Cabang</span></p>
+            </div>
+        </div>
     </div>
 </div>
 
-<div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
-    <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="relative w-full sm:w-72">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-            <input type="text" id="searchPegawai" placeholder="Cari nama atau email..." class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
-        </div>
+{{-- Flash Messages --}}
+@if(session('success'))
+<div class="mb-5 flex items-center gap-3 px-4 py-3.5 bg-emerald-50 border border-emerald-200/80 text-emerald-800 rounded-xl text-sm font-semibold">
+    <i class="fa-solid fa-circle-check text-emerald-500"></i>
+    {{ session('success') }}
+</div>
+@endif
+@if(session('error'))
+<div class="mb-5 flex items-center gap-3 px-4 py-3.5 bg-rose-50 border border-rose-200/80 text-rose-800 rounded-xl text-sm font-semibold">
+    <i class="fa-solid fa-triangle-exclamation text-rose-500"></i>
+    {{ session('error') }}
+</div>
+@endif
+
+{{-- Search & Filter --}}
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs px-5 py-4 mb-5 flex flex-col sm:flex-row sm:items-center gap-3">
+    <div class="relative flex-1 max-w-sm">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <input type="text" id="searchPegawai" placeholder="Cari nama, email, atau username..."
+            class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all placeholder:text-slate-400">
     </div>
-    
-    <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm" id="tablePegawai">
-            <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200/80">
-                <tr>
-                    <th class="px-5 py-4 w-12 text-center">No</th>
-                    <th class="px-5 py-4">Profil Pegawai</th>
-                    <th class="px-5 py-4">Jabatan (Role)</th>
-                    <th class="px-5 py-4">Wilayah Pelayanan</th>
-                    <th class="px-5 py-4">Status</th>
-                    <th class="px-5 py-4 text-center">Aksi</th>
+    <select id="filterRole" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
+        <option value="">Semua Jabatan</option>
+        <option value="Super Admin">Super Admin</option>
+        <option value="Manager Purchasing">Manager Purchasing</option>
+        <option value="Staff Purchasing">Staff Purchasing</option>
+        <option value="Staff Gudang">Staff Gudang</option>
+    </select>
+    <select id="filterStatus" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
+        <option value="">Semua Status</option>
+        <option value="aktif">Aktif</option>
+        <option value="nonaktif">Non-Aktif</option>
+    </select>
+</div>
+
+{{-- Main Table --}}
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
+    <div class="w-full overflow-x-auto">
+        <table class="w-full text-left border-collapse" id="tabelPegawai">
+            <thead>
+                <tr class="bg-slate-50/90 border-b border-slate-200/80">
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap w-12">#</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Profil Pegawai</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Jabatan</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Wilayah Pelayanan</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Status</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap text-center">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
                 @forelse($pegawais as $index => $pegawai)
-                <tr class="hover:bg-slate-50/70 transition-colors">
-                    <td class="px-5 py-4 text-center font-medium text-slate-500">{{ $index + 1 }}</td>
+                @php
+                    $roleNames = $pegawai->roles->pluck('name')->implode(' ');
+                    $statusStr = $pegawai->status ? 'aktif' : 'nonaktif';
+                @endphp
+                <tr class="hover:bg-slate-50/80 transition-colors pegawai-row"
+                    data-search="{{ strtolower($pegawai->name . ' ' . $pegawai->email . ' ' . $pegawai->username) }}"
+                    data-role="{{ $roleNames }}"
+                    data-status="{{ $statusStr }}">
+                    <td class="px-5 py-4 text-slate-400 font-mono font-bold text-[11px]">{{ $index + 1 }}</td>
                     <td class="px-5 py-4">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center overflow-hidden shrink-0 border border-slate-300">
+                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-200 to-slate-300 flex items-center justify-center overflow-hidden shrink-0 border border-slate-200/80 shadow-xs">
                                 @if($pegawai->foto)
                                     <img src="{{ Storage::url($pegawai->foto) }}" alt="{{ $pegawai->name }}" class="w-full h-full object-cover">
                                 @else
-                                    <span class="text-slate-500 font-bold text-sm">{{ strtoupper(substr($pegawai->name, 0, 2)) }}</span>
+                                    <span class="text-slate-600 font-extrabold text-xs">{{ strtoupper(substr($pegawai->name, 0, 2)) }}</span>
                                 @endif
                             </div>
-                            <div>
-                                <div class="font-bold text-slate-900">{{ $pegawai->name }}</div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">{{ $pegawai->email }} | {{ $pegawai->username }}</div>
+                            <div class="min-w-0">
+                                <span class="font-extrabold text-slate-900 text-xs block truncate">{{ $pegawai->name }}</span>
+                                <span class="text-[11px] text-slate-500 block truncate">{{ $pegawai->email }}</span>
+                                <span class="text-[11px] text-slate-400 font-mono block">@{{ $pegawai->username }}</span>
                                 @if($pegawai->kontak)
-                                    <div class="text-[11px] text-slate-400"><i class="fa-solid fa-phone mr-1"></i>{{ $pegawai->kontak }}</div>
+                                    <span class="text-[11px] text-slate-400"><i class="fa-solid fa-phone text-[9px] mr-1"></i>{{ $pegawai->kontak }}</span>
                                 @endif
                             </div>
                         </div>
                     </td>
-                    <td class="px-5 py-4">
-                        <div class="flex flex-wrap gap-1.5">
-                            @forelse($pegawai->roles as $role)
-                                <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200/60 rounded-md text-[11px] font-bold">
-                                    {{ $role->name }}
-                                </span>
-                            @empty
-                                <span class="text-slate-400 italic text-xs">Belum ada role</span>
-                            @endforelse
-                        </div>
+                    <td class="px-5 py-4 whitespace-nowrap">
+                        @forelse($pegawai->roles as $role)
+                            @php
+                                $roleColor = match($role->name) {
+                                    'Super Admin' => 'bg-violet-50 text-violet-700 border-violet-200/60',
+                                    'Manager Purchasing' => 'bg-amber-50 text-amber-700 border-amber-200/60',
+                                    'Staff Purchasing' => 'bg-sky-50 text-sky-700 border-sky-200/60',
+                                    'Staff Gudang' => 'bg-teal-50 text-teal-700 border-teal-200/60',
+                                    default => 'bg-slate-100 text-slate-600 border-slate-200/60',
+                                };
+                            @endphp
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg border text-[11px] font-extrabold {{ $roleColor }}">
+                                {{ $role->name }}
+                            </span>
+                        @empty
+                            <span class="text-slate-400 italic text-[11px]">Belum ada role</span>
+                        @endforelse
                     </td>
-                    <td class="px-5 py-4 text-slate-600 font-medium text-xs">
+                    <td class="px-5 py-4 whitespace-nowrap">
                         @if($pegawai->wilayahPelayanan)
-                            <span class="px-2.5 py-1 bg-sky-50 text-sky-700 border border-sky-200/60 rounded-md">
-                                <i class="fa-solid fa-location-dot mr-1.5"></i>{{ $pegawai->wilayahPelayanan->nama_wilayah }}
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-sky-50 text-sky-700 border border-sky-200/60 rounded-lg text-[11px] font-bold">
+                                <i class="fa-solid fa-location-dot text-[10px]"></i>
+                                {{ $pegawai->wilayahPelayanan->nama_wilayah }}
                             </span>
                         @else
-                            <span class="text-slate-400 italic">Pusat / Semua Wilayah</span>
+                            <span class="text-slate-400 italic text-[11px]">Pusat / Semua Wilayah</span>
                         @endif
                     </td>
-                    <td class="px-5 py-4">
+                    <td class="px-5 py-4 whitespace-nowrap">
                         @if($pegawai->status)
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[11px] font-bold">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[11px] font-extrabold">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Aktif
                             </span>
                         @else
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200/60 text-[11px] font-bold">
-                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Nonaktif
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200/60 text-[11px] font-extrabold">
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Non-Aktif
                             </span>
                         @endif
                     </td>
-                    <td class="px-5 py-4 text-center">
+                    <td class="px-5 py-4 whitespace-nowrap">
                         <div class="flex items-center justify-center gap-2">
-                            <a href="{{ route('pegawai.edit', $pegawai->id) }}" class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 flex items-center justify-center transition-colors tooltip" title="Edit Pegawai">
-                                <i class="fa-solid fa-pen-to-square"></i>
+                            <a href="{{ route('pegawai.edit', $pegawai->id) }}"
+                                class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 hover:bg-amber-100 border border-amber-200/60 flex items-center justify-center transition-colors shadow-xs"
+                                title="Edit Pegawai">
+                                <i class="fa-solid fa-pen-to-square text-[11px]"></i>
                             </a>
                             @if(auth()->id() !== $pegawai->id)
-                            <form action="{{ route('pegawai.destroy', $pegawai->id) }}" method="POST" class="inline" onsubmit="return confirm('Yakin ingin menghapus pegawai ini?');">
+                            <form action="{{ route('pegawai.destroy', $pegawai->id) }}" method="POST"
+                                onsubmit="return confirm('Yakin ingin menghapus pegawai {{ $pegawai->name }}?');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center transition-colors tooltip" title="Hapus Pegawai">
-                                    <i class="fa-solid fa-trash-can"></i>
+                                <button type="submit"
+                                    class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200/60 flex items-center justify-center transition-colors shadow-xs"
+                                    title="Hapus Pegawai">
+                                    <i class="fa-solid fa-trash-can text-[11px]"></i>
                                 </button>
                             </form>
                             @endif
@@ -106,32 +206,53 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="px-5 py-12 text-center">
-                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-100 mb-4">
-                            <i class="fa-solid fa-users-slash text-2xl text-slate-400"></i>
+                    <td colspan="6" class="px-5 py-14 text-center">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-2xl mx-auto mb-3">
+                            <i class="fa-solid fa-users-slash"></i>
                         </div>
-                        <h3 class="text-slate-900 font-bold mb-1">Belum Ada Pegawai</h3>
-                        <p class="text-slate-500 text-sm">Silakan tambahkan data pegawai baru.</p>
+                        <h4 class="font-heading font-extrabold text-slate-900 text-sm mb-1">Belum Ada Data Pegawai</h4>
+                        <p class="text-xs text-slate-500">Silakan tambahkan pegawai baru menggunakan tombol di atas.</p>
                     </td>
                 </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
+    <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-3 text-xs text-slate-500 font-medium">
+        <span id="pegawaiInfo">Menampilkan <strong class="text-slate-800">{{ $pegawais->count() }}</strong> pegawai</span>
+    </div>
 </div>
+
 @endsection
 
 @section('scripts')
 <script>
-    // Simple search filter
-    document.getElementById('searchPegawai').addEventListener('keyup', function() {
-        let filter = this.value.toLowerCase();
-        let rows = document.querySelectorAll('#tablePegawai tbody tr:not(.empty-state)');
-        
+    const rows = document.querySelectorAll('.pegawai-row');
+    const searchEl = document.getElementById('searchPegawai');
+    const filterRoleEl = document.getElementById('filterRole');
+    const filterStatusEl = document.getElementById('filterStatus');
+    const infoEl = document.getElementById('pegawaiInfo');
+
+    function applyFilters() {
+        const q = searchEl.value.toLowerCase();
+        const role = filterRoleEl.value.toLowerCase();
+        const status = filterStatusEl.value.toLowerCase();
+        let visible = 0;
+
         rows.forEach(row => {
-            let text = row.innerText.toLowerCase();
-            row.style.display = text.includes(filter) ? '' : 'none';
+            const matchSearch = row.dataset.search.includes(q);
+            const matchRole   = role ? row.dataset.role.toLowerCase().includes(role) : true;
+            const matchStatus = status ? row.dataset.status === status : true;
+            const show = matchSearch && matchRole && matchStatus;
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
         });
-    });
+
+        infoEl.innerHTML = `Menampilkan <strong class="text-slate-800">${visible}</strong> pegawai`;
+    }
+
+    searchEl.addEventListener('input', applyFilters);
+    filterRoleEl.addEventListener('change', applyFilters);
+    filterStatusEl.addEventListener('change', applyFilters);
 </script>
 @endsection
