@@ -13,6 +13,7 @@ use App\Http\Controllers\AsetController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\WilayahPelayananController;
+use App\Http\Controllers\PengaturanController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes - Stoknesia Purchase Order Application
@@ -125,9 +126,8 @@ Route::get('/aset/{id}', [AsetController::class, 'show'])->name('aset.show');
 Route::get('/activity-log', [ActivityLogController::class, 'index'])->name('activity_log.index');
 Route::get('/activity-log/data-json', [ActivityLogController::class, 'getDataJson'])->name('activity_log.data_json');
 
-Route::get('/pengaturan', function () {
-    return view('pengaturan.index');
-})->name('pengaturan.index');
+Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
+Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
 
 Route::get('/bantuan', function () {
     return view('bantuan.index');
