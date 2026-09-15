@@ -538,7 +538,6 @@
                             @endif
                         </div>
                     </div>
-                    </div>
                     <div class="p-1.5 space-y-1">
                         <a href="{{ route('pengaturan.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/60 transition-colors">
                             <i class="fa-solid fa-user-gear text-sm w-4 text-center"></i>
