@@ -14,6 +14,7 @@ use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\WilayahPelayananController;
 use App\Http\Controllers\PengaturanController;
+use App\Http\Controllers\JabatanController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes - Stoknesia Purchase Order Application
@@ -133,7 +134,8 @@ Route::get('/bantuan', function () {
     return view('bantuan.index');
 })->name('bantuan.index');
 
-// Data Pegawai Routes (Restricted to Super Admin)
+// Data Pegawai & Jabatan Routes (Restricted to Super Admin)
 Route::group(['middleware' => ['role:Super Admin']], function () {
     Route::resource('pegawai', PegawaiController::class)->except(['show']);
+    Route::resource('jabatan', JabatanController::class)->except(['show']);
 });

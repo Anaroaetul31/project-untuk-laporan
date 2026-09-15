@@ -136,9 +136,9 @@
                             <div class="min-w-0">
                                 <span class="font-extrabold text-slate-900 text-xs block truncate">{{ $pegawai->name }}</span>
                                 <span class="text-[11px] text-slate-500 block truncate">{{ $pegawai->email }}</span>
-                                <span class="text-[11px] text-slate-400 font-mono block">@{{ $pegawai->username }}</span>
+                                <span class="text-[11px] text-slate-400 font-mono block">{{ $pegawai->username }}</span>
                                 @if($pegawai->kontak)
-                                    <span class="text-[11px] text-slate-400"><i class="fa-solid fa-phone text-[9px] mr-1"></i>{{ $pegawai->kontak }}</span>
+                                    <span class="text-[11px] text-slate-400 flex items-center mt-0.5"><i class="fa-solid fa-phone text-[9px] mr-1"></i>{{ $pegawai->kontak }}</span>
                                 @endif
                             </div>
                         </div>

@@ -279,6 +279,20 @@
                     <span class="sidebar-label">Dashboard</span>
                 </a>
 
+                @role('Super Admin')
+                <!-- Data Pegawai: Super Admin Only -->
+                <a href="{{ route('pegawai.index') }}" title="Data Pegawai" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('pegawai.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                    <i class="fa-solid fa-users-gear text-sm w-4 text-center {{ request()->routeIs('pegawai.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
+                    <span class="sidebar-label">Data Pegawai</span>
+                </a>
+                
+                <!-- Manajemen Jabatan (Role): Super Admin Only -->
+                <a href="{{ route('jabatan.index') }}" title="Manajemen Jabatan" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('jabatan.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                    <i class="fa-solid fa-user-shield text-sm w-4 text-center {{ request()->routeIs('jabatan.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
+                    <span class="sidebar-label">Manajemen Jabatan</span>
+                </a>
+                @endrole
+
                 <!-- Master Data Menu Group: Super Admin, Manager, Staff Purchasing -->
                 @hasanyrole(['Super Admin', 'Manager Purchasing', 'Staff Purchasing'])
                 <div class="sidebar-menu-group space-y-1" data-menu-id="master_data">
@@ -362,12 +376,6 @@
                 <a href="{{ route('activity_log.index') }}" title="Log Aktivitas Sistem" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('activity_log.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                     <i class="fa-solid fa-clock-rotate-left text-sm w-4 text-center {{ request()->routeIs('activity_log.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
                     <span class="sidebar-label">Log Aktivitas</span>
-                </a>
-                
-                <!-- Data Pegawai: Super Admin Only -->
-                <a href="{{ route('pegawai.index') }}" title="Data Pegawai" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('pegawai.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
-                    <i class="fa-solid fa-users-gear text-sm w-4 text-center {{ request()->routeIs('pegawai.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
-                    <span class="sidebar-label">Data Pegawai</span>
                 </a>
                 @endrole
             </nav>
@@ -499,27 +507,37 @@
                         <div class="font-heading font-bold text-xs text-slate-900">{{ Auth::user()->name ?? 'Admin User' }}</div>
                         <div class="text-[10px] text-slate-400 font-semibold truncate max-w-[120px]">{{ Auth::user()->email ?? 'admin@gmail.com' }}</div>
                     </div>
-                    @if(Auth::user() && Auth::user()->foto)
-                        <img src="{{ \Illuminate\Support\Facades\Storage::url(Auth::user()->foto) }}" alt="{{ Auth::user()->name }}" class="w-8 h-8 rounded-full object-cover shadow-2xs ring-2 ring-emerald-500/20">
-                    @else
-                        <div class="w-8 h-8 rounded-full bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center shadow-2xs ring-2 ring-emerald-500/20">
+                    <div class="w-8 h-8 rounded-full bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center shadow-2xs ring-2 ring-emerald-500/20 overflow-hidden shrink-0">
+                        @if(Auth::user() && Auth::user()->foto)
+                            <img src="{{ Storage::url(Auth::user()->foto) }}" alt="{{ Auth::user()->name }}" class="w-full h-full object-cover">
+                        @else
                             {{ strtoupper(substr(Auth::user()->name ?? 'AU', 0, 2)) }}
-                        </div>
-                    @endif
+                        @endif
+                    </div>
                     <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
                 </button>
 
                 <!-- Profile Dropdown Menu -->
                 <div id="profileDropdown" class="hidden absolute right-0 top-12 w-64 bg-white border border-slate-200/80 rounded-2xl shadow-xl z-50 overflow-hidden">
-                    <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/50">
-                        <p class="text-xs font-bold text-slate-900">{{ Auth::user()->name ?? 'Admin User' }}</p>
-                        <p class="text-[11px] text-slate-500 font-medium truncate">{{ Auth::user()->email ?? 'admin@gmail.com' }}</p>
-                        @if(Auth::user() && Auth::user()->wilayahPelayanan)
-                            <div class="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-semibold">
-                                <i class="fa-solid fa-map-location-dot text-[9px]"></i>
-                                <span class="truncate max-w-[170px]">{{ Auth::user()->wilayahPelayanan->nama_wilayah }}</span>
-                            </div>
-                        @endif
+                    <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-emerald-700 text-white font-extrabold text-sm flex items-center justify-center shadow-2xs ring-2 ring-emerald-500/20 overflow-hidden shrink-0">
+                            @if(Auth::user() && Auth::user()->foto)
+                                <img src="{{ Storage::url(Auth::user()->foto) }}" alt="{{ Auth::user()->name }}" class="w-full h-full object-cover">
+                            @else
+                                {{ strtoupper(substr(Auth::user()->name ?? 'AU', 0, 2)) }}
+                            @endif
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-900 truncate">{{ Auth::user()->name ?? 'Admin User' }}</p>
+                            <p class="text-[11px] text-slate-500 font-medium truncate">{{ Auth::user()->email ?? 'admin@gmail.com' }}</p>
+                            @if(Auth::user() && Auth::user()->wilayahPelayanan)
+                                <div class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-semibold">
+                                    <i class="fa-solid fa-map-location-dot text-[9px]"></i>
+                                    <span class="truncate max-w-[130px]">{{ Auth::user()->wilayahPelayanan->nama_wilayah }}</span>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
                     </div>
                     <div class="p-1.5 space-y-1">
                         <a href="{{ route('pengaturan.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/60 transition-colors">
