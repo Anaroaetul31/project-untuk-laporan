@@ -112,6 +112,7 @@ class AsetController extends Controller
         $totalAset = Aset::count();
         $totalTersedia = Aset::where('status', 'tersedia')->count();
         $totalTerpasang = Aset::where('status', 'terpasang')->count();
+        $totalHold = Aset::where('status', 'hold')->count();
         $totalRusak = Aset::whereIn('status', ['rusak', 'maintenance'])->count();
         $totalBelumCetak = Aset::where('is_qr_printed', false)->count();
 
@@ -121,6 +122,7 @@ class AsetController extends Controller
             'totalAset',
             'totalTersedia',
             'totalTerpasang',
+            'totalHold',
             'totalRusak',
             'totalBelumCetak'
         ));
@@ -225,6 +227,11 @@ class AsetController extends Controller
                           . '<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> '
                           . '<span>Terpasang (Pelanggan)</span>'
                           . '</span>';
+                } elseif ($aset->status === 'hold') {
+                    $col2 = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 text-amber-900 border border-amber-300/90 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">'
+                          . '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> '
+                          . '<span>Hold (Menunggu Update)</span>'
+                          . '</span>';
                 } else {
                     $col2 = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 text-rose-800 border border-rose-300/80 text-[11px] font-bold rounded-lg whitespace-nowrap shadow-2xs">'
                           . '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> '
@@ -247,6 +254,11 @@ class AsetController extends Controller
                           . e($aset->alamat_pemasangan)
                           . '</div>'
                           . $gpsText;
+                } elseif ($aset->status === 'hold') {
+                    $col3 = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50/90 text-amber-900 border border-amber-200/90 rounded-lg text-[11px] font-bold shadow-2xs">'
+                          . '<i class="fa-solid fa-clock text-amber-600 text-[10px]"></i> '
+                          . '<span>Belum Dipasang (Status Hold)</span>'
+                          . '</span>';
                 } else {
                     $col3 = '<span class="text-slate-400 italic text-[11px]">- Di Gudang -</span>';
                 }
@@ -266,6 +278,12 @@ class AsetController extends Controller
                     $cetakUrl = route('aset.cetak_qr', ['ids' => $aset->id]);
                     $col5 .= '<a href="' . $cetakUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap btn-cetak-barcode-modal" title="Cetak Ulang Label QR Code">'
                            . '<i class="fa-solid fa-qrcode text-xs"></i></a>';
+                }
+
+                if ($aset->status === 'hold') {
+                    $pasangUrl = route('aset.form_pemasangan_hold', $aset->id);
+                    $col5 .= '<a href="' . $pasangUrl . '" class="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap active:scale-98" title="Input Pemasangan Aset">'
+                           . '<i class="fa-solid fa-location-dot text-amber-600 text-xs"></i> <span>Pasang</span></a>';
                 }
 
                 if ($aset->status === 'terpasang') {
@@ -377,6 +395,81 @@ class AsetController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Gagal memproses pemasangan: ' . $e->getMessage())->withInput();
+        }
+    }
+
+    /**
+     * Tampilan Halaman Khusus Form Pemasangan Aset Hold
+     */
+    public function formPemasanganHold($id)
+    {
+        $aset = Aset::with(['barang', 'gudang', 'purchaseOrder'])->findOrFail($id);
+
+        return view('aset.pasang_hold', compact('aset'));
+    }
+
+    /**
+     * Update Pemasangan untuk Aset berstatus Hold
+     */
+    public function updatePemasanganHold(Request $request, $id)
+    {
+        $request->validate([
+            'nama_pelanggan' => 'required|string|max:255',
+            'telepon_pelanggan' => 'nullable|string|max:50',
+            'alamat_pemasangan' => 'required|string',
+            'latitude' => 'nullable|numeric',
+            'longitude' => 'nullable|numeric',
+            'catatan' => 'nullable|string',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $aset = Aset::findOrFail($id);
+
+            $lat = $request->latitude ?: (-6.737240 + (($aset->id % 10) * 0.002));
+            $lng = $request->longitude ?: (108.550712 + (($aset->id % 7) * 0.003));
+
+            $aset->update([
+                'status' => 'terpasang',
+                'nama_pelanggan' => $request->nama_pelanggan,
+                'telepon_pelanggan' => $request->telepon_pelanggan,
+                'alamat_pemasangan' => $request->alamat_pemasangan,
+                'latitude' => $lat,
+                'longitude' => $lng,
+                'tanggal_pemasangan' => now(),
+                'catatan' => $request->catatan ?: $aset->catatan,
+            ]);
+
+            RiwayatAset::create([
+                'aset_id' => $aset->id,
+                'aksi' => 'terpasang',
+                'keterangan' => 'Pemasangan dari status HOLD ke pelanggan ' . $request->nama_pelanggan . ' (' . $request->alamat_pemasangan . ')',
+                'latitude' => $lat,
+                'longitude' => $lng,
+                'user_id' => Auth::id(),
+            ]);
+
+            DB::commit();
+
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Aset ' . $aset->kode_aset . ' berhasil diperbarui dan dipasang pada pelanggan ' . $request->nama_pelanggan . '!'
+                ]);
+            }
+
+            return redirect()->route('aset.index')
+                ->with('success', 'Aset ' . $aset->kode_aset . ' berhasil diperbarui dan dipasang pada pelanggan ' . $request->nama_pelanggan . '!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal memperbarui pemasangan: ' . $e->getMessage()
+                ], 500);
+            }
+            return redirect()->back()->with('error', 'Gagal memperbarui pemasangan: ' . $e->getMessage())->withInput();
         }
     }
 

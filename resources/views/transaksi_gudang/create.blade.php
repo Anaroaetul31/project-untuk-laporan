@@ -228,6 +228,15 @@ if (!function_exists('formatKodeAsetList')) {
                         <input type="datetime-local" name="tanggal_transaksi" value="{{ now()->format('Y-m-d\TH:i') }}" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 transition-all" required>
                     </div>
                 </div>
+                <div id="boxKeluarOnly" class="hidden mt-4 pt-4 border-t border-rose-100">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Tujuan / Status Pengeluaran <span class="text-rose-500">*</span></label>
+                        <select name="status_transaksi" id="selectStatusTransaksi" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-rose-500 transition-all cursor-pointer">
+                            <option value="Selesai">Langsung Dipasang (Selesai)</option>
+                            <option value="Hold">Penahanan Sementara (Hold / Menunggu Update)</option>
+                        </select>
+                    </div>
+                </div>
             </div>
 
             <!-- Dedicated Transfer Card for Pindah Gudang -->
@@ -260,7 +269,6 @@ if (!function_exists('formatKodeAsetList')) {
                 </div>
             </div>
 
-
             <!-- Multi-Item Section -->
             <div class="pt-3 border-t border-slate-100">
                 <div class="flex items-center justify-between mb-3">
@@ -278,7 +286,7 @@ if (!function_exists('formatKodeAsetList')) {
                             <div class="md:col-span-4">
                                 <label class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1">PILIH BARANG <span class="text-rose-500">*</span></label>
                                 <select name="barang_id[]" onchange="onBarangSelectChange(this)" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-rose-500 cursor-pointer select-barang-wt" required>
-                                    <option value="">-- Pilih Gudang Terlebih Dahulu --</option>
+                                    <option value="">Pilih Barang...</option>
                                 </select>
                             </div>
                             
@@ -325,16 +333,27 @@ if (!function_exists('formatKodeAsetList')) {
                                 </div>
                             </div>
 
-                            <!-- Form Pelanggan & GIS (Hanya Muncul Jika Barang Keluar) -->
+                            <!-- Notice Jika Status Hold -->
+                            <div class="notice-hold-aset hidden p-3.5 bg-gradient-to-r from-amber-50 to-orange-50/70 border border-amber-200/90 rounded-2xl text-xs text-amber-950 font-medium flex items-start gap-3 shadow-2xs">
+                                <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 border border-amber-200">
+                                    <i class="fa-solid fa-clock-rotate-left text-xs"></i>
+                                </div>
+                                <div class="space-y-0.5">
+                                    <span class="font-bold text-amber-900 block text-xs">Status Pengeluaran: Penahanan Sementara (Hold)</span>
+                                    <span class="text-amber-800/90 text-[11px] leading-relaxed block">Informasi pelanggan, kontak, dan alamat pemasangan disimpan kosong sementara. Anda dapat melengkapi titik koordinat & data pemasangan di menu <strong>Manajemen Aset</strong> saat unit siap dipasang.</span>
+                                </div>
+                            </div>
+
+                            <!-- Form Pelanggan & GIS (Hanya Muncul Jika Barang Keluar & Bukan Hold) -->
                             <div class="form-pelanggan-gis-box space-y-3">
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
-                                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NAMA PELANGGAN / LOKASI PASANG</label>
-                                        <input type="text" name="nama_pelanggan[]" placeholder="e.g. Bp. Ahmad / Tower Site A" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500">
+                                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NAMA PELANGGAN / USER / SITE <span class="text-rose-500">*</span></label>
+                                        <input type="text" name="nama_pelanggan[]" placeholder="Contoh: Bpk. Ahmad / PT Maju / Site Tower 1" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-rose-500">
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">NO. TELEPON / WA</label>
-                                        <input type="text" name="telepon_pelanggan[]" placeholder="e.g. 081234567890" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-rose-500">
+                                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">KONTAK / TELEPON PELANGGAN</label>
+                                        <input type="text" name="telepon_pelanggan[]" placeholder="08123xxxxxxx" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-rose-500">
                                     </div>
                                 </div>
 
@@ -661,6 +680,9 @@ function toggleFormPindahGudang() {
         $('#titleHeaderForm').text('PINDAHKAN STOK ANTAR GUDANG (MUTASI)');
         $('#subtitleHeaderForm').text('Mutasi barang otomatis dari gudang asal ke gudang tujuan');
         $('#btnSubmitTrx').attr('class', 'px-6 py-2.5 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer').text('Simpan Pindahan Stok');
+        
+        $('#boxKeluarOnly').addClass('hidden');
+        $('#selectStatusTransaksi').removeAttr('required').val('Selesai');
     } else if (jenis === 'KELUAR') {
         $('#rowPindahGudangCard').addClass('hidden');
         $('#selectGudangAsalPindah').removeAttr('name').removeAttr('required').attr('disabled', true).val('');
@@ -676,6 +698,8 @@ function toggleFormPindahGudang() {
         $('#titleHeaderForm').text('CATAT BARANG KELUAR & PEMASANGAN ASET LAPANGAN');
         $('#subtitleHeaderForm').text('Pengeluaran / pemakaian / pemasangan aset dari gudang');
         $('#btnSubmitTrx').attr('class', 'px-6 py-2.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer').text('Simpan Barang Keluar & Pemasangan');
+        
+        updateStatusPengeluaranVisibility();
     } else {
         // MASUK
         $('#rowPindahGudangCard').addClass('hidden');
@@ -692,12 +716,16 @@ function toggleFormPindahGudang() {
         $('#titleHeaderForm').text('CATAT BARANG MASUK KE GUDANG');
         $('#subtitleHeaderForm').text('Penambahan stok persediaan fisik ke gudang');
         $('#btnSubmitTrx').attr('class', 'px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer').text('Simpan Catatan Barang');
+        
+        $('#boxKeluarOnly').addClass('hidden');
+        $('#selectStatusTransaksi').removeAttr('required').val('Selesai');
     }
 
     $('.select-barang-wt').each(function() {
         renderItemOptions(this);
         checkRowPemasanganVisibility(this);
     });
+    updateStatusPengeluaranVisibility();
 }
 
 function filterBarangByGudang() {
@@ -805,15 +833,35 @@ function renderItemOptions(selectEl) {
     let currentSelectedVal = $(selectEl).val();
     let gudangId = (jenis === 'PINDAH') ? $('#selectGudangAsalPindah').val() : $('#selectGudangStandard').val();
 
+    let optionsHtml = '<option value="">Pilih Barang...</option>';
+    let validCount = 0;
+
     if (!gudangId) {
-        $(selectEl).html('<option value="">-- Pilih Gudang Terlebih Dahulu --</option>').val('');
+        if (allBarangMap && allBarangMap.length > 0) {
+            allBarangMap.forEach(b => {
+                if (jenis === 'MASUK' || parseInt(b.stok, 10) > 0) {
+                    validCount++;
+                    let sel = (currentSelectedVal == b.id) ? 'selected' : '';
+                    let asetsJson = JSON.stringify(b.asets_list || []);
+                    let labelTipe = (b.tipe === 'aset') ? '[ASET]' : '[STOK]';
+                    let labelText = `${b.nama} (${b.kode}) — ${labelTipe} (Total Stok: ${b.stok || 0})`;
+                    optionsHtml += `<option value="${b.id}" data-stok="${b.stok || 0}" data-tipe="${b.tipe || 'stok'}" data-asets='${asetsJson}' ${sel}>${labelText}</option>`;
+                }
+            });
+        }
+        if (validCount === 0) {
+            optionsHtml = '<option value="">-- Tidak ada barang tersedia --</option>';
+        }
+        $(selectEl).html(optionsHtml);
+        if (currentSelectedVal && $(selectEl).find(`option[value="${currentSelectedVal}"]`).length > 0) {
+            $(selectEl).val(currentSelectedVal);
+        } else {
+            $(selectEl).val('');
+        }
         updateDisabledOptionsWT();
         initSelect2OnRow(selectEl);
         return;
     }
-
-    let optionsHtml = '<option value="">Pilih Barang...</option>';
-    let validCount = 0;
 
     if (jenis === 'MASUK') {
         // Untuk Barang Masuk: Tampilkan SEMUA Master Barang agar user bisa menambah stok barang apapun ke gudang
@@ -864,6 +912,38 @@ function renderItemOptions(selectEl) {
     initSelect2OnRow(selectEl);
 }
 
+function updateStatusPengeluaranVisibility() {
+    const jenis = $('input[name="jenis_transaksi"]:checked').val();
+    if (jenis !== 'KELUAR') {
+        $('#boxKeluarOnly').addClass('hidden');
+        $('#selectStatusTransaksi').removeAttr('required').val('Selesai');
+        return;
+    }
+
+    let hasAset = false;
+    $('.select-barang-wt').each(function() {
+        const $opt = $(this).find('option:selected');
+        const tipe = $opt.data('tipe');
+        if (tipe === 'aset') {
+            hasAset = true;
+        }
+    });
+
+    if (hasAset) {
+        $('#boxKeluarOnly').removeClass('hidden');
+        $('#selectStatusTransaksi').attr('required', true);
+    } else {
+        $('#boxKeluarOnly').addClass('hidden');
+        $('#selectStatusTransaksi').removeAttr('required').val('Selesai');
+    }
+}
+
+$(document).on('change', '#selectStatusTransaksi', function() {
+    $('.select-barang-wt').each(function() {
+        checkRowPemasanganVisibility(this);
+    });
+});
+
 $(document).on('change', '.select-barang-wt', function() {
     onBarangSelectChange(this);
 });
@@ -876,6 +956,7 @@ function onBarangSelectChange(selectEl) {
     updateDisabledOptionsWT();
     updateAllStokHelpers();
     checkRowPemasanganVisibility(selectEl, true);
+    updateStatusPengeluaranVisibility();
 }
 
 function checkRowPemasanganVisibility(selectEl, isBarangChange = false) {
@@ -895,23 +976,36 @@ function checkRowPemasanganVisibility(selectEl, isBarangChange = false) {
             // Tampilan Khusus Pindah Gudang (Tema Sky / Amber)
             $box.removeClass('bg-rose-50/40 border-rose-200/60').addClass('bg-sky-50/40 border-sky-200/60');
             $box.find('.header-pemasangan-box').removeClass('border-rose-200/60').addClass('border-sky-200/60');
-            $box.find('.title-pemasangan-box').removeClass('text-rose-800').addClass('text-sky-900').html('<i class="fa-solid fa-barcode text-sky-600 me-1.5"></i> MUTASI KODE ASET FISIK PINDAH GUDANG');
-            $box.find('.badge-pemasangan-box').removeClass('bg-rose-100 text-rose-700').addClass('bg-sky-100 text-sky-800').text('Mutasi Aset Antar Gudang');
+            $box.find('.title-pemasangan-box').removeClass('text-rose-800 text-amber-900').addClass('text-sky-900').html('<i class="fa-solid fa-barcode text-sky-600 me-1.5"></i> MUTASI KODE ASET FISIK PINDAH GUDANG');
+            $box.find('.badge-pemasangan-box').removeClass('bg-rose-100 text-rose-700 bg-amber-100 text-amber-800').addClass('bg-sky-100 text-sky-800').text('Mutasi Aset Antar Gudang');
             $box.find('.label-pilih-unit-title').html('<i class="fa-solid fa-qrcode text-amber-600"></i> PILIH / SCAN UNIT KODE ASET FISIK YANG DIPINDAHKAN <span class="text-rose-500">*</span>');
             
-            // Sembunyikan field pelanggan & peta GIS pada pindah gudang
+            // Sembunyikan notice hold & field pelanggan & peta GIS pada pindah gudang
+            $box.find('.notice-hold-aset').addClass('hidden');
             $box.find('.form-pelanggan-gis-box').addClass('hidden');
         } else {
-            // Tampilan Khusus Barang Keluar (Tema Rose)
+            // Tampilan Khusus Barang Keluar
+            const statusKeluar = $('#selectStatusTransaksi').val();
             $box.removeClass('bg-sky-50/40 border-sky-200/60').addClass('bg-rose-50/40 border-rose-200/60');
             $box.find('.header-pemasangan-box').removeClass('border-sky-200/60').addClass('border-rose-200/60');
-            $box.find('.title-pemasangan-box').removeClass('text-sky-900').addClass('text-rose-800').html('INFORMASI PEMASANGAN ASET LAPANGAN & LOKASI GIS');
-            $box.find('.badge-pemasangan-box').removeClass('bg-sky-100 text-sky-800').addClass('bg-rose-100 text-rose-700').text('Terhubung Ke Peta Aset');
             $box.find('.label-pilih-unit-title').html('<i class="fa-solid fa-qrcode text-amber-600"></i> PILIH UNIT KODE ASET FISIK YANG DIKELUARKAN <span class="text-rose-500">*</span>');
-            
-            // Tampilkan field pelanggan & peta GIS pada barang keluar
-            $box.find('.form-pelanggan-gis-box').removeClass('hidden');
-            initMapPickerRow(rowId);
+
+            if (statusKeluar === 'Hold') {
+                $box.find('.title-pemasangan-box').removeClass('text-sky-900 text-rose-800').addClass('text-amber-900').html('<i class="fa-solid fa-clock-rotate-left text-amber-600 me-1.5"></i> PENGELUARAN ASET FISIK (HOLD)');
+                $box.find('.badge-pemasangan-box').removeClass('bg-rose-100 text-rose-700 bg-sky-100 text-sky-800').addClass('bg-amber-100 text-amber-800').text('Update di Manajemen Aset');
+                
+                // Sembunyikan field pelanggan & GIS
+                $box.find('.form-pelanggan-gis-box').addClass('hidden');
+                $box.find('.notice-hold-aset').removeClass('hidden');
+            } else {
+                $box.find('.title-pemasangan-box').removeClass('text-sky-900 text-amber-900').addClass('text-rose-800').html('INFORMASI PEMASANGAN ASET LAPANGAN & LOKASI GIS');
+                $box.find('.badge-pemasangan-box').removeClass('bg-sky-100 text-sky-800 bg-amber-100 text-amber-800').addClass('bg-rose-100 text-rose-700').text('Terhubung Ke Peta Aset');
+                
+                // Tampilkan field pelanggan & GIS
+                $box.find('.notice-hold-aset').addClass('hidden');
+                $box.find('.form-pelanggan-gis-box').removeClass('hidden');
+                initMapPickerRow(rowId);
+            }
         }
 
         renderAsetUnitSelectors(selectEl, isBarangChange);
@@ -1507,7 +1601,18 @@ function tambahBarisItemWT() {
                     </div>
                 </div>
 
-                <!-- Form Pelanggan & GIS (Hanya Muncul Jika Barang Keluar) -->
+                <!-- Notice Jika Status Hold -->
+                <div class="notice-hold-aset hidden p-3.5 bg-gradient-to-r from-amber-50 to-orange-50/70 border border-amber-200/90 rounded-2xl text-xs text-amber-950 font-medium flex items-start gap-3 shadow-2xs">
+                    <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 border border-amber-200">
+                        <i class="fa-solid fa-clock-rotate-left text-xs"></i>
+                    </div>
+                    <div class="space-y-0.5">
+                        <span class="font-bold text-amber-900 block text-xs">Status Pengeluaran: Penahanan Sementara (Hold)</span>
+                        <span class="text-amber-800/90 text-[11px] leading-relaxed block">Informasi pelanggan, kontak, dan alamat pemasangan disimpan kosong sementara. Anda dapat melengkapi titik koordinat & data pemasangan di menu <strong>Manajemen Aset</strong> saat unit siap dipasang.</span>
+                    </div>
+                </div>
+
+                <!-- Form Pelanggan & GIS (Hanya Muncul Jika Barang Keluar & Bukan Hold) -->
                 <div class="form-pelanggan-gis-box space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
@@ -1561,6 +1666,7 @@ function tambahBarisItemWT() {
     const selectEl = $newRow.find('.select-barang-wt')[0];
     renderItemOptions(selectEl);
     updateStokHelper(selectEl);
+    updateStatusPengeluaranVisibility();
 }
 
 function hapusBarisItemWT(btn) {
@@ -1571,6 +1677,7 @@ function hapusBarisItemWT(btn) {
         $('.item-wt-row').each(function(idx) {
             $(this).find('input.hidden-aset-id-input').attr('name', `aset_ids[${idx}][]`);
         });
+        updateStatusPengeluaranVisibility();
     } else {
         // Clear/reset fields on the last remaining row instead of showing a popup alert
         const $row = $(btn).closest('.item-wt-row');

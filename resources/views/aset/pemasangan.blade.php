@@ -60,6 +60,11 @@
                                     <span class="w-2 h-2 rounded-full bg-sky-500"></span>
                                     Terpasang di Pelanggan
                                 </span>
+                            @elseif($selectedAset->status === 'hold')
+                                <span class="px-3 py-1.5 bg-amber-50 text-amber-800 border border-amber-300 text-xs font-bold rounded-full inline-flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                                    Hold (Menunggu Update)
+                                </span>
                             @else
                                 <span class="px-3 py-1.5 bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold rounded-full inline-flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-rose-500"></span>
@@ -104,6 +109,52 @@
                                 Buka Transaksi Gudang (Barang Keluar)
                             </a>
                         </div>
+                    </div>
+                @endif
+
+                <!-- DYNAMIC FORM: Jika Status 'hold' ➔ Form Pemasangan Aset Hold -->
+                @if($selectedAset->status === 'hold')
+                    <div class="space-y-4 w-full">
+                        <div class="p-4 bg-gradient-to-r from-amber-500/10 via-amber-50 to-orange-50/70 border border-amber-200/90 rounded-2xl flex items-center justify-between gap-3 shadow-2xs">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm shrink-0">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-xs text-amber-950">Status Aset: Penahanan Sementara (Hold)</h4>
+                                    <p class="text-[11px] text-amber-800">Unit telah dikeluarkan dari gudang. Silakan lengkapi data pelanggan dan alamat untuk menyelesaikan pemasangan.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form action="{{ route('aset.update_pemasangan_hold', $selectedAset->id) }}" method="POST" class="space-y-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                            @csrf
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Pelanggan / Site <span class="text-rose-500">*</span></label>
+                                    <input type="text" name="nama_pelanggan" required placeholder="Contoh: Bpk. Ahmad / PT Maju" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500 shadow-2xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kontak / No. Telepon</label>
+                                    <input type="text" name="telepon_pelanggan" placeholder="08123xxxxxxx" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500 shadow-2xs">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">Alamat Lengkap Pemasangan Lapangan <span class="text-rose-500">*</span></label>
+                                <textarea name="alamat_pemasangan" required rows="2" placeholder="Tuliskan alamat lengkap lokasi rumah/bangunan..." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-amber-500 shadow-2xs"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">Catatan Khusus (Opsional)</label>
+                                <input type="text" name="catatan" placeholder="Catatan kondisi/perangkat..." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-amber-500 shadow-2xs">
+                            </div>
+
+                            <button type="submit" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>Simpan & Pasang Aset Sekarang</span>
+                            </button>
+                        </form>
                     </div>
                 @endif
 

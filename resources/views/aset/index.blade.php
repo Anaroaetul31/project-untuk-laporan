@@ -131,6 +131,28 @@
         </div>
     </div>
 
+    <!-- Banner Peringatan Aset Status HOLD -->
+    @if(($totalHold ?? 0) > 0)
+        <div class="mb-5 p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-50 to-orange-50/70 border border-amber-200/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-base shadow-xs shrink-0">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div>
+                    <div class="text-xs font-extrabold text-amber-950 flex items-center gap-2">
+                        <span>Terdapat {{ $totalHold }} Unit Aset Berstatus HOLD</span>
+                        <span class="px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-900 text-[10px] font-bold">Menunggu Pemasangan</span>
+                    </div>
+                    <p class="text-[11px] text-amber-800 font-medium mt-0.5">Barang telah dikeluarkan dari gudang dan siap dipasang ke pelanggan/lapangan.</p>
+                </div>
+            </div>
+            <button type="button" onclick="filterKhususHold()" class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-98">
+                <i class="fa-solid fa-filter text-[10px]"></i>
+                <span>Tampilkan Aset Hold ({{ $totalHold }})</span>
+            </button>
+        </div>
+    @endif
+
     <!-- Filter and Search -->
     <x-search-filter 
         :action="route('aset.index')"
@@ -139,6 +161,7 @@
         placeholder="Cari kode aset, QR, nama barang, atau pelanggan..."
         filterLabel="Filter Status"
         :options="[
+            'hold' => 'Hold (Menunggu Update Pemasangan)',
             'tersedia' => 'Tersedia di Gudang',
             'terpasang' => 'Terpasang di Pelanggan',
             'rusak' => 'Rusak / Maintenance'
@@ -229,15 +252,12 @@
                 <iframe id="iframeModalStreetView" src="" width="100%" height="380" frameborder="0" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
             </div>
             <div class="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600">
-                
                 <button type="button" onclick="$('#modalStreetView360').addClass('hidden')" class="px-4 py-1.5 bg-slate-800 text-white font-bold rounded-lg text-xs hover:bg-slate-900 transition-all cursor-pointer">
                     Tutup
                 </button>
             </div>
         </div>
     </div>
-
-
 
 </div>
 @endsection
@@ -596,6 +616,10 @@ $(document.body).ready(function() {
     $('#filterStatusAsetSelect').on('change', function() {
         window.tableAset.ajax.reload();
     });
+
+    window.filterKhususHold = function() {
+        $('#filterStatusAsetSelect').val('hold').trigger('change');
+    };
 
 });
 </script>

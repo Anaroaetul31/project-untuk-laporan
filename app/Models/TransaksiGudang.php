@@ -27,6 +27,8 @@ class TransaksiGudang extends Model
         'jenis_transaksi',
         'tanggal_transaksi',
         'keterangan',
+        'user_penerima_id',
+        'status_transaksi',
         'status_pelabelan',
         'total_qty',
         'barcoded_qty',
@@ -39,6 +41,11 @@ class TransaksiGudang extends Model
     public function gudang(): BelongsTo
     {
         return $this->belongsTo(Gudang::class, 'gudang_id');
+    }
+
+    public function userPenerima(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_penerima_id');
     }
 
     public function gudangTujuan(): BelongsTo

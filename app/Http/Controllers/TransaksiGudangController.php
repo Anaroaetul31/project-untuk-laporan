@@ -15,7 +15,7 @@ class TransaksiGudangController extends Controller
 {
     public function index(Request $request)
     {
-        $query = TransaksiGudang::with(['gudang', 'gudangTujuan', 'detailItems.barang', 'purchaseOrder', 'fakturPemasok']);
+        $query = TransaksiGudang::with(['gudang', 'gudangTujuan', 'detailItems.barang', 'purchaseOrder', 'fakturPemasok', 'userPenerima']);
 
         if ($request->filled('search')) {
             $search = trim($request->search);
@@ -28,6 +28,9 @@ class TransaksiGudangController extends Controller
                   ->orWhereHas('detailItems.barang', function($qB) use ($search) {
                       $qB->where('nama_barang', 'like', "%{$search}%")
                          ->orWhere('kode_barang', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('userPenerima', function($qU) use ($search) {
+                      $qU->where('name', 'like', "%{$search}%");
                   });
             });
         }
@@ -132,7 +135,7 @@ class TransaksiGudangController extends Controller
 
             $statusFilter = $request->input('status');
 
-            $query = TransaksiGudang::with(['gudang', 'gudangTujuan', 'detailItems.barang']);
+            $query = TransaksiGudang::with(['gudang', 'gudangTujuan', 'detailItems.barang', 'userPenerima']);
 
             if ($statusFilter) {
                 $query->where('jenis_transaksi', $statusFilter);
@@ -151,6 +154,9 @@ class TransaksiGudangController extends Controller
                       ->orWhereHas('detailItems.barang', function($qB) use ($searchValue) {
                           $qB->where('nama_barang', 'like', "%{$searchValue}%")
                              ->orWhere('kode_barang', 'like', "%{$searchValue}%");
+                      })
+                      ->orWhereHas('userPenerima', function($qU) use ($searchValue) {
+                          $qU->where('name', 'like', "%{$searchValue}%");
                       });
                 });
             }
@@ -230,7 +236,9 @@ class TransaksiGudangController extends Controller
                 </span>';
 
                 $badgeCatatan = '';
-                if ($isRusak) {
+                if ($t->status_transaksi === 'Hold') {
+                    $badgeCatatan = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap" title="Tujuan belum jelas"><i class="fa-solid fa-pause text-[9px] text-amber-600"></i> HOLD</span>';
+                } elseif ($isRusak) {
                     $badgeCatatan = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap"><i class="fa-solid fa-triangle-exclamation text-[9px] text-rose-600"></i> RUSAK</span>';
                 } elseif ($isMaintenance) {
                     $badgeCatatan = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap"><i class="fa-solid fa-screwdriver-wrench text-[9px] text-amber-600"></i> MAINTENANCE</span>';
@@ -247,14 +255,29 @@ class TransaksiGudangController extends Controller
                 } else {
                     $badgeCatatan = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap"><i class="fa-solid fa-arrow-down text-[9px] text-emerald-600"></i> MASUK</span>';
                 }
-                $colCatatan = '<div class="text-xs font-medium text-slate-700 max-w-xs sm:max-w-sm whitespace-normal break-words">' . $badgeCatatan . '<span>' . e($t->keterangan ?? '-') . '</span></div>';
+                
+                $penerimaInfo = '';
+                if ($t->userPenerima) {
+                    $penerimaInfo = '<div class="mt-1 text-[10px] font-semibold text-slate-500"><i class="fa-solid fa-user-check me-1"></i>Penerima: <span class="text-slate-700">' . e($t->userPenerima->name) . '</span></div>';
+                }
+                
+                $colCatatan = '<div class="text-xs font-medium text-slate-700 max-w-xs sm:max-w-sm whitespace-normal break-words">' . $badgeCatatan . '<span>' . e($t->keterangan ?? '-') . '</span>' . $penerimaInfo . '</div>';
 
                 $showUrl = route('transaksi_gudang.show', $t->id);
                 $barcodeUrl = route('transaksi_gudang.cetak_barcode', $t->id);
                 $deleteUrl = route('transaksi_gudang.destroy', $t->id);
+                $editUrl = route('transaksi_gudang.edit', $t->id);
                 $csrfToken = csrf_token();
 
+                $btnEdit = '';
+                if ($t->status_transaksi === 'Hold') {
+                    $btnEdit = '<a href="' . $editUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Update Status Transaksi (Hold)">
+                        <i class="fa-solid fa-pen text-xs"></i>
+                    </a>';
+                }
+
                 $colAksi = '<div class="flex items-center gap-1.5 whitespace-nowrap">
+                    ' . $btnEdit . '
                     <a href="' . $showUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Detail Mutasi & Transaksi">
                         <i class="fa-solid fa-eye text-xs"></i>
                     </a>
@@ -310,10 +333,15 @@ class TransaksiGudangController extends Controller
         $barangList = Barang::with(['asets' => function($q) {
             $q->where('status', 'tersedia')->where('is_qr_printed', true)->orderBy('id', 'asc');
         }])->orderBy('nama_barang', 'asc')->get();
+        
+        $userList = \App\Models\User::with('wilayahPelayanan')
+            ->where('status', 1)
+            ->orderBy('name', 'asc')
+            ->get();
 
         $nextKodeWT = LayananKodeOtomatis::buatKodeWT();
 
-        return view('transaksi_gudang.create', compact('gudangList', 'barangList', 'nextKodeWT'));
+        return view('transaksi_gudang.create', compact('gudangList', 'barangList', 'userList', 'nextKodeWT'));
     }
 
     public function show($id)
@@ -486,6 +514,8 @@ class TransaksiGudangController extends Controller
                     'jenis_transaksi' => $jenisTrx,
                     'tanggal_transaksi' => $request->tanggal_transaksi,
                     'keterangan' => $request->keterangan ?? ('Transaksi Gudang ' . $jenisTrx),
+                    'user_penerima_id' => $jenisTrx === 'KELUAR' ? $request->user_penerima_id : null,
+                    'status_transaksi' => $jenisTrx === 'KELUAR' ? ($request->status_transaksi ?? 'Selesai') : 'Selesai',
                 ]);
 
                 $generatedQrIds = [];
@@ -646,34 +676,54 @@ class TransaksiGudangController extends Controller
                                 }
 
                                 foreach ($availableAssets as $asetItem) {
-                                    $latInput = is_array($request->latitude) ? ($request->latitude[$index] ?? null) : $request->latitude;
-                                    $lngInput = is_array($request->longitude) ? ($request->longitude[$index] ?? null) : $request->longitude;
-                                    $namaPel = is_array($request->nama_pelanggan) ? ($request->nama_pelanggan[$index] ?? null) : $request->nama_pelanggan;
-                                    $telpPel = is_array($request->telepon_pelanggan) ? ($request->telepon_pelanggan[$index] ?? null) : $request->telepon_pelanggan;
-                                    $alamatPel = is_array($request->alamat_pemasangan) ? ($request->alamat_pemasangan[$index] ?? null) : $request->alamat_pemasangan;
+                                    if ($trx->status_transaksi === 'Hold') {
+                                        $asetItem->update([
+                                            'status' => 'hold',
+                                            'nama_pelanggan' => null,
+                                            'telepon_pelanggan' => null,
+                                            'alamat_pemasangan' => null,
+                                            'latitude' => null,
+                                            'longitude' => null,
+                                            'tanggal_pemasangan' => null,
+                                            'catatan' => $itemKet ?: ($request->keterangan ?? ('Dikeluarkan dari gudang (Status HOLD / Menunggu Update di Manajemen Aset) via ' . $kodeWT)),
+                                        ]);
 
-                                    $lat = $latInput ?: (-6.737240 + (($asetItem->id % 10) * 0.002));
-                                    $lng = $lngInput ?: (108.550712 + (($asetItem->id % 7) * 0.003));
+                                        \App\Models\RiwayatAset::create([
+                                            'aset_id' => $asetItem->id,
+                                            'aksi' => 'ditarik',
+                                            'keterangan' => 'Dikeluarkan dari gudang dengan status HOLD (Menunggu Update di Manajemen Aset) via ' . $kodeWT,
+                                            'user_id' => auth()->id(),
+                                        ]);
+                                    } else {
+                                        $latInput = is_array($request->latitude) ? ($request->latitude[$index] ?? null) : $request->latitude;
+                                        $lngInput = is_array($request->longitude) ? ($request->longitude[$index] ?? null) : $request->longitude;
+                                        $namaPel = is_array($request->nama_pelanggan) ? ($request->nama_pelanggan[$index] ?? null) : $request->nama_pelanggan;
+                                        $telpPel = is_array($request->telepon_pelanggan) ? ($request->telepon_pelanggan[$index] ?? null) : $request->telepon_pelanggan;
+                                        $alamatPel = is_array($request->alamat_pemasangan) ? ($request->alamat_pemasangan[$index] ?? null) : $request->alamat_pemasangan;
 
-                                    $asetItem->update([
-                                        'status' => 'terpasang',
-                                        'nama_pelanggan' => $namaPel ?: 'Pelanggan Lapangan',
-                                        'telepon_pelanggan' => $telpPel,
-                                        'alamat_pemasangan' => $alamatPel ?: 'Lokasi Pemasangan Lapangan',
-                                        'latitude' => $lat,
-                                        'longitude' => $lng,
-                                        'tanggal_pemasangan' => now(),
-                                        'catatan' => $itemKet ?: ($request->keterangan ?? ('Pemasangan melalui Transaksi Gudang Keluar ' . $kodeWT)),
-                                    ]);
+                                        $lat = $latInput ?: (-6.737240 + (($asetItem->id % 10) * 0.002));
+                                        $lng = $lngInput ?: (108.550712 + (($asetItem->id % 7) * 0.003));
 
-                                    \App\Models\RiwayatAset::create([
-                                        'aset_id' => $asetItem->id,
-                                        'aksi' => 'terpasang',
-                                        'keterangan' => 'Pemasangan aset via Transaksi Gudang Keluar (' . $kodeWT . ') ke ' . ($namaPel ?: 'Pelanggan Lapangan'),
-                                        'latitude' => $lat,
-                                        'longitude' => $lng,
-                                        'user_id' => auth()->id(),
-                                    ]);
+                                        $asetItem->update([
+                                            'status' => 'terpasang',
+                                            'nama_pelanggan' => $namaPel ?: 'Pelanggan Lapangan',
+                                            'telepon_pelanggan' => $telpPel,
+                                            'alamat_pemasangan' => $alamatPel ?: 'Lokasi Pemasangan Lapangan',
+                                            'latitude' => $lat,
+                                            'longitude' => $lng,
+                                            'tanggal_pemasangan' => now(),
+                                            'catatan' => $itemKet ?: ($request->keterangan ?? ('Pemasangan melalui Transaksi Gudang Keluar ' . $kodeWT)),
+                                        ]);
+
+                                        \App\Models\RiwayatAset::create([
+                                            'aset_id' => $asetItem->id,
+                                            'aksi' => 'terpasang',
+                                            'keterangan' => 'Pemasangan aset via Transaksi Gudang Keluar (' . $kodeWT . ') ke ' . ($namaPel ?: 'Pelanggan Lapangan'),
+                                            'latitude' => $lat,
+                                            'longitude' => $lng,
+                                            'user_id' => auth()->id(),
+                                        ]);
+                                    }
                                 }
                             }
                         }
@@ -699,6 +749,43 @@ class TransaksiGudangController extends Controller
             DB::rollBack();
             return redirect()->back()->with('error', 'Gagal memproses transaksi gudang: ' . $e->getMessage())->withInput();
         }
+    }
+
+    public function edit($id)
+    {
+        $transaksi = TransaksiGudang::with(['gudang', 'detailItems.barang'])->findOrFail($id);
+
+        if ($transaksi->status_transaksi !== 'Hold') {
+            return redirect()->route('transaksi_gudang.index')->with('error', 'Transaksi ini tidak dapat di-edit karena statusnya bukan Hold.');
+        }
+
+        $userList = \App\Models\User::with('wilayahPelayanan')
+            ->where('status', 1)
+            ->orderBy('name', 'asc')
+            ->get();
+
+        return view('transaksi_gudang.edit', compact('transaksi', 'userList'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $transaksi = TransaksiGudang::findOrFail($id);
+
+        if ($transaksi->status_transaksi !== 'Hold') {
+            return redirect()->route('transaksi_gudang.index')->with('error', 'Transaksi ini tidak dapat di-edit.');
+        }
+
+        $request->validate([
+            'keterangan' => 'required|string',
+            'status_transaksi' => 'required|in:Hold,Selesai',
+        ]);
+
+        $transaksi->update([
+            'keterangan' => $request->keterangan,
+            'status_transaksi' => $request->status_transaksi,
+        ]);
+
+        return redirect()->route('transaksi_gudang.index')->with('success', 'Transaksi ' . $transaksi->kode_transaksi . ' berhasil diperbarui.');
     }
 
     public function destroy($id)

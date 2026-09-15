@@ -12,6 +12,7 @@ use App\Http\Controllers\TransaksiGudangController;
 use App\Http\Controllers\AsetController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\PegawaiController;
+use App\Http\Controllers\WilayahPelayananController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes - Stoknesia Purchase Order Application
@@ -92,8 +93,18 @@ Route::get('/transaksi_gudang/data-json', [TransaksiGudangController::class, 'ge
 Route::get('/transaksi_gudang/create', [TransaksiGudangController::class, 'create'])->name('transaksi_gudang.create');
 Route::post('/transaksi_gudang', [TransaksiGudangController::class, 'store'])->name('transaksi_gudang.store');
 Route::get('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'show'])->name('transaksi_gudang.show');
+Route::get('/transaksi_gudang/{id}/edit', [TransaksiGudangController::class, 'edit'])->name('transaksi_gudang.edit');
+Route::put('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'update'])->name('transaksi_gudang.update');
 Route::get('/transaksi_gudang/{id}/cetak-barcode', [TransaksiGudangController::class, 'cetakBarcode'])->name('transaksi_gudang.cetak_barcode');
 Route::delete('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'destroy'])->name('transaksi_gudang.destroy');
+
+// Wilayah Pelayanan Routes
+Route::get('/wilayah_pelayanan', [WilayahPelayananController::class, 'index'])->name('wilayah_pelayanan.index');
+Route::get('/wilayah_pelayanan/data-json', [WilayahPelayananController::class, 'getDataJson'])->name('wilayah_pelayanan.data_json');
+Route::post('/wilayah_pelayanan', [WilayahPelayananController::class, 'store'])->name('wilayah_pelayanan.store');
+Route::get('/wilayah_pelayanan/{id}', [WilayahPelayananController::class, 'show'])->name('wilayah_pelayanan.show');
+Route::put('/wilayah_pelayanan/{id}', [WilayahPelayananController::class, 'update'])->name('wilayah_pelayanan.update');
+Route::delete('/wilayah_pelayanan/{id}', [WilayahPelayananController::class, 'destroy'])->name('wilayah_pelayanan.destroy');
 
 // Pengaturan & Bantuan Routes
 // Manajemen Aset Lapangan Routes
@@ -106,6 +117,8 @@ Route::post('/aset/{id}/tandai-rusak', [AsetController::class, 'tandaiRusak'])->
 Route::get('/aset/scan-qr', [AsetController::class, 'scanQr'])->name('aset.scan_qr');
 Route::get('/aset/cetak-qr', [AsetController::class, 'cetakQr'])->name('aset.cetak_qr');
 Route::post('/aset/mark-qr-printed', [AsetController::class, 'markQrPrinted'])->name('aset.mark_qr_printed');
+Route::get('/aset/{id}/pasang', [AsetController::class, 'formPemasanganHold'])->name('aset.form_pemasangan_hold');
+Route::post('/aset/{id}/update-pemasangan-hold', [AsetController::class, 'updatePemasanganHold'])->name('aset.update_pemasangan_hold');
 Route::get('/aset/{id}', [AsetController::class, 'show'])->name('aset.show');
 
 // Log Aktivitas Route

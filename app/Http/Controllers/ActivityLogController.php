@@ -64,7 +64,8 @@ class ActivityLogController extends Controller
                                    ->orWhere('keterangan', 'like', "%{$searchValue}%")
                                    ->orWhereHas('gudang', fn($g) => $g->where('nama_gudang', 'like', "%{$searchValue}%"))
                                    ->orWhereHas('gudangTujuan', fn($g) => $g->where('nama_gudang', 'like', "%{$searchValue}%"))
-                                   ->orWhereHas('detailItems.barang', fn($b) => $b->where('nama_barang', 'like', "%{$searchValue}%"));
+                                   ->orWhereHas('detailItems.barang', fn($b) => $b->where('nama_barang', 'like', "%{$searchValue}%"))
+                                   ->orWhereHas('userPenerima', fn($u) => $u->where('name', 'like', "%{$searchValue}%"));
                           } elseif ($type === \App\Models\PurchaseOrder::class) {
                               $qSub->where('kode_po', 'like', "%{$searchValue}%")
                                    ->orWhereHas('pemasok', fn($p) => $p->where('nama_pemasok', 'like', "%{$searchValue}%"))
