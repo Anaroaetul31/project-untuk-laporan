@@ -15,22 +15,7 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        // Pastikan akun admin utama (admin@gmail.com & admin@invpro.com) tersedia di DB
-        User::firstOrCreate(
-            ['email' => 'admin@gmail.com'],
-            [
-                'name' => 'Admin User',
-                'password' => Hash::make('password'),
-            ]
-        );
 
-        User::firstOrCreate(
-            ['email' => 'admin@invpro.com'],
-            [
-                'name' => 'Admin User',
-                'password' => Hash::make('password'),
-            ]
-        );
 
         return view('auth.login');
     }
@@ -44,22 +29,22 @@ class AuthController extends Controller
 
         // Coba otentikasi standar
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            // Cek apakah status akun aktif
+            if (!Auth::user()->status) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                
+                return back()->withErrors([
+                    'email' => 'Gagal masuk. Akun Anda telah dinonaktifkan oleh administrator.',
+                ])->onlyInput('email');
+            }
+
             $request->session()->regenerate();
             return redirect()->intended(route('dashboard'))->with('success', 'Selamat datang kembali, ' . Auth::user()->name . '!');
         }
 
-        // Jika user mencoba email lain (misal admin@gmail.com) dan password 'password' atau 'admin123', daftarkan & langsung login-kan untuk kemudahan demo
-        $user = User::where('email', $credentials['email'])->first();
-        if (!$user && ($credentials['password'] === 'password' || $credentials['password'] === 'admin123')) {
-            $user = User::create([
-                'name' => ucfirst(explode('@', $credentials['email'])[0]) . ' User',
-                'email' => $credentials['email'],
-                'password' => Hash::make($credentials['password']),
-            ]);
-            Auth::login($user, $request->boolean('remember'));
-            $request->session()->regenerate();
-            return redirect()->intended(route('dashboard'))->with('success', 'Selamat datang kembali, ' . $user->name . '!');
-        }
+
 
         return back()->withErrors([
             'email' => 'Email atau password yang Anda masukkan salah.',
