@@ -35,7 +35,13 @@ class PermissionController extends Controller
             'name' => 'required|string|max:255|unique:permissions,name',
         ]);
 
-        Permission::create(['name' => strtolower(str_replace(' ', '_', $request->name))]);
+        $permission = Permission::create(['name' => strtolower(str_replace(' ', '_', $request->name))]);
+
+        // Secara otomatis berikan permission ini ke Super Admin
+        $superAdmin = Role::where('name', 'Super Admin')->first();
+        if ($superAdmin) {
+            $superAdmin->givePermissionTo($permission);
+        }
 
         return redirect()->route('permission.index')->with('success', 'Permission baru berhasil ditambahkan.');
     }
