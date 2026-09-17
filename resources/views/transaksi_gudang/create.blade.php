@@ -1251,6 +1251,34 @@ function refreshScannedAssetsUI($unitCard, $row) {
 
     let currentScanned = $unitCard.data('scanned-assets') || [];
 
+    const $selectBarcode = $unitCard.find('.select-barcode-aset-qr');
+    if ($selectBarcode.length > 0) {
+        const $selectedOpt = $row.find('.select-barang-wt option:selected');
+        let asetsData = $selectedOpt.data('asets');
+        let asets = [];
+        if (typeof asetsData === 'string') {
+            try { asets = JSON.parse(asetsData); } catch(e) { asets = []; }
+        } else if (Array.isArray(asetsData)) {
+            asets = asetsData;
+        }
+
+        let optionsHtml = `<option value="">+ Tambah / Pilih Kode Aset (Scan)...</option>`;
+        asets.forEach(ast => {
+            let astId = (typeof ast === 'object') ? ast.id : ast;
+            if (!currentScanned.some(a => ((typeof a === 'object') ? a.id : a) == astId)) {
+                let astCode = (typeof ast === 'object') ? ast.kode_aset : ast;
+                let astQr = (typeof ast === 'object') ? (ast.qr_code || ('QR-' + astCode)) : ('QR-' + astCode);
+                optionsHtml += `<option value="${astId}" data-code="${astCode}" data-qr="${astQr}">${astCode} (${astQr})</option>`;
+            }
+        });
+
+        if ($selectBarcode.data('select2')) {
+            $selectBarcode.select2('destroy');
+        }
+        $selectBarcode.html(optionsHtml);
+        initSelect2BarcodeOnRow($selectBarcode[0]);
+    }
+
     $hiddenContainer.empty();
     $badgesContainer.empty();
 
