@@ -43,7 +43,7 @@
                 <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800 mb-6 flex items-start gap-3">
                     <i class="fa-solid fa-triangle-exclamation mt-1"></i>
                     <div>
-                        <strong>Perhatian:</strong> Mengubah nama permission yang sudah digunakan dan ditulis secara langsung (*hardcoded*) di kode sumber (seperti di Blade atau Controller) akan membuat pembatasan tersebut tidak lagi bekerja. Ubah nama ini hanya jika Anda yakin nama tersebut belum tertanam di dalam sistem.
+                        <strong>Peringatan Penting:</strong> Jika nama permission ini sudah dipakai oleh programmer untuk mengunci tombol atau halaman tertentu, mengubah namanya di sini akan membuat kunci tersebut rusak (halaman jadi *error* atau terbuka bebas). <strong>Jangan ubah namanya</strong> kecuali permission ini baru saja Anda buat dan belum dimasukkan ke dalam kode aplikasi oleh tim IT.
                     </div>
                 </div>
 
