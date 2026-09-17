@@ -181,9 +181,17 @@
                         </div>
                     </div>
 
-                    <!-- Hidden Inputs for Lat & Lng -->
-                    <input type="hidden" name="latitude" id="inputLatitude" value="{{ old('latitude', $aset->latitude ?: '-6.737240') }}">
-                    <input type="hidden" name="longitude" id="inputLongitude" value="{{ old('longitude', $aset->longitude ?: '108.550712') }}">
+                    <!-- Inputs for Lat & Lng -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">LATITUDE (GPS KOORDINAT)</label>
+                            <input type="text" name="latitude" id="inputLatitude" value="{{ old('latitude', $aset->latitude ?: '-6.737240') }}" placeholder="e.g. -6.737240" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200/50 shadow-2xs transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">LONGITUDE (GPS KOORDINAT)</label>
+                            <input type="text" name="longitude" id="inputLongitude" value="{{ old('longitude', $aset->longitude ?: '108.550712') }}" placeholder="e.g. 108.550712" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200/50 shadow-2xs transition-all">
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Catatan Pemasangan (Opsional) -->
@@ -313,6 +321,19 @@ $(document).ready(function() {
 
     map.on('click', function(e) {
         updateCoordinates(e.latlng.lat, e.latlng.lng, false);
+    });
+
+    $('#inputLatitude, #inputLongitude').on('input', function() {
+        let lat = parseFloat($('#inputLatitude').val());
+        let lng = parseFloat($('#inputLongitude').val());
+        
+        if (!isNaN(lat) && !isNaN(lng)) {
+            let latFixed = lat.toFixed(6);
+            let lngFixed = lng.toFixed(6);
+            $('#labelCoordinates').text(latFixed + ', ' + lngFixed);
+            marker.setLatLng([lat, lng]);
+            map.setView([lat, lng], map.getZoom());
+        }
     });
 
     // Tombol Ambil Lokasi GPS Saat Ini
