@@ -79,7 +79,14 @@
                 <select name="roles[]" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
                     <option value="">-- Pilih Jabatan --</option>
                     @foreach($roles as $role)
-                        <option value="{{ $role->name }}" {{ (is_array(old('roles')) && in_array($role->name, old('roles'))) || in_array($role->name, $userRoles) ? 'selected' : '' }}>
+                        @php
+                            if (session()->hasOldInput()) {
+                                $isSelected = is_array(old('roles')) && in_array($role->name, old('roles'));
+                            } else {
+                                $isSelected = in_array($role->name, $userRoles);
+                            }
+                        @endphp
+                        <option value="{{ $role->name }}" {{ $isSelected ? 'selected' : '' }}>
                             {{ $role->name }}
                         </option>
                     @endforeach
@@ -125,9 +132,16 @@
                 
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     @foreach($permissions as $permission)
-                        <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition-colors">
-                            <input type="checkbox" name="permissions[]" value="{{ $permission->name }}" 
-                                {{ (is_array(old('permissions')) && in_array($permission->name, old('permissions'))) || in_array($permission->name, $userPermissions) ? 'checked' : '' }}
+                        @php
+                            if (session()->hasOldInput()) {
+                                $isChecked = is_array(old('permissions')) && in_array($permission->name, old('permissions'));
+                            } else {
+                                $isChecked = in_array($permission->name, $userPermissions);
+                            }
+                        @endphp
+                        <label for="permission_{{ $permission->id }}" class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition-colors">
+                            <input type="checkbox" id="permission_{{ $permission->id }}" name="permissions[]" value="{{ $permission->name }}" 
+                                {{ $isChecked ? 'checked' : '' }}
                                 class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500">
                             <span class="text-sm text-slate-700 font-medium">{{ $permission->name }}</span>
                         </label>

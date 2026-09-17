@@ -330,8 +330,8 @@
                 </a>
                 @endrole
 
-                <!-- Pengadaan Menu Group: Super Admin, Manager, Staff Purchasing -->
-                @hasanyrole(['Super Admin', 'Manager Purchasing', 'Staff Purchasing'])
+                <!-- Pengadaan Menu Group: Super Admin, Manager, Staff Purchasing atau Izin Khusus -->
+                @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager Purchasing', 'Staff Purchasing']) || auth()->user()->hasAnyPermission(['buat_po', 'approve_po', 'edit_po', 'hapus_po']))
                 <div class="sidebar-menu-group space-y-1" data-menu-id="pengadaan">
                     <button type="button" title="Pengadaan" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('purchase_order.*') || request()->routeIs('faktur_pemasok.*') ? 'text-white font-bold bg-slate-800/70 border border-slate-700/50' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                         <div class="flex items-center gap-3.5">
@@ -353,23 +353,23 @@
                         </a>
                     </div>
                 </div>
-                @endhasanyrole
+                @endif
 
-                <!-- Manajemen Aset: Super Admin, Manager, Staff Gudang -->
-                @hasanyrole(['Super Admin', 'Manager Purchasing', 'Staff Gudang'])
+                <!-- Manajemen Aset: Super Admin, Manager, Staff Gudang atau Izin Khusus -->
+                @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager Purchasing', 'Staff Gudang']) || auth()->user()->can('kelola_aset'))
                 <a href="{{ route('aset.index') }}" title="Manajemen Aset" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('aset.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                     <i class="fa-solid fa-tower-cell text-sm w-4 text-center {{ request()->routeIs('aset.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
                     <span class="sidebar-label">Manajemen Aset</span>
                 </a>
-                @endhasanyrole
+                @endif
 
-                <!-- Transaksi Gudang: Super Admin, Manager, Staff Gudang -->
-                @hasanyrole(['Super Admin', 'Manager Purchasing', 'Staff Gudang'])
+                <!-- Transaksi Gudang: Super Admin, Manager, Staff Gudang atau Izin Khusus -->
+                @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager Purchasing', 'Staff Gudang']) || auth()->user()->can('kelola_transaksi_gudang'))
                 <a href="{{ route('transaksi_gudang.index') }}" title="Transaksi Gudang" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('transaksi_gudang.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                     <i class="fa-solid fa-right-left text-sm w-4 text-center {{ request()->routeIs('transaksi_gudang.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
                     <span class="sidebar-label">Transaksi Gudang</span>
                 </a>
-                @endhasanyrole
+                @endif
 
                 <!-- Log Aktivitas: Super Admin Only -->
                 @role('Super Admin')

@@ -31,6 +31,8 @@ Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+Route::middleware('auth')->group(function () {
+
 // Dashboard & Export Routes
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 Route::get('/dashboard/export-excel', [DashboardController::class, 'exportCsv'])->name('dashboard.export_csv');
@@ -138,4 +140,6 @@ Route::get('/bantuan', function () {
 Route::group(['middleware' => ['role:Super Admin']], function () {
     Route::resource('pegawai', PegawaiController::class)->except(['show']);
     Route::resource('jabatan', JabatanController::class)->except(['show']);
+});
+
 });
