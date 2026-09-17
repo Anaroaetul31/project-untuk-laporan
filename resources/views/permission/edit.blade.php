@@ -43,7 +43,7 @@
                 <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800 mb-6 flex items-start gap-3">
                     <i class="fa-solid fa-triangle-exclamation mt-1"></i>
                     <div>
-                        <strong>Peringatan Penting:</strong> Jika nama permission ini sudah dipakai oleh programmer untuk mengunci tombol atau halaman tertentu, mengubah namanya di sini akan membuat kunci tersebut rusak (halaman jadi *error* atau terbuka bebas). <strong>Jangan ubah namanya</strong> kecuali permission ini baru saja Anda buat dan belum dimasukkan ke dalam kode aplikasi oleh tim IT.
+                        <strong>Peringatan:</strong> Jangan asal mengubah nama ini! Jika nama ini sudah dipakai oleh sistem, fitur atau halaman aplikasi bisa menjadi <em>error</em>.
                     </div>
                 </div>
 
