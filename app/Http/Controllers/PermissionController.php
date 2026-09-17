@@ -23,8 +23,7 @@ class PermissionController extends Controller
      */
     public function create()
     {
-        $roles = Role::orderBy('name', 'asc')->get();
-        return view('permission.create', compact('roles'));
+        return view('permission.create');
     }
 
     /**
@@ -34,14 +33,9 @@ class PermissionController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255|unique:permissions,name',
-            'roles' => 'nullable|array',
         ]);
 
-        $permission = Permission::create(['name' => strtolower(str_replace(' ', '_', $request->name))]);
-
-        if ($request->has('roles') && is_array($request->roles)) {
-            $permission->syncRoles($request->roles);
-        }
+        Permission::create(['name' => strtolower(str_replace(' ', '_', $request->name))]);
 
         return redirect()->route('permission.index')->with('success', 'Permission baru berhasil ditambahkan.');
     }
@@ -51,8 +45,7 @@ class PermissionController extends Controller
      */
     public function edit(Permission $permission)
     {
-        $roles = Role::orderBy('name', 'asc')->get();
-        return view('permission.edit', compact('permission', 'roles'));
+        return view('permission.edit', compact('permission'));
     }
 
     /**
@@ -62,14 +55,9 @@ class PermissionController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255|unique:permissions,name,' . $permission->id,
-            'roles' => 'nullable|array',
         ]);
 
         $permission->update(['name' => strtolower(str_replace(' ', '_', $request->name))]);
-        
-        // Ensure roles is an array even if empty (to detach all)
-        $roles = $request->has('roles') && is_array($request->roles) ? $request->roles : [];
-        $permission->syncRoles($roles);
 
         // Reset cached roles and permissions
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();

@@ -44,24 +44,6 @@
                 <p class="text-xs text-slate-500 mt-2">Nama permission disarankan menggunakan huruf kecil tanpa spasi (gunakan underscore/garis bawah). Contoh: <code class="bg-slate-100 px-1 py-0.5 rounded text-rose-500">buat_po</code> atau <code class="bg-slate-100 px-1 py-0.5 rounded text-rose-500">lihat_laporan_keuangan</code>.</p>
             </div>
 
-            <div>
-                <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-2 mb-4 mt-6">Tugaskan Langsung Pada Jabatan (Opsional)</h3>
-                <p class="text-xs text-slate-500 mb-4">Centang jabatan mana saja yang akan langsung mendapatkan permission ini.</p>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    @foreach($roles as $role)
-                        <label class="flex items-start gap-3 p-4 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 hover:border-emerald-300 transition-all group">
-                            <div class="relative flex items-center mt-0.5">
-                                <input type="checkbox" name="roles[]" value="{{ $role->id }}" 
-                                       class="peer w-4 h-4 border-2 border-slate-300 rounded text-emerald-600 focus:ring-emerald-500/30 transition-all cursor-pointer">
-                            </div>
-                            <div class="flex-1">
-                                <div class="font-bold text-sm text-slate-700 group-hover:text-emerald-700 transition-colors">{{ $role->name }}</div>
-                            </div>
-                        </label>
-                    @endforeach
-                </div>
-            </div>
-
         </div>
     </div>
     
