@@ -291,6 +291,12 @@
                     <i class="fa-solid fa-user-shield text-sm w-4 text-center {{ request()->routeIs('jabatan.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
                     <span class="sidebar-label">Manajemen Jabatan</span>
                 </a>
+                
+                <!-- Manajemen Permission: Super Admin Only -->
+                <a href="{{ route('permission.index') }}" title="Manajemen Permission" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('permission.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                    <i class="fa-solid fa-key text-sm w-4 text-center {{ request()->routeIs('permission.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
+                    <span class="sidebar-label">Manajemen Permission</span>
+                </a>
                 @endrole
 
                 <!-- Master Data Menu Group: Super Admin, Manager, Staff Purchasing -->
