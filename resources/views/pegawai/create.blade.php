@@ -45,7 +45,12 @@
 
             <div>
                 <label class="block text-sm font-bold text-slate-700 mb-2">Username <span class="text-rose-500">*</span></label>
-                <input type="text" name="username" value="{{ old('username') }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400" placeholder="Contoh: budi_s">
+                <input type="text" name="username" value="{{ old('username') }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400" placeholder="Tanpa spasi, contoh: budi123">
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-sm font-bold text-slate-700 mb-2">NIP</label>
+                <input type="text" name="nip" value="{{ old('nip') }}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400" placeholder="Kosongkan jika tidak ada">
             </div>
 
             <div>
@@ -56,6 +61,11 @@
             <div>
                 <label class="block text-sm font-bold text-slate-700 mb-2">Kontak / No. HP</label>
                 <input type="text" name="kontak" value="{{ old('kontak') }}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400" placeholder="Contoh: 08123456789">
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-sm font-bold text-slate-700 mb-2">Alamat</label>
+                <textarea name="alamat" rows="2" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400" placeholder="Masukkan alamat lengkap">{{ old('alamat') }}</textarea>
             </div>
 
             <div>
