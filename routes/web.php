@@ -15,6 +15,7 @@ use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\WilayahPelayananController;
 use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\JabatanController;
+use App\Http\Controllers\PermissionController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes - Stoknesia Purchase Order Application
@@ -141,6 +142,7 @@ Route::group(['middleware' => ['role:Super Admin']], function () {
     Route::get('pegawai/export', [PegawaiController::class, 'exportExcel'])->name('pegawai.export');
     Route::resource('pegawai', PegawaiController::class)->except(['show']);
     Route::resource('jabatan', JabatanController::class)->except(['show']);
+    Route::resource('permission', PermissionController::class)->except(['show']);
 });
 
 });

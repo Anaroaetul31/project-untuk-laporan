@@ -90,12 +90,14 @@
         <input type="text" id="searchPegawai" placeholder="Cari nama, email, atau username..."
             class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all placeholder:text-slate-400">
     </div>
+    @php
+        $rolesList = \Spatie\Permission\Models\Role::orderBy('name')->get();
+    @endphp
     <select id="filterRole" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
         <option value="">Semua Jabatan</option>
-        <option value="Super Admin">Super Admin</option>
-        <option value="Manager Purchasing">Manager Purchasing</option>
-        <option value="Staff Purchasing">Staff Purchasing</option>
-        <option value="Staff Gudang">Staff Gudang</option>
+        @foreach($rolesList as $r)
+            <option value="{{ $r->name }}">{{ $r->name }}</option>
+        @endforeach
     </select>
     <select id="filterStatus" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
         <option value="">Semua Status</option>
