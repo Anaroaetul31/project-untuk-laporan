@@ -137,25 +137,17 @@
             
             <!-- (Opsional) Hak Akses Ekstra / Direct Permissions -->
             <div class="md:col-span-2 mt-4">
-                <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-2 mb-4">Izin Khusus (Opsional)</h3>
-                <p class="text-xs text-slate-500 mb-4">Pilih izin khusus jika pegawai ini membutuhkan akses ekstra di luar jabatannya.</p>
+                <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-2 mb-4">Permission (Opsional)</h3>
+                <p class="text-xs text-slate-500 mb-4">Berikut adalah permission yang telah diberikan untuk pegawai ini (hanya dapat diubah melalui Manajemen Permission).</p>
                 
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                    @foreach($permissions as $permission)
-                        @php
-                            if (session()->hasOldInput()) {
-                                $isChecked = is_array(old('permissions')) && in_array($permission->name, old('permissions'));
-                            } else {
-                                $isChecked = in_array($permission->name, $userPermissions);
-                            }
-                        @endphp
-                        <label for="permission_{{ $permission->id }}" class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition-colors">
-                            <input type="checkbox" id="permission_{{ $permission->id }}" name="permissions[]" value="{{ $permission->name }}" 
-                                {{ $isChecked ? 'checked' : '' }}
-                                class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500">
-                            <span class="text-sm text-slate-700 font-medium">{{ $permission->name }}</span>
-                        </label>
-                    @endforeach
+                <div class="flex flex-wrap gap-2">
+                    @forelse($pegawai->getAllPermissions() as $perm)
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
+                            {{ $perm->name }}
+                        </span>
+                    @empty
+                        <span class="text-xs text-slate-400 italic">Belum ada permission khusus</span>
+                    @endforelse
                 </div>
             </div>
 
