@@ -147,6 +147,7 @@ $(document).ready(function() {
     tablePo = $('#tabelPurchaseOrder').DataTable({
         processing: true,
         serverSide: true,
+        order: [[0, 'desc']],
         dom: 't',
         ajax: {
             url: "{{ route('purchase_order.data_json') }}",
