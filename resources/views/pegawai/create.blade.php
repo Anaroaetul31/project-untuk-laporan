@@ -112,23 +112,6 @@
                     <option value="0" {{ old('status') == '0' ? 'selected' : '' }}>Tidak Aktif</option>
                 </select>
             </div>
-            
-            <!-- (Opsional) Hak Akses Ekstra / Direct Permissions -->
-            <div class="md:col-span-2 mt-4">
-                <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-2 mb-4">Izin Khusus (Opsional)</h3>
-                <p class="text-xs text-slate-500 mb-4">Pilih izin khusus jika pegawai ini membutuhkan akses ekstra di luar jabatannya.</p>
-                
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                    @foreach($permissions as $permission)
-                        <label for="permission_{{ $permission->id }}" class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition-colors">
-                            <input type="checkbox" id="permission_{{ $permission->id }}" name="permissions[]" value="{{ $permission->name }}" 
-                                {{ is_array(old('permissions')) && in_array($permission->name, old('permissions')) ? 'checked' : '' }}
-                                class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500">
-                            <span class="text-sm text-slate-700 font-medium">{{ $permission->name }}</span>
-                        </label>
-                    @endforeach
-                </div>
-            </div>
 
         </div>
     </div>

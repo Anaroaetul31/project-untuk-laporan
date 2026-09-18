@@ -17,7 +17,7 @@ class PegawaiController extends Controller
      */
     public function index()
     {
-        $pegawais = User::with(['wilayahPelayanan', 'roles'])->latest()->get();
+        $pegawais = User::with(['wilayahPelayanan', 'roles', 'permissions'])->latest()->get();
         return view('pegawai.index', compact('pegawais'));
     }
 
@@ -47,7 +47,6 @@ class PegawaiController extends Controller
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'status' => 'required|boolean',
             'roles' => 'nullable|array',
-            'permissions' => 'nullable|array',
         ]);
 
         $data = $request->except(['password', 'foto', 'roles', 'permissions']);
@@ -61,10 +60,6 @@ class PegawaiController extends Controller
 
         if ($request->has('roles')) {
             $user->syncRoles($request->roles);
-        }
-
-        if ($request->has('permissions')) {
-            $user->syncPermissions($request->permissions);
         }
 
         return redirect()->route('pegawai.index')->with('success', 'Data pegawai berhasil ditambahkan.');
@@ -131,13 +126,6 @@ class PegawaiController extends Controller
             $pegawai->syncRoles($request->roles);
         } else {
             $pegawai->syncRoles([]);
-        }
-
-        // Sync Direct Permissions
-        if ($request->has('permissions')) {
-            $pegawai->syncPermissions($request->permissions);
-        } else {
-            $pegawai->syncPermissions([]);
         }
 
         return redirect()->route('pegawai.index')->with('success', 'Data pegawai berhasil diperbarui.');

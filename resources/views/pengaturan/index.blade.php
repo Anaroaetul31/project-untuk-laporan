@@ -303,11 +303,11 @@
                         </p>
                     </div>
 
-                    @if($pegawai->permissions && $pegawai->permissions->count() > 0)
+                    @if($pegawai->getAllPermissions() && $pegawai->getAllPermissions()->count() > 0)
                     <div class="pt-3 border-t border-slate-100">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Izin Khusus Langsung</span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Permission</span>
                         <div class="flex flex-wrap gap-1">
-                            @foreach($pegawai->permissions as $perm)
+                            @foreach($pegawai->getAllPermissions() as $perm)
                                 <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium">
                                     {{ $perm->name }}
                                 </span>
