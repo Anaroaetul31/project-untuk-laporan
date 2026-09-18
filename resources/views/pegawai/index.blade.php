@@ -11,7 +11,7 @@
     badge="MANAJEMEN SDM">
     <x-slot:actions>
         <div class="flex items-center gap-2">
-            <a href="#" onclick="event.preventDefault(); alert('Fitur unduh Excel belum diaktifkan.');" class="px-5 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-xs transition-all transform hover:-translate-y-0.5 flex items-center gap-2 border border-emerald-200">
+            <a href="{{ route('pegawai.export') }}" class="px-5 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-xs transition-all transform hover:-translate-y-0.5 flex items-center gap-2 border border-emerald-200">
                 <i class="fa-solid fa-file-excel text-emerald-600 text-xs"></i> Unduh Excel
             </a>
             <a href="{{ route('pegawai.create') }}" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-600/25 transition-all transform hover:-translate-y-0.5 flex items-center gap-2">

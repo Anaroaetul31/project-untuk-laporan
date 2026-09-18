@@ -14,120 +14,134 @@
     </x-slot:actions>
 </x-page-header>
 
-<form action="{{ route('pegawai.update', $pegawai->id) }}" method="POST" enctype="multipart/form-data" class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+<form action="{{ route('pegawai.update', $pegawai->id) }}" method="POST" enctype="multipart/form-data">
     @csrf
     @method('PUT')
     
-    <div class="p-6 md:p-8">
-        @if ($errors->any())
-            <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700">
-                <div class="flex items-center gap-2 font-bold mb-2">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Terdapat Kesalahan:
-                </div>
-                <ul class="list-disc list-inside text-sm space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
+    @if ($errors->any())
+        <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700">
+            <div class="flex items-center gap-2 font-bold mb-2">
+                <i class="fa-solid fa-triangle-exclamation"></i> Terdapat Kesalahan:
             </div>
-        @endif
+            <ul class="list-disc list-inside text-sm space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Kolom Kiri: Informasi Pegawai & Permission -->
+        <div class="lg:col-span-2 flex flex-col gap-6">
             
-            <!-- Section: Informasi Akun -->
-            <div class="md:col-span-2">
-                <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-2 mb-4">Informasi Akun</h3>
-            </div>
-
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">Nama Lengkap <span class="text-rose-500">*</span></label>
-                <input type="text" name="name" value="{{ old('name', $pegawai->name) }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
-            </div>
-
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">Username <span class="text-rose-500">*</span></label>
-                <input type="text" name="username" value="{{ old('username', $pegawai->username) }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
-            </div>
-
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">Email <span class="text-rose-500">*</span></label>
-                <input type="email" name="email" value="{{ old('email', $pegawai->email) }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
-            </div>
-
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">Kontak / No. HP</label>
-                <input type="text" name="kontak" value="{{ old('kontak', $pegawai->kontak) }}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
-            </div>
-
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">Password Baru <span class="text-slate-400 font-normal">(Opsional)</span></label>
-                <input type="password" name="password" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all" placeholder="Kosongkan jika tidak ingin ganti">
-            </div>
-
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">Konfirmasi Password</label>
-                <input type="password" name="password_confirmation" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all" placeholder="Ulangi password baru">
-            </div>
-
-            <!-- Section: Jabatan & Wilayah -->
-            <div class="md:col-span-2 mt-4">
-                <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-2 mb-4">Akses & Jabatan</h3>
-            </div>
-
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">Jabatan (Role)</label>
-                <select name="roles[]" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
-                    <option value="">-- Pilih Jabatan --</option>
-                    @foreach($roles as $role)
-                        @php
-                            if (session()->hasOldInput()) {
-                                $isSelected = is_array(old('roles')) && in_array($role->name, old('roles'));
-                            } else {
-                                $isSelected = in_array($role->name, $userRoles);
-                            }
-                        @endphp
-                        <option value="{{ $role->name }}" {{ $isSelected ? 'selected' : '' }}>
-                            {{ $role->name }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">Wilayah Pelayanan</label>
-                <select name="wilayah_pelayanan_id" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
-                    <option value="">-- Pusat / Semua Wilayah --</option>
-                    @foreach($wilayahs as $wilayah)
-                        <option value="{{ $wilayah->id }}" {{ old('wilayah_pelayanan_id', $pegawai->wilayah_pelayanan_id) == $wilayah->id ? 'selected' : '' }}>
-                            {{ $wilayah->nama_wilayah }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Section: Foto & Status -->
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">Foto Profil</label>
-                @if($pegawai->foto)
-                    <div class="mb-3">
-                        <img src="{{ Storage::url($pegawai->foto) }}" alt="{{ $pegawai->name }}" class="w-16 h-16 rounded-full object-cover border border-slate-200 shadow-sm">
+            <!-- Informasi Pegawai -->
+            <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm p-6">
+                <h3 class="text-base font-bold text-slate-800 mb-6">Informasi Pegawai</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                    
+                    <!-- Nama Pegawai -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Nama Pegawai <span class="text-rose-500">*</span></label>
+                        <input type="text" name="name" value="{{ old('name', $pegawai->name) }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400">
                     </div>
-                @endif
-                <input type="file" name="foto" accept="image/*" class="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 transition-all">
-                <p class="text-[11px] text-slate-500 mt-1">Biarkan kosong jika tidak ingin mengubah foto.</p>
-            </div>
 
-            <div>
-                <label class="block text-sm font-bold text-slate-700 mb-2">Status Akun</label>
-                <select name="status" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
-                    <option value="1" {{ old('status', $pegawai->status) == '1' ? 'selected' : '' }}>Aktif</option>
-                    <option value="0" {{ old('status', $pegawai->status) == '0' ? 'selected' : '' }}>Tidak Aktif</option>
-                </select>
+                    <!-- NIP -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">NIP <span class="text-rose-500">*</span></label>
+                        <input type="text" name="nip" value="{{ old('nip', $pegawai->nip) }}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400">
+                    </div>
+
+                    <!-- Username -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Username <span class="text-rose-500">*</span></label>
+                        <input type="text" name="username" value="{{ old('username', $pegawai->username) }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400">
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Email <span class="text-rose-500">*</span></label>
+                        <input type="email" name="email" value="{{ old('email', $pegawai->email) }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400">
+                    </div>
+
+                    <!-- Jabatan -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Jabatan <span class="text-rose-500">*</span></label>
+                        <select name="roles[]" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all text-slate-600">
+                            <option value="">Pilih Jabatan</option>
+                            @foreach($roles as $role)
+                                @php
+                                    if (session()->hasOldInput()) {
+                                        $isSelected = is_array(old('roles')) && in_array($role->name, old('roles'));
+                                    } else {
+                                        $isSelected = in_array($role->name, $userRoles);
+                                    }
+                                @endphp
+                                <option value="{{ $role->name }}" {{ $isSelected ? 'selected' : '' }}>
+                                    {{ $role->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- Wilayah Pelayanan -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Wilayah Pelayanan <span class="text-rose-500">*</span></label>
+                        <select name="wilayah_pelayanan_id" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all text-slate-600">
+                            <option value="">Pilih Wilayah</option>
+                            @foreach($wilayahs as $wilayah)
+                                <option value="{{ $wilayah->id }}" {{ old('wilayah_pelayanan_id', $pegawai->wilayah_pelayanan_id) == $wilayah->id ? 'selected' : '' }}>
+                                    {{ $wilayah->nama_wilayah }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- Nomor HP -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Nomor HP <span class="text-rose-500">*</span></label>
+                        <div class="flex">
+                            <span class="inline-flex items-center px-4 py-2.5 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-slate-600 text-sm font-medium">
+                                +62
+                            </span>
+                            <input type="text" name="kontak" value="{{ old('kontak', $pegawai->kontak) }}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-r-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400">
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Status <span class="text-rose-500">*</span></label>
+                        <select name="status" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all text-slate-600">
+                            <option value="1" {{ old('status', $pegawai->status) == '1' ? 'selected' : '' }}>Aktif</option>
+                            <option value="0" {{ old('status', $pegawai->status) == '0' ? 'selected' : '' }}>Tidak Aktif</option>
+                        </select>
+                    </div>
+
+                    <!-- Alamat -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Alamat <span class="text-rose-500">*</span></label>
+                        <textarea name="alamat" rows="2" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400">{{ old('alamat', $pegawai->alamat) }}</textarea>
+                    </div>
+
+                    <!-- Password (Opsional) -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Password Baru <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                        <input type="password" name="password" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400" placeholder="Kosongkan jika tidak ingin ganti">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Konfirmasi Password</label>
+                        <input type="password" name="password_confirmation" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400" placeholder="Ulangi password">
+                    </div>
+
+                </div>
             </div>
             
-            <!-- (Opsional) Hak Akses Ekstra / Direct Permissions -->
-            <div class="md:col-span-2 mt-4">
-                <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-2 mb-4">Permission (Opsional)</h3>
+            <!-- Permission (Opsional) -->
+            <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm p-6">
+                <h3 class="text-base font-bold text-slate-800 mb-2">Permission (Opsional)</h3>
                 <p class="text-xs text-slate-500 mb-4">Berikut adalah permission yang telah diberikan untuk pegawai ini (hanya dapat diubah melalui Manajemen Permission).</p>
                 
                 <div class="flex flex-wrap gap-2">
@@ -142,15 +156,73 @@
             </div>
 
         </div>
+
+        <!-- Kolom Kanan: Foto & Tanda Tangan -->
+        <div class="lg:col-span-1">
+            <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm p-6">
+                <h3 class="text-base font-bold text-slate-800 mb-6">Foto Pegawai <span class="text-rose-500">*</span></h3>
+                
+                <div class="flex flex-col items-center">
+                    <!-- Preview Area -->
+                    <div id="photoPreview" class="w-full aspect-square bg-slate-200 rounded-2xl flex items-center justify-center mb-4 overflow-hidden relative border border-slate-300">
+                        <span id="photoPlaceholderText" class="text-5xl font-bold text-slate-400/50 {{ $pegawai->foto ? 'hidden' : '' }}">Foto</span>
+                        <img id="imagePreview" src="{{ $pegawai->foto ? Storage::url($pegawai->foto) : '#' }}" alt="Preview" class="absolute inset-0 w-full h-full object-cover {{ $pegawai->foto ? '' : 'hidden' }}">
+                    </div>
+
+                    <!-- Upload Button -->
+                    <label for="fotoUpload" class="w-full py-3 px-4 border-2 border-dashed border-slate-300 rounded-xl text-center cursor-pointer hover:bg-slate-50 transition-colors group">
+                        <span class="text-sm font-bold text-slate-700 group-hover:text-slate-900">Upload Foto</span>
+                        <input type="file" id="fotoUpload" name="foto" accept="image/*" class="hidden" onchange="previewImage(this, 'imagePreview', 'photoPlaceholderText')">
+                    </label>
+                    <p class="text-[11px] text-slate-500 mt-3 text-center">Biarkan kosong jika tidak ingin mengubah foto. (Maks. 2MB)</p>
+                </div>
+                
+                <hr class="my-6 border-slate-200">
+                
+                <h3 class="text-base font-bold text-slate-800 mb-6">Tanda Tangan <span class="text-rose-500">*</span></h3>
+                
+                <div class="flex flex-col items-center">
+                    <!-- Preview Area -->
+                    <div id="signaturePreview" class="w-full h-32 bg-slate-100 rounded-2xl flex items-center justify-center mb-4 overflow-hidden relative border border-slate-300">
+                        <span id="signaturePlaceholderText" class="text-xl font-bold text-slate-400/50 text-center px-4 {{ $pegawai->tanda_tangan ? 'hidden' : '' }}">Tanda Tangan</span>
+                        <img id="signatureImagePreview" src="{{ $pegawai->tanda_tangan ? Storage::url($pegawai->tanda_tangan) : '#' }}" alt="Preview Tanda Tangan" class="absolute inset-0 w-full h-full object-contain bg-white {{ $pegawai->tanda_tangan ? '' : 'hidden' }}">
+                    </div>
+
+                    <!-- Upload Button -->
+                    <label for="tandaTanganUpload" class="w-full py-3 px-4 border-2 border-dashed border-slate-300 rounded-xl text-center cursor-pointer hover:bg-slate-50 transition-colors group">
+                        <span class="text-sm font-bold text-slate-700 group-hover:text-slate-900">Upload Tanda Tangan</span>
+                        <input type="file" id="tandaTanganUpload" name="tanda_tangan" accept="image/*" class="hidden" onchange="previewImage(this, 'signatureImagePreview', 'signaturePlaceholderText')">
+                    </label>
+                    <p class="text-[11px] text-slate-500 mt-3 text-center">Biarkan kosong jika tidak ingin mengubah tanda tangan. (Maks. 2MB)</p>
+                </div>
+            </div>
+        </div>
+
     </div>
     
-    <div class="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-3">
-        <a href="{{ route('pegawai.index') }}" class="px-5 py-2.5 text-sm font-bold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 hover:text-slate-800 transition-all">
+    <div class="mt-6 flex items-center justify-end gap-3">
+        <a href="{{ route('pegawai.index') }}" class="px-6 py-2.5 text-sm font-bold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 hover:text-slate-800 transition-all">
             Batal
         </a>
-        <button type="submit" class="px-5 py-2.5 text-sm font-bold text-white bg-emerald-600 border border-transparent rounded-xl hover:bg-emerald-700 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+        <button type="submit" class="px-6 py-2.5 text-sm font-bold text-white bg-emerald-600 border border-transparent rounded-xl hover:bg-emerald-700 shadow-sm hover:-translate-y-0.5 transition-all">
             Simpan Perubahan
         </button>
     </div>
 </form>
+
+<script>
+function previewImage(input, previewId, placeholderId) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        
+        reader.onload = function(e) {
+            document.getElementById(previewId).src = e.target.result;
+            document.getElementById(previewId).classList.remove('hidden');
+            document.getElementById(placeholderId).classList.add('hidden');
+        }
+        
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
 @endsection
