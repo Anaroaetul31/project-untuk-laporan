@@ -29,71 +29,101 @@
 </div>
 @endif
 
-<div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
+<div class="bg-white rounded-2xl shadow-sm overflow-hidden mb-8">
+    <!-- Top Bar: Search & Sort -->
+    <form id="searchForm" method="GET" action="{{ route('permission.index') }}" class="px-6 py-5 border-b border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="w-full sm:w-64 relative">
+            <input type="text" id="searchInput" name="search" value="{{ request('search') }}" placeholder="Cari permission..." class="w-full pl-4 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all text-slate-700 placeholder:text-slate-400">
+            <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-500 transition-colors">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center gap-3">
+            <select id="modulSelect" name="modul" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all appearance-none pr-8 relative cursor-pointer" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2394a3b8%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.7rem top 50%; background-size: 0.65rem auto;">
+                <option value="">Semua Modul</option>
+                @foreach($moduls as $m)
+                    <option value="{{ $m }}" {{ request('modul') == $m ? 'selected' : '' }}>{{ $m }}</option>
+                @endforeach
+            </select>
+            <select id="guardSelect" name="guard" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all appearance-none pr-8 relative cursor-pointer" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2394a3b8%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.7rem top 50%; background-size: 0.65rem auto;">
+                <option value="">Semua Guard</option>
+                @foreach($guards as $g)
+                    <option value="{{ $g }}" {{ request('guard') == $g ? 'selected' : '' }}>{{ $g }}</option>
+                @endforeach
+            </select>
+        </div>
+    </form>
+
     <div class="w-full overflow-x-auto">
         <table class="w-full text-left border-collapse">
             <thead>
-                <tr class="bg-slate-50/90 border-b border-slate-200/80">
-                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap w-12">#</th>
-                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Nama Permission</th>
-                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Digunakan Oleh Jabatan</th>
-                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap text-center">Aksi</th>
+                <tr class="bg-white border-b border-slate-100">
+                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap w-16">
+                        NO <i class="fa-solid fa-sort ml-1 text-slate-300"></i>
+                    </th>
+                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap">
+                        NAMA PERMISSION
+                    </th>
+                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap">
+                        MODUL <i class="fa-solid fa-sort ml-1 text-slate-300"></i>
+                    </th>
+                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap">
+                        GUARD <i class="fa-solid fa-sort ml-1 text-slate-300"></i>
+                    </th>
+                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap text-center">
+                        AKSI
+                    </th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
-                @forelse($permissions as $index => $permission)
-                <tr class="hover:bg-slate-50/80 transition-colors">
-                    <td class="px-5 py-4 text-slate-400 font-mono font-bold text-[11px]">{{ $index + 1 }}</td>
-                    <td class="px-5 py-4">
-                        <span class="inline-flex items-center px-3 py-1.5 rounded-lg border bg-slate-100 text-slate-700 border-slate-200/60 text-xs font-extrabold font-mono">
-                            {{ $permission->name }}
-                        </span>
-                    </td>
-                    <td class="px-5 py-4">
-                        <div class="flex flex-wrap gap-1.5 max-w-lg">
-                            @forelse($permission->roles as $role)
-                                <span class="px-2 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-md text-[10px] font-semibold">
-                                    {{ $role->name }}
-                                </span>
-                            @empty
-                                <span class="text-slate-400 italic text-[11px]">Tidak digunakan (Bebas)</span>
-                            @endforelse
-                        </div>
-                    </td>
-                    <td class="px-5 py-4 whitespace-nowrap">
-                        <div class="flex items-center justify-center gap-2">
-                            <a href="{{ route('permission.edit', $permission->id) }}"
-                                class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 hover:bg-amber-100 border border-amber-200/60 flex items-center justify-center transition-colors shadow-xs"
-                                title="Edit Permission">
-                                <i class="fa-solid fa-pen-to-square text-[11px]"></i>
-                            </a>
-                            
-                            <form action="{{ route('permission.destroy', $permission->id) }}" method="POST"
-                                onsubmit="return confirm('Yakin ingin menghapus permission {{ $permission->name }}?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit"
-                                    class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200/60 flex items-center justify-center transition-colors shadow-xs"
-                                    title="Hapus Permission">
-                                    <i class="fa-solid fa-trash-can text-[11px]"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="4" class="px-5 py-14 text-center">
-                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-2xl mx-auto mb-3">
-                            <i class="fa-solid fa-key"></i>
-                        </div>
-                        <h4 class="font-heading font-extrabold text-slate-900 text-sm mb-1">Belum Ada Data Permission</h4>
-                    </td>
-                </tr>
-                @endforelse
+            <tbody id="table-body" class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+                @include('permission.partials.table')
             </tbody>
         </table>
     </div>
 </div>
 
+@endsection
+
+@section('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchInput');
+        const modulSelect = document.getElementById('modulSelect');
+        const guardSelect = document.getElementById('guardSelect');
+        const tableBody = document.getElementById('table-body');
+        let debounceTimer;
+
+        function fetchPermissions() {
+            const search = searchInput.value;
+            const modul = modulSelect.value;
+            const guard = guardSelect.value;
+            const url = `{{ route('permission.index') }}?search=${encodeURIComponent(search)}&modul=${encodeURIComponent(modul)}&guard=${encodeURIComponent(guard)}`;
+
+            fetch(url, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                tableBody.innerHTML = data.html;
+            })
+            .catch(error => console.error('Error fetching data:', error));
+        }
+
+        searchInput.addEventListener('input', function() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(fetchPermissions, 300); // 300ms delay for live search
+        });
+
+        modulSelect.addEventListener('change', fetchPermissions);
+        guardSelect.addEventListener('change', fetchPermissions);
+        
+        // Prevent form submission on enter since we are using live search
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+        });
+    });
+</script>
 @endsection

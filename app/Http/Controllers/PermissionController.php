@@ -11,11 +11,49 @@ class PermissionController extends Controller
     /**
      * Display a listing of the permissions.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Sort permissions by name
-        $permissions = Permission::with('roles')->orderBy('name', 'asc')->get();
-        return view('permission.index', compact('permissions'));
+        $query = Permission::with('roles')->orderBy('name', 'asc');
+
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . $request->search . '%');
+        }
+
+        if ($request->filled('guard')) {
+            $query->where('guard_name', $request->guard);
+        }
+
+        $permissions = $query->get();
+
+        if ($request->filled('modul')) {
+            $permissions = $permissions->filter(function($p) use ($request) {
+                $parts = explode('_', str_replace('-', '_', $p->name));
+                $modul = count($parts) > 1 ? ucfirst($parts[1]) : ucfirst($parts[0]);
+                return strtolower($modul) === strtolower($request->modul);
+            });
+        }
+
+        $allPermissions = Permission::all();
+        $moduls = [];
+        $guards = [];
+        foreach($allPermissions as $p) {
+            $guards[$p->guard_name] = $p->guard_name;
+            $parts = explode('_', str_replace('-', '_', $p->name));
+            $modul = count($parts) > 1 ? ucfirst($parts[1]) : ucfirst($parts[0]);
+            $moduls[$modul] = $modul;
+        }
+        
+        $moduls = array_values(array_unique($moduls));
+        $guards = array_values(array_unique($guards));
+        sort($moduls);
+
+        if ($request->ajax()) {
+            return response()->json([
+                'html' => view('permission.partials.table', compact('permissions'))->render()
+            ]);
+        }
+
+        return view('permission.index', compact('permissions', 'moduls', 'guards'));
     }
 
     /**

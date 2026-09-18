@@ -11,10 +11,39 @@ class JabatanController extends Controller
     /**
      * Display a listing of the roles.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $roles = Role::with('permissions')->withCount('users')->get();
-        return view('jabatan.index', compact('roles'));
+        $query = Role::with('permissions')->withCount('users');
+
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . $request->search . '%');
+        }
+
+        if ($request->filled('sort')) {
+            if ($request->sort === 'A - Z') {
+                $query->orderBy('name', 'asc');
+            } elseif ($request->sort === 'Z - A') {
+                $query->orderBy('name', 'desc');
+            } elseif ($request->sort === 'Terbaru') {
+                $query->orderBy('created_at', 'desc');
+            } elseif ($request->sort === 'Terlama') {
+                $query->orderBy('created_at', 'asc');
+            }
+        } else {
+            $query->orderBy('id', 'asc');
+        }
+
+        $roles = $query->get();
+
+        if ($request->ajax()) {
+            return response()->json([
+                'html' => view('jabatan.partials.table', compact('roles'))->render()
+            ]);
+        }
+        
+        $permissions = Permission::all();
+
+        return view('jabatan.index', compact('roles', 'permissions'));
     }
 
     /**
