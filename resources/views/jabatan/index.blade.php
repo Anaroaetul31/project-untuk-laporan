@@ -34,10 +34,10 @@
         <table class="w-full text-left border-collapse">
             <thead>
                 <tr class="bg-slate-50/90 border-b border-slate-200/80">
-                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap w-12">#</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap w-12">No</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Nama Permission</th>
                     <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Nama Jabatan</th>
-                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap w-32 text-center">Total Pegawai</th>
-                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Hak Akses (Permissions)</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Guard</th>
                     <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap text-center">Aksi</th>
                 </tr>
             </thead>
@@ -45,26 +45,6 @@
                 @forelse($roles as $index => $role)
                 <tr class="hover:bg-slate-50/80 transition-colors">
                     <td class="px-5 py-4 text-slate-400 font-mono font-bold text-[11px]">{{ $index + 1 }}</td>
-                    <td class="px-5 py-4">
-                        @php
-                            $roleColor = match($role->name) {
-                                'Super Admin' => 'bg-violet-50 text-violet-700 border-violet-200/60',
-                                'Manager Purchasing' => 'bg-amber-50 text-amber-700 border-amber-200/60',
-                                'Staff Purchasing' => 'bg-sky-50 text-sky-700 border-sky-200/60',
-                                'Staff Gudang' => 'bg-teal-50 text-teal-700 border-teal-200/60',
-                                default => 'bg-slate-100 text-slate-700 border-slate-200/60',
-                            };
-                        @endphp
-                        <span class="inline-flex items-center px-3 py-1.5 rounded-lg border text-xs font-extrabold {{ $roleColor }}">
-                            <i class="fa-solid fa-user-shield mr-2 text-[10px] opacity-70"></i>
-                            {{ $role->name }}
-                        </span>
-                    </td>
-                    <td class="px-5 py-4 text-center">
-                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-xs border border-slate-200 shadow-sm">
-                            {{ $role->users_count }}
-                        </span>
-                    </td>
                     <td class="px-5 py-4">
                         @if($role->name === 'Super Admin')
                             <span class="inline-flex items-center gap-1.5 px-2 py-1 bg-rose-50 text-rose-600 border border-rose-200/60 rounded-md text-[10px] font-bold">
@@ -81,6 +61,26 @@
                                 @endforelse
                             </div>
                         @endif
+                    </td>
+                    <td class="px-5 py-4">
+                        @php
+                            $roleColor = match($role->name) {
+                                'Super Admin' => 'bg-violet-50 text-violet-700 border-violet-200/60',
+                                'Manager Purchasing' => 'bg-amber-50 text-amber-700 border-amber-200/60',
+                                'Staff Purchasing' => 'bg-sky-50 text-sky-700 border-sky-200/60',
+                                'Staff Gudang' => 'bg-teal-50 text-teal-700 border-teal-200/60',
+                                default => 'bg-slate-100 text-slate-700 border-slate-200/60',
+                            };
+                        @endphp
+                        <span class="inline-flex items-center px-3 py-1.5 rounded-lg border text-xs font-extrabold {{ $roleColor }}">
+                            <i class="fa-solid fa-user-shield mr-2 text-[10px] opacity-70"></i>
+                            {{ $role->name }}
+                        </span>
+                    </td>
+                    <td class="px-5 py-4">
+                        <span class="inline-flex items-center px-2.5 py-1 bg-slate-50 text-slate-500 border border-slate-200/60 rounded-md text-[10px] font-mono">
+                            {{ $role->guard_name }}
+                        </span>
                     </td>
                     <td class="px-5 py-4 whitespace-nowrap">
                         <div class="flex items-center justify-center gap-2">
