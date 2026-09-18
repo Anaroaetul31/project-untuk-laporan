@@ -157,6 +157,85 @@
         </tr>
     </table>
 
+    @php
+        if (!function_exists('getTransparentSignature')) {
+            function getTransparentSignature($path) {
+                if (!file_exists($path)) return $path;
+                
+                $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                if (!in_array($ext, ['jpg', 'jpeg', 'png'])) return $path;
+                
+                $hash = md5_file($path);
+                $tempDir = storage_path('app/public/temp_signatures');
+                if (!file_exists($tempDir)) {
+                    @mkdir($tempDir, 0777, true);
+                }
+                
+                $tempPath = $tempDir . '/trans_' . $hash . '.png';
+                if (file_exists($tempPath)) return $tempPath;
+                
+                if ($ext == 'png') {
+                    $img = @imagecreatefrompng($path);
+                } else {
+                    $img = @imagecreatefromjpeg($path);
+                }
+                
+                if (!$img) return $path;
+                
+                $width = imagesx($img);
+                $height = imagesy($img);
+                
+                $newImg = imagecreatetruecolor($width, $height);
+                imagealphablending($newImg, false);
+                imagesavealpha($newImg, true);
+                $transparent = imagecolorallocatealpha($newImg, 255, 255, 255, 127);
+                imagefill($newImg, 0, 0, $transparent);
+                
+                for ($x = 0; $x < $width; $x++) {
+                    for ($y = 0; $y < $height; $y++) {
+                        $color = imagecolorat($img, $x, $y);
+                        $alphaOriginal = ($color >> 24) & 0x7F;
+                        $r = ($color >> 16) & 0xFF;
+                        $g = ($color >> 8) & 0xFF;
+                        $b = $color & 0xFF;
+                        
+                        if ($ext == 'png' && $alphaOriginal > 100) {
+                            imagesetpixel($newImg, $x, $y, $transparent);
+                            continue;
+                        }
+                        
+                        if ($r > 190 && $g > 190 && $b > 190) {
+                            imagesetpixel($newImg, $x, $y, $transparent);
+                        } else {
+                            $alpha = 0; 
+                            $avg = ($r + $g + $b) / 3;
+                            if ($avg > 120) {
+                                $alpha = (int) (($avg - 120) * 127 / 70);
+                                if ($alpha > 127) $alpha = 127;
+                                if ($alpha < 0) $alpha = 0;
+                            }
+                            $newColor = imagecolorallocatealpha($newImg, $r, $g, $b, $alpha);
+                            imagesetpixel($newImg, $x, $y, $newColor);
+                        }
+                    }
+                }
+                
+                @imagepng($newImg, $tempPath);
+                imagedestroy($img);
+                imagedestroy($newImg);
+                
+                return $tempPath;
+            }
+        }
+
+        // User yang Membuat PO
+        $dibuatActivity = Spatie\Activitylog\Models\Activity::where('subject_type', 'App\Models\PurchaseOrder')
+            ->where('subject_id', $po->id)
+            ->where('event', 'created')
+            ->first();
+        $dibuatOlehUser = $dibuatActivity && $dibuatActivity->causer ? $dibuatActivity->causer : null;
+    @endphp
+
     <!-- Info Pemasok & Meta PO -->
     <table class="info-table">
         <tr>
@@ -305,15 +384,26 @@
     <!-- Signature Block (Sentuhan Manusia Formal) -->
     <table class="signature-table">
         <tr>
-            <td style="width: 50%;">
+            <td style="width: 50%; text-align: center;">
                 Dibuat & Diterbitkan oleh,<br>
-                <strong>Departemen Pengadaan (Procurement)</strong><br><br><br><br><br>
-                ( ___________________________ )
+                <strong>Departemen Pengadaan (Procurement)</strong>
+                <div style="height: 70px; margin: 5px 0;">
+                    @if($dibuatOlehUser && $dibuatOlehUser->tanda_tangan && file_exists(storage_path('app/public/' . $dibuatOlehUser->tanda_tangan)))
+                        @php $ttdPath = getTransparentSignature(storage_path('app/public/' . $dibuatOlehUser->tanda_tangan)); @endphp
+                        <img src="{{ $ttdPath }}" style="height: 65px; width: auto; max-width: 150px; margin-top: 5px;">
+                    @else
+                        <div style="height: 70px;"></div>
+                    @endif
+                </div>
+                ( <strong>{{ $dibuatOlehUser ? $dibuatOlehUser->name : '___________________________' }}</strong> )
             </td>
-            <td style="width: 50%; text-align: right;">
+            <td style="width: 50%; text-align: center;">
                 Disetujui / Diterima oleh,<br>
-                <strong>Pemasok / Vendor Resmi</strong><br><br><br><br><br>
-                ( ___________________________ )
+                <strong>Pemasok / Vendor Resmi</strong>
+                <div style="height: 70px; margin: 5px 0;">
+                    <div style="height: 70px;"></div>
+                </div>
+                ( <strong>{{ $po->pemasok->nama_pemasok ?? '___________________________' }}</strong> )
             </td>
         </tr>
     </table>

@@ -186,9 +186,111 @@
 <body>
 
     @php
+        if (!function_exists('getTransparentSignature')) {
+            function getTransparentSignature($path) {
+                if (!file_exists($path)) return $path;
+                
+                $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                if (!in_array($ext, ['jpg', 'jpeg', 'png'])) return $path;
+                
+                $hash = md5_file($path);
+                $tempDir = storage_path('app/public/temp_signatures');
+                if (!file_exists($tempDir)) {
+                    @mkdir($tempDir, 0777, true);
+                }
+                
+                $tempPath = $tempDir . '/trans_' . $hash . '.png';
+                if (file_exists($tempPath)) return $tempPath;
+                
+                if ($ext == 'png') {
+                    $img = @imagecreatefrompng($path);
+                } else {
+                    $img = @imagecreatefromjpeg($path);
+                }
+                
+                if (!$img) return $path;
+                
+                $width = imagesx($img);
+                $height = imagesy($img);
+                
+                $newImg = imagecreatetruecolor($width, $height);
+                imagealphablending($newImg, false);
+                imagesavealpha($newImg, true);
+                $transparent = imagecolorallocatealpha($newImg, 255, 255, 255, 127);
+                imagefill($newImg, 0, 0, $transparent);
+                
+                for ($x = 0; $x < $width; $x++) {
+                    for ($y = 0; $y < $height; $y++) {
+                        $color = imagecolorat($img, $x, $y);
+                        $alphaOriginal = ($color >> 24) & 0x7F;
+                        $r = ($color >> 16) & 0xFF;
+                        $g = ($color >> 8) & 0xFF;
+                        $b = $color & 0xFF;
+                        
+                        // If already highly transparent, keep it transparent
+                        if ($ext == 'png' && $alphaOriginal > 100) {
+                            imagesetpixel($newImg, $x, $y, $transparent);
+                            continue;
+                        }
+                        
+                        // If pixel is light (background), make it transparent
+                        if ($r > 190 && $g > 190 && $b > 190) {
+                            imagesetpixel($newImg, $x, $y, $transparent);
+                        } else {
+                            $alpha = 0; 
+                            $avg = ($r + $g + $b) / 3;
+                            if ($avg > 120) {
+                                $alpha = (int) (($avg - 120) * 127 / 70);
+                                if ($alpha > 127) $alpha = 127;
+                                if ($alpha < 0) $alpha = 0;
+                            }
+                            $newColor = imagecolorallocatealpha($newImg, $r, $g, $b, $alpha);
+                            imagesetpixel($newImg, $x, $y, $newColor);
+                        }
+                    }
+                }
+                
+                @imagepng($newImg, $tempPath);
+                imagedestroy($img);
+                imagedestroy($newImg);
+                
+                return $tempPath;
+            }
+        }
+
         $po = $faktur->purchaseOrder;
         $pemasok = $po ? $po->pemasok : null;
         $gudang = $faktur->gudang ?? ($po ? $po->gudang : null);
+        
+        // User yang Membuat Faktur
+        $dibuatActivity = Spatie\Activitylog\Models\Activity::where('subject_type', 'App\Models\FakturPemasok')
+            ->where('subject_id', $faktur->id)
+            ->where('event', 'created')
+            ->first();
+        $dibuatOlehUser = $dibuatActivity && $dibuatActivity->causer ? $dibuatActivity->causer : null;
+
+        // User yang Menerima Faktur (Gudang)
+        $diterimaOlehUser = null;
+        if ($faktur->status_penerimaan === 'diterima') {
+            $diterimaActivity = Spatie\Activitylog\Models\Activity::where('subject_type', 'App\Models\FakturPemasok')
+                ->where('subject_id', $faktur->id)
+                ->where('event', 'updated')
+                ->where('properties->attributes->status_penerimaan', 'diterima')
+                ->first();
+            
+            if ($diterimaActivity && $diterimaActivity->causer) {
+                $diterimaOlehUser = $diterimaActivity->causer;
+            } elseif ($faktur->transaksiGudang && $faktur->transaksiGudang->count() > 0) {
+                $trx = $faktur->transaksiGudang->first();
+                $trxActivity = Spatie\Activitylog\Models\Activity::where('subject_type', 'App\Models\TransaksiGudang')
+                    ->where('subject_id', $trx->id)
+                    ->where('event', 'created')
+                    ->first();
+                if ($trxActivity && $trxActivity->causer) {
+                    $diterimaOlehUser = $trxActivity->causer;
+                }
+            }
+        }
     @endphp
 
     <!-- Kop Surat Corporate Supplier Invoice -->
@@ -424,25 +526,39 @@
             <td style="width: 33%; text-align: center;">
                 <div>Dibuat Oleh,</div>
                 <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">Admin Pengadaan</div>
-                <div style="height: 45px;"></div>
-                <div class="font-bold" style="border-bottom: 1px solid #1e293b; display: inline-block; padding: 0 15px;">
-                    ( Staff Logistik )
+                <div style="height: 70px; margin: 5px 0;">
+                    @if($dibuatOlehUser && $dibuatOlehUser->tanda_tangan && file_exists(storage_path('app/public/' . $dibuatOlehUser->tanda_tangan)))
+                        @php $ttdPath1 = getTransparentSignature(storage_path('app/public/' . $dibuatOlehUser->tanda_tangan)); @endphp
+                        <img src="{{ $ttdPath1 }}" style="height: 65px; width: auto; max-width: 150px; margin-top: 5px;">
+                    @else
+                        <div style="height: 70px;"></div>
+                    @endif
+                </div>
+                <div class="font-bold" style="display: inline-block; padding: 0 15px;">
+                    ( {{ $dibuatOlehUser ? $dibuatOlehUser->name : 'Staff Logistik' }} )
                 </div>
             </td>
             <td style="width: 34%; text-align: center;">
                 <div>Diterima Oleh,</div>
                 <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">Petugas Gudang</div>
-                <div style="height: 45px;"></div>
-                <div class="font-bold" style="border-bottom: 1px solid #1e293b; display: inline-block; padding: 0 15px;">
-                    ( Kepala Gudang )
+                <div style="height: 70px; margin: 5px 0;">
+                    @if($diterimaOlehUser && $diterimaOlehUser->tanda_tangan && file_exists(storage_path('app/public/' . $diterimaOlehUser->tanda_tangan)))
+                        @php $ttdPath2 = getTransparentSignature(storage_path('app/public/' . $diterimaOlehUser->tanda_tangan)); @endphp
+                        <img src="{{ $ttdPath2 }}" style="height: 65px; width: auto; max-width: 150px; margin-top: 5px;">
+                    @else
+                        <div style="height: 70px;"></div>
+                    @endif
+                </div>
+                <div class="font-bold" style="display: inline-block; padding: 0 15px;">
+                    ( {{ $diterimaOlehUser ? $diterimaOlehUser->name : 'Kepala Gudang' }} )
                 </div>
             </td>
             <td style="width: 33%; text-align: center;">
                 <div>Disetujui Oleh,</div>
                 <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">Pemasok / Toko Supplier</div>
-                <div style="height: 45px;"></div>
-                <div class="font-bold" style="border-bottom: 1px solid #1e293b; display: inline-block; padding: 0 15px;">
-                    ( {{ $pemasok ? $pemasok->nama_pemasok : 'Pemasok' }} )
+                <div style="height: 70px; margin: 5px 0;"></div>
+                <div class="font-bold" style="display: inline-block; padding: 0 15px;">
+                    ( {{ $pemasok ? $pemasok->nama_pemasok : 'Pemasok/Toko Supplier' }} )
                 </div>
             </td>
         </tr>

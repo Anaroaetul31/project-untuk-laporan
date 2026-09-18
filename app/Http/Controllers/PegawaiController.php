@@ -50,15 +50,20 @@ class PegawaiController extends Controller
             'alamat' => 'nullable|string',
             'wilayah_pelayanan_id' => 'nullable|exists:wilayah_pelayanans,id',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'tanda_tangan' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'status' => 'required|boolean',
             'roles' => 'nullable|array',
         ]);
 
-        $data = $request->except(['password', 'foto', 'roles', 'permissions']);
+        $data = $request->except(['password', 'foto', 'tanda_tangan', 'roles', 'permissions']);
         $data['password'] = Hash::make($request->password);
 
         if ($request->hasFile('foto')) {
             $data['foto'] = $request->file('foto')->store('foto_pegawai', 'public');
+        }
+
+        if ($request->hasFile('tanda_tangan')) {
+            $data['tanda_tangan'] = $request->file('tanda_tangan')->store('tanda_tangan_pegawai', 'public');
         }
 
         $user = User::create($data);
@@ -107,12 +112,13 @@ class PegawaiController extends Controller
             'alamat' => 'nullable|string',
             'wilayah_pelayanan_id' => 'nullable|exists:wilayah_pelayanans,id',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'tanda_tangan' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'status' => 'required|boolean',
             'roles' => 'nullable|array',
             'permissions' => 'nullable|array',
         ]);
 
-        $data = $request->except(['password', 'foto', 'roles', 'permissions']);
+        $data = $request->except(['password', 'foto', 'tanda_tangan', 'roles', 'permissions']);
         
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
@@ -124,6 +130,14 @@ class PegawaiController extends Controller
                 Storage::disk('public')->delete($pegawai->foto);
             }
             $data['foto'] = $request->file('foto')->store('foto_pegawai', 'public');
+        }
+
+        if ($request->hasFile('tanda_tangan')) {
+            // Delete old signature if exists
+            if ($pegawai->tanda_tangan && Storage::disk('public')->exists($pegawai->tanda_tangan)) {
+                Storage::disk('public')->delete($pegawai->tanda_tangan);
+            }
+            $data['tanda_tangan'] = $request->file('tanda_tangan')->store('tanda_tangan_pegawai', 'public');
         }
 
         $pegawai->update($data);
@@ -150,6 +164,10 @@ class PegawaiController extends Controller
 
         if ($pegawai->foto && Storage::disk('public')->exists($pegawai->foto)) {
             Storage::disk('public')->delete($pegawai->foto);
+        }
+
+        if ($pegawai->tanda_tangan && Storage::disk('public')->exists($pegawai->tanda_tangan)) {
+            Storage::disk('public')->delete($pegawai->tanda_tangan);
         }
 
         $pegawai->delete();
