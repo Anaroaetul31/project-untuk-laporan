@@ -25,13 +25,17 @@
                 <i class="fa-solid fa-file-pdf text-xs text-emerald-600"></i> Unduh PDF PO
             </a>
             @if($po->status === 'menunggu_proses')
+                @can('approve_po')
                 <button type="button" data-bs-toggle="modal" data-bs-target="#modalKonfirmasiKirim" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-sm">
                     <i class="fa-solid fa-clipboard-check text-xs"></i> Konfirmasi Stok Supplier
                 </button>
+                @endcan
             @elseif(in_array($po->status, ['menunggu_supplier', 'disiapkan_toko']) && !$po->fakturPemasok)
+                @can('kelola_faktur')
                 <a href="{{ route('faktur_pemasok.create') }}?po_id={{ $po->id }}" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all flex items-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-receipt text-xs"></i> Supplier Invoice & Terima Barang
                 </a>
+                @endcan
             @endif
         </div>
     </div>

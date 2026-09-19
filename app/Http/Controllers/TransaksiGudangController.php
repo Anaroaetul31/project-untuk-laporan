@@ -270,7 +270,7 @@ class TransaksiGudangController extends Controller
                 $csrfToken = csrf_token();
 
                 $btnEdit = '';
-                if ($t->status_transaksi === 'Hold') {
+                if ($t->status_transaksi === 'Hold' && auth()->user()->can('kelola_transaksi_gudang')) {
                     $btnEdit = '<a href="' . $editUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Update Status Transaksi (Hold)">
                         <i class="fa-solid fa-pen text-xs"></i>
                     </a>';
@@ -283,15 +283,19 @@ class TransaksiGudangController extends Controller
                     </a>
                     <a href="' . $barcodeUrl . '" target="_blank" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Cetak Bukti Mutasi & Barcode">
                         <i class="fa-solid fa-barcode text-xs"></i>
-                    </a>
-                    <form action="' . $deleteUrl . '" method="POST" class="inline-block" onsubmit="return confirm(\'Apakah Anda yakin ingin membatalkan/menghapus catatan transaksi gudang ' . e($t->kode_transaksi) . '? Stok fisik akan disesuaikan kembali secara otomatis.\');">
+                    </a>';
+
+                if (auth()->user()->can('kelola_transaksi_gudang')) {
+                    $colAksi .= '<form action="' . $deleteUrl . '" method="POST" class="inline-block" onsubmit="return confirm(\'Apakah Anda yakin ingin membatalkan/menghapus catatan transaksi gudang ' . e($t->kode_transaksi) . '? Stok fisik akan disesuaikan kembali secara otomatis.\');">
                         <input type="hidden" name="_token" value="' . $csrfToken . '">
                         <input type="hidden" name="_method" value="DELETE">
                         <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Catatan">
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
-                    </form>
-                </div>';
+                    </form>';
+                }
+                
+                $colAksi .= '</div>';
 
                 $data[] = [
                     'kode_transaksi'   => $colKode,

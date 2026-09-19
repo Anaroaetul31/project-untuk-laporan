@@ -272,72 +272,89 @@
 
             <!-- Main Navigation Menu -->
             <nav class="p-3.5 space-y-1.5">
-                <div class="px-3 py-1 text-[10px] font-mono font-extrabold text-slate-500 uppercase tracking-widest sidebar-label">UTAMA</div>
                 <!-- Dashboard -->
                 <a href="{{ route('dashboard') }}" title="Dashboard" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('dashboard') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                     <i class="fa-solid fa-chart-pie text-sm w-4 text-center {{ request()->routeIs('dashboard') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
                     <span class="sidebar-label">Dashboard</span>
                 </a>
 
-                @role('Super Admin')
-                <!-- Data Pegawai: Super Admin Only -->
-                <a href="{{ route('pegawai.index') }}" title="Data Pegawai" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('pegawai.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
-                    <i class="fa-solid fa-users-gear text-sm w-4 text-center {{ request()->routeIs('pegawai.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
-                    <span class="sidebar-label">Data Pegawai</span>
-                </a>
-                
-                <!-- Manajemen Jabatan (Role): Super Admin Only -->
-                <a href="{{ route('jabatan.index') }}" title="Manajemen Jabatan" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('jabatan.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
-                    <i class="fa-solid fa-user-shield text-sm w-4 text-center {{ request()->routeIs('jabatan.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
-                    <span class="sidebar-label">Manajemen Jabatan</span>
-                </a>
-                
-                <!-- Manajemen Permission: Super Admin Only -->
-                <a href="{{ route('permission.index') }}" title="Manajemen Permission" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('permission.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
-                    <i class="fa-solid fa-key text-sm w-4 text-center {{ request()->routeIs('permission.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
-                    <span class="sidebar-label">Manajemen Permission</span>
-                </a>
-                @endrole
 
-                <!-- Master Data Menu Group: Super Admin, Manager, Staff Purchasing -->
-                @hasanyrole(['Super Admin', 'Manager Purchasing', 'Staff Purchasing'])
+                <!-- Master Data Menu Group -->
+                @canany(['view_barang', 'view_gudang', 'view_pemasok', 'kelola_wilayah'])
                 <div class="sidebar-menu-group space-y-1" data-menu-id="master_data">
-                    <button type="button" title="Master Data" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') ? 'text-white font-bold bg-slate-800/70 border border-slate-700/50' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                    <button type="button" title="Master Data" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') || request()->routeIs('wilayah_pelayanan.*') ? 'text-white font-bold bg-slate-800/70 border border-slate-700/50' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                         <div class="flex items-center gap-3.5">
-                            <i class="fa-solid fa-database text-sm w-4 text-center {{ request()->routeIs('barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
+                            <i class="fa-solid fa-database text-sm w-4 text-center {{ request()->routeIs('barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') || request()->routeIs('wilayah_pelayanan.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
                             <span class="sidebar-label">Master Data</span>
                         </div>
-                        <i class="fa-solid fa-chevron-down text-[10px] opacity-60 sidebar-label inline-block transition-transform duration-200 dropdown-chevron {{ request()->routeIs('barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') ? '' : '-rotate-90' }}"></i>
+                        <i class="fa-solid fa-chevron-down text-[10px] opacity-60 sidebar-label inline-block transition-transform duration-200 dropdown-chevron {{ request()->routeIs('barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') || request()->routeIs('wilayah_pelayanan.*') ? '' : '-rotate-90' }}"></i>
                     </button>
 
                     <!-- Submenu Tree Line Container -->
-                    <div class="sidebar-submenu ml-4 pl-3.5 border-l border-slate-800/70 space-y-1 py-1 {{ request()->routeIs('barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') ? '' : 'hidden' }}">
+                    <div class="sidebar-submenu ml-4 pl-3.5 border-l border-slate-800/70 space-y-1 py-1 {{ request()->routeIs('barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') || request()->routeIs('wilayah_pelayanan.*') ? '' : 'hidden' }}">
+                        @can('view_barang')
                         <a href="{{ route('barang.index') }}" title="Daftar Barang" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('barang.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                             <i class="fa-solid fa-boxes-stacked text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Daftar Barang</span>
                         </a>
+                        @endcan
+                        
+                        @can('view_gudang')
                         <a href="{{ route('gudang.index') }}" title="Warehouse" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('gudang.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                             <i class="fa-solid fa-warehouse text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Warehouse</span>
                         </a>
+                        @endcan
+                        
+                        @can('view_pemasok')
                         <a href="{{ route('pemasok.index') }}" title="Data Supplier / Toko" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('pemasok.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                             <i class="fa-solid fa-store text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Data Supplier / Toko</span>
                         </a>
+                        @endcan
+                        
+                        @can('kelola_wilayah')
+                        <a href="{{ route('wilayah_pelayanan.index') }}" title="Wilayah Pelayanan" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('wilayah_pelayanan.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                            <i class="fa-solid fa-map-location-dot text-[11px] w-3.5 text-center"></i>
+                            <span class="sidebar-label">Wilayah Pelayanan</span>
+                        </a>
+                        @endcan
                     </div>
                 </div>
-                @endhasanyrole
+                @endcanany
 
-                <!-- Wilayah Pelayanan: Super Admin Only di Sidebar Menu -->
-                @role('Super Admin')
-                <a href="{{ route('wilayah_pelayanan.index') }}" title="Wilayah Pelayanan" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('wilayah_pelayanan.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
-                    <i class="fa-solid fa-map-location-dot text-sm w-4 text-center {{ request()->routeIs('wilayah_pelayanan.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
-                    <span class="sidebar-label">Wilayah Pelayanan</span>
-                </a>
-                @endrole
+                @canany(['view_pegawai', 'kelola_jabatan'])
+                <!-- Kepegawaian (HR) Menu Group -->
+                <div class="sidebar-menu-group space-y-1" data-menu-id="kepegawaian">
+                    <button type="button" title="Kepegawaian" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('pegawai.*') || request()->routeIs('jabatan.*') ? 'text-white font-bold bg-slate-800/70 border border-slate-700/50' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                        <div class="flex items-center gap-3.5">
+                            <i class="fa-solid fa-users text-sm w-4 text-center {{ request()->routeIs('pegawai.*') || request()->routeIs('jabatan.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
+                            <span class="sidebar-label">Kepegawaian</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px] opacity-60 sidebar-label inline-block transition-transform duration-200 dropdown-chevron {{ request()->routeIs('pegawai.*') || request()->routeIs('jabatan.*') ? '' : '-rotate-90' }}"></i>
+                    </button>
 
-                <!-- Pengadaan Menu Group: Super Admin, Manager, Staff Purchasing atau Izin Khusus -->
-                @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager Purchasing', 'Staff Purchasing']) || auth()->user()->hasAnyPermission(['buat_po', 'approve_po', 'edit_po', 'hapus_po']))
+                    <!-- Submenu Tree Line Container -->
+                    <div class="sidebar-submenu ml-4 pl-3.5 border-l border-slate-800/70 space-y-1 py-1 {{ request()->routeIs('pegawai.*') || request()->routeIs('jabatan.*') ? '' : 'hidden' }}">
+                        @can('view_pegawai')
+                        <a href="{{ route('pegawai.index') }}" title="Data Pegawai" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('pegawai.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                            <i class="fa-solid fa-users-gear text-[11px] w-3.5 text-center"></i>
+                            <span class="sidebar-label">Data Pegawai</span>
+                        </a>
+                        @endcan
+                        @can('kelola_jabatan')
+                        <a href="{{ route('jabatan.index') }}" title="Manajemen Jabatan" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('jabatan.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                            <i class="fa-solid fa-user-shield text-[11px] w-3.5 text-center"></i>
+                            <span class="sidebar-label">Manajemen Jabatan</span>
+                        </a>
+                        @endcan
+                    </div>
+                </div>
+                @endcanany
+
+
+                <!-- Pengadaan Menu Group -->
+                @canany(['view_po', 'view_faktur', 'terima_barang'])
                 <div class="sidebar-menu-group space-y-1" data-menu-id="pengadaan">
                     <button type="button" title="Pengadaan" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('purchase_order.*') || request()->routeIs('faktur_pemasok.*') ? 'text-white font-bold bg-slate-800/70 border border-slate-700/50' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                         <div class="flex items-center gap-3.5">
@@ -349,41 +366,80 @@
 
                     <!-- Submenu Tree Line Container -->
                     <div class="sidebar-submenu ml-4 pl-3.5 border-l border-slate-800/70 space-y-1 py-1 {{ request()->routeIs('purchase_order.*') || request()->routeIs('faktur_pemasok.*') ? '' : 'hidden' }}">
+                        @can('view_po')
                         <a href="{{ route('purchase_order.index') }}" title="Purchase Order" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('purchase_order.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                             <i class="fa-solid fa-file-signature text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Purchase Order</span>
                         </a>
+                        @endcan
+                        @canany(['view_faktur', 'terima_barang'])
                         <a href="{{ route('faktur_pemasok.index') }}" title="Supplier Invoice" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('faktur_pemasok.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                             <i class="fa-solid fa-receipt text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Supplier Invoice</span>
                         </a>
+                        @endcanany
                     </div>
                 </div>
-                @endif
+                @endcanany
 
-                <!-- Manajemen Aset: Super Admin, Manager, Staff Gudang atau Izin Khusus -->
-                @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager Purchasing', 'Staff Gudang']) || auth()->user()->can('kelola_aset'))
-                <a href="{{ route('aset.index') }}" title="Manajemen Aset" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('aset.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
-                    <i class="fa-solid fa-tower-cell text-sm w-4 text-center {{ request()->routeIs('aset.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
-                    <span class="sidebar-label">Manajemen Aset</span>
-                </a>
-                @endif
+                <!-- Inventory & Assets Menu Group -->
+                @canany(['view_transaksi_gudang', 'view_aset'])
+                <div class="sidebar-menu-group space-y-1" data-menu-id="inventory_assets">
+                    <button type="button" title="Inventaris & Gudang" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') ? 'text-white font-bold bg-slate-800/70 border border-slate-700/50' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                        <div class="flex items-center gap-3.5">
+                            <i class="fa-solid fa-warehouse text-sm w-4 text-center {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
+                            <span class="sidebar-label">Gudang & Aset</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px] opacity-60 sidebar-label inline-block transition-transform duration-200 dropdown-chevron {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') ? '' : '-rotate-90' }}"></i>
+                    </button>
 
-                <!-- Transaksi Gudang: Super Admin, Manager, Staff Gudang atau Izin Khusus -->
-                @if(auth()->user()->hasAnyRole(['Super Admin', 'Manager Purchasing', 'Staff Gudang']) || auth()->user()->can('kelola_transaksi_gudang'))
-                <a href="{{ route('transaksi_gudang.index') }}" title="Transaksi Gudang" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('transaksi_gudang.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
-                    <i class="fa-solid fa-right-left text-sm w-4 text-center {{ request()->routeIs('transaksi_gudang.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
-                    <span class="sidebar-label">Transaksi Gudang</span>
-                </a>
-                @endif
+                    <!-- Submenu Tree Line Container -->
+                    <div class="sidebar-submenu ml-4 pl-3.5 border-l border-slate-800/70 space-y-1 py-1 {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') ? '' : 'hidden' }}">
+                        @can('view_transaksi_gudang')
+                        <a href="{{ route('transaksi_gudang.index') }}" title="Transaksi Gudang" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('transaksi_gudang.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                            <i class="fa-solid fa-right-left text-[11px] w-3.5 text-center"></i>
+                            <span class="sidebar-label">Transaksi Gudang</span>
+                        </a>
+                        @endcan
+                        
+                        @can('view_aset')
+                        <a href="{{ route('aset.index') }}" title="Manajemen Aset" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('aset.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                            <i class="fa-solid fa-tower-cell text-[11px] w-3.5 text-center"></i>
+                            <span class="sidebar-label">Manajemen Aset</span>
+                        </a>
+                        @endcan
+                    </div>
+                </div>
+                @endcanany
+                
+                @canany(['kelola_permission', 'lihat_log_aktivitas'])
+                <!-- Sistem & Keamanan Menu Group -->
+                <div class="sidebar-menu-group space-y-1" data-menu-id="sistem_keamanan">
+                    <button type="button" title="Sistem & Keamanan" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('permission.*') || request()->routeIs('activity_log.*') ? 'text-white font-bold bg-slate-800/70 border border-slate-700/50' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                        <div class="flex items-center gap-3.5">
+                            <i class="fa-solid fa-gears text-sm w-4 text-center {{ request()->routeIs('permission.*') || request()->routeIs('activity_log.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
+                            <span class="sidebar-label">Sistem & Keamanan</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px] opacity-60 sidebar-label inline-block transition-transform duration-200 dropdown-chevron {{ request()->routeIs('permission.*') || request()->routeIs('activity_log.*') ? '' : '-rotate-90' }}"></i>
+                    </button>
 
-                <!-- Log Aktivitas: Super Admin Only -->
-                @role('Super Admin')
-                <a href="{{ route('activity_log.index') }}" title="Log Aktivitas Sistem" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('activity_log.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30 shadow-2xs' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
-                    <i class="fa-solid fa-clock-rotate-left text-sm w-4 text-center {{ request()->routeIs('activity_log.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
-                    <span class="sidebar-label">Log Aktivitas</span>
-                </a>
-                @endrole
+                    <!-- Submenu Tree Line Container -->
+                    <div class="sidebar-submenu ml-4 pl-3.5 border-l border-slate-800/70 space-y-1 py-1 {{ request()->routeIs('permission.*') || request()->routeIs('activity_log.*') ? '' : 'hidden' }}">
+                        @can('kelola_permission')
+                        <a href="{{ route('permission.index') }}" title="Manajemen Permission" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('permission.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                            <i class="fa-solid fa-key text-[11px] w-3.5 text-center"></i>
+                            <span class="sidebar-label">Manajemen Permission</span>
+                        </a>
+                        @endcan
+                        @can('lihat_log_aktivitas')
+                        <a href="{{ route('activity_log.index') }}" title="Log Aktivitas" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('activity_log.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                            <i class="fa-solid fa-clock-rotate-left text-[11px] w-3.5 text-center"></i>
+                            <span class="sidebar-label">Log Aktivitas</span>
+                        </a>
+                        @endcan
+                    </div>
+                </div>
+                @endcanany
             </nav>
         </div>
 

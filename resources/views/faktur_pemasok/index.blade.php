@@ -8,9 +8,11 @@
     title="Supplier Invoice" 
     subtitle="Daftar nota tagihan toko, bukti terima barang, dan status pembayaran.">
     <x-slot:actions>
+        @can('kelola_faktur')
         <a href="{{ route('faktur_pemasok.create') }}" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl flex items-center gap-2 shadow-sm transition-all cursor-pointer">
             <i class="fa-solid fa-plus text-xs"></i> Tambah Supplier Invoice
         </a>
+        @endcan
     </x-slot:actions>
 </x-page-header>
 

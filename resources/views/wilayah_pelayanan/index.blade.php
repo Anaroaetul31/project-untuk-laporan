@@ -8,11 +8,11 @@
     title="Master Data Wilayah Pelayanan" 
     subtitle="Kelola area layanan dan distribusi produk ke pelanggan.">
     <x-slot:actions>
-        @role('Super Admin')
+        @can('kelola_wilayah')
         <button type="button" id="btnTambahWilayah" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-600/25 transition-all transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-plus text-xs"></i> Tambah Wilayah
         </button>
-        @endrole
+        @endcan
     </x-slot:actions>
 </x-page-header>
 
@@ -105,7 +105,7 @@
                         <td class="px-5 py-4 text-slate-400 text-[11px]">{{ $wilayah->created_at->format('d M Y') }}</td>
                         <td class="px-5 py-4">
                             <div class="flex items-center gap-1.5">
-                                @role('Super Admin')
+                                @can('kelola_wilayah')
                                 <button type="button" class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100 hover:text-sky-700 flex items-center justify-center transition-colors cursor-pointer"
                                     onclick="openModalEdit({{ $wilayah->id }}, @js($wilayah->nama_wilayah), @js($wilayah->keterangan ?? ''))"> 
                                     <i class="fa-solid fa-pen-to-square text-[11px]"></i>
@@ -119,7 +119,7 @@
                                 </form>
                                 @else
                                 <span class="text-[11px] text-slate-400 italic">Hanya lihat</span>
-                                @endrole
+                                @endcan
                             </div>
                         </td>
                     </tr>

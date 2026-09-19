@@ -6,6 +6,7 @@
                     {{ $g->kode_gudang }}
                 </span>
                 <div class="flex items-center gap-1.5">
+                    @can('kelola_gudang')
                     <button type="button" onclick="openModalEditGudang({{ json_encode($g) }})" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Data Gudang">
                         <i class="fa-solid fa-pen-to-square text-xs"></i>
                     </button>
@@ -16,6 +17,7 @@
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
                     </form>
+                    @endcan
                 </div>
             </div>
 
@@ -57,8 +59,10 @@
         </div>
         <h3 class="font-heading font-extrabold text-slate-900 text-base mb-1">Belum Ada Gudang Terdaftar</h3>
         <p class="text-xs text-slate-500 max-w-sm mx-auto mb-4">Tidak ditemukan lokasi gudang yang cocok dengan kriteria pencarian atau filter Anda.</p>
+        @can('kelola_gudang')
         <button type="button" onclick="openModalTambahGudang()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl inline-flex items-center gap-2 transition-all shadow-xs cursor-pointer">
             <i class="fa-solid fa-plus text-xs"></i> Tambah Gudang Baru
         </button>
+        @endcan
     </div>
 @endforelse

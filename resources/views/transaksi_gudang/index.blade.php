@@ -8,9 +8,11 @@
     title="Transaksi Gudang" 
     subtitle="Riwayat pencatatan barang masuk, barang keluar, dan pindah gudang.">
     <x-slot:actions>
+        @can('kelola_transaksi_gudang')
         <a href="{{ route('transaksi_gudang.create') }}" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer inline-block">
             Catat Barang Masuk / Keluar
         </a>
+        @endcan
     </x-slot:actions>
 </x-page-header>
 
@@ -147,10 +149,12 @@
                 <span class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200/80 text-xs font-bold rounded-lg shadow-2xs">
                     {{ $unprintedAsets->count() }} Unit Belum Cetak QR
                 </span>
+                @can('kelola_aset')
                 <a href="{{ route('aset.cetak_qr', ['ids' => implode(',', $unprintedAsets->pluck('id')->toArray())]) }}" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/90 hover:border-emerald-600 font-extrabold text-xs rounded-xl shadow-2xs hover:shadow-md transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95 group btn-cetak-barcode-modal">
                     <i class="fa-solid fa-print text-xs text-emerald-600 group-hover:text-white transition-colors"></i>
                     <span>Cetak Semua QR Code ({{ $unprintedAsets->count() }})</span>
                 </a>
+                @endcan
             </div>
         @else
             <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-bold rounded-lg inline-flex items-center gap-1.5">
@@ -197,10 +201,12 @@
                     </span>
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
+                    @can('kelola_aset')
                     <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/90 hover:border-emerald-600 font-extrabold text-xs rounded-xl shadow-2xs hover:shadow-md transition-all duration-200 inline-flex items-center gap-1.5 cursor-pointer active:scale-95 group btn-cetak-barcode-modal">
                         <i class="fa-solid fa-print text-xs text-emerald-600 group-hover:text-white transition-colors"></i>
                         <span>Cetak QR Code</span>
                     </a>
+                    @endcan
                 </td>
             </tr>
         @empty

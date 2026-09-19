@@ -23,10 +23,12 @@
         title="Data & Peta Manajemen Aset" 
         subtitle="Kelola inventaris perangkat (router, tiang, AP) dan sebaran lokasi terpasang pada peta GIS.">
         <x-slot:actions>
+            @can('kelola_aset')
             <a href="{{ route('aset.pemasangan') }}" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl flex items-center gap-2 shadow-sm transition-all cursor-pointer">
                 <i class="fa-solid fa-arrow-right-arrow-left text-xs"></i>
                 <span>Kelola Aset</span>
             </a>
+            @endcan
         </x-slot:actions>
     </x-page-header>
 

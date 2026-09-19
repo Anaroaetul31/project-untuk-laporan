@@ -8,9 +8,11 @@
     title="Warehouse" 
     subtitle="Daftar lokasi penyimpanan barang dan sisa stok fisik di setiap gudang.">
     <x-slot:actions>
+        @can('kelola_gudang')
         <button type="button" onclick="openModalTambahGudang()" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-600/25 transition-all transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-plus text-xs"></i> Tambah Gudang Baru
         </button>
+        @endcan
     </x-slot:actions>
 </x-page-header>
 

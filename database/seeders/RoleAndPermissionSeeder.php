@@ -31,13 +31,32 @@ class RoleAndPermissionSeeder extends Seeder
         // ============================================================
         // 3. Buat SEMUA Permissions
         // ============================================================
-        Permission::firstOrCreate(['name' => 'buat_po']);                 // Membuat PO baru
-        Permission::firstOrCreate(['name' => 'edit_po']);                 // Mengedit PO
-        Permission::firstOrCreate(['name' => 'hapus_po']);                // Menghapus PO
-        Permission::firstOrCreate(['name' => 'approve_po']);              // Menyetujui PO
-        Permission::firstOrCreate(['name' => 'lihat_laporan']);           // Melihat halaman Laporan
-        Permission::firstOrCreate(['name' => 'kelola_transaksi_gudang']); // Input keluar/masuk barang
-        Permission::firstOrCreate(['name' => 'kelola_aset']);             // Mencatat & mengelola aset
+        $permissions = [
+            // Master Data
+            'view_barang', 'kelola_barang', 
+            'view_pemasok', 'kelola_pemasok', 
+            'view_gudang', 'kelola_gudang', 
+            'kelola_wilayah',
+            
+            // Pengadaan
+            'view_po', 'buat_po', 'edit_po', 'hapus_po', 'approve_po',
+            'view_faktur', 'kelola_faktur',
+            
+            // Gudang & Aset
+            'view_transaksi_gudang', 'kelola_transaksi_gudang', 'terima_barang',
+            'view_aset', 'kelola_aset',
+            
+            // Administrasi
+            'lihat_laporan',
+            'view_pegawai', 'kelola_pegawai',
+            'kelola_jabatan',
+            'kelola_permission',
+            'lihat_log_aktivitas',
+        ];
+
+        foreach ($permissions as $permission) {
+            Permission::firstOrCreate(['name' => $permission]);
+        }
 
         // ============================================================
         // 4. Buat Roles dan berikan Permission
@@ -45,17 +64,29 @@ class RoleAndPermissionSeeder extends Seeder
 
         // Staff Purchasing: Entry data pengadaan
         $roleStaff = Role::firstOrCreate(['name' => 'Staff Purchasing']);
-        $roleStaff->syncPermissions(['buat_po', 'edit_po']);
+        $roleStaff->syncPermissions([
+            'view_barang', 'view_pemasok',
+            'view_po', 'buat_po', 'edit_po', 'hapus_po',
+            'view_faktur', 'kelola_faktur'
+        ]);
 
         // Staff Gudang: Kelola fisik barang dan aset
         $roleStaffGudang = Role::firstOrCreate(['name' => 'Staff Gudang']);
-        $roleStaffGudang->syncPermissions(['kelola_transaksi_gudang', 'kelola_aset']);
+        $roleStaffGudang->syncPermissions([
+            'view_barang', 'view_gudang',
+            'view_transaksi_gudang', 'kelola_transaksi_gudang', 'terima_barang',
+            'view_aset', 'kelola_aset'
+        ]);
 
         // Manager Purchasing: Pengawasan & persetujuan
         $roleManager = Role::firstOrCreate(['name' => 'Manager Purchasing']);
         $roleManager->syncPermissions([
-            'buat_po', 'edit_po', 'approve_po',
-            'lihat_laporan', 'kelola_transaksi_gudang', 'kelola_aset',
+            'view_barang', 'view_pemasok', 'view_gudang',
+            'view_po', 'approve_po',
+            'view_faktur',
+            'view_transaksi_gudang',
+            'view_aset',
+            'lihat_laporan'
         ]);
 
         // Super Admin: Semua akses tanpa batasan

@@ -192,19 +192,21 @@ class PurchaseOrderController extends Controller
                         <i class="fa-solid fa-print text-xs"></i>
                     </a>';
 
-                if ($po->status !== 'selesai' && !$po->fakturPemasok) {
+                if ($po->status !== 'selesai' && !$po->fakturPemasok && auth()->user()->can('kelola_faktur')) {
                     $colAksi .= '<a href="' . $fakturUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Lanjut ke Supplier Invoice">
                         <i class="fa-solid fa-file-invoice text-xs"></i>
                     </a>';
                 }
 
-                $colAksi .= '<form action="' . $deleteUrl . '" method="POST" class="inline-block" onsubmit="return confirm(\'Apakah Anda yakin ingin membatalkan/menghapus PO ' . e($po->kode_po) . '?\');">
-                    <input type="hidden" name="_token" value="' . $csrfToken . '">
-                    <input type="hidden" name="_method" value="DELETE">
-                    <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus PO">
-                        <i class="fa-solid fa-trash-can text-xs"></i>
-                    </button>
-                </form>';
+                if (auth()->user()->can('hapus_po')) {
+                    $colAksi .= '<form action="' . $deleteUrl . '" method="POST" class="inline-block" onsubmit="return confirm(\'Apakah Anda yakin ingin membatalkan/menghapus PO ' . e($po->kode_po) . '?\');">
+                        <input type="hidden" name="_token" value="' . $csrfToken . '">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus PO">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </form>';
+                }
                 $colAksi .= '</div>';
 
                 $data[] = [

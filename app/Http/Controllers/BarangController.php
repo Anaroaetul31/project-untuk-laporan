@@ -205,7 +205,10 @@ class BarangController extends Controller
                 $colAksi = '<div class="flex items-center gap-1.5">
                     <button type="button" onclick=\'openModalPreviewBarang(' . $jsonPayloadEscaped . ')\' class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Preview Detail Barang">
                         <i class="fa-solid fa-eye text-xs"></i>
-                    </button>
+                    </button>';
+                
+                if (auth()->user()->can('kelola_barang')) {
+                    $colAksi .= '
                     <button type="button" onclick=\'openModalEditBarang(' . $jsonPayloadEscaped . ')\' class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Master Barang">
                         <i class="fa-solid fa-pen-to-square text-xs"></i>
                     </button>
@@ -215,8 +218,10 @@ class BarangController extends Controller
                         <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Hapus Barang">
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
-                    </form>
-                </div>';
+                    </form>';
+                }
+                
+                $colAksi .= '</div>';
 
                 $data[] = [
                     'kode_barang'   => $colKode,

@@ -9,9 +9,11 @@
     title="Dashboard Utama" 
     subtitle="Pantau sisa stok barang, pesanan supplier, dan pengeluaran toko secara real-time.">
     <x-slot:actions>
+        @can('lihat_laporan')
         <button type="button" data-bs-toggle="modal" data-bs-target="#modalExportDashboard" class="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 transition-all flex items-center gap-2 shadow-2xs cursor-pointer">
             <i class="fa-solid fa-download text-emerald-600"></i> Ekspor Laporan
         </button>
+        @endcan
         <button type="button" data-bs-toggle="modal" data-bs-target="#modalFilterDashboard" class="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 transition-all flex items-center gap-2 shadow-2xs cursor-pointer">
             <i class="fa-solid fa-sliders text-emerald-600"></i> Filter
         </button>

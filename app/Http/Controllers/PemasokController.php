@@ -169,7 +169,9 @@ class PemasokController extends Controller
             $colAksi = '<div class="flex items-center gap-1.5">
                 <a href="' . $detailUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Detail Supplier">
                     <i class="fa-solid fa-eye text-xs"></i>
-                </a>
+                </a>';
+            if (auth()->user()->can('kelola_pemasok')) {
+                $colAksi .= '
                 <button type="button" onclick=\'openModalEditPemasok(' . $pemasokJson . ')\' class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Edit Supplier">
                     <i class="fa-solid fa-pen text-xs"></i>
                 </button>
@@ -179,8 +181,9 @@ class PemasokController extends Controller
                     <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Supplier">
                         <i class="fa-solid fa-trash-can text-xs"></i>
                     </button>
-                </form>
-            </div>';
+                </form>';
+            }
+            $colAksi .= '</div>';
 
             $data[] = [
                 'kode_pemasok' => $colKode,

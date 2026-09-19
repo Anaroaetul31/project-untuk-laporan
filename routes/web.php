@@ -34,101 +34,143 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware('auth')->group(function () {
 
-// Dashboard & Export Routes
+// Dashboard Routes
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-Route::get('/dashboard/export-excel', [DashboardController::class, 'exportCsv'])->name('dashboard.export_csv');
-Route::get('/dashboard/export-pdf', [DashboardController::class, 'exportPdf'])->name('dashboard.export_pdf');
+
+// Export Laporan (Restricted to lihat_laporan)
+Route::middleware(['permission:lihat_laporan'])->group(function () {
+    Route::get('/dashboard/export-excel', [DashboardController::class, 'exportCsv'])->name('dashboard.export_csv');
+    Route::get('/dashboard/export-pdf', [DashboardController::class, 'exportPdf'])->name('dashboard.export_pdf');
+});
 
 // Barang (Master Items & Stok) Routes
-Route::get('/barang', [BarangController::class, 'index'])->name('barang.index');
-Route::get('/barang/data-json', [BarangController::class, 'getDataJson'])->name('barang.data_json');
-Route::get('/barang/stok', [BarangController::class, 'stok'])->name('barang.stok');
-Route::post('/barang', [BarangController::class, 'store'])->name('barang.store');
-Route::get('/barang/{id}', [BarangController::class, 'show'])->name('barang.show');
-Route::put('/barang/{id}', [BarangController::class, 'update'])->name('barang.update');
-Route::delete('/barang/{id}', [BarangController::class, 'destroy'])->name('barang.destroy');
+Route::middleware(['permission:view_barang'])->group(function () {
+    Route::get('/barang', [BarangController::class, 'index'])->name('barang.index');
+    Route::get('/barang/data-json', [BarangController::class, 'getDataJson'])->name('barang.data_json');
+    Route::get('/barang/stok', [BarangController::class, 'stok'])->name('barang.stok');
+    Route::get('/barang/{id}', [BarangController::class, 'show'])->name('barang.show');
+});
+Route::middleware(['permission:kelola_barang'])->group(function () {
+    Route::post('/barang', [BarangController::class, 'store'])->name('barang.store');
+    Route::put('/barang/{id}', [BarangController::class, 'update'])->name('barang.update');
+    Route::delete('/barang/{id}', [BarangController::class, 'destroy'])->name('barang.destroy');
+});
 
 // Pemasok / Supplier Routes
-Route::get('/pemasok', [PemasokController::class, 'index'])->name('pemasok.index');
-Route::get('/pemasok/data-json', [PemasokController::class, 'getDataJson'])->name('pemasok.data_json');
-Route::post('/pemasok', [PemasokController::class, 'store'])->name('pemasok.store');
-Route::get('/pemasok/{id}', [PemasokController::class, 'show'])->name('pemasok.show');
-Route::put('/pemasok/{id}', [PemasokController::class, 'update'])->name('pemasok.update');
-Route::delete('/pemasok/{id}', [PemasokController::class, 'destroy'])->name('pemasok.destroy');
+Route::middleware(['permission:view_pemasok'])->group(function () {
+    Route::get('/pemasok', [PemasokController::class, 'index'])->name('pemasok.index');
+    Route::get('/pemasok/data-json', [PemasokController::class, 'getDataJson'])->name('pemasok.data_json');
+    Route::get('/pemasok/{id}', [PemasokController::class, 'show'])->name('pemasok.show');
+});
+Route::middleware(['permission:kelola_pemasok'])->group(function () {
+    Route::post('/pemasok', [PemasokController::class, 'store'])->name('pemasok.store');
+    Route::put('/pemasok/{id}', [PemasokController::class, 'update'])->name('pemasok.update');
+    Route::delete('/pemasok/{id}', [PemasokController::class, 'destroy'])->name('pemasok.destroy');
+});
 
 // Gudang / Warehouse Routes
-Route::get('/gudang', [GudangController::class, 'index'])->name('gudang.index');
-Route::get('/gudang/data-json', [GudangController::class, 'getDataJson'])->name('gudang.data_json');
-Route::post('/gudang', [GudangController::class, 'store'])->name('gudang.store');
-Route::get('/gudang/{id}', [GudangController::class, 'show'])->name('gudang.show');
-Route::put('/gudang/{id}', [GudangController::class, 'update'])->name('gudang.update');
-Route::delete('/gudang/{id}', [GudangController::class, 'destroy'])->name('gudang.destroy');
-Route::post('/gudang/{gudang_id}/barang', [GudangController::class, 'addBarang'])->name('gudang.add_barang');
-Route::match(['put', 'patch'], '/gudang/{gudang_id}/barang/{barang_id}', [GudangController::class, 'updateBarang'])->name('gudang.update_barang');
-Route::match(['put', 'patch'], '/gudang/{gudang_id}/update-barang/{barang_id}', [GudangController::class, 'updateBarang']);
-Route::delete('/gudang/{gudang_id}/barang/{barang_id}', [GudangController::class, 'removeBarang'])->name('gudang.remove_barang');
+Route::middleware(['permission:view_gudang'])->group(function () {
+    Route::get('/gudang', [GudangController::class, 'index'])->name('gudang.index');
+    Route::get('/gudang/data-json', [GudangController::class, 'getDataJson'])->name('gudang.data_json');
+    Route::get('/gudang/{id}', [GudangController::class, 'show'])->name('gudang.show');
+});
+Route::middleware(['permission:kelola_gudang'])->group(function () {
+    Route::post('/gudang', [GudangController::class, 'store'])->name('gudang.store');
+    Route::put('/gudang/{id}', [GudangController::class, 'update'])->name('gudang.update');
+    Route::delete('/gudang/{id}', [GudangController::class, 'destroy'])->name('gudang.destroy');
+    Route::post('/gudang/{gudang_id}/barang', [GudangController::class, 'addBarang'])->name('gudang.add_barang');
+    Route::match(['put', 'patch'], '/gudang/{gudang_id}/barang/{barang_id}', [GudangController::class, 'updateBarang'])->name('gudang.update_barang');
+    Route::match(['put', 'patch'], '/gudang/{gudang_id}/update-barang/{barang_id}', [GudangController::class, 'updateBarang']);
+    Route::delete('/gudang/{gudang_id}/barang/{barang_id}', [GudangController::class, 'removeBarang'])->name('gudang.remove_barang');
+});
 
 // Purchase Order Routes
-Route::get('/purchase_order', [PurchaseOrderController::class, 'index'])->name('purchase_order.index');
-Route::get('/purchase_order/data-json', [PurchaseOrderController::class, 'getDataJson'])->name('purchase_order.data_json');
-Route::get('/purchase_order/create', [PurchaseOrderController::class, 'create'])->name('purchase_order.create');
-Route::post('/purchase_order', [PurchaseOrderController::class, 'store'])->name('purchase_order.store');
-Route::get('/purchase_order/{id}', [PurchaseOrderController::class, 'show'])->name('purchase_order.show');
-Route::get('/purchase_order/{id}/pdf', [PurchaseOrderController::class, 'exportPdf'])->name('purchase_order.export_pdf');
-Route::match(['post', 'patch'], '/purchase_order/{id}/status', [PurchaseOrderController::class, 'updateStatus'])->name('purchase_order.update_status');
-Route::delete('/purchase_order/{id}', [PurchaseOrderController::class, 'destroy'])->name('purchase_order.destroy');
+Route::middleware(['permission:buat_po'])->group(function () {
+    Route::get('/purchase_order/create', [PurchaseOrderController::class, 'create'])->name('purchase_order.create');
+    Route::post('/purchase_order', [PurchaseOrderController::class, 'store'])->name('purchase_order.store');
+});
+Route::middleware(['permission:view_po'])->group(function () {
+    Route::get('/purchase_order', [PurchaseOrderController::class, 'index'])->name('purchase_order.index');
+    Route::get('/purchase_order/data-json', [PurchaseOrderController::class, 'getDataJson'])->name('purchase_order.data_json');
+    Route::get('/purchase_order/{id}', [PurchaseOrderController::class, 'show'])->name('purchase_order.show');
+    Route::get('/purchase_order/{id}/pdf', [PurchaseOrderController::class, 'exportPdf'])->name('purchase_order.export_pdf');
+});
+Route::middleware(['permission:approve_po'])->group(function () {
+    Route::match(['post', 'patch'], '/purchase_order/{id}/status', [PurchaseOrderController::class, 'updateStatus'])->name('purchase_order.update_status');
+});
+Route::middleware(['permission:hapus_po'])->group(function () {
+    Route::delete('/purchase_order/{id}', [PurchaseOrderController::class, 'destroy'])->name('purchase_order.destroy');
+});
 
 // Faktur Pemasok / Supplier Invoice Routes
-Route::get('/faktur_pemasok', [FakturPemasokController::class, 'index'])->name('faktur_pemasok.index');
-Route::get('/faktur_pemasok/data-json', [FakturPemasokController::class, 'getDataJson'])->name('faktur_pemasok.data_json');
-Route::get('/faktur_pemasok/create', [FakturPemasokController::class, 'create'])->name('faktur_pemasok.create');
-Route::post('/faktur_pemasok', [FakturPemasokController::class, 'store'])->name('faktur_pemasok.store');
-Route::get('/faktur_pemasok/detail-po/{id}', [FakturPemasokController::class, 'getDetailPo'])->name('faktur_pemasok.detail_po');
-Route::get('/faktur_pemasok/po_details/{id}', [FakturPemasokController::class, 'getDetailPo']);
-Route::get('/faktur_pemasok/{id}/pdf', [FakturPemasokController::class, 'exportPdf'])->name('faktur_pemasok.export_pdf');
-Route::get('/faktur_pemasok/{id}', [FakturPemasokController::class, 'show'])->name('faktur_pemasok.show');
-Route::match(['post', 'patch'], '/faktur_pemasok/{id}/lunasi', [FakturPemasokController::class, 'lunasi'])->name('faktur_pemasok.lunasi');
-Route::post('/faktur_pemasok/{id}/catat-termin', [FakturPemasokController::class, 'catatPembayaranTermin'])->name('faktur_pemasok.catat_termin');
-Route::match(['post', 'patch'], '/faktur_pemasok/{id}/terima-barang', [FakturPemasokController::class, 'terimaBarang'])->name('faktur_pemasok.terima_barang');
-Route::delete('/faktur_pemasok/{id}', [FakturPemasokController::class, 'destroy'])->name('faktur_pemasok.destroy');
+Route::middleware(['permission:kelola_faktur'])->group(function () {
+    Route::get('/faktur_pemasok/create', [FakturPemasokController::class, 'create'])->name('faktur_pemasok.create');
+    Route::post('/faktur_pemasok', [FakturPemasokController::class, 'store'])->name('faktur_pemasok.store');
+    Route::match(['post', 'patch'], '/faktur_pemasok/{id}/lunasi', [FakturPemasokController::class, 'lunasi'])->name('faktur_pemasok.lunasi');
+    Route::post('/faktur_pemasok/{id}/catat-termin', [FakturPemasokController::class, 'catatPembayaranTermin'])->name('faktur_pemasok.catat_termin');
+    Route::delete('/faktur_pemasok/{id}', [FakturPemasokController::class, 'destroy'])->name('faktur_pemasok.destroy');
+});
+Route::middleware(['permission:view_faktur|terima_barang'])->group(function () {
+    Route::get('/faktur_pemasok', [FakturPemasokController::class, 'index'])->name('faktur_pemasok.index');
+    Route::get('/faktur_pemasok/data-json', [FakturPemasokController::class, 'getDataJson'])->name('faktur_pemasok.data_json');
+    Route::get('/faktur_pemasok/detail-po/{id}', [FakturPemasokController::class, 'getDetailPo'])->name('faktur_pemasok.detail_po');
+    Route::get('/faktur_pemasok/po_details/{id}', [FakturPemasokController::class, 'getDetailPo']);
+    Route::get('/faktur_pemasok/{id}/pdf', [FakturPemasokController::class, 'exportPdf'])->name('faktur_pemasok.export_pdf');
+    Route::get('/faktur_pemasok/{id}', [FakturPemasokController::class, 'show'])->name('faktur_pemasok.show');
+});
+Route::middleware(['permission:terima_barang'])->group(function () {
+    Route::match(['post', 'patch'], '/faktur_pemasok/{id}/terima-barang', [FakturPemasokController::class, 'terimaBarang'])->name('faktur_pemasok.terima_barang');
+});
 
 // Transaksi Gudang Routes
-Route::get('/transaksi_gudang', [TransaksiGudangController::class, 'index'])->name('transaksi_gudang.index');
-Route::get('/transaksi_gudang/data-json', [TransaksiGudangController::class, 'getDataJson'])->name('transaksi_gudang.data_json');
-Route::get('/transaksi_gudang/create', [TransaksiGudangController::class, 'create'])->name('transaksi_gudang.create');
-Route::post('/transaksi_gudang', [TransaksiGudangController::class, 'store'])->name('transaksi_gudang.store');
-Route::get('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'show'])->name('transaksi_gudang.show');
-Route::get('/transaksi_gudang/{id}/edit', [TransaksiGudangController::class, 'edit'])->name('transaksi_gudang.edit');
-Route::put('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'update'])->name('transaksi_gudang.update');
-Route::get('/transaksi_gudang/{id}/cetak-barcode', [TransaksiGudangController::class, 'cetakBarcode'])->name('transaksi_gudang.cetak_barcode');
-Route::delete('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'destroy'])->name('transaksi_gudang.destroy');
+Route::middleware(['permission:kelola_transaksi_gudang'])->group(function () {
+    Route::get('/transaksi_gudang/create', [TransaksiGudangController::class, 'create'])->name('transaksi_gudang.create');
+    Route::post('/transaksi_gudang', [TransaksiGudangController::class, 'store'])->name('transaksi_gudang.store');
+    Route::get('/transaksi_gudang/{id}/edit', [TransaksiGudangController::class, 'edit'])->name('transaksi_gudang.edit');
+    Route::put('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'update'])->name('transaksi_gudang.update');
+    Route::delete('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'destroy'])->name('transaksi_gudang.destroy');
+});
+Route::middleware(['permission:view_transaksi_gudang'])->group(function () {
+    Route::get('/transaksi_gudang', [TransaksiGudangController::class, 'index'])->name('transaksi_gudang.index');
+    Route::get('/transaksi_gudang/data-json', [TransaksiGudangController::class, 'getDataJson'])->name('transaksi_gudang.data_json');
+    Route::get('/transaksi_gudang/{id}/cetak-barcode', [TransaksiGudangController::class, 'cetakBarcode'])->name('transaksi_gudang.cetak_barcode');
+    Route::get('/transaksi_gudang/{id}', [TransaksiGudangController::class, 'show'])->name('transaksi_gudang.show');
+});
 
 // Wilayah Pelayanan Routes
-Route::get('/wilayah_pelayanan', [WilayahPelayananController::class, 'index'])->name('wilayah_pelayanan.index');
-Route::get('/wilayah_pelayanan/data-json', [WilayahPelayananController::class, 'getDataJson'])->name('wilayah_pelayanan.data_json');
-Route::post('/wilayah_pelayanan', [WilayahPelayananController::class, 'store'])->name('wilayah_pelayanan.store');
-Route::get('/wilayah_pelayanan/{id}', [WilayahPelayananController::class, 'show'])->name('wilayah_pelayanan.show');
-Route::put('/wilayah_pelayanan/{id}', [WilayahPelayananController::class, 'update'])->name('wilayah_pelayanan.update');
-Route::delete('/wilayah_pelayanan/{id}', [WilayahPelayananController::class, 'destroy'])->name('wilayah_pelayanan.destroy');
+Route::middleware(['permission:kelola_wilayah'])->group(function () {
+    Route::get('/wilayah_pelayanan', [WilayahPelayananController::class, 'index'])->name('wilayah_pelayanan.index');
+    Route::get('/wilayah_pelayanan/data-json', [WilayahPelayananController::class, 'getDataJson'])->name('wilayah_pelayanan.data_json');
+    Route::post('/wilayah_pelayanan', [WilayahPelayananController::class, 'store'])->name('wilayah_pelayanan.store');
+    Route::get('/wilayah_pelayanan/{id}', [WilayahPelayananController::class, 'show'])->name('wilayah_pelayanan.show');
+    Route::put('/wilayah_pelayanan/{id}', [WilayahPelayananController::class, 'update'])->name('wilayah_pelayanan.update');
+    Route::delete('/wilayah_pelayanan/{id}', [WilayahPelayananController::class, 'destroy'])->name('wilayah_pelayanan.destroy');
+});
 
 // Pengaturan & Bantuan Routes
 // Manajemen Aset Lapangan Routes
-Route::get('/aset', [AsetController::class, 'index'])->name('aset.index');
-Route::get('/aset/data-json', [AsetController::class, 'getDataJson'])->name('aset.data_json');
-Route::get('/aset/pemasangan', [AsetController::class, 'pemasangan'])->name('aset.pemasangan');
-Route::post('/aset/pemasangan', [AsetController::class, 'storePemasangan'])->name('aset.store_pemasangan');
-Route::post('/aset/{id}/kembalikan', [AsetController::class, 'kembalikan'])->name('aset.kembalikan');
-Route::post('/aset/{id}/tandai-rusak', [AsetController::class, 'tandaiRusak'])->name('aset.tandai_rusak');
-Route::get('/aset/scan-qr', [AsetController::class, 'scanQr'])->name('aset.scan_qr');
-Route::get('/aset/cetak-qr', [AsetController::class, 'cetakQr'])->name('aset.cetak_qr');
-Route::post('/aset/mark-qr-printed', [AsetController::class, 'markQrPrinted'])->name('aset.mark_qr_printed');
-Route::get('/aset/{id}/pasang', [AsetController::class, 'formPemasanganHold'])->name('aset.form_pemasangan_hold');
-Route::post('/aset/{id}/update-pemasangan-hold', [AsetController::class, 'updatePemasanganHold'])->name('aset.update_pemasangan_hold');
-Route::get('/aset/{id}', [AsetController::class, 'show'])->name('aset.show');
+Route::middleware(['permission:kelola_aset'])->group(function () {
+    Route::get('/aset/pemasangan', [AsetController::class, 'pemasangan'])->name('aset.pemasangan');
+    Route::post('/aset/pemasangan', [AsetController::class, 'storePemasangan'])->name('aset.store_pemasangan');
+    Route::post('/aset/{id}/kembalikan', [AsetController::class, 'kembalikan'])->name('aset.kembalikan');
+    Route::post('/aset/{id}/tandai-rusak', [AsetController::class, 'tandaiRusak'])->name('aset.tandai_rusak');
+    Route::post('/aset/mark-qr-printed', [AsetController::class, 'markQrPrinted'])->name('aset.mark_qr_printed');
+    Route::get('/aset/{id}/pasang', [AsetController::class, 'formPemasanganHold'])->name('aset.form_pemasangan_hold');
+    Route::post('/aset/{id}/update-pemasangan-hold', [AsetController::class, 'updatePemasanganHold'])->name('aset.update_pemasangan_hold');
+});
+Route::middleware(['permission:view_aset'])->group(function () {
+    Route::get('/aset', [AsetController::class, 'index'])->name('aset.index');
+    Route::get('/aset/data-json', [AsetController::class, 'getDataJson'])->name('aset.data_json');
+    Route::get('/aset/scan-qr', [AsetController::class, 'scanQr'])->name('aset.scan_qr');
+    Route::get('/aset/cetak-qr', [AsetController::class, 'cetakQr'])->name('aset.cetak_qr');
+    Route::get('/aset/{id}', [AsetController::class, 'show'])->name('aset.show');
+});
 
 // Log Aktivitas Route
-Route::get('/activity-log', [ActivityLogController::class, 'index'])->name('activity_log.index');
-Route::get('/activity-log/data-json', [ActivityLogController::class, 'getDataJson'])->name('activity_log.data_json');
+Route::middleware(['permission:lihat_log_aktivitas'])->group(function () {
+    Route::get('/activity-log', [ActivityLogController::class, 'index'])->name('activity_log.index');
+    Route::get('/activity-log/data-json', [ActivityLogController::class, 'getDataJson'])->name('activity_log.data_json');
+});
 
 Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
 Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');

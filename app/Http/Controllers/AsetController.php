@@ -274,19 +274,19 @@ class AsetController extends Controller
                 $col5 .= '<a href="' . $showUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Lihat Detail Lengkap Aset">'
                        . '<i class="fa-solid fa-eye text-xs"></i></a>';
 
-                if ($aset->is_qr_printed) {
+                if ($aset->is_qr_printed && auth()->user()->can('kelola_aset')) {
                     $cetakUrl = route('aset.cetak_qr', ['ids' => $aset->id]);
                     $col5 .= '<a href="' . $cetakUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap btn-cetak-barcode-modal" title="Cetak Ulang Label QR Code">'
                            . '<i class="fa-solid fa-qrcode text-xs"></i></a>';
                 }
 
-                if ($aset->status === 'hold') {
+                if ($aset->status === 'hold' && auth()->user()->can('kelola_aset')) {
                     $pasangUrl = route('aset.form_pemasangan_hold', $aset->id);
                     $col5 .= '<a href="' . $pasangUrl . '" class="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap active:scale-98" title="Input Pemasangan Aset">'
                            . '<i class="fa-solid fa-location-dot text-amber-600 text-xs"></i> <span>Pasang</span></a>';
                 }
 
-                if ($aset->status === 'terpasang') {
+                if ($aset->status === 'terpasang' && auth()->user()->can('kelola_aset')) {
                     $pasangUrl = route('aset.pemasangan', ['qr_code' => $aset->qr_code]);
                     $col5 .= '<a href="' . $pasangUrl . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Kelola Aset Lapangan">'
                            . '<i class="fa-solid fa-arrow-right-arrow-left text-xs"></i></a>';

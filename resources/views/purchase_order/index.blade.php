@@ -8,9 +8,11 @@
     title="Purchase Order (PO)" 
     subtitle="Kelola riwayat pesanan barang ke supplier toko secara real-time.">
     <x-slot:actions>
+        @can('buat_po')
         <a href="{{ route('purchase_order.create') }}" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl flex items-center gap-2 shadow-sm transition-all cursor-pointer">
             <i class="fa-solid fa-plus text-xs"></i> Buat Purchase Order
         </a>
+        @endcan
     </x-slot:actions>
 </x-page-header>
 

@@ -8,9 +8,11 @@
     title="Master Data Barang" 
     subtitle="Katalog identitas resmi barang dan jenis satuan produk universal.">
     <x-slot:actions>
+        @can('kelola_barang')
         <button type="button" data-bs-toggle="modal" data-bs-target="#modalTambahBarang" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-600/25 transition-all transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-plus text-xs"></i> Tambah Barang Baru
         </button>
+        @endcan
     </x-slot:actions>
 </x-page-header>
 

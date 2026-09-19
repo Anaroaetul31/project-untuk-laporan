@@ -18,13 +18,13 @@
                     <i class="fa-solid fa-arrow-left text-xs text-slate-500"></i>
                     <span>Kembali</span>
                 </a>
-                @if($aset->is_qr_printed)
+                @if($aset->is_qr_printed && auth()->user()->can('kelola_aset'))
                     <a href="{{ route('aset.cetak_qr', ['ids' => $aset->id]) }}" class="px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs rounded-xl flex items-center gap-2 border border-emerald-200 shadow-xs transition-all cursor-pointer btn-cetak-barcode-modal">
                         <i class="fa-solid fa-qrcode text-xs"></i>
                         <span>Cetak QR Code</span>
                     </a>
                 @endif
-                @if($aset->status === 'terpasang')
+                @if($aset->status === 'terpasang' && auth()->user()->can('kelola_aset'))
                     <a href="{{ route('aset.pemasangan', ['qr_code' => $aset->qr_code]) }}" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl flex items-center gap-2 shadow-xs transition-all cursor-pointer">
                         <i class="fa-solid fa-right-left text-xs"></i>
                         <span>Proses Mutasi / Pasang</span>

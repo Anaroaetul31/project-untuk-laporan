@@ -287,7 +287,7 @@ class FakturPemasokController extends Controller
                       . '<i class="fa-solid fa-file-pdf text-xs"></i></a>';
 
                 // Lunasi / Bayar Termin
-                if ($f->status_pembayaran !== 'lunas') {
+                if ($f->status_pembayaran !== 'lunas' && auth()->user()->can('kelola_faktur')) {
                     $nominalPelunasan = $f->sisa_pembayaran ?? $f->total_harga;
                     if ($f->tipe_pembayaran === 'termin') {
                         $terminKe = $f->pembayaranTermins ? $f->pembayaranTermins->count() + 1 : 1;
@@ -318,19 +318,21 @@ class FakturPemasokController extends Controller
                 if ($f->tipe_pembayaran === 'cbd' && $f->status_pembayaran !== 'lunas') {
                     $showTerimaBarang = false;
                 }
-                if ($f->status_penerimaan !== 'diterima' && $showTerimaBarang) {
+                if ($f->status_penerimaan !== 'diterima' && $showTerimaBarang && auth()->user()->can('terima_barang')) {
                     $actionTerimaUrl = route('faktur_pemasok.terima_barang', $f->id);
                     $col6 .= '<button type="button" onclick="openModalTerima(\'' . addslashes($actionTerimaUrl) . '\')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Terima Barang ke Gudang (Upload Foto)">'
                           . '<i class="fa-solid fa-boxes-stacked text-xs"></i></button>';
                 }
 
                 // Hapus
-                $destroyUrl = route('faktur_pemasok.destroy', $f->id);
-                $col6 .= '<form action="' . $destroyUrl . '" method="POST" class="inline-block" onsubmit="return confirm(\'Apakah Anda yakin ingin menghapus faktur ini?\')">'
-                      . '<input type="hidden" name="_token" value="' . $csrfToken . '">'
-                      . '<input type="hidden" name="_method" value="DELETE">'
-                      . '<button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Supplier Invoice">'
-                      . '<i class="fa-solid fa-trash-can text-xs"></i></button></form>';
+                if (auth()->user()->can('kelola_faktur')) {
+                    $destroyUrl = route('faktur_pemasok.destroy', $f->id);
+                    $col6 .= '<form action="' . $destroyUrl . '" method="POST" class="inline-block" onsubmit="return confirm(\'Apakah Anda yakin ingin menghapus faktur ini?\')">'
+                          . '<input type="hidden" name="_token" value="' . $csrfToken . '">'
+                          . '<input type="hidden" name="_method" value="DELETE">'
+                          . '<button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer" title="Hapus Supplier Invoice">'
+                          . '<i class="fa-solid fa-trash-can text-xs"></i></button></form>';
+                }
 
                 $col6 .= '</div>';
 

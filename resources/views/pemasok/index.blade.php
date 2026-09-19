@@ -8,9 +8,11 @@
     title="Data Supplier / Toko" 
     subtitle="Kelola daftar pemasok utama, kontak darurat, dan nomor rekening toko mitra.">
     <x-slot:actions>
+        @can('kelola_pemasok')
         <button type="button" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-600/25 transition-all transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer" data-bs-toggle="modal" data-bs-target="#modalTambahPemasok">
             <i class="fa-solid fa-plus text-xs"></i> Tambah Supplier Baru
         </button>
+        @endcan
     </x-slot:actions>
 </x-page-header>
 
