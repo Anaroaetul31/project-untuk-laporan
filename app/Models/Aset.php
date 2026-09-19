@@ -34,6 +34,7 @@ class Aset extends Model
         'longitude',
         'tanggal_pemasangan',
         'catatan',
+        'wilayah_pelayanan_id',
     ];
 
     protected $casts = [
@@ -67,6 +68,11 @@ class Aset extends Model
     public function gudang()
     {
         return $this->belongsTo(Gudang::class, 'gudang_id');
+    }
+
+    public function wilayahPelayanan()
+    {
+        return $this->belongsTo(WilayahPelayanan::class, 'wilayah_pelayanan_id');
     }
 
     public function riwayat()

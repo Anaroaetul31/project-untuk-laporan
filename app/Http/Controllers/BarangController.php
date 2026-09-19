@@ -14,7 +14,11 @@ class BarangController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Barang::with('gudangs');
+        $wilayahId = auth()->user()->hasRole('Super Admin') ? null : auth()->user()->wilayah_pelayanan_id;
+
+        $query = Barang::with(['gudangs' => function($q) use ($wilayahId) {
+            if ($wilayahId) $q->where('wilayah_pelayanan_id', $wilayahId);
+        }]);
 
         if ($request->filled('tipe_item') && in_array($request->tipe_item, ['stok', 'aset'])) {
             $query->where('tipe_item', $request->tipe_item);
@@ -31,7 +35,11 @@ class BarangController extends Controller
 
         $barang = $query->latest()->paginate(10)->withQueryString();
         $kodeOtomatis = LayananKodeOtomatis::buatKodeBarang();
-        $gudangList = Gudang::orderBy('nama_gudang', 'asc')->get();
+        $gudangQuery = Gudang::orderBy('nama_gudang', 'asc');
+        if ($wilayahId) {
+            $gudangQuery->where('wilayah_pelayanan_id', $wilayahId);
+        }
+        $gudangList = $gudangQuery->get();
 
         $countAsetTetap = Barang::where('tipe_item', 'aset')->count();
         $countAsetTidakTetap = Barang::where(function($q) {
@@ -64,8 +72,11 @@ class BarangController extends Controller
             }
 
             $tipeItemFilter = $request->input('tipe_item');
+            $wilayahId = auth()->user()->hasRole('Super Admin') ? null : auth()->user()->wilayah_pelayanan_id;
 
-            $query = Barang::with('gudangs');
+            $query = Barang::with(['gudangs' => function($q) use ($wilayahId) {
+                if ($wilayahId) $q->where('wilayah_pelayanan_id', $wilayahId);
+            }]);
 
             if ($tipeItemFilter && in_array($tipeItemFilter, ['stok', 'aset'])) {
                 $query->where('tipe_item', $tipeItemFilter);
@@ -107,11 +118,30 @@ class BarangController extends Controller
             $data = [];
             foreach ($items as $b) {
                 $totalFakturDiterima = \App\Models\DetailFakturPemasok::where('barang_id', $b->id)->sum('jumlah');
-                $totalStokDiGudang = \App\Models\GudangBarang::where('barang_id', $b->id)->sum('stok');
-                $stokTerpasang = \App\Models\Aset::where('barang_id', $b->id)->where('status', 'terpasang')->count();
-                $stokKeluar = \App\Models\DetailTransaksiGudang::whereHas('transaksiGudang', function($q) {
+                
+                $gbQuery = \App\Models\GudangBarang::where('barang_id', $b->id);
+                if ($wilayahId) {
+                    $gbQuery->whereHas('gudang', function ($q) use ($wilayahId) {
+                        $q->where('wilayah_pelayanan_id', $wilayahId);
+                    });
+                }
+                $totalStokDiGudang = (clone $gbQuery)->sum('stok');
+                
+                $asetQuery = \App\Models\Aset::where('barang_id', $b->id)->where('status', 'terpasang');
+                if ($wilayahId) {
+                    $asetQuery->where('wilayah_pelayanan_id', $wilayahId);
+                }
+                $stokTerpasang = (clone $asetQuery)->count();
+                
+                $dtgQuery = \App\Models\DetailTransaksiGudang::whereHas('transaksiGudang', function($q) use ($wilayahId) {
                     $q->where('jenis_transaksi', 'KELUAR');
-                })->where('barang_id', $b->id)->sum('jumlah');
+                    if ($wilayahId) {
+                        $q->whereHas('gudang', function($qGudang) use ($wilayahId) {
+                            $qGudang->where('wilayah_pelayanan_id', $wilayahId);
+                        });
+                    }
+                })->where('barang_id', $b->id);
+                $stokKeluar = (clone $dtgQuery)->sum('jumlah');
 
                 if ($totalFakturDiterima > 0) {
                     $stokBelumMasuk = max(0, $totalFakturDiterima - ($totalStokDiGudang + $stokTerpasang + $stokKeluar));
@@ -257,7 +287,10 @@ class BarangController extends Controller
 
     public function stok(Request $request)
     {
-        $query = Barang::with('gudangs')->orderBy('nama_barang', 'asc');
+        $wilayahId = auth()->user()->hasRole('Super Admin') ? null : auth()->user()->wilayah_pelayanan_id;
+        $query = Barang::with(['gudangs' => function($q) use ($wilayahId) {
+            if ($wilayahId) $q->where('wilayah_pelayanan_id', $wilayahId);
+        }])->orderBy('nama_barang', 'asc');
 
         if ($request->filled('search')) {
             $search = trim($request->search);
@@ -364,10 +397,21 @@ class BarangController extends Controller
 
     public function show($id)
     {
-        $barang = Barang::with('gudangs')->findOrFail($id);
-        $riwayat = DetailTransaksiGudang::with(['transaksiGudang.gudang', 'transaksiGudang.purchaseOrder', 'transaksiGudang.fakturPemasok'])
-            ->where('barang_id', $id)
-            ->get()
+        $wilayahId = auth()->user()->hasRole('Super Admin') ? null : auth()->user()->wilayah_pelayanan_id;
+        $barang = Barang::with(['gudangs' => function($q) use ($wilayahId) {
+            if ($wilayahId) $q->where('wilayah_pelayanan_id', $wilayahId);
+        }])->findOrFail($id);
+        
+        $riwayatQuery = DetailTransaksiGudang::with(['transaksiGudang.gudang', 'transaksiGudang.purchaseOrder', 'transaksiGudang.fakturPemasok'])
+            ->where('barang_id', $id);
+            
+        if ($wilayahId) {
+            $riwayatQuery->whereHas('transaksiGudang.gudang', function($q) use ($wilayahId) {
+                $q->where('wilayah_pelayanan_id', $wilayahId);
+            });
+        }
+            
+        $riwayat = $riwayatQuery->get()
             ->map(function ($detail) {
                 $tg = $detail->transaksiGudang;
                 return (object) [

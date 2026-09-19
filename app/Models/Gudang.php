@@ -20,7 +20,13 @@ class Gudang extends Model
         'nama_gudang',
         'alamat_lokasi',
         'keterangan',
+        'wilayah_pelayanan_id',
     ];
+
+    public function wilayahPelayanan()
+    {
+        return $this->belongsTo(WilayahPelayanan::class, 'wilayah_pelayanan_id');
+    }
 
     /**
      * Relationship with Barang via pivot table gudang_barang

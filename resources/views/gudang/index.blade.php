@@ -116,6 +116,18 @@
                 <input type="text" name="alamat_lokasi" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="Contoh: Jl. Industri Logistik No. 45, Jakarta Pusat">
             </div>
 
+            @if(auth()->user()->hasRole('Super Admin'))
+            <div>
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">WILAYAH PELAYANAN</label>
+                <select name="wilayah_pelayanan_id" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
+                    <option value="">-- Pilih Wilayah --</option>
+                    @foreach($wilayahList as $wilayah)
+                        <option value="{{ $wilayah->id }}">{{ $wilayah->nama_wilayah }}</option>
+                    @endforeach
+                </select>
+            </div>
+            @endif
+
             <div>
                 <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">CATATAN / KETERANGAN</label>
                 <textarea name="keterangan" rows="3" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="Informasi tambahan tentang fasilitas/penanggung jawab gudang..."></textarea>
@@ -160,6 +172,18 @@
                 <input type="text" name="alamat_lokasi" id="editAlamatGudang" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
             </div>
 
+            @if(auth()->user()->hasRole('Super Admin'))
+            <div>
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">WILAYAH PELAYANAN</label>
+                <select name="wilayah_pelayanan_id" id="editWilayahPelayanan" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
+                    <option value="">-- Pilih Wilayah --</option>
+                    @foreach($wilayahList as $wilayah)
+                        <option value="{{ $wilayah->id }}">{{ $wilayah->nama_wilayah }}</option>
+                    @endforeach
+                </select>
+            </div>
+            @endif
+
             <div>
                 <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">CATATAN / KETERANGAN</label>
                 <textarea name="keterangan" id="editKeteranganGudang" rows="3" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all"></textarea>
@@ -192,6 +216,9 @@ function openModalEditGudang(gudang) {
     $('#editNamaGudang').val(gudang.nama_gudang);
     $('#editAlamatGudang').val(gudang.alamat_lokasi);
     $('#editKeteranganGudang').val(gudang.keterangan);
+    if ($('#editWilayahPelayanan').length > 0) {
+        $('#editWilayahPelayanan').val(gudang.wilayah_pelayanan_id);
+    }
     
     let url = "{{ url('gudang') }}/" + gudang.id;
     $('#formEditGudang').attr('action', url);

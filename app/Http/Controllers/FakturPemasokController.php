@@ -50,6 +50,10 @@ class FakturPemasokController extends Controller
 
         $query = FakturPemasok::with(['purchaseOrder.pemasok', 'detailItems.barang', 'pembayaranTermins']);
 
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $query->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
+
         if (request()->filled('search')) {
             $search = request('search');
             $query->where(function($q) use ($search) {
@@ -133,6 +137,10 @@ class FakturPemasokController extends Controller
                 'pembayaranTermins',
                 'transaksiGudang'
             ]);
+
+            if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+                $query->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+            }
 
             if ($statusFilter) {
                 $query->where('status_pembayaran', $statusFilter);
@@ -367,21 +375,34 @@ class FakturPemasokController extends Controller
 
     public function create()
     {
-        $purchaseOrders = PurchaseOrder::where('status', '!=', 'selesai')
+        $purchaseOrderQuery = PurchaseOrder::where('status', '!=', 'selesai')
             ->doesntHave('fakturPemasok')
-            ->with(['pemasok', 'detailItems.barang'])
-            ->latest('tanggal_po')
-            ->get();
+            ->with(['pemasok', 'detailItems.barang']);
+
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $purchaseOrderQuery->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
+
+        $purchaseOrders = $purchaseOrderQuery->latest('tanggal_po')->get();
 
         $kodeFaktur = LayananKodeOtomatis::buatKodeFaktur();
-        $gudangList = Gudang::orderBy('nama_gudang', 'asc')->get();
+        
+        $gudangQuery = Gudang::orderBy('nama_gudang', 'asc');
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $gudangQuery->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
+        $gudangList = $gudangQuery->get();
 
         return view('faktur_pemasok.create', compact('purchaseOrders', 'kodeFaktur', 'gudangList'));
     }
 
     public function show($id)
     {
-        $faktur = FakturPemasok::with(['purchaseOrder.pemasok', 'detailItems.barang'])->findOrFail($id);
+        $query = FakturPemasok::with(['purchaseOrder.pemasok', 'detailItems.barang']);
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $query->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
+        $faktur = $query->findOrFail($id);
 
         if ($faktur->purchaseOrder) {
             $po = $faktur->purchaseOrder;
@@ -547,6 +568,8 @@ class FakturPemasokController extends Controller
 
             $sisaPembayaran = $finalTotalHarga;
 
+            $wilayahId = auth()->user()->hasRole('Super Admin') ? $request->wilayah_pelayanan_id : auth()->user()->wilayah_pelayanan_id;
+
             $faktur = FakturPemasok::create([
                 'kode_faktur' => $kodeFaktur,
                 'nomor_faktur_toko' => $request->nomor_faktur_toko,
@@ -563,6 +586,7 @@ class FakturPemasokController extends Controller
                 'status_penerimaan' => 'belum',
                 'total_harga' => $finalTotalHarga,
                 'sisa_pembayaran' => $sisaPembayaran,
+                'wilayah_pelayanan_id' => $wilayahId ?? ($po ? $po->wilayah_pelayanan_id : null),
             ]);
 
             // Save detail faktur

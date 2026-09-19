@@ -36,6 +36,7 @@ class PurchaseOrder extends Model
         'file_perjanjian',
         'catatan',
         'status',
+        'wilayah_pelayanan_id',
     ];
 
     protected $casts = [
@@ -52,6 +53,11 @@ class PurchaseOrder extends Model
     public function gudang()
     {
         return $this->belongsTo(Gudang::class, 'gudang_id');
+    }
+
+    public function wilayahPelayanan()
+    {
+        return $this->belongsTo(WilayahPelayanan::class, 'wilayah_pelayanan_id');
     }
 
     public function detailItems()

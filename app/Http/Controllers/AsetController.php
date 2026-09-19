@@ -21,8 +21,11 @@ class AsetController extends Controller
      */
     public function index(Request $request)
     {
-        // Query seluruh inventaris aset (Termasuk yang tersedia di gudang)
         $query = Aset::with(['barang', 'purchaseOrder', 'gudang', 'fakturPemasok']);
+
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $query->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
 
         // Filter status jika dipilih di dropdown filter
         if ($request->filled('status')) {
@@ -53,6 +56,10 @@ class AsetController extends Controller
             $q->whereNotNull('latitude')->whereNotNull('longitude')
               ->orWhereIn('status', ['terpasang', 'rusak', 'maintenance']);
         });
+
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $mapQuery->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
 
         if ($request->filled('status')) {
             $mapQuery->where('status', $request->status);
@@ -109,12 +116,17 @@ class AsetController extends Controller
         });
 
         // Ringkasan Statistik Seluruh Inventaris Aset
-        $totalAset = Aset::count();
-        $totalTersedia = Aset::where('status', 'tersedia')->count();
-        $totalTerpasang = Aset::where('status', 'terpasang')->count();
-        $totalHold = Aset::where('status', 'hold')->count();
-        $totalRusak = Aset::whereIn('status', ['rusak', 'maintenance'])->count();
-        $totalBelumCetak = Aset::where('is_qr_printed', false)->count();
+        $statsQuery = Aset::query();
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $statsQuery->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
+
+        $totalAset = (clone $statsQuery)->count();
+        $totalTersedia = (clone $statsQuery)->where('status', 'tersedia')->count();
+        $totalTerpasang = (clone $statsQuery)->where('status', 'terpasang')->count();
+        $totalHold = (clone $statsQuery)->where('status', 'hold')->count();
+        $totalRusak = (clone $statsQuery)->whereIn('status', ['rusak', 'maintenance'])->count();
+        $totalBelumCetak = (clone $statsQuery)->where('is_qr_printed', false)->count();
 
         return view('aset.index', compact(
             'asets',
@@ -153,6 +165,10 @@ class AsetController extends Controller
             $statusFilter = $request->input('status');
 
             $query = Aset::with(['barang', 'purchaseOrder', 'gudang', 'fakturPemasok']);
+
+            if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+                $query->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+            }
 
             if ($statusFilter) {
                 if ($statusFilter === 'rusak') {
@@ -798,8 +814,11 @@ class AsetController extends Controller
      */
     public function show($id)
     {
-        $aset = Aset::with(['barang', 'purchaseOrder', 'gudang', 'fakturPemasok', 'riwayat.user'])
-            ->findOrFail($id);
+        $query = Aset::with(['barang', 'purchaseOrder', 'gudang', 'fakturPemasok', 'riwayat.user']);
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $query->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
+        $aset = $query->findOrFail($id);
 
         return view('aset.show', compact('aset'));
     }

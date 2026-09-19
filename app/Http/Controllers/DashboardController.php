@@ -18,26 +18,59 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        $wilayahId = auth()->user()->hasRole('Super Admin') ? null : auth()->user()->wilayah_pelayanan_id;
+
         $totalPemasok = Pemasok::count();
         $totalBarang = Barang::count();
-        $totalPO = PurchaseOrder::count();
-        $poMenunggu = PurchaseOrder::where('status', 'menunggu_proses')->count();
-        $totalStokGudang = \App\Models\GudangBarang::sum('stok');
-        $lowStockCount = \App\Models\GudangBarang::where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum')->count();
-        $fakturMenungguBayar = FakturPemasok::where('status_pembayaran', 'menunggu')->count();
-        $fakturLunas = FakturPemasok::where('status_pembayaran', 'lunas')->count();
 
-        $totalValue = \App\Models\GudangBarang::with('barang')->get()->sum(function($gb) { 
+        // Scope PO
+        $poQuery = PurchaseOrder::query();
+        if ($wilayahId) {
+            $poQuery->where('wilayah_pelayanan_id', $wilayahId);
+        }
+        $totalPO = (clone $poQuery)->count();
+        $poMenunggu = (clone $poQuery)->where('status', 'menunggu_proses')->count();
+        $totalPengeluaran = (clone $poQuery)->where('status', '!=', 'dibatalkan')->sum('total_harga');
+        $poTerbaru = (clone $poQuery)->with('pemasok')->latest()->take(5)->get();
+
+        // Scope Faktur
+        $fakturQuery = FakturPemasok::query();
+        if ($wilayahId) {
+            $fakturQuery->where('wilayah_pelayanan_id', $wilayahId);
+        }
+        $fakturMenungguBayar = (clone $fakturQuery)->where('status_pembayaran', 'menunggu')->count();
+        $fakturLunas = (clone $fakturQuery)->where('status_pembayaran', 'lunas')->count();
+
+        // Scope GudangBarang
+        $gbQuery = \App\Models\GudangBarang::query();
+        if ($wilayahId) {
+            $gbQuery->whereHas('gudang', function ($q) use ($wilayahId) {
+                $q->where('wilayah_pelayanan_id', $wilayahId);
+            });
+        }
+        $totalStokGudang = (clone $gbQuery)->sum('stok');
+        $lowStockCount = (clone $gbQuery)->where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum')->count();
+        $totalValue = (clone $gbQuery)->with('barang')->get()->sum(function($gb) { 
             return $gb->stok * ($gb->harga_beli ?: ($gb->barang->harga_beli ?? 0)); 
         });
-        $totalPengeluaran = PurchaseOrder::where('status', '!=', 'dibatalkan')->sum('total_harga');
 
-        $asetTerpasangList = \App\Models\Aset::with('barang')->whereIn('status', ['terpasang', 'dipasang'])->get();
+        // Scope Aset
+        $asetQuery = \App\Models\Aset::query();
+        if ($wilayahId) {
+            $asetQuery->where('wilayah_pelayanan_id', $wilayahId);
+        }
+        $asetTerpasangList = (clone $asetQuery)->with('barang')->whereIn('status', ['terpasang', 'dipasang'])->get();
         $nilaiAsetTerpasang = $asetTerpasangList->sum(function($a) { return $a->barang ? (float) $a->barang->harga_beli : 0; });
         $countAsetTerpasang = $asetTerpasangList->count();
 
-        $poTerbaru = PurchaseOrder::with('pemasok')->latest()->take(5)->get();
-        $transaksiGudangTerbaru = TransaksiGudang::with(['gudang', 'detailItems.barang'])->latest('tanggal_transaksi')->take(5)->get();
+        // Scope TransaksiGudang
+        $tgQuery = TransaksiGudang::query();
+        if ($wilayahId) {
+            $tgQuery->whereHas('gudang', function ($q) use ($wilayahId) {
+                $q->where('wilayah_pelayanan_id', $wilayahId);
+            });
+        }
+        $transaksiGudangTerbaru = (clone $tgQuery)->with(['gudang', 'detailItems.barang'])->latest('tanggal_transaksi')->take(5)->get();
 
         // Data Chart Tren Real Berdasarkan Filter Periode
         $periode = request('periode', '6');
@@ -56,10 +89,13 @@ class DashboardController extends Controller
         for ($i = ($monthsCount - 1); $i >= 0; $i--) {
             $date = now()->subMonths($i);
             $chartLabels[] = $date->format('M Y');
-            $sum = PurchaseOrder::whereYear('tanggal_po', $date->year)
+            $sumQuery = PurchaseOrder::whereYear('tanggal_po', $date->year)
                 ->whereMonth('tanggal_po', $date->month)
-                ->where('status', '!=', 'dibatalkan')
-                ->sum('total_harga');
+                ->where('status', '!=', 'dibatalkan');
+            if ($wilayahId) {
+                $sumQuery->where('wilayah_pelayanan_id', $wilayahId);
+            }
+            $sum = $sumQuery->sum('total_harga');
             $chartData[] = (float) $sum;
         }
 
@@ -86,27 +122,50 @@ class DashboardController extends Controller
     public function exportCsv()
     {
         $filename = "Laporan_Eksekutif_Stoknesia_" . date('Ymd_His') . ".xlsx";
+        $wilayahId = auth()->user()->hasRole('Super Admin') ? null : auth()->user()->wilayah_pelayanan_id;
 
         $totalBarang = Barang::count();
         $totalPemasok = Pemasok::count();
-        $totalPO = PurchaseOrder::count();
-        $poMenunggu = PurchaseOrder::where('status', 'menunggu_proses')->count();
         
-        $totalValue = \App\Models\GudangBarang::with('barang')->get()->sum(function($gb) { 
+        $poQuery = PurchaseOrder::query();
+        if ($wilayahId) {
+            $poQuery->where('wilayah_pelayanan_id', $wilayahId);
+        }
+        $totalPO = (clone $poQuery)->count();
+        $poMenunggu = (clone $poQuery)->where('status', 'menunggu_proses')->count();
+        
+        $gbQuery = \App\Models\GudangBarang::query();
+        if ($wilayahId) {
+            $gbQuery->whereHas('gudang', function ($q) use ($wilayahId) {
+                $q->where('wilayah_pelayanan_id', $wilayahId);
+            });
+        }
+        $totalValue = (clone $gbQuery)->with('barang')->get()->sum(function($gb) { 
             return $gb->stok * ($gb->harga_beli ?: ($gb->barang->harga_beli ?? 0)); 
         });
         $formattedValue = 'Rp ' . number_format($totalValue > 0 ? $totalValue : 0, 0, ',', '.');
         
-        $asetTerpasangList = \App\Models\Aset::with('barang')->whereIn('status', ['terpasang', 'dipasang'])->get();
+        $asetQuery = \App\Models\Aset::query();
+        if ($wilayahId) {
+            $asetQuery->where('wilayah_pelayanan_id', $wilayahId);
+        }
+        $asetTerpasangList = (clone $asetQuery)->with('barang')->whereIn('status', ['terpasang', 'dipasang'])->get();
         $nilaiAsetTerpasang = $asetTerpasangList->sum(function($a) { return $a->barang ? (float) $a->barang->harga_beli : 0; });
         $countAsetTerpasang = $asetTerpasangList->count();
         $formattedNilaiAsetTerpasang = 'Rp ' . number_format($nilaiAsetTerpasang, 0, ',', '.') . ' (' . $countAsetTerpasang . ' Unit)';
 
-        $lowStockItems = \App\Models\GudangBarang::with('barang')->where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum')->get();
+        $lowStockItems = (clone $gbQuery)->with('barang')->where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum')->get();
         $lowStockCount = $lowStockItems->count();
 
-        $poTerbaru = PurchaseOrder::with('pemasok')->latest()->take(10)->get();
-        $transaksiGudangTerbaru = TransaksiGudang::with(['gudang', 'detailItems.barang'])->latest('tanggal_transaksi')->take(10)->get();
+        $poTerbaru = (clone $poQuery)->with('pemasok')->latest()->take(10)->get();
+        
+        $tgQuery = TransaksiGudang::query();
+        if ($wilayahId) {
+            $tgQuery->whereHas('gudang', function ($q) use ($wilayahId) {
+                $q->where('wilayah_pelayanan_id', $wilayahId);
+            });
+        }
+        $transaksiGudangTerbaru = (clone $tgQuery)->with(['gudang', 'detailItems.barang'])->latest('tanggal_transaksi')->take(10)->get();
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
@@ -405,22 +464,41 @@ class DashboardController extends Controller
     public function exportPdf()
     {
         $filename = "Laporan_Eksekutif_Stoknesia_" . date('Ymd_His') . ".pdf";
+        $wilayahId = auth()->user()->hasRole('Super Admin') ? null : auth()->user()->wilayah_pelayanan_id;
 
         $totalBarang = Barang::count();
         $totalPemasok = Pemasok::count();
-        $totalPO = PurchaseOrder::count();
-        $poMenunggu = PurchaseOrder::where('status', 'menunggu_proses')->count();
         
-        $totalValue = \App\Models\GudangBarang::with('barang')->get()->sum(function($gb) { 
+        $poQuery = PurchaseOrder::query();
+        if ($wilayahId) {
+            $poQuery->where('wilayah_pelayanan_id', $wilayahId);
+        }
+        $totalPO = (clone $poQuery)->count();
+        $poMenunggu = (clone $poQuery)->where('status', 'menunggu_proses')->count();
+        
+        $gbQuery = \App\Models\GudangBarang::query();
+        if ($wilayahId) {
+            $gbQuery->whereHas('gudang', function ($q) use ($wilayahId) {
+                $q->where('wilayah_pelayanan_id', $wilayahId);
+            });
+        }
+        $totalValue = (clone $gbQuery)->with('barang')->get()->sum(function($gb) { 
             return $gb->stok * ($gb->harga_beli ?: ($gb->barang->harga_beli ?? 0)); 
         });
         $formattedValue = 'Rp ' . number_format($totalValue > 0 ? $totalValue : 0, 0, ',', '.');
         
-        $lowStockItems = \App\Models\GudangBarang::with('barang')->where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum')->get();
+        $lowStockItems = (clone $gbQuery)->with('barang')->where('stok', '>', 0)->whereColumn('stok', '<=', 'stok_minimum')->get();
         $lowStockCount = $lowStockItems->count();
 
-        $poTerbaru = PurchaseOrder::with('pemasok')->latest()->take(10)->get();
-        $transaksiGudangTerbaru = TransaksiGudang::with(['gudang', 'detailItems.barang'])->latest('tanggal_transaksi')->take(10)->get();
+        $poTerbaru = (clone $poQuery)->with('pemasok')->latest()->take(10)->get();
+        
+        $tgQuery = TransaksiGudang::query();
+        if ($wilayahId) {
+            $tgQuery->whereHas('gudang', function ($q) use ($wilayahId) {
+                $q->where('wilayah_pelayanan_id', $wilayahId);
+            });
+        }
+        $transaksiGudangTerbaru = (clone $tgQuery)->with(['gudang', 'detailItems.barang'])->latest('tanggal_transaksi')->take(10)->get();
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('reports.dashboard_pdf', compact(
             'totalBarang',

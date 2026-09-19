@@ -17,6 +17,10 @@ class PurchaseOrderController extends Controller
     {
         $query = PurchaseOrder::with(['pemasok', 'gudang', 'detailItems.barang', 'fakturPemasok']);
 
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $query->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
+
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -85,6 +89,10 @@ class PurchaseOrderController extends Controller
             $statusFilter = $request->input('status');
 
             $query = PurchaseOrder::with(['pemasok', 'gudang', 'fakturPemasok']);
+
+            if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+                $query->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+            }
 
             if ($statusFilter) {
                 $query->where('status', $statusFilter);
@@ -242,10 +250,15 @@ class PurchaseOrderController extends Controller
     public function create()
     {
         $pemasok = Pemasok::all();
-        $gudangs = Gudang::orderBy('nama_gudang', 'asc')->get();
+        $gudangQuery = Gudang::orderBy('nama_gudang', 'asc');
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $gudangQuery->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
+        $gudangs = $gudangQuery->get();
         $barang = Barang::all();
         $kodePo = LayananKodeOtomatis::buatKodePO();
-        return view('purchase_order.create', compact('pemasok', 'gudangs', 'barang', 'kodePo'));
+        $wilayahList = auth()->user()->hasRole('Super Admin') ? \App\Models\WilayahPelayanan::orderBy('nama_wilayah', 'asc')->get() : [];
+        return view('purchase_order.create', compact('pemasok', 'gudangs', 'barang', 'kodePo', 'wilayahList'));
     }
 
     public function store(Request $request)
@@ -270,6 +283,7 @@ class PurchaseOrderController extends Controller
             'persen_ppn' => 'nullable|numeric|min:0|max:100',
             'metode_pembayaran' => 'nullable|string',
             'catatan' => 'nullable|string',
+            'wilayah_pelayanan_id' => 'nullable|exists:wilayah_pelayanans,id',
         ]);
 
         try {
@@ -325,6 +339,8 @@ class PurchaseOrderController extends Controller
                 $filePerjanjianPath = $request->file('file_perjanjian')->store('perjanjian_po', 'public');
             }
 
+            $wilayahId = auth()->user()->hasRole('Super Admin') ? $request->wilayah_pelayanan_id : auth()->user()->wilayah_pelayanan_id;
+
             $po = PurchaseOrder::create([
                 'kode_po' => $kodePo,
                 'pemasok_id' => $request->pemasok_id,
@@ -346,6 +362,7 @@ class PurchaseOrderController extends Controller
                 'file_perjanjian' => $filePerjanjianPath,
                 'catatan' => $request->catatan,
                 'status' => 'menunggu_supplier',
+                'wilayah_pelayanan_id' => $wilayahId,
             ]);
 
             foreach ($itemsData as $item) {
@@ -369,13 +386,21 @@ class PurchaseOrderController extends Controller
 
     public function show($id)
     {
-        $po = PurchaseOrder::with(['pemasok', 'gudang', 'detailItems.barang'])->findOrFail($id);
+        $query = PurchaseOrder::with(['pemasok', 'gudang', 'detailItems.barang']);
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $query->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
+        $po = $query->findOrFail($id);
         return view('purchase_order.show', compact('po'));
     }
 
     public function exportPdf(Request $request, $id)
     {
-        $po = PurchaseOrder::with(['pemasok', 'gudang', 'detailItems.barang'])->findOrFail($id);
+        $query = PurchaseOrder::with(['pemasok', 'gudang', 'detailItems.barang']);
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $query->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
+        $po = $query->findOrFail($id);
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('reports.po_pdf', compact('po'))
             ->setPaper('a4', 'portrait');

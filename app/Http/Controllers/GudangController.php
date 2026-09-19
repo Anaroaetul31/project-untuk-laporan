@@ -28,6 +28,10 @@ class GudangController extends Controller
 
         $query = Gudang::with('barangs');
 
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $query->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
+
         if ($request->filled('search')) {
             $search = trim($request->search);
             $query->where(function($q) use ($search) {
@@ -47,14 +51,26 @@ class GudangController extends Controller
 
         $gudangs = $query->orderBy('created_at', 'desc')->get();
         $totalGudang = $gudangs->count();
-        $totalItemTerkelola = GudangBarang::count();
-        $totalStokFisikSemuaGudang = GudangBarang::sum('stok');
+
+        $gbQuery = GudangBarang::query();
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $wilayahId = auth()->user()->wilayah_pelayanan_id;
+            $gbQuery->whereHas('gudang', function ($q) use ($wilayahId) {
+                $q->where('wilayah_pelayanan_id', $wilayahId);
+            });
+        }
+        
+        $totalItemTerkelola = (clone $gbQuery)->count();
+        $totalStokFisikSemuaGudang = (clone $gbQuery)->sum('stok');
+
+        $wilayahList = auth()->user()->hasRole('Super Admin') ? \App\Models\WilayahPelayanan::orderBy('nama_wilayah', 'asc')->get() : [];
 
         return view('gudang.index', compact(
             'gudangs',
             'totalGudang',
             'totalItemTerkelola',
-            'totalStokFisikSemuaGudang'
+            'totalStokFisikSemuaGudang',
+            'wilayahList'
         ));
     }
 
@@ -64,6 +80,10 @@ class GudangController extends Controller
     public function getDataJson(Request $request)
     {
         $query = Gudang::with('barangs');
+
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $query->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
 
         $search = '';
         $searchParam = $request->input('search');
@@ -112,17 +132,21 @@ class GudangController extends Controller
             'nama_gudang' => 'required|string|max:255',
             'alamat_lokasi' => 'nullable|string|max:255',
             'keterangan' => 'nullable|string',
+            'wilayah_pelayanan_id' => 'nullable|exists:wilayah_pelayanans,id',
         ]);
 
         // Auto-generate Kode Gudang if empty (e.g., GDG-001)
         $nextId = (Gudang::max('id') ?? 0) + 1;
         $kodeGudang = 'GDG-' . str_pad($nextId, 3, '0', STR_PAD_LEFT);
 
+        $wilayahId = auth()->user()->hasRole('Super Admin') ? $request->wilayah_pelayanan_id : auth()->user()->wilayah_pelayanan_id;
+
         Gudang::create([
             'kode_gudang' => $kodeGudang,
             'nama_gudang' => $request->nama_gudang,
             'alamat_lokasi' => $request->alamat_lokasi,
             'keterangan' => $request->keterangan,
+            'wilayah_pelayanan_id' => $wilayahId,
         ]);
 
         return redirect()->route('gudang.index')->with('success', 'Gudang baru berhasil ditambahkan!');
@@ -144,7 +168,7 @@ class GudangController extends Controller
             AsetController::syncStokGudang($ag->gudang_id, $ag->barang_id);
         }
 
-        $gudang = Gudang::with([
+        $query = Gudang::with([
             'barangs.asets' => function($q) use ($id) {
                 $q->where('gudang_id', $id)->where('is_qr_printed', true)->with(['purchaseOrder', 'fakturPemasok'])->orderBy('id', 'asc');
             },
@@ -153,7 +177,13 @@ class GudangController extends Controller
                     $tq->where('gudang_id', $id)->orWhere('gudang_tujuan_id', $id);
                 })->with(['transaksiGudang.gudang', 'transaksiGudang.gudangTujuan'])->latest('id');
             }
-        ])->findOrFail($id);
+        ]);
+
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
+            $query->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+        }
+
+        $gudang = $query->findOrFail($id);
         $allBarangs = Barang::orderBy('nama_barang', 'asc')->get();
 
         // Calculate summary for this specific warehouse
@@ -328,6 +358,8 @@ class GudangController extends Controller
         return redirect()->route('gudang.show', $gudang_id)->with('success', 'Barang berhasil dihapus dari gudang ini!');
     }
 
+
+
     /**
      * Update warehouse details.
      */
@@ -337,10 +369,17 @@ class GudangController extends Controller
             'nama_gudang' => 'required|string|max:255',
             'alamat_lokasi' => 'nullable|string|max:255',
             'keterangan' => 'nullable|string',
+            'wilayah_pelayanan_id' => 'nullable|exists:wilayah_pelayanans,id'
         ]);
 
         $gudang = Gudang::findOrFail($id);
-        $gudang->update($request->only(['nama_gudang', 'alamat_lokasi', 'keterangan']));
+        $data = $request->only(['nama_gudang', 'alamat_lokasi', 'keterangan']);
+        
+        if (auth()->user()->hasRole('Super Admin') && $request->has('wilayah_pelayanan_id')) {
+            $data['wilayah_pelayanan_id'] = $request->wilayah_pelayanan_id;
+        }
+
+        $gudang->update($data);
 
         return redirect()->route('gudang.index')->with('success', 'Data gudang berhasil diperbarui!');
     }

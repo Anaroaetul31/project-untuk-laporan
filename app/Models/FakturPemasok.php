@@ -33,6 +33,7 @@ class FakturPemasok extends Model
         'file_perjanjian',
         'sisa_pembayaran',
         'tanggal_terima',
+        'wilayah_pelayanan_id',
     ];
 
     protected $casts = [
@@ -48,6 +49,11 @@ class FakturPemasok extends Model
     public function gudang()
     {
         return $this->belongsTo(Gudang::class, 'gudang_id');
+    }
+
+    public function wilayahPelayanan()
+    {
+        return $this->belongsTo(WilayahPelayanan::class, 'wilayah_pelayanan_id');
     }
 
     public function detailItems()
