@@ -681,12 +681,15 @@ class TransaksiGudangController extends Controller
                                     $kodeAset = 'AST-' . date('Ym') . '-' . sprintf('%04d', $nextSeq);
                                     $qrCode = 'QR-' . $kodeAset;
 
+                                    $gudangTx = \App\Models\Gudang::find($gudangId);
+
                                     $aset = \App\Models\Aset::create([
                                         'kode_aset' => $kodeAset,
                                         'qr_code' => $qrCode,
                                         'nama_aset' => $bObj->nama_barang,
                                         'barang_id' => $bId,
                                         'gudang_id' => $gudangId,
+                                        'wilayah_pelayanan_id' => $gudangTx ? $gudangTx->wilayah_pelayanan_id : null,
                                         'status' => 'tersedia',
                                         'catatan' => 'Registrasi Otomatis dari Transaksi Gudang Masuk ' . $kodeWT,
                                     ]);

@@ -905,6 +905,8 @@ class FakturPemasokController extends Controller
                             $kodeAset = 'AST-' . date('Ym') . '-' . sprintf('%04d', $nextSeq);
                             $qrCode = 'QR-' . $kodeAset;
 
+                            $gudangFaktur = \App\Models\Gudang::find($faktur->gudang_id);
+                            
                             $aset = \App\Models\Aset::create([
                                 'kode_aset' => $kodeAset,
                                 'qr_code' => $qrCode,
@@ -914,6 +916,7 @@ class FakturPemasokController extends Controller
                                 'purchase_order_id' => $faktur->purchase_order_id,
                                 'faktur_pemasok_id' => $faktur->id,
                                 'gudang_id' => $faktur->gudang_id,
+                                'wilayah_pelayanan_id' => $gudangFaktur ? $gudangFaktur->wilayah_pelayanan_id : null,
                                 'status' => 'pending',
                                 'catatan' => 'Registrasi Otomatis dari Faktur ' . $faktur->kode_faktur,
                             ]);
