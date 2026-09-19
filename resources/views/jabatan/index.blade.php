@@ -119,16 +119,55 @@
 
                 <!-- Hak Akses (Permissions) -->
                 <div>
-                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-2 mb-4">Hak Akses (Permissions)</h3>
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-4">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Hak Akses (Permissions)</h3>
+                    </div>
                     
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        @foreach($permissions as $permission)
-                            <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition-colors">
-                                <input type="checkbox" name="permissions[]" value="{{ $permission->name }}" 
-                                    class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500"
-                                    {{ is_array(old('permissions')) && in_array($permission->name, old('permissions')) ? 'checked' : '' }}>
-                                <span class="text-sm text-slate-700 font-medium font-mono">{{ $permission->name }}</span>
-                            </label>
+                    @php
+                        $groupedPermissions = [
+                            'Master Data' => ['view_barang', 'kelola_barang', 'view_pemasok', 'kelola_pemasok', 'view_gudang', 'kelola_gudang', 'kelola_wilayah'],
+                            'Pengadaan & Invoice' => ['view_po', 'buat_po', 'edit_po', 'hapus_po', 'approve_po', 'view_faktur', 'kelola_faktur'],
+                            'Gudang & Aset' => ['view_transaksi_gudang', 'kelola_transaksi_gudang', 'terima_barang', 'view_aset', 'kelola_aset'],
+                            'Administrasi & Laporan' => ['lihat_laporan', 'view_pegawai', 'kelola_pegawai', 'lihat_log_aktivitas'],
+                            'Pengaturan Akses' => ['kelola_jabatan', 'kelola_permission']
+                        ];
+                        
+                        $groupedFlat = collect($groupedPermissions)->flatten()->toArray();
+                        $otherPermissions = $permissions->filter(function($p) use ($groupedFlat) {
+                            return !in_array($p->name, $groupedFlat);
+                        });
+                        
+                        if($otherPermissions->count() > 0) {
+                            $groupedPermissions['Lainnya'] = $otherPermissions->pluck('name')->toArray();
+                        }
+                    @endphp
+
+                    <div class="space-y-6 max-h-[50vh] overflow-y-auto pr-2 custom-scrollbar">
+                        @foreach($groupedPermissions as $groupName => $perms)
+                            @php
+                                $groupPerms = $permissions->whereIn('name', $perms);
+                            @endphp
+                            
+                            @if($groupPerms->count() > 0)
+                            <div>
+                                <h4 class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-lg inline-flex uppercase tracking-wider mb-3 shadow-2xs">{{ $groupName }}</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                    @foreach($groupPerms as $permission)
+                                        <label class="flex items-start gap-3 p-3 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-100 hover:border-emerald-200 cursor-pointer transition-all">
+                                            <div class="pt-0.5">
+                                                <input type="checkbox" name="permissions[]" value="{{ $permission->name }}" 
+                                                    class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 transition-all"
+                                                    {{ is_array(old('permissions')) && in_array($permission->name, old('permissions')) ? 'checked' : '' }}>
+                                            </div>
+                                            <div>
+                                                <span class="block text-sm font-bold text-slate-700">{{ $permission->name }}</span>
+                                                <span class="text-[10px] font-extrabold uppercase text-slate-400 bg-white px-1.5 py-0.5 rounded border border-slate-200 mt-1 inline-block">{{ $permission->guard_name }}</span>
+                                            </div>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                            @endif
                         @endforeach
                     </div>
                 </div>

@@ -87,10 +87,11 @@
 
                 @php
                     $groupedPermissions = [
-                        'Purchase Order (PO)' => ['buat_po', 'edit_po', 'approve_po', 'hapus_po'],
-                        'Gudang & Aset' => ['kelola_transaksi_gudang', 'kelola_aset', 'edit_barang'],
-                        'Keuangan' => ['edit_supplier_invoice'],
-                        'Laporan & Pengaturan' => ['lihat_laporan', 'kelola_wilayah_pelayanan']
+                        'Master Data' => ['view_barang', 'kelola_barang', 'view_pemasok', 'kelola_pemasok', 'view_gudang', 'kelola_gudang', 'kelola_wilayah'],
+                        'Pengadaan & Invoice' => ['view_po', 'buat_po', 'edit_po', 'hapus_po', 'approve_po', 'view_faktur', 'kelola_faktur'],
+                        'Gudang & Aset' => ['view_transaksi_gudang', 'kelola_transaksi_gudang', 'terima_barang', 'view_aset', 'kelola_aset'],
+                        'Administrasi & Laporan' => ['lihat_laporan', 'view_pegawai', 'kelola_pegawai', 'lihat_log_aktivitas'],
+                        'Pengaturan Akses' => ['kelola_jabatan', 'kelola_permission']
                     ];
                     
                     $groupedFlat = collect($groupedPermissions)->flatten()->toArray();
