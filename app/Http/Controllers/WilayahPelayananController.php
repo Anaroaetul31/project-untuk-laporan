@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\WilayahPelayanan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 
 class WilayahPelayananController extends Controller
 {
@@ -22,9 +23,11 @@ class WilayahPelayananController extends Controller
             $query = WilayahPelayanan::query();
             if ($request->filled('search')) {
                 $search = trim($request->search);
-                $query->where('nama_wilayah', 'like', "%{$search}%");
+                $query->where('kota_kab_nama', 'like', "%{$search}%")
+                      ->orWhere('nama_wilayah', 'like', "%{$search}%")
+                      ->orWhere('provinsi_nama', 'like', "%{$search}%");
             }
-            $wilayahs = $query->orderBy('created_at', 'desc')->get();
+            $wilayahs = $query->orderBy('provinsi_nama')->orderBy('kota_kab_nama')->get();
         } else {
             $wilayahId = $user->wilayah_pelayanan_id;
             $wilayahs = $wilayahId
@@ -36,12 +39,93 @@ class WilayahPelayananController extends Controller
     }
 
     /**
+     * Sync data with central API
+     */
+    public function sync(Request $request)
+    {
+        abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasPermissionTo('kelola_wilayah'), 403, 'Akses ditolak.');
+
+        $apiSecret = env('WILAYAH_API_SECRET', '4pi_s3cr3t_k3y');
+        $apiKey = md5($apiSecret . date('Y-m-d'));
+        $baseUrl = 'https://support.fibertrust.id/api/wilayah_pelayanan/get_wilayah_pelayanan.php';
+
+        try {
+            // Sync Provinsi Data
+            $provinsiResponse = Http::withOptions(['verify' => false])
+                ->withHeaders(['Authorization' => 'Bearer ' . $apiKey])
+                ->timeout(60)
+                ->post($baseUrl . '?action=get_provinsi');
+
+            if (!$provinsiResponse->successful()) {
+                throw new \Exception('Gagal mengambil data provinsi dari API. Status: ' . $provinsiResponse->status());
+            }
+            $provinsiData = $provinsiResponse->json();
+            if (!isset($provinsiData['success']) || !$provinsiData['success']) {
+                throw new \Exception($provinsiData['message'] ?? 'Gagal mengambil data provinsi');
+            }
+
+            // Map provinsi by prov_code
+            $provinsiMap = [];
+            if (isset($provinsiData['data']) && is_array($provinsiData['data'])) {
+                foreach ($provinsiData['data'] as $prov) {
+                    $provinsiMap[$prov['prov_code']] = $prov['prov_name'];
+                }
+            }
+
+            // Sync Kota Data
+            $kotaResponse = Http::withOptions(['verify' => false])
+                ->withHeaders(['Authorization' => 'Bearer ' . $apiKey])
+                ->timeout(60)
+                ->post($baseUrl . '?action=get_kota');
+
+            if (!$kotaResponse->successful()) {
+                throw new \Exception('Gagal mengambil data kota dari API. Status: ' . $kotaResponse->status());
+            }
+            $kotaData = $kotaResponse->json();
+            if (!isset($kotaData['success']) || !$kotaData['success']) {
+                throw new \Exception($kotaData['message'] ?? 'Gagal mengambil data kota');
+            }
+
+            $count = 0;
+            if (isset($kotaData['data']) && is_array($kotaData['data'])) {
+                foreach ($kotaData['data'] as $kota) {
+                    if (!isset($kota['zone_code'])) {
+                        continue;
+                    }
+
+                    $provCode = $kota['zone_reference'] ?? null;
+                    $provName = $provCode && isset($provinsiMap[$provCode]) ? $provinsiMap[$provCode] : null;
+
+                    WilayahPelayanan::updateOrCreate(
+                        ['kota_kab_code' => $kota['zone_code']],
+                        [
+                            'provinsi_code' => $provCode,
+                            'provinsi_nama' => $provName,
+                            'kota_kab_nama' => $kota['zone_name'] ?? null,
+                            'server_radius' => $kota['zone_server'] ?? null,
+                            'kota_kab_alamat' => $kota['zone_alamat'] ?? null,
+                            // Maintain backward compatibility for existing relations
+                            'nama_wilayah' => $kota['zone_name'] ?? 'Wilayah ' . $kota['zone_code'],
+                        ]
+                    );
+                    $count++;
+                }
+            }
+            
+            return redirect()->route('wilayah_pelayanan.index')->with('success', "Berhasil mensinkronisasi {$count} data wilayah pelayanan.");
+
+        } catch (\Exception $e) {
+            return redirect()->route('wilayah_pelayanan.index')->with('error', 'Terjadi kesalahan sinkronisasi: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Store a newly created resource in storage.
      * Only Super Admin can create.
      */
     public function store(Request $request)
     {
-        abort_unless(Auth::user()->hasRole('Super Admin'), 403, 'Akses ditolak.');
+        abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasPermissionTo('kelola_wilayah'), 403, 'Akses ditolak.');
 
         $request->validate([
             'nama_wilayah' => 'required|string|max:255',
@@ -62,7 +146,7 @@ class WilayahPelayananController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        abort_unless(Auth::user()->hasRole('Super Admin'), 403, 'Akses ditolak.');
+        abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasPermissionTo('kelola_wilayah'), 403, 'Akses ditolak.');
 
         $request->validate([
             'nama_wilayah' => 'required|string|max:255',
@@ -84,7 +168,7 @@ class WilayahPelayananController extends Controller
      */
     public function destroy(string $id)
     {
-        abort_unless(Auth::user()->hasRole('Super Admin'), 403, 'Akses ditolak.');
+        abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasPermissionTo('kelola_wilayah'), 403, 'Akses ditolak.');
 
         $wilayah = WilayahPelayanan::findOrFail($id);
         $wilayah->delete();
