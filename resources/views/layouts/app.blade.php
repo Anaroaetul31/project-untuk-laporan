@@ -383,18 +383,18 @@
                 @endcanany
 
                 <!-- Inventory & Assets Menu Group -->
-                @canany(['view_transaksi_gudang', 'view_aset'])
+                @canany(['view_transaksi_gudang', 'view_aset', 'edit_gudang'])
                 <div class="sidebar-menu-group space-y-1" data-menu-id="inventory_assets">
-                    <button type="button" title="Inventaris & Gudang" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') ? 'text-white font-bold bg-slate-800/70 border border-slate-700/50' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                    <button type="button" title="Inventaris & Gudang" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') || request()->routeIs('permintaan_barang.*') ? 'text-white font-bold bg-slate-800/70 border border-slate-700/50' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                         <div class="flex items-center gap-3.5">
-                            <i class="fa-solid fa-warehouse text-sm w-4 text-center {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
+                            <i class="fa-solid fa-warehouse text-sm w-4 text-center {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') || request()->routeIs('permintaan_barang.*') ? 'text-emerald-400' : 'text-slate-400' }}"></i>
                             <span class="sidebar-label">Gudang & Aset</span>
                         </div>
-                        <i class="fa-solid fa-chevron-down text-[10px] opacity-60 sidebar-label inline-block transition-transform duration-200 dropdown-chevron {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') ? '' : '-rotate-90' }}"></i>
+                        <i class="fa-solid fa-chevron-down text-[10px] opacity-60 sidebar-label inline-block transition-transform duration-200 dropdown-chevron {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') || request()->routeIs('permintaan_barang.*') ? '' : '-rotate-90' }}"></i>
                     </button>
 
                     <!-- Submenu Tree Line Container -->
-                    <div class="sidebar-submenu ml-4 pl-3.5 border-l border-slate-800/70 space-y-1 py-1 {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') ? '' : 'hidden' }}">
+                    <div class="sidebar-submenu ml-4 pl-3.5 border-l border-slate-800/70 space-y-1 py-1 {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') || request()->routeIs('permintaan_barang.*') ? '' : 'hidden' }}">
                         @can('view_transaksi_gudang')
                         <a href="{{ route('transaksi_gudang.index') }}" title="Transaksi Gudang" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('transaksi_gudang.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                             <i class="fa-solid fa-right-left text-[11px] w-3.5 text-center"></i>
@@ -406,6 +406,13 @@
                         <a href="{{ route('aset.index') }}" title="Manajemen Aset" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('aset.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
                             <i class="fa-solid fa-tower-cell text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Manajemen Aset</span>
+                        </a>
+                        @endcan
+
+                        @can('view_transaksi_gudang')
+                        <a href="{{ route('permintaan_barang.index') }}" title="Permintaan Barang" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('permintaan_barang.*') ? 'bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30' : 'text-slate-400 font-medium hover:text-slate-200 hover:bg-slate-800/50' }}">
+                            <i class="fa-solid fa-box-open text-[11px] w-3.5 text-center"></i>
+                            <span class="sidebar-label">Permintaan Barang</span>
                         </a>
                         @endcan
                     </div>

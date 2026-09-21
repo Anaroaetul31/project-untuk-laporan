@@ -148,6 +148,13 @@ Route::middleware(['permission:kelola_wilayah'])->group(function () {
     Route::delete('/wilayah_pelayanan/{id}', [WilayahPelayananController::class, 'destroy'])->name('wilayah_pelayanan.destroy');
 });
 
+// Permintaan Barang Routes (Microservice)
+Route::middleware(['auth'])->group(function () {
+    Route::resource('permintaan_barang', App\Http\Controllers\PermintaanBarangController::class)->only(['index', 'show']);
+    Route::post('/permintaan_barang/{id}/confirm', [App\Http\Controllers\PermintaanBarangController::class, 'confirm'])->name('permintaan_barang.confirm');
+    Route::post('/permintaan_barang/{id}/reject', [App\Http\Controllers\PermintaanBarangController::class, 'reject'])->name('permintaan_barang.reject');
+});
+
 // Pengaturan & Bantuan Routes
 // Manajemen Aset Lapangan Routes
 Route::middleware(['permission:kelola_aset'])->group(function () {

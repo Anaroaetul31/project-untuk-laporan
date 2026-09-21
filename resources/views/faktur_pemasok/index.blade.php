@@ -463,6 +463,7 @@ $(document).ready(function() {
     window.tableFakturPemasok = $('#tabelFakturPemasok').DataTable({
         processing: true,
         serverSide: true,
+        order: [[0, 'desc']],
         dom: 't',
         ajax: {
             url: "{{ route('faktur_pemasok.data_json') }}",

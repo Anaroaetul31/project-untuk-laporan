@@ -242,6 +242,7 @@
                             <option value="">-- Pilih Gudang Tujuan --</option>
                             @foreach($gudangs as $g)
                                 <option value="{{ $g->id }}"
+                                    data-wilayah-id="{{ $g->wilayah_pelayanan_id }}"
                                     data-alamat="{{ $g->alamat_lokasi }}"
                                     data-keterangan="{{ $g->keterangan }}">
                                     {{ ucwords(strtolower($g->nama_gudang)) }} ({{ $g->kode_gudang }})
@@ -923,6 +924,40 @@ $(document).ready(function() {
     // Initial run
     updateDetailMetodePembayaran();
 
+    // Filter Gudang by Wilayah Pelayanan (Khusus Super Admin)
+    const $selectWilayah = $('select[name="wilayah_pelayanan_id"]');
+    if ($selectWilayah.length > 0) {
+        const $selectGudang = $('#selectGudang');
+        const allGudangOptions = $selectGudang.find('option').clone();
+
+        $selectWilayah.on('change', function() {
+            let wilayahId = $(this).val();
+            
+            $selectGudang.empty();
+            $selectGudang.append('<option value="">-- Pilih Gudang Tujuan --</option>');
+            
+            allGudangOptions.each(function() {
+                if ($(this).val() !== '') {
+                    let gudangWilayahId = $(this).data('wilayah-id');
+                    // Jika wilayahId kosong (pilih semua), atau cocok dengan gudangWilayahId
+                    if (!wilayahId || gudangWilayahId == wilayahId) {
+                        $selectGudang.append($(this).clone());
+                    }
+                }
+            });
+            
+            $selectGudang.val('').trigger('change');
+            
+            // Sembunyikan box detail gudang saat ganti wilayah
+            $('#detailGudangBox').addClass('hidden');
+        });
+        
+        // Trigger once on load if there's a pre-selected value
+        if($selectWilayah.val()) {
+            $selectWilayah.trigger('change');
+        }
+    }
+
     // Show Gudang Detail Info on Change
     $('#selectGudang').on('change', function() {
         let opt = $(this).find(':selected');
@@ -1132,4 +1167,49 @@ $(document).ready(function() {
     }
 });
 </script>
+
+@if(request()->query('po_items'))
+<input type="hidden" name="permintaan_barang_id" form="formPO" value="{{ request()->query('req_id') }}">
+<script>
+    $(function() {
+        let poItemsStr = '{!! request()->query("po_items") !!}';
+        if (poItemsStr) {
+            try {
+                let poItems = JSON.parse(poItemsStr);
+                
+                // Set timeout to ensure select2 and everything is loaded
+                setTimeout(function() {
+                    if(poItems.length > 0) {
+                        let firstRow = $('#tbodyBarang tr:first');
+                        let firstSelect = firstRow.find('select.select-barang');
+                        firstSelect.val(poItems[0].barang_id).trigger('change');
+                        firstRow.find('.input-qty').val(poItems[0].qty).trigger('input');
+                    }
+                    
+                    for(let i = 1; i < poItems.length; i++) {
+                        $('#btnTambahBaris').click();
+                        let lastRow = $('#tbodyBarang tr:last');
+                        let lastSelect = lastRow.find('select.select-barang');
+                        lastSelect.val(poItems[i].barang_id).trigger('change');
+                        lastRow.find('.input-qty').val(poItems[i].qty).trigger('input');
+                    }
+                    
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Auto-Fill Aktif',
+                        text: 'Barang yang kurang dari gudang telah diisi otomatis ke dalam form PO.',
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 4000
+                    });
+                }, 500);
+            } catch (e) {
+                console.error("Error parsing po_items", e);
+            }
+        }
+    });
+</script>
+@endif
+
 @endsection

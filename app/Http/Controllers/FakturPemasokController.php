@@ -218,10 +218,12 @@ class FakturPemasokController extends Controller
                 // Col 2: Ref Purchase Order
                 if ($f->purchaseOrder) {
                     $poShowUrl = route('purchase_order.show', $f->purchase_order_id);
+                    $namaPemasok = $f->purchaseOrder->pemasok ? e($f->purchaseOrder->pemasok->nama_pemasok) : 'Pemasok';
                     $col2 = '<a href="' . $poShowUrl . '" class="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:text-emerald-900 hover:underline">'
                           . '<i class="fa-solid fa-file-invoice text-xs"></i> '
                           . e($f->purchaseOrder->kode_po)
-                          . '</a>';
+                          . '</a>'
+                          . '<div class="text-[11px] text-slate-500 font-semibold mt-0.5"><i class="fa-solid fa-shop text-[10px] text-slate-400 me-1"></i> ' . $namaPemasok . '</div>';
                 } else {
                     $col2 = '<span class="text-slate-400">-</span>';
                 }
