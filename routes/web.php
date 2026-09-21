@@ -141,6 +141,7 @@ Route::middleware(['permission:view_transaksi_gudang'])->group(function () {
 Route::middleware(['permission:kelola_wilayah'])->group(function () {
     Route::get('/wilayah_pelayanan', [WilayahPelayananController::class, 'index'])->name('wilayah_pelayanan.index');
     Route::get('/wilayah_pelayanan/data-json', [WilayahPelayananController::class, 'getDataJson'])->name('wilayah_pelayanan.data_json');
+    Route::post('/wilayah_pelayanan/sync', [WilayahPelayananController::class, 'sync'])->name('wilayah_pelayanan.sync');
     Route::post('/wilayah_pelayanan', [WilayahPelayananController::class, 'store'])->name('wilayah_pelayanan.store');
     Route::get('/wilayah_pelayanan/{id}', [WilayahPelayananController::class, 'show'])->name('wilayah_pelayanan.show');
     Route::put('/wilayah_pelayanan/{id}', [WilayahPelayananController::class, 'update'])->name('wilayah_pelayanan.update');
