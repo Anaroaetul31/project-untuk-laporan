@@ -53,7 +53,7 @@
     </div>
 
     <div class="w-full overflow-x-auto relative z-10">
-        <table id="tabelWilayah" class="w-full text-left border-collapse">
+        <table class="w-full text-left border-collapse">
             <thead>
                 <tr class="bg-white/90 backdrop-blur-sm border-b border-slate-100">
                     <th class="px-5 py-4 text-[10px] font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap group cursor-pointer hover:bg-slate-50 transition-colors">NO <i class="fa-solid fa-sort ml-1 text-slate-300 group-hover:text-slate-400"></i></th>
@@ -103,25 +103,5 @@
     setTimeout(function() {
         $('#flashAlert').fadeOut('slow');
     }, 4000);
-
-    $(document).ready(function() {
-        $('#tabelWilayah').DataTable({
-            language: {
-                search: "Cari:",
-                lengthMenu: "Tampilkan _MENU_ data",
-                info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
-                infoEmpty: "Menampilkan 0 sampai 0 dari 0 data",
-                infoFiltered: "(difilter dari _MAX_ total data)",
-                paginate: {
-                    first: "Awal",
-                    last: "Akhir",
-                    next: "Selanjutnya",
-                    previous: "Sebelumnya"
-                }
-            },
-            pageLength: 10,
-            ordering: false // Since the data is already sorted by backend
-        });
-    });
 </script>
 @endsection
