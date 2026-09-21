@@ -242,6 +242,7 @@
                             <option value="">-- Pilih Gudang Tujuan --</option>
                             @foreach($gudangs as $g)
                                 <option value="{{ $g->id }}"
+                                    data-wilayah-id="{{ $g->wilayah_pelayanan_id }}"
                                     data-alamat="{{ $g->alamat_lokasi }}"
                                     data-keterangan="{{ $g->keterangan }}">
                                     {{ ucwords(strtolower($g->nama_gudang)) }} ({{ $g->kode_gudang }})
@@ -922,6 +923,40 @@ $(document).ready(function() {
 
     // Initial run
     updateDetailMetodePembayaran();
+
+    // Filter Gudang by Wilayah Pelayanan (Khusus Super Admin)
+    const $selectWilayah = $('select[name="wilayah_pelayanan_id"]');
+    if ($selectWilayah.length > 0) {
+        const $selectGudang = $('#selectGudang');
+        const allGudangOptions = $selectGudang.find('option').clone();
+
+        $selectWilayah.on('change', function() {
+            let wilayahId = $(this).val();
+            
+            $selectGudang.empty();
+            $selectGudang.append('<option value="">-- Pilih Gudang Tujuan --</option>');
+            
+            allGudangOptions.each(function() {
+                if ($(this).val() !== '') {
+                    let gudangWilayahId = $(this).data('wilayah-id');
+                    // Jika wilayahId kosong (pilih semua), atau cocok dengan gudangWilayahId
+                    if (!wilayahId || gudangWilayahId == wilayahId) {
+                        $selectGudang.append($(this).clone());
+                    }
+                }
+            });
+            
+            $selectGudang.val('').trigger('change');
+            
+            // Sembunyikan box detail gudang saat ganti wilayah
+            $('#detailGudangBox').addClass('hidden');
+        });
+        
+        // Trigger once on load if there's a pre-selected value
+        if($selectWilayah.val()) {
+            $selectWilayah.trigger('change');
+        }
+    }
 
     // Show Gudang Detail Info on Change
     $('#selectGudang').on('change', function() {

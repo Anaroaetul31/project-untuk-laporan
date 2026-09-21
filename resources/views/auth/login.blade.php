@@ -70,6 +70,12 @@
         .fingerprint-glow {
             box-shadow: 0 0 20px rgba(52, 211, 153, 0.2);
         }
+        
+        /* Hide default browser password toggle (Edge/IE) */
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
     </style>
 </head>
 <body class="h-full bg-[#F8FAFC] text-slate-800 antialiased selection:bg-emerald-600 selection:text-white">
