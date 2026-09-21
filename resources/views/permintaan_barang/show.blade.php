@@ -153,12 +153,12 @@
                                     </td>
                                     <td class="px-5 py-4 text-center">
                                         <span class="text-sm font-semibold {{ $stokTersedia > 0 ? 'text-slate-700' : 'text-rose-500' }}">
-                                            {{ $stokTersedia }} {{ $detail->barang->satuanRel->nama_satuan ?? 'Pcs' }}
+                                            {{ $stokTersedia }} {{ $detail->barang->satuan ?? 'Pcs' }}
                                         </span>
                                     </td>
                                     <td class="px-5 py-4 text-center">
                                         <span class="text-sm font-bold text-slate-800">
-                                            {{ $detail->qty_diminta }} {{ $detail->barang->satuanRel->nama_satuan ?? 'Pcs' }}
+                                            {{ $detail->qty_diminta }} {{ $detail->barang->satuan ?? 'Pcs' }}
                                         </span>
                                     </td>
                                     <td class="px-5 py-4 text-center">

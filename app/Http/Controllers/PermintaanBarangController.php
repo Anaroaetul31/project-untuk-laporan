@@ -43,7 +43,7 @@ class PermintaanBarangController extends Controller
     {
         abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasPermissionTo('view_gudang'), 403, 'Akses ditolak.');
 
-        $permintaan = PermintaanBarang::with(['details.barang.satuanRel', 'details.barang.tipeRel'])->findOrFail($id);
+        $permintaan = PermintaanBarang::with(['details.barang'])->findOrFail($id);
         
         // Check if all items are in stock
         $canSend = true;
@@ -83,7 +83,14 @@ class PermintaanBarangController extends Controller
             }
 
             // 2. Buat Transaksi Gudang (Barang Keluar)
+            $gudangId = $permintaan->details->first()?->barang?->gudangs()->first()?->id;
+            if (! $gudangId) {
+                throw new \Exception('Gudang asal tidak ditemukan.');
+            }
+
             $transaksi = TransaksiGudang::create([
+                'kode_transaksi' => 'OUT-' . now()->format('YmdHis') . '-' . $permintaan->id,
+                'gudang_id' => $gudangId,
                 'tanggal_transaksi' => now(),
                 'jenis_transaksi' => 'KELUAR',
                 'keterangan' => 'Pengiriman untuk permintaan pemasangan: ' . $permintaan->kode_permintaan . ' (' . $permintaan->referensi_pemasangan_id . ')',
@@ -95,8 +102,7 @@ class PermintaanBarangController extends Controller
                 DetailTransaksiGudang::create([
                     'transaksi_gudang_id' => $transaksi->id,
                     'barang_id' => $detail->barang_id,
-                    'qty' => $detail->qty_diminta,
-                    'gudang_id' => null, 
+                    'jumlah' => $detail->qty_diminta,
                 ]);
 
                 // Update detail
