@@ -68,7 +68,7 @@
             <tbody class="divide-y divide-slate-100 text-[11px] font-medium text-slate-600">
                 @forelse($wilayahs as $index => $wilayah)
                     <tr class="hover:bg-slate-50/80 transition-colors bg-white/70">
-                        <td class="px-5 py-4 font-bold text-slate-800">{{ $index + 1 }}</td>
+                        <td class="px-5 py-4 font-bold text-slate-800">{{ $wilayahs->firstItem() + $index }}</td>
                         <td class="px-5 py-4 font-extrabold text-slate-900">{{ $wilayah->provinsi_code ?: '-' }}</td>
                         <td class="px-5 py-4">{{ $wilayah->provinsi_nama ?: '-' }}</td>
                         <td class="px-5 py-4 text-slate-500">{{ $wilayah->kota_kab_code ?: '-' }}</td>
@@ -94,6 +94,12 @@
             </tbody>
         </table>
     </div>
+
+    @if($wilayahs->hasPages())
+    <div class="p-4 bg-white border-t border-slate-100 relative z-10">
+        {{ $wilayahs->links('vendor.pagination.wilayah') }}
+    </div>
+    @endif
 </div>
 @endsection
 

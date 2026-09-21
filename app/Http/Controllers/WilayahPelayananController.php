@@ -27,12 +27,12 @@ class WilayahPelayananController extends Controller
                       ->orWhere('nama_wilayah', 'like', "%{$search}%")
                       ->orWhere('provinsi_nama', 'like', "%{$search}%");
             }
-            $wilayahs = $query->orderBy('provinsi_nama')->orderBy('kota_kab_nama')->get();
+            $wilayahs = $query->orderBy('provinsi_nama')->orderBy('kota_kab_nama')->paginate(10)->withQueryString();
         } else {
             $wilayahId = $user->wilayah_pelayanan_id;
             $wilayahs = $wilayahId
-                ? WilayahPelayanan::where('id', $wilayahId)->get()
-                : collect();
+                ? WilayahPelayanan::where('id', $wilayahId)->paginate(10)
+                : WilayahPelayanan::where('id', 0)->paginate(10);
         }
 
         return view('wilayah_pelayanan.index', compact('wilayahs', 'isSuperAdmin'));
