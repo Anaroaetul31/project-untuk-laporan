@@ -181,58 +181,31 @@ class PegawaiController extends Controller
     {
         $pegawais = User::with(['wilayahPelayanan', 'roles'])->latest()->get();
 
-        $spreadsheet = new Spreadsheet();
+        $templatePath = base_path('cohtohpdf/data-pegawai-20260921-081025.xlsx');
+        $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($templatePath);
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Data Pegawai');
 
-        // Define Headers
-        $headers = [
-            'No', 'NIP', 'Nama', 'Username', 'Email', 'Jabatan', 'Grade', 
-            'Wilayah Pelayanan', 'No HP', 'Alamat', 'Status', 'Dibuat Pada'
-        ];
+        // Update the dynamic text in the template
+        $totalPegawai = $pegawais->count();
+        $totalAktif = $pegawais->where('status', true)->count();
+        $totalNonaktif = $pegawais->where('status', false)->count();
 
-        // Set Headers
-        $col = 'A';
-        foreach ($headers as $header) {
-            $sheet->setCellValue($col . '1', $header);
-            $col++;
-        }
+        // Date in row 2
+        \Carbon\Carbon::setLocale('id');
+        $sheet->setCellValue('A2', 'Data Pegawai — Data per ' . \Carbon\Carbon::now()->translatedFormat('d F Y'));
+        
+        // Summary in row 4
+        $sheet->setCellValue('A4', $totalPegawai);
+        $sheet->setCellValue('E4', $totalAktif);
+        $sheet->setCellValue('I4', $totalNonaktif);
 
-        $lastCol = chr(ord('A') + count($headers) - 1);
+        $lastCol = 'L';
 
-        // Styling Headers
-        $headerStyleArray = [
-            'font' => [
-                'name' => 'Calibri',
-                'bold' => true,
-                'size' => 11,
-                'color' => ['argb' => 'FFFFFFFF'],
-            ],
-            'alignment' => [
-                'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
-                'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
-            ],
-            'borders' => [
-                'allBorders' => [
-                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
-                    'color' => ['argb' => 'FFD1D5DB'],
-                ],
-            ],
-            'fill' => [
-                'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
-                'startColor' => ['argb' => 'FF111827'],
-            ],
-        ];
-        $sheet->getStyle('A1:' . $lastCol . '1')->applyFromArray($headerStyleArray);
-
-        // Specific Column Widths
-        $colWidths = [
-            'A' => 8.141, 'B' => 16.425, 'C' => 17.567, 'D' => 15.282, 
-            'E' => 29.421, 'F' => 16.425, 'G' => 11.711, 'H' => 25.851, 
-            'I' => 22.28, 'J' => 144.965, 'K' => 12.854, 'L' => 23.423
-        ];
-        foreach ($colWidths as $c => $width) {
-            $sheet->getColumnDimension($c)->setWidth($width);
+        // Clear any existing data in the template from row 6 onwards
+        $highestRow = $sheet->getHighestDataRow();
+        if ($highestRow >= 6) {
+            $sheet->removeRow(6, $highestRow - 5);
         }
 
         // Data Styling Base
@@ -249,13 +222,13 @@ class PegawaiController extends Controller
             'borders' => [
                 'allBorders' => [
                     'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
-                    'color' => ['argb' => 'FFD1D5DB'],
+                    'color' => ['argb' => 'FFD4D4DF'],
                 ],
             ],
         ];
 
         // Populate Data
-        $row = 2;
+        $row = 6;
         foreach ($pegawais as $index => $pegawai) {
             $roleNames = $pegawai->roles->pluck('name')->implode(', ');
             $wilayah = $pegawai->wilayahPelayanan ? $pegawai->wilayahPelayanan->nama_wilayah : '-';
@@ -273,8 +246,8 @@ class PegawaiController extends Controller
             $sheet->setCellValue('K' . $row, $pegawai->status ? 'Aktif' : 'Nonaktif');
             $sheet->setCellValue('L' . $row, $pegawai->created_at ? $pegawai->created_at->format('Y-m-d H:i:s') : '-');
             
-            // Zebra striping
-            $bgColor = ($row % 2 == 0) ? 'FFFFFFFF' : 'FFF2F2F2'; // White for even, light gray for odd (relative to header which is row 1)
+            // Zebra striping - light gray for even rows (relative to data start)
+            $bgColor = (($row - 6) % 2 != 0) ? 'FFF2F2F2' : 'FFFFFFFF'; 
             $sheet->getStyle('A' . $row . ':' . $lastCol . $row)->getFill()
                   ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                   ->getStartColor()->setARGB($bgColor);
@@ -282,15 +255,16 @@ class PegawaiController extends Controller
             $row++;
         }
 
-        if ($row > 2) {
+        if ($row > 6) {
             // Apply base data styling to all data rows
-            $sheet->getStyle('A2:' . $lastCol . ($row - 1))->applyFromArray($dataStyleArray);
+            $sheet->getStyle('A6:' . $lastCol . ($row - 1))->applyFromArray($dataStyleArray);
+            
             // Center align the 'No' and 'Status' columns specifically
-            $sheet->getStyle('A2:A' . ($row - 1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
-            $sheet->getStyle('K2:K' . ($row - 1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle('A6:A' . ($row - 1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle('K6:K' . ($row - 1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
             
             // Apply specific Status styling AFTER the base styling to prevent overwriting
-            $rowCounter = 2;
+            $rowCounter = 6;
             foreach ($pegawais as $pegawai) {
                 if ($pegawai->status) {
                     $statusFontColor = 'FF006100'; // Dark Green
@@ -310,12 +284,7 @@ class PegawaiController extends Controller
             }
         }
 
-        // Add AutoFilter to the header row
-        $sheet->setAutoFilter('A1:' . $lastCol . '1');
-        // Set header row height
-        $sheet->getRowDimension(1)->setRowHeight(25);
-
-        $writer = new Xlsx($spreadsheet);
+        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
         
         $response = new StreamedResponse(function () use ($writer) {
             $writer->save('php://output');
