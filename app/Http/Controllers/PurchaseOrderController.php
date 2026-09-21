@@ -377,6 +377,14 @@ class PurchaseOrderController extends Controller
             }
 
             DB::commit();
+
+            if ($request->has('permintaan_barang_id') && $request->permintaan_barang_id != '') {
+                $permintaan = \App\Models\PermintaanBarang::find($request->permintaan_barang_id);
+                if ($permintaan && $permintaan->status == 'Menunggu') {
+                    $permintaan->update(['status' => 'Diproses PO']);
+                }
+            }
+
             return redirect()->route('purchase_order.index')->with('success', 'Purchase Order ' . $po->kode_po . ' berhasil dibuat!');
         } catch (\Exception $e) {
             DB::rollBack();

@@ -1167,4 +1167,49 @@ $(document).ready(function() {
     }
 });
 </script>
+
+@if(request()->query('po_items'))
+<input type="hidden" name="permintaan_barang_id" form="formPO" value="{{ request()->query('req_id') }}">
+<script>
+    $(function() {
+        let poItemsStr = '{!! request()->query("po_items") !!}';
+        if (poItemsStr) {
+            try {
+                let poItems = JSON.parse(poItemsStr);
+                
+                // Set timeout to ensure select2 and everything is loaded
+                setTimeout(function() {
+                    if(poItems.length > 0) {
+                        let firstRow = $('#tbodyBarang tr:first');
+                        let firstSelect = firstRow.find('select.select-barang');
+                        firstSelect.val(poItems[0].barang_id).trigger('change');
+                        firstRow.find('.input-qty').val(poItems[0].qty).trigger('input');
+                    }
+                    
+                    for(let i = 1; i < poItems.length; i++) {
+                        $('#btnTambahBaris').click();
+                        let lastRow = $('#tbodyBarang tr:last');
+                        let lastSelect = lastRow.find('select.select-barang');
+                        lastSelect.val(poItems[i].barang_id).trigger('change');
+                        lastRow.find('.input-qty').val(poItems[i].qty).trigger('input');
+                    }
+                    
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Auto-Fill Aktif',
+                        text: 'Barang yang kurang dari gudang telah diisi otomatis ke dalam form PO.',
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 4000
+                    });
+                }, 500);
+            } catch (e) {
+                console.error("Error parsing po_items", e);
+            }
+        }
+    });
+</script>
+@endif
+
 @endsection
