@@ -11,7 +11,7 @@
         @can('kelola_wilayah')
         <form action="{{ route('wilayah_pelayanan.sync') }}" method="POST" class="inline-block" onsubmit="this.querySelector('button').disabled = true; this.querySelector('button').innerHTML = '<i class=\'fa-solid fa-spinner fa-spin mr-2\'></i> Sinkronisasi...';">
             @csrf
-            <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer">
+            <button type="submit" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 shadow-emerald-500/30 text-white font-bold text-xs rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-rotate text-xs"></i> Sinkron Data
             </button>
         </form>

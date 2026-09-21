@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\PermintaanBarang;
-use App\Models\PermintaanBarangDetail;
 use App\Models\TransaksiGudang;
 use App\Models\DetailTransaksiGudang;
 use Illuminate\Http\Request;
@@ -49,7 +48,7 @@ class PermintaanBarangController extends Controller
         // Check if all items are in stock
         $canSend = true;
         foreach ($permintaan->details as $detail) {
-            $stokTersedia = $detail->barang->total_stok ?? 0; // Assuming total_stok is an accessor or field
+            $stokTersedia = $detail->barang->total_stok ?? 0;
             if ($stokTersedia < $detail->qty_diminta) {
                 $canSend = false;
                 break;
@@ -60,7 +59,7 @@ class PermintaanBarangController extends Controller
     }
 
     /**
-     * Confirm and send the items (reduce stock).
+     * Confirm / ACC the request.
      */
     public function confirm(Request $request, string $id)
     {
@@ -93,21 +92,15 @@ class PermintaanBarangController extends Controller
 
             // 3. Masukkan Detail Transaksi & Update qty_dikirim
             foreach ($permintaan->details as $detail) {
-                // Determine which gudang to take stock from (simplification: we assume we have a logic for this or we just record it generally for now)
-                // For a complete system, we would iterate through GudangBarang records and deduct.
-                // Assuming we just record the detail for now.
                 DetailTransaksiGudang::create([
                     'transaksi_gudang_id' => $transaksi->id,
                     'barang_id' => $detail->barang_id,
                     'qty' => $detail->qty_diminta,
-                    'gudang_id' => null, // Needs logic if specific warehouse is required
+                    'gudang_id' => null, 
                 ]);
 
                 // Update detail
                 $detail->update(['qty_dikirim' => $detail->qty_diminta]);
-
-                // Simulate stock reduction (In this app, total_stok is likely calculated from TransaksiGudang, so inserting TransaksiGudang is enough if the DB structure uses SUM())
-                // If it's a physical column, we'd deduct it here.
             }
 
             // 4. Update status permintaan

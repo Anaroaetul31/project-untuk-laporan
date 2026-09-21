@@ -56,7 +56,7 @@
                                 {{ $pb->kode_permintaan }}
                             </td>
                             <td class="px-5 py-4 text-sm text-slate-600 whitespace-nowrap">
-                                {{ $pb->tanggal_permintaan->format('d M Y') }}
+                                {{ \Carbon\Carbon::parse($pb->tanggal_permintaan)->format('d M Y') }}
                             </td>
                             <td class="px-5 py-4 text-sm text-slate-600 whitespace-nowrap">
                                 <span class="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-semibold font-mono border border-slate-200">

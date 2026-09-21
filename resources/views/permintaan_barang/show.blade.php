@@ -46,7 +46,7 @@
                     
                     <div>
                         <p class="text-xs font-semibold text-slate-400 mb-1">Tanggal Request</p>
-                        <p class="text-sm font-medium text-slate-700">{{ $permintaan->tanggal_permintaan->format('d F Y') }}</p>
+                        <p class="text-sm font-medium text-slate-700">{{ \Carbon\Carbon::parse($permintaan->tanggal_permintaan)->format('d F Y') }}</p>
                     </div>
                     
                     <div>
