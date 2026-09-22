@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Barang;
+use App\Models\Gudang;
 use App\Models\PermintaanBarang;
 use App\Models\TransaksiGudang;
 use App\Models\DetailTransaksiGudang;
+use App\Models\WilayahPelayanan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -22,6 +24,7 @@ class PermintaanBarangApiController extends Controller
             'kode_permintaan' => 'required|string|max:50',
             'nama_teknisi' => 'nullable|string|max:255',
             'referensi_pemasangan_id' => 'nullable|string|max:255',
+            'zone_code' => 'nullable|string|max:50|exists:wilayah_pelayanans,kota_kab_code',
             'keterangan' => 'nullable|string',
             'tanggal_permintaan' => 'nullable|date',
             'items' => 'required|array|min:1',
@@ -35,12 +38,12 @@ class PermintaanBarangApiController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Permintaan dengan kode tersebut sudah ada.',
-                'data' => ['id' => $existing->id, 'kode_permintaan' => $existing->kode_permintaan, 'status' => $existing->status],
+                'data' => ['id' => $existing->id, 'kode_permintaan' => $existing->kode_permintaan, 'status' => $existing->status, 'zone_code' => $existing->zone_code, 'wilayah_pelayanan_id' => $existing->wilayah_pelayanan_id, 'gudang_id' => $existing->gudang_id],
             ], 409);
         }
 
-        // Resolve kode_barang → id (hanya kolom yang ada di tabel yang dipakai)
-        $resolved = [];
+        // Resolve kode_barang → id, gabungkan kode yang sama (satu baris per barang).
+        $resolvedMap = [];
         $takDikenal = [];
         foreach ($data['items'] as $item) {
             $barang = Barang::where('kode_barang', $item['kode_barang'])->first();
@@ -48,7 +51,12 @@ class PermintaanBarangApiController extends Controller
                 $takDikenal[] = $item['kode_barang'];
                 continue;
             }
-            $resolved[] = ['barang_id' => $barang->id, 'qty_diminta' => (int) $item['qty_diminta']];
+            $bid = (int) $barang->id;
+            $resolvedMap[$bid] = ($resolvedMap[$bid] ?? 0) + (int) $item['qty_diminta'];
+        }
+        $resolved = [];
+        foreach ($resolvedMap as $bid => $qty) {
+            $resolved[] = ['barang_id' => $bid, 'qty_diminta' => $qty];
         }
 
         if (! empty($takDikenal)) {
@@ -59,10 +67,16 @@ class PermintaanBarangApiController extends Controller
         }
 
         $p = DB::transaction(function () use ($data, $resolved) {
+            $wilayah = null;
+            if (! empty($data['zone_code'])) {
+                $wilayah = WilayahPelayanan::where('kota_kab_code', $data['zone_code'])->first();
+            }
             $p = PermintaanBarang::create([
                 'kode_permintaan' => $data['kode_permintaan'],
                 'nama_teknisi' => $data['nama_teknisi'] ?? null,
                 'referensi_pemasangan_id' => $data['referensi_pemasangan_id'] ?? null,
+                'zone_code' => $data['zone_code'] ?? null,
+                'wilayah_pelayanan_id' => $wilayah?->id,
                 'keterangan' => $data['keterangan'] ?? null,
                 'tanggal_permintaan' => $data['tanggal_permintaan'] ?? now()->toDateString(),
                 'status' => 'Menunggu',
@@ -76,7 +90,7 @@ class PermintaanBarangApiController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Permintaan berhasil dibuat.',
-            'data' => ['id' => $p->id, 'kode_permintaan' => $p->kode_permintaan, 'status' => $p->status],
+            'data' => ['id' => $p->id, 'kode_permintaan' => $p->kode_permintaan, 'status' => $p->status, 'zone_code' => $p->zone_code, 'wilayah_pelayanan_id' => $p->wilayah_pelayanan_id],
         ], 201);
     }
 
@@ -107,27 +121,52 @@ class PermintaanBarangApiController extends Controller
     }
 
     /**
-     * Ringkasan stok seluruh barang (dipakai corp-fbt sebagai sumber stok kebutuhan).
+     * Ringkasan stok barang (dipakai corp-fbt sebagai sumber stok kebutuhan).
      * GET /api/stok -> {success, data:[{kode_barang, nama_barang, total_stok}]}
+     * GET /api/stok?zone_code=XXX -> total hanya dari gudang se-wilayah.
      */
-    public function stok()
+    public function stok(Request $request)
     {
+        $request->validate(['zone_code' => 'nullable|string|max:50']);
+
+        $wilayah = null;
+        $gudangIds = null;
+        if ($request->filled('zone_code')) {
+            $wilayah = WilayahPelayanan::where('kota_kab_code', $request->zone_code)->first();
+            if (! $wilayah) {
+                return response()->json(['success' => false, 'message' => 'Wilayah tidak dikenal: ' . $request->zone_code], 422);
+            }
+            $gudangIds = Gudang::where('wilayah_pelayanan_id', $wilayah->id)->pluck('id');
+        }
+
         $data = Barang::query()
             ->orderBy('kode_barang')
             ->get()
-            ->map(fn ($b) => [
-                'kode_barang' => $b->kode_barang,
-                'nama_barang' => $b->nama_barang,
-                'total_stok' => $b->total_stok,
-            ])
+            ->map(function ($b) use ($gudangIds) {
+                $total = $gudangIds === null
+                    ? $b->total_stok
+                    : (int) DB::table('gudang_barang')->where('barang_id', $b->id)->whereIn('gudang_id', $gudangIds)->sum('stok');
+
+                return [
+                    'kode_barang' => $b->kode_barang,
+                    'nama_barang' => $b->nama_barang,
+                    'total_stok' => $total,
+                ];
+            })
             ->values();
 
-        return response()->json(['success' => true, 'total' => $data->count(), 'data' => $data]);
+        return response()->json([
+            'success' => true,
+            'total' => $data->count(),
+            'zone_code' => $wilayah?->kota_kab_code,
+            'wilayah_pelayanan_id' => $wilayah?->id,
+            'data' => $data,
+        ]);
     }
 
     public function index(Request $request)
     {
-        $p = PermintaanBarang::with(['details.barang.gudangs'])->latest()->paginate(15);
+        $p = PermintaanBarang::with(['wilayahPelayanan', 'gudang', 'details.barang.gudangs'])->latest()->paginate(15);
         return response()->json([
             'success' => true,
             'current_page' => $p->currentPage(),
@@ -138,7 +177,7 @@ class PermintaanBarangApiController extends Controller
 
     public function show($id)
     {
-        $p = PermintaanBarang::with(['details.barang.gudangs'])->find($id);
+        $p = PermintaanBarang::with(['wilayahPelayanan', 'gudang', 'details.barang.gudangs'])->find($id);
         if (!$p) {
             return response()->json(['success' => false, 'message' => 'Tidak ditemukan.'], 404);
         }
@@ -166,17 +205,47 @@ class PermintaanBarangApiController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($p) {
+            $gudangId = null;
+            DB::transaction(function () use ($p, &$gudangId) {
+                $wilayahId = $p->wilayah_pelayanan_id;
+                if (! $wilayahId && $p->zone_code) {
+                    $wilayahId = WilayahPelayanan::where('kota_kab_code', $p->zone_code)->value('id');
+                }
+
+                // Total kebutuhan per barang (gabungkan baris duplikat).
+                $kebutuhan = [];
+                $namaBarang = [];
                 foreach ($p->details as $d) {
-                    if (($d->barang->total_stok ?? 0) < $d->qty_diminta) {
-                        throw new \Exception('Stok ' . $d->barang->nama_barang . ' tidak mencukupi.');
+                    $bid = (int) $d->barang_id;
+                    $kebutuhan[$bid] = ($kebutuhan[$bid] ?? 0) + (int) $d->qty_diminta;
+                    $namaBarang[$bid] = $d->barang->nama_barang ?? ('Barang #' . $bid);
+                }
+
+                if ($wilayahId) {
+                    foreach ($kebutuhan as $bid => $qtyTotal) {
+                        $stokWilayah = (int) DB::table('gudang_barang')
+                            ->join('gudangs', 'gudangs.id', '=', 'gudang_barang.gudang_id')
+                            ->where('gudang_barang.barang_id', $bid)
+                            ->where('gudangs.wilayah_pelayanan_id', $wilayahId)
+                            ->sum('gudang_barang.stok');
+                        if ($stokWilayah < $qtyTotal) {
+                            throw new \Exception('Stok ' . $namaBarang[$bid] . ' tidak mencukupi di gudang wilayah ' . ($p->zone_code ?? '-') . " (butuh {$qtyTotal}, tersedia {$stokWilayah}).");
+                        }
+                    }
+                } else {
+                    foreach ($kebutuhan as $bid => $qtyTotal) {
+                        $total = (int) DB::table('gudang_barang')->where('barang_id', $bid)->sum('stok');
+                        if ($total < $qtyTotal) {
+                            throw new \Exception('Stok ' . $namaBarang[$bid] . " tidak mencukupi (butuh {$qtyTotal}, tersedia {$total}).");
+                        }
                     }
                 }
-                
-                // Gudang asal: gudang pertama yang menyimpan barang pertama
-                $gudangId = $p->details->first()?->barang?->gudangs()->first()?->id;
+
+                // Gudang asal: se-wilayah bila permintaan punya wilayah,
+                // legacy tanpa wilayah tetap pakai perilaku lama.
+                $gudangId = $this->resolveGudangId($p, $wilayahId);
                 if (! $gudangId) {
-                    throw new \Exception('Gudang asal tidak ditemukan.');
+                    throw new \Exception($wilayahId ? 'Gudang asal tidak ditemukan di wilayah ' . ($p->zone_code ?? '-') . '.' : 'Gudang asal tidak ditemukan.');
                 }
 
                 // Buat Transaksi Gudang
@@ -196,26 +265,30 @@ class PermintaanBarangApiController extends Controller
                         'jumlah' => $d->qty_diminta,
                     ]);
                     $d->update(['qty_dikirim' => $d->qty_diminta]);
+                }
 
-                    // Potong stok fisik pada gudang asal (race-safe: kunci baris pivot).
+                // Potong stok sekali per barang sebesar total gabungan (race-safe).
+                foreach ($kebutuhan as $bid => $qtyTotal) {
                     $pivot = DB::table('gudang_barang')
                         ->where('gudang_id', $gudangId)
-                        ->where('barang_id', $d->barang_id)
+                        ->where('barang_id', $bid)
                         ->lockForUpdate()
                         ->first();
 
-                    if (! $pivot || (int) $pivot->stok < $d->qty_diminta) {
-                        throw new \Exception('Stok ' . $d->barang->nama_barang . ' tidak mencukupi di gudang asal.');
+                    if (! $pivot || (int) $pivot->stok < $qtyTotal) {
+                        throw new \Exception('Stok ' . ($namaBarang[$bid] ?? ('Barang #' . $bid)) . ' tidak mencukupi di gudang asal.');
                     }
 
                     DB::table('gudang_barang')
                         ->where('gudang_id', $gudangId)
-                        ->where('barang_id', $d->barang_id)
-                        ->decrement('stok', $d->qty_diminta);
+                        ->where('barang_id', $bid)
+                        ->decrement('stok', $qtyTotal);
                 }
                 
-                $p->update(['status' => 'Dikirim']);
+                $p->update(['status' => 'Dikirim', 'gudang_id' => $gudangId]);
             });
+
+            $p->refresh();
 
             return response()->json([
                 'success' => true,
@@ -223,6 +296,9 @@ class PermintaanBarangApiController extends Controller
                 'data' => [
                     'id' => $p->id,
                     'status' => 'Dikirim',
+                    'zone_code' => $p->zone_code,
+                    'wilayah_pelayanan_id' => $p->wilayah_pelayanan_id,
+                    'gudang_id' => $p->gudang_id,
                     'approved_at' => now()->format('Y-m-d H:i:s')
                 ]
             ]);
@@ -230,5 +306,41 @@ class PermintaanBarangApiController extends Controller
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         }
+    }
+
+    /**
+     * Gudang asal otomatis 1:1 per wilayah (tanpa pilihan manual, tanpa
+     * fallback diam-diam ke wilayah lain). Legacy tanpa wilayah: perilaku lama.
+     */
+    private function resolveGudangId(PermintaanBarang $p, $wilayahId = null): ?int
+    {
+        if (! $wilayahId) {
+            return $p->details->first()?->barang?->gudangs()->first()?->id;
+        }
+
+        $gudang = Gudang::where('wilayah_pelayanan_id', $wilayahId)->first();
+        if (! $gudang) {
+            return null;
+        }
+
+        $kebutuhan = [];
+        foreach ($p->details as $d) {
+            $bid = (int) $d->barang_id;
+            $kebutuhan[$bid] = ($kebutuhan[$bid] ?? 0) + (int) $d->qty_diminta;
+        }
+
+        foreach ($kebutuhan as $bid => $qtyTotal) {
+            $stok = (int) DB::table('gudang_barang')
+                ->where('gudang_id', $gudang->id)
+                ->where('barang_id', $bid)
+                ->value('stok');
+            if ($stok < $qtyTotal) {
+                return null;
+            }
+        }
+
+        return $gudang->id;
+
+        return null;
     }
 }

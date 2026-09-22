@@ -59,6 +59,35 @@
                         <p class="text-sm font-medium text-slate-700">{{ $permintaan->nama_teknisi }}</p>
                     </div>
 
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 mb-1">Wilayah</p>
+                        @if($permintaan->wilayah_pelayanan_id)
+                            <p class="text-sm font-bold text-slate-800">{{ $permintaan->wilayahPelayanan->nama_wilayah ?? '-' }}</p>
+                            <p class="text-xs text-slate-500 font-mono mt-0.5">{{ $permintaan->zone_code ?? '-' }}</p>
+                            <p class="text-[11px] text-slate-500 mt-1">Stok dihitung dari {{ $gudangWilayah->count() }} gudang se-wilayah.</p>
+                        @else
+                            <p class="text-sm font-medium text-slate-500">Semua gudang (tanpa wilayah)</p>
+                        @endif
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 mb-1">Gudang Asal</p>
+                        @if($permintaan->status == 'Dikirim' && $permintaan->gudang)
+                            <p class="text-sm font-bold text-slate-800">{{ $permintaan->gudang->nama_gudang }}</p>
+                            <p class="text-xs text-slate-500 font-mono mt-0.5">{{ $permintaan->gudang->kode_gudang }}</p>
+                        @elseif(isset($gudangKandidat) && $gudangKandidat)
+                            @php $gk = $gudangWilayah->firstWhere('id', $gudangKandidat); @endphp
+                            <p class="text-sm font-bold text-slate-800">{{ $gk->nama_gudang ?? 'Gudang #' . $gudangKandidat }}</p>
+                            <p class="text-xs text-slate-500 font-mono mt-0.5">{{ $gk->kode_gudang ?? '' }}</p>
+                        @elseif($permintaan->wilayah_pelayanan_id && $gudangWilayah->isNotEmpty())
+                            <p class="text-xs font-medium text-amber-600">Stok gudang {{ $gudangWilayah->first()->nama_gudang }} tidak cukup untuk semua item.</p>
+                        @elseif($permintaan->wilayah_pelayanan_id)
+                            <p class="text-xs font-medium text-amber-600">Wilayah ini belum punya gudang.</p>
+                        @else
+                            <p class="text-sm font-medium text-slate-500">-</p>
+                        @endif
+                    </div>
+
                     @if($permintaan->keterangan)
                     <div>
                         <p class="text-xs font-semibold text-slate-400 mb-1">Keterangan / Catatan</p>
@@ -83,17 +112,17 @@
                     </form>
                     @else
                     <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl mb-3">
-                        <p class="text-xs font-medium text-rose-600"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Stok tidak mencukupi untuk memenuhi permintaan ini. Silakan buat PO.</p>
+                        <p class="text-xs font-medium text-rose-600"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Stok tidak mencukupi @if($permintaan->wilayah_pelayanan_id) di wilayah {{ $permintaan->wilayahPelayanan->nama_wilayah ?? $permintaan->zone_code ?? '' }} @endif untuk memenuhi permintaan ini. Silakan buat PO.</p>
                     </div>
                     @php
-                        // Build PO redirect parameter
+                        // Build PO redirect parameter — kekurangan dari total gabungan per barang
                         $poItems = [];
-                        foreach($permintaan->details as $d) {
-                            $stokTersedia = $d->barang->total_stok ?? 0;
-                            if ($stokTersedia < $d->qty_diminta) {
+                        foreach($kebutuhanMap as $bid => $qtyTotal) {
+                            $stokTersedia = $stokMap[$bid] ?? 0;
+                            if ($stokTersedia < $qtyTotal) {
                                 $poItems[] = [
-                                    'barang_id' => $d->barang_id,
-                                    'qty' => $d->qty_diminta - $stokTersedia
+                                    'barang_id' => $bid,
+                                    'qty' => $qtyTotal - $stokTersedia
                                 ];
                             }
                         }
@@ -121,6 +150,11 @@
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="p-5 border-b border-slate-100">
                     <h3 class="text-base font-bold text-slate-800">Daftar Barang Diminta</h3>
+                    @if($permintaan->wilayah_pelayanan_id)
+                        <p class="text-xs text-slate-500 mt-1">Stok dihitung dari gudang se-wilayah: <span class="font-bold text-slate-700">{{ $permintaan->wilayahPelayanan->nama_wilayah ?? $permintaan->zone_code }}</span></p>
+                    @else
+                        <p class="text-xs text-slate-500 mt-1">Stok dihitung dari semua gudang (permintaan tanpa wilayah).</p>
+                    @endif
                 </div>
                 
                 <div class="p-0 overflow-x-auto">
@@ -128,16 +162,16 @@
                         <thead>
                             <tr class="bg-slate-50/90 border-b border-slate-200/80">
                                 <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Barang</th>
-                                <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 text-center whitespace-nowrap">Stok Gudang</th>
+                                <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 text-center whitespace-nowrap">Stok Gudang @if($permintaan->wilayah_pelayanan_id)(Se-Wilayah)@endif</th>
                                 <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 text-center whitespace-nowrap">Qty Diminta</th>
                                 <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 text-center whitespace-nowrap">Status Stok</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
-                            @foreach ($permintaan->details as $detail)
+                            @foreach ($groupedDetails as $row)
                                 @php
-                                    $stokTersedia = $detail->barang->total_stok ?? 0;
-                                    $isCukup = $stokTersedia >= $detail->qty_diminta;
+                                    $stokTersedia = $stokMap[$row['barang_id']] ?? 0;
+                                    $isCukup = $stokTersedia >= $row['qty_total'];
                                 @endphp
                                 <tr class="border-b border-slate-100/70 hover:bg-slate-50/50">
                                     <td class="px-5 py-4">
@@ -146,19 +180,19 @@
                                                 <i class="fa-solid fa-box text-sm"></i>
                                             </div>
                                             <div>
-                                                <p class="text-sm font-bold text-slate-800">{{ $detail->barang->nama_barang }}</p>
-                                                <p class="text-xs text-slate-500 font-mono mt-0.5">{{ $detail->barang->kode_barang }}</p>
+                                                <p class="text-sm font-bold text-slate-800">{{ $row['barang']->nama_barang }}</p>
+                                                <p class="text-xs text-slate-500 font-mono mt-0.5">{{ $row['barang']->kode_barang }}@if($row['baris'] > 1) <span class="text-slate-400">· dari {{ $row['baris'] }} baris</span>@endif</p>
                                             </div>
                                         </div>
                                     </td>
                                     <td class="px-5 py-4 text-center">
                                         <span class="text-sm font-semibold {{ $stokTersedia > 0 ? 'text-slate-700' : 'text-rose-500' }}">
-                                            {{ $stokTersedia }} {{ $detail->barang->satuan ?? 'Pcs' }}
+                                            {{ $stokTersedia }} {{ $row['barang']->satuan ?? 'Pcs' }}
                                         </span>
                                     </td>
                                     <td class="px-5 py-4 text-center">
                                         <span class="text-sm font-bold text-slate-800">
-                                            {{ $detail->qty_diminta }} {{ $detail->barang->satuan ?? 'Pcs' }}
+                                            {{ $row['qty_total'] }} {{ $row['barang']->satuan ?? 'Pcs' }}
                                         </span>
                                     </td>
                                     <td class="px-5 py-4 text-center">
@@ -173,7 +207,7 @@
                                                 </span>
                                             @else
                                                 <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200">
-                                                    <i class="fa-solid fa-minus"></i> Kurang {{ $detail->qty_diminta - $stokTersedia }}
+                                                    <i class="fa-solid fa-minus"></i> Kurang {{ $row['qty_total'] - $stokTersedia }}
                                                 </span>
                                             @endif
                                         @endif

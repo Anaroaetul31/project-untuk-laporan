@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PermintaanBarang extends Model
@@ -19,6 +20,9 @@ class PermintaanBarang extends Model
         'nama_teknisi',
         'keterangan',
         'status',
+        'zone_code',
+        'wilayah_pelayanan_id',
+        'gudang_id',
     ];
 
     protected $casts = [
@@ -31,5 +35,15 @@ class PermintaanBarang extends Model
     public function details(): HasMany
     {
         return $this->hasMany(PermintaanBarangDetail::class, 'permintaan_barang_id');
+    }
+
+    public function wilayahPelayanan(): BelongsTo
+    {
+        return $this->belongsTo(WilayahPelayanan::class, 'wilayah_pelayanan_id');
+    }
+
+    public function gudang(): BelongsTo
+    {
+        return $this->belongsTo(Gudang::class, 'gudang_id');
     }
 }
