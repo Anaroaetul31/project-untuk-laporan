@@ -176,6 +176,7 @@ if (!function_exists('formatKodeAsetList')) {
 
         <form action="{{ route('transaksi_gudang.store') }}" method="POST" class="p-6 space-y-5">
             @csrf
+            <input type="hidden" name="req_id" value="{{ request('req_id') }}">
             
             <!-- Radio Toggle: 3 Options (Masuk, Keluar, Pindah Gudang) -->
             <div>
@@ -1954,5 +1955,72 @@ function deteksiLokasiGpsRow(btn, rowId) {
         }
     }
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const reqId = urlParams.get('req_id');
+    const tgItemsStr = urlParams.get('tg_items');
+    const jenis = urlParams.get('jenis_transaksi');
+    const ket = urlParams.get('keterangan');
+    const gudangId = urlParams.get('gudang_id');
+
+    if (reqId && tgItemsStr) {
+        try {
+            const tgItems = JSON.parse(tgItemsStr);
+            
+            // Set Jenis Transaksi
+            if (jenis === 'KELUAR') {
+                $('input[name="jenis_transaksi"][value="KELUAR"]').prop('checked', true).trigger('change');
+            }
+            
+            // Set Keterangan
+            if (ket) {
+                $('textarea[name="keterangan"]').val('Pengiriman untuk permintaan pemasangan: ' + ket);
+            }
+            
+            // Set Gudang
+            if (gudangId) {
+                $('#selectGudangStandard').val(gudangId).trigger('change');
+            }
+
+            setTimeout(function() {
+                if(tgItems.length > 0) {
+                    let firstRow = $('.item-wt-row:first');
+                    let firstSelect = firstRow.find('select.select-barang-wt');
+                    firstSelect.val(String(tgItems[0].barang_id)).trigger('change');
+                    firstRow.find('.input-jumlah-wt').val(tgItems[0].qty).trigger('input');
+                }
+                
+                for(let i = 1; i < tgItems.length; i++) {
+                    tambahBarisItemWT();
+                    let lastRow = $('.item-wt-row:last');
+                    let lastSelect = lastRow.find('select.select-barang-wt');
+                    lastSelect.val(String(tgItems[i].barang_id)).trigger('change');
+                    lastRow.find('.input-jumlah-wt').val(tgItems[i].qty).trigger('input');
+                }
+                
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Auto-Fill Berhasil!',
+                        text: 'Barang yang dibutuhkan untuk permintaan pemasangan telah disalin otomatis ke dalam form barang keluar.',
+                        showConfirmButton: true,
+                        confirmButtonText: 'OK, Lanjutkan',
+                        buttonsStyling: false,
+                        width: '22rem',
+                        customClass: {
+                            popup: 'rounded-3xl shadow-2xl border border-slate-100 py-6 px-4',
+                            title: 'text-slate-800 font-extrabold text-lg mt-2 mb-1',
+                            htmlContainer: 'text-slate-500 font-medium text-[13px] leading-relaxed mb-5',
+                            confirmButton: 'w-full px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[13px] rounded-xl shadow-lg shadow-emerald-600/20 transition-all'
+                        }
+                    });
+                }
+            }, 800);
+        } catch (e) {
+            console.error("Error parsing tg_items", e);
+        }
+    }
+});
 </script>
 @endsection
