@@ -337,8 +337,8 @@
                 @csrf
                 <div class="p-6 bg-slate-50/70 space-y-4">
                     <div>
-                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Kode Barang (Otomatis)</label>
-                        <input type="text" value="{{ $kodeOtomatis }}" class="w-full px-4 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-600" readonly>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Kode Barang <span class="text-slate-400 font-semibold normal-case">(opsional — kosongkan untuk otomatis)</span></label>
+                        <input type="text" name="kode_barang" value="{{ $kodeOtomatis }}" maxlength="50" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all font-mono" placeholder="Contoh: SWT-001">
                     </div>
                     <div>
                         <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama Barang <span class="text-rose-500">*</span></label>

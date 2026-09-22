@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             BarangSeeder::class,
+            BarangKebutuhanTestSeeder::class, // dummy test integrasi (idempoten)
         ]);
     }
 }
