@@ -145,6 +145,20 @@ class PermintaanWilayahTest extends TestCase
         );
     }
 
+    public function test_katalog_barang_tanpa_relasi_fiktif(): void
+    {
+        $s = $this->seedWilayahGudang();
+        $this->setStok($s['gudangCirebon']->id, $s['barang']->id, 4);
+        config(['services.inventory.token' => 'test-token-inventory']);
+
+        $this->withHeaders(['Authorization' => 'Bearer test-token-inventory', 'Accept' => 'application/json'])
+            ->getJson('/api/barang?per_page=100')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonFragment(['kode_barang' => 'ONT-001'])
+            ->assertJsonFragment(['kategori_nama' => null]);
+    }
+
     public function test_store_menyimpan_zone_code_dan_wilayah(): void
     {
         $this->seedWilayahGudang();
