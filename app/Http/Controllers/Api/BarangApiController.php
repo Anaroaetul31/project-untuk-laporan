@@ -10,10 +10,13 @@ class BarangApiController extends Controller
 {
     /**
      * Mengembalikan daftar semua barang untuk ditarik oleh Projek Lain.
+     * Catatan: tabel barang tidak punya relasi satuan/tipe, jadi respons
+     * memakai kolom asli (satuan string, tipe_item enum). kategori_* selalu
+     * null — konsumen memakai kategori fallback-nya sendiri.
      */
     public function index(Request $request)
     {
-        $query = Barang::with(['satuanRel', 'tipeRel']);
+        $query = Barang::query();
 
         if ($request->filled('search')) {
             $query->where('nama_barang', 'like', '%' . $request->search . '%')
@@ -28,8 +31,10 @@ class BarangApiController extends Controller
                 'id' => $barang->id,
                 'kode_barang' => $barang->kode_barang,
                 'nama_barang' => $barang->nama_barang,
-                'kategori_id' => $barang->tipe_barang_id, // Assuming tipe_barang is the category
-                'kategori_nama' => $barang->tipeRel->nama_tipe ?? '-',
+                'satuan' => $barang->satuan,
+                'tipe_item' => $barang->tipe_item,
+                'kategori_id' => null,
+                'kategori_nama' => null,
                 'stok' => $barang->total_stok,
             ];
         });
@@ -51,7 +56,7 @@ class BarangApiController extends Controller
      */
     public function show($id)
     {
-        $barang = Barang::with(['satuanRel', 'tipeRel'])->find($id);
+        $barang = Barang::find($id);
 
         if (!$barang) {
             return response()->json([
@@ -66,8 +71,10 @@ class BarangApiController extends Controller
                 'id' => $barang->id,
                 'kode_barang' => $barang->kode_barang,
                 'nama_barang' => $barang->nama_barang,
-                'kategori_id' => $barang->tipe_barang_id,
-                'kategori_nama' => $barang->tipeRel->nama_tipe ?? '-',
+                'satuan' => $barang->satuan,
+                'tipe_item' => $barang->tipe_item,
+                'kategori_id' => null,
+                'kategori_nama' => null,
                 'stok' => $barang->total_stok,
             ]
         ]);
