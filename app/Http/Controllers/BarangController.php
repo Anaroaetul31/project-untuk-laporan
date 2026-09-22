@@ -317,6 +317,7 @@ class BarangController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'kode_barang' => 'nullable|string|max:50|unique:barang,kode_barang',
             'nama_barang' => 'required|string|max:255',
             'satuan' => 'required|string|max:50',
             'tipe_item' => 'nullable|in:stok,aset',
@@ -330,7 +331,10 @@ class BarangController extends Controller
         try {
             DB::beginTransaction();
 
-            $kodeBarang = LayananKodeOtomatis::buatKodeBarang();
+            $kodeBarang = trim((string) $request->input('kode_barang', ''));
+            if ($kodeBarang === '') {
+                $kodeBarang = LayananKodeOtomatis::buatKodeBarang();
+            }
 
             $b = Barang::create([
                 'kode_barang' => $kodeBarang,
