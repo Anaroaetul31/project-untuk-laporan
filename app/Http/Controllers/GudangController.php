@@ -132,7 +132,9 @@ class GudangController extends Controller
             'nama_gudang' => 'required|string|max:255',
             'alamat_lokasi' => 'nullable|string|max:255',
             'keterangan' => 'nullable|string',
-            'wilayah_pelayanan_id' => 'nullable|exists:wilayah_pelayanans,id',
+            'wilayah_pelayanan_id' => 'nullable|exists:wilayah_pelayanans,id|unique:gudangs,wilayah_pelayanan_id',
+        ], [
+            'wilayah_pelayanan_id.unique' => 'Wilayah ini sudah memiliki gudang (1 wilayah = 1 gudang).',
         ]);
 
         // Auto-generate Kode Gudang if empty (e.g., GDG-001)
@@ -369,7 +371,9 @@ class GudangController extends Controller
             'nama_gudang' => 'required|string|max:255',
             'alamat_lokasi' => 'nullable|string|max:255',
             'keterangan' => 'nullable|string',
-            'wilayah_pelayanan_id' => 'nullable|exists:wilayah_pelayanans,id'
+            'wilayah_pelayanan_id' => 'nullable|exists:wilayah_pelayanans,id|unique:gudangs,wilayah_pelayanan_id,' . $id,
+        ], [
+            'wilayah_pelayanan_id.unique' => 'Wilayah ini sudah memiliki gudang (1 wilayah = 1 gudang).',
         ]);
 
         $gudang = Gudang::findOrFail($id);

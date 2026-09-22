@@ -21,4 +21,12 @@ class WilayahPelayanan extends Model
     {
         return $this->hasMany(\App\Models\User::class, 'wilayah_pelayanan_id');
     }
+
+    /**
+     * Satu wilayah maksimal satu gudang (aturan 1:1).
+     */
+    public function gudang()
+    {
+        return $this->hasOne(\App\Models\Gudang::class, 'wilayah_pelayanan_id');
+    }
 }

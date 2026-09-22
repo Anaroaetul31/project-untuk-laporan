@@ -20,7 +20,7 @@
             <!-- Custom Search Filter -->
             <form action="{{ route('permintaan_barang.index') }}" method="GET" class="w-full sm:w-auto flex items-center gap-3">
                 <div class="relative w-full sm:w-64">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode/referensi/teknisi..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none">
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode/referensi/wilayah/gudang..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none">
                     <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                 </div>
                 <select name="status" class="py-2 pl-3 pr-8 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none" onchange="this.form.submit()">
@@ -44,7 +44,7 @@
                         <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Kode Permintaan</th>
                         <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Tanggal</th>
                         <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Ref Pemasangan</th>
-                        <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Teknisi</th>
+                        <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Gudang / Wilayah</th>
                         <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Status</th>
                         <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 text-center whitespace-nowrap w-24">Aksi</th>
                     </tr>
@@ -64,7 +64,24 @@
                                 </span>
                             </td>
                             <td class="px-5 py-4 text-sm text-slate-600">
-                                {{ $pb->nama_teknisi }}
+                                @if($pb->gudang)
+                                    <p class="font-bold text-slate-800">{{ $pb->gudang->nama_gudang }}</p>
+                                    <p class="text-xs text-slate-500 font-mono mt-0.5">{{ $pb->gudang->kode_gudang }}</p>
+                                @elseif($pb->wilayahPelayanan?->gudang)
+                                    <p class="font-bold text-slate-800">{{ $pb->wilayahPelayanan->gudang->nama_gudang }}</p>
+                                    <p class="text-xs text-slate-500 font-mono mt-0.5">{{ $pb->wilayahPelayanan->gudang->kode_gudang }}</p>
+                                @elseif($pb->wilayah_pelayanan_id)
+                                    <p class="text-xs font-medium text-amber-600">Wilayah belum punya gudang</p>
+                                @else
+                                    <p class="text-xs font-medium text-slate-400 italic">Tanpa wilayah</p>
+                                @endif
+                                @if($pb->wilayahPelayanan)
+                                    <p class="text-xs text-slate-500 mt-1">{{ $pb->wilayahPelayanan->nama_wilayah }} <span class="font-mono">({{ $pb->zone_code ?? '-' }})</span></p>
+                                @elseif($pb->zone_code)
+                                    <p class="text-xs text-slate-500 mt-1 font-mono">{{ $pb->zone_code }}</p>
+                                @else
+                                    <p class="text-xs text-slate-400 mt-1">Tanpa wilayah</p>
+                                @endif
                             </td>
                             <td class="px-5 py-4 text-sm">
                                 @if($pb->status == 'Menunggu')
