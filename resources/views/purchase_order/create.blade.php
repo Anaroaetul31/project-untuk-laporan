@@ -1195,13 +1195,19 @@ $(document).ready(function() {
                     }
                     
                     Swal.fire({
-                        icon: 'info',
-                        title: 'Auto-Fill Aktif',
-                        text: 'Barang yang kurang dari gudang telah diisi otomatis ke dalam form PO.',
-                        toast: true,
-                        position: 'top-end',
-                        showConfirmButton: false,
-                        timer: 4000
+                        icon: 'success',
+                        title: 'Auto-Fill Berhasil!',
+                        text: 'Barang yang kurang dari stok gudang telah diisi otomatis ke dalam form PO.',
+                        showConfirmButton: true,
+                        confirmButtonText: 'OK, Lanjutkan',
+                        buttonsStyling: false,
+                        width: '22rem',
+                        customClass: {
+                            popup: 'rounded-3xl shadow-2xl border border-slate-100 py-6 px-4',
+                            title: 'text-slate-800 font-extrabold text-lg mt-2 mb-1',
+                            htmlContainer: 'text-slate-500 font-medium text-[13px] leading-relaxed mb-5',
+                            confirmButton: 'w-full px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[13px] rounded-xl shadow-lg shadow-emerald-600/20 transition-all'
+                        }
                     });
                 }, 500);
             } catch (e) {

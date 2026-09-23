@@ -829,6 +829,16 @@ class TransaksiGudangController extends Controller
                     session()->flash('new_qr_ids', $generatedQrIds);
                 }
 
+                if ($request->filled('req_id') && $jenisTrx === 'KELUAR') {
+                    $permintaan = \App\Models\PermintaanBarang::find($request->req_id);
+                    if ($permintaan && in_array($permintaan->status, ['Menunggu', 'Diproses PO'])) {
+                        $permintaan->update([
+                            'status' => 'Dikirim',
+                            'gudang_id' => $gudangId
+                        ]);
+                    }
+                }
+
                 DB::commit();
                 return redirect()->route('transaksi_gudang.index')->with('success', "Catatan barang ({$jenisTrx}) berhasil disimpan dengan Kode: {$kodeWT}");
             }

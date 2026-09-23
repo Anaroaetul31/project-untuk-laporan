@@ -214,7 +214,7 @@ class PermintaanBarangController extends Controller
 
             DB::commit();
 
-            return redirect()->route('permintaan_barang.show', $permintaan->id)->with('success', 'Barang berhasil dikonfirmasi dan dikirim. Stok telah terpotong.');
+            return redirect()->route('transaksi_gudang.index')->with('success', 'Barang berhasil dikonfirmasi dan dikirim. Stok telah terpotong. Transaksi Gudang berhasil dibuat.');
 
         } catch (\Exception $e) {
             DB::rollBack();
