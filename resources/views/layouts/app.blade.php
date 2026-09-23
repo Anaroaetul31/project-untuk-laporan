@@ -1289,45 +1289,9 @@
     </script>
     <script>
         $(document).ready(function() {
-            // Restore saved sidebar dropdown states from localStorage on page load
-            $('.sidebar-menu-group').each(function() {
-                var menuId = $(this).attr('data-menu-id');
-                if (menuId) {
-                    var savedState = localStorage.getItem('sidebar_menu_' + menuId);
-                    var $submenu = $(this).find('.sidebar-submenu');
-                    var $chevron = $(this).find('.dropdown-chevron');
-
-                    if (savedState === 'open') {
-                        $submenu.removeClass('hidden').show();
-                        $chevron.removeClass('-rotate-90');
-                    } else if (savedState === 'closed') {
-                        $submenu.addClass('hidden').hide();
-                        $chevron.addClass('-rotate-90');
-                    }
-                }
-            });
-
             // Clear stale collapse storage to ensure sidebar remains expanded with all text labels visible
             localStorage.removeItem('sidebar_collapsed');
             localStorage.removeItem('sidebarCollapsed');
-
-            // Sidebar Submenu Dropdown Accordion Toggle Handler
-            $(document).on('click', '.sidebar-dropdown-toggle', function(e) {
-                e.preventDefault();
-                var $btn = $(this);
-                var $parentGroup = $btn.closest('.sidebar-menu-group');
-                var $submenu = $parentGroup.find('.sidebar-submenu');
-                var $chevron = $btn.find('.dropdown-chevron');
-                var menuId = $parentGroup.attr('data-menu-id');
-
-                $submenu.stop(true, true).slideToggle(200, function() {
-                    if (menuId) {
-                        var isOpen = $submenu.is(':visible');
-                        localStorage.setItem('sidebar_menu_' + menuId, isOpen ? 'open' : 'closed');
-                    }
-                });
-                $chevron.toggleClass('-rotate-90');
-            });
 
             // Polyfill for Bootstrap modal method on jQuery selector if invoked inline
             $.fn.modal = function(action) {
