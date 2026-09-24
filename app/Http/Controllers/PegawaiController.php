@@ -181,7 +181,7 @@ class PegawaiController extends Controller
     {
         $pegawais = User::with(['wilayahPelayanan', 'roles'])->latest()->get();
 
-        $templatePath = base_path('cohtohpdf/data-pegawai-20260921-081025.xlsx');
+        $templatePath = base_path('cohtohpdf/data-pegawai-20260924-120259.xlsx');
         $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($templatePath);
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Data Pegawai');
@@ -295,5 +295,83 @@ class PegawaiController extends Controller
         $response->headers->set('Cache-Control', 'max-age=0');
 
         return $response;
+    }
+
+    /**
+     * Import data from Excel.
+     */
+    public function importExcel(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls|max:5120'
+        ]);
+
+        try {
+            $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($request->file('file'));
+            $sheet = $spreadsheet->getActiveSheet();
+            $highestRow = $sheet->getHighestDataRow();
+
+            for ($row = 6; $row <= $highestRow; $row++) {
+                $nip = $sheet->getCell('B' . $row)->getValue();
+                $name = $sheet->getCell('C' . $row)->getValue();
+                $username = $sheet->getCell('D' . $row)->getValue();
+                $email = $sheet->getCell('E' . $row)->getValue();
+                $roleNames = $sheet->getCell('F' . $row)->getValue();
+                // G is unused '-'
+                $wilayahStr = $sheet->getCell('H' . $row)->getValue();
+                $kontak = $sheet->getCell('I' . $row)->getValue();
+                $alamat = $sheet->getCell('J' . $row)->getValue();
+                $statusStr = $sheet->getCell('K' . $row)->getValue();
+
+                if (empty($name) || empty($email) || empty($username)) {
+                    continue; // Skip invalid rows
+                }
+
+                $status = (strtolower($statusStr) === 'aktif' || $statusStr == '1') ? 1 : 0;
+                $nip = ($nip === '-' || empty($nip)) ? null : $nip;
+                $kontak = ($kontak === '-' || empty($kontak)) ? null : $kontak;
+                $alamat = ($alamat === '-' || empty($alamat)) ? null : $alamat;
+
+                $user = User::where('email', $email)->first();
+                $data = [
+                    'nip' => $nip,
+                    'name' => $name,
+                    'username' => $username,
+                    'kontak' => $kontak,
+                    'alamat' => $alamat,
+                    'status' => $status
+                ];
+
+                // Setup Wilayah if exists
+                if ($wilayahStr && $wilayahStr !== '-' && $wilayahStr !== 'Pusat / Semua Wilayah') {
+                    $wilayah = WilayahPelayanan::where('nama_wilayah', $wilayahStr)->first();
+                    if ($wilayah) {
+                        $data['wilayah_pelayanan_id'] = $wilayah->id;
+                    }
+                }
+
+                if (!$user) {
+                    $data['password'] = Hash::make('password123'); // Default password
+                    $data['email'] = $email;
+                    $user = User::create($data);
+                } else {
+                    $user->update($data);
+                }
+
+                // Sync roles
+                if ($roleNames && $roleNames !== '-') {
+                    $rolesArray = array_map('trim', explode(',', $roleNames));
+                    // get actual roles that exist
+                    $validRoles = Role::whereIn('name', $rolesArray)->pluck('name')->toArray();
+                    if (!empty($validRoles)) {
+                        $user->syncRoles($validRoles);
+                    }
+                }
+            }
+
+            return redirect()->route('pegawai.index')->with('success', 'Data pegawai berhasil diimpor.');
+        } catch (\Exception $e) {
+            return redirect()->route('pegawai.index')->with('error', 'Gagal mengimpor data: ' . $e->getMessage());
+        }
     }
 }

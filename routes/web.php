@@ -190,6 +190,7 @@ Route::get('/bantuan', function () {
 // Data Pegawai & Jabatan Routes (Restricted to Super Admin)
 Route::group(['middleware' => ['role:Super Admin']], function () {
     Route::get('pegawai/export', [PegawaiController::class, 'exportExcel'])->name('pegawai.export');
+    Route::post('pegawai/import', [PegawaiController::class, 'importExcel'])->name('pegawai.import');
     Route::resource('pegawai', PegawaiController::class)->except(['show']);
     Route::resource('jabatan', JabatanController::class)->except(['show']);
     Route::resource('permission', PermissionController::class)->except(['show']);
