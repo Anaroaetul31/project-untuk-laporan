@@ -262,7 +262,31 @@ class PegawaiController extends Controller
             // Center align the 'No' and 'Status' columns specifically
             $sheet->getStyle('A6:A' . ($row - 1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle('K6:K' . ($row - 1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
-            
+        }
+
+        // Apply Data Validation (Dropdown) for Jabatan (Column F) up to 500 rows so user can add more
+        $maxRow = max($row, 500);
+        $jabatanValidation = new \PhpOffice\PhpSpreadsheet\Cell\DataValidation();
+        $jabatanValidation->setType(\PhpOffice\PhpSpreadsheet\Cell\DataValidation::TYPE_LIST)
+            ->setErrorStyle(\PhpOffice\PhpSpreadsheet\Cell\DataValidation::STYLE_INFORMATION)
+            ->setAllowBlank(true)
+            ->setShowInputMessage(true)
+            ->setShowErrorMessage(true)
+            ->setShowDropDown(true)
+            ->setErrorTitle('Pilihan Tidak Valid')
+            ->setError('Silakan pilih jabatan dari daftar yang tersedia.')
+            ->setFormula1('"Admin,Admin HO,Direktur,Finance HO,Kepala Cabang,Marketing,NOC,SPV Marketing,SS Teknisi,Teknisi"');
+
+        // Apply Data Validation for Status (Column K)
+        $statusValidation = clone $jabatanValidation;
+        $statusValidation->setFormula1('"Aktif,Nonaktif"');
+
+        for ($r = 6; $r <= $maxRow; $r++) {
+            $sheet->getCell('F' . $r)->setDataValidation(clone $jabatanValidation);
+            $sheet->getCell('K' . $r)->setDataValidation(clone $statusValidation);
+        }
+
+        if ($row > 6) {
             // Apply specific Status styling AFTER the base styling to prevent overwriting
             $rowCounter = 6;
             foreach ($pegawais as $pegawai) {
@@ -361,8 +385,14 @@ class PegawaiController extends Controller
                 // Sync roles
                 if ($roleNames && $roleNames !== '-') {
                     $rolesArray = array_map('trim', explode(',', $roleNames));
-                    // get actual roles that exist
-                    $validRoles = Role::whereIn('name', $rolesArray)->pluck('name')->toArray();
+                    $validRoles = [];
+                    foreach ($rolesArray as $rName) {
+                        if (!empty($rName)) {
+                            // Ensure the role exists in the database
+                            $role = Role::firstOrCreate(['name' => $rName]);
+                            $validRoles[] = $role->name;
+                        }
+                    }
                     if (!empty($validRoles)) {
                         $user->syncRoles($validRoles);
                     }

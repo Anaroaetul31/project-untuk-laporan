@@ -11,12 +11,11 @@
     badge="MANAJEMEN SDM">
     <x-slot:actions>
         <div class="flex items-center gap-2">
-            <button onclick="document.getElementById('importModal').classList.remove('hidden')" class="px-5 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-xs transition-all transform hover:-translate-y-0.5 flex items-center gap-2 border border-blue-200">
-                <i class="fa-solid fa-file-import text-blue-600 text-xs"></i> Impor Excel
+            <!-- Tombol Kelola Excel (Buka Modal) -->
+            <button type="button" onclick="document.getElementById('excelModal').classList.remove('hidden')" class="px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-xs transition-all transform flex items-center gap-2 border border-slate-200 cursor-pointer">
+                <i class="fa-solid fa-file-excel text-emerald-600 text-xs"></i> Kelola Excel
             </button>
-            <a href="{{ route('pegawai.export') }}" class="px-5 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-xs transition-all transform hover:-translate-y-0.5 flex items-center gap-2 border border-emerald-200">
-                <i class="fa-solid fa-file-excel text-emerald-600 text-xs"></i> Unduh Excel
-            </a>
+
             <a href="{{ route('pegawai.create') }}" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-600/25 transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
                 <i class="fa-solid fa-plus text-xs"></i> Tambah Pegawai
             </a>
@@ -233,38 +232,71 @@
     </div>
 </div>
 
-{{-- Import Modal --}}
-<div id="importModal" class="fixed inset-0 z-[100] hidden">
-    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="document.getElementById('importModal').classList.add('hidden')"></div>
+{{-- Excel Modal (Premium Redesign - Scaled Down) --}}
+<div id="excelModal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="document.getElementById('excelModal').classList.add('hidden')"></div>
     <div class="fixed inset-0 z-10 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden transform transition-all">
-            <form action="{{ route('pegawai.import') }}" method="POST" enctype="multipart/form-data">
-                @csrf
-                <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                    <h3 class="text-base font-bold text-slate-800 font-heading">Impor Data Pegawai</h3>
-                    <button type="button" onclick="document.getElementById('importModal').classList.add('hidden')" class="text-slate-400 hover:text-rose-500 transition-colors">
-                        <i class="fa-solid fa-xmark text-lg"></i>
-                    </button>
-                </div>
-                <div class="p-6">
-                    <div class="mb-4 text-sm text-slate-600 bg-blue-50 border border-blue-100 rounded-xl p-4">
-                        <i class="fa-solid fa-circle-info text-blue-500 mr-2"></i> Pastikan format file sesuai dengan template (bisa diunduh melalui tombol <strong>Unduh Excel</strong>).
+        <div class="bg-white rounded-[1.5rem] shadow-2xl w-full max-w-2xl overflow-hidden transform transition-all">
+            <!-- Header -->
+            <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-100 text-emerald-600 flex items-center justify-center text-xl shadow-inner border border-emerald-200">
+                        <i class="fa-solid fa-file-excel"></i>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-2">Pilih File Excel (.xlsx, .xls)</label>
-                        <input type="file" name="file" accept=".xlsx,.xls" required
-                            class="w-full text-sm text-slate-600 border border-slate-200 rounded-xl file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:uppercase file:tracking-wider file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition-all cursor-pointer">
+                        <h3 class="text-lg font-extrabold text-slate-800 font-heading">Kelola Data Excel</h3>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">Unduh format atau impor data pegawai secara massal.</p>
                     </div>
                 </div>
-                <div class="px-6 py-4 bg-slate-50/50 border-t border-slate-100 flex items-center justify-end gap-3">
-                    <button type="button" onclick="document.getElementById('importModal').classList.add('hidden')" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-800 font-bold text-xs uppercase tracking-wider rounded-xl transition-all">
-                        Batal
-                    </button>
-                    <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-blue-500/30 transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Proses Impor
-                    </button>
+                <button type="button" onclick="document.getElementById('excelModal').classList.add('hidden')" class="w-9 h-9 rounded-full bg-slate-50 text-slate-400 hover:text-rose-500 hover:bg-rose-50 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5 bg-slate-50/50">
+                
+                <!-- Section: Unduh -->
+                <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group flex flex-col">
+                    <div class="absolute -right-6 -top-6 w-28 h-28 bg-emerald-50 rounded-full opacity-50 group-hover:scale-[2] transition-transform duration-700 ease-out"></div>
+                    <div class="relative z-10 flex flex-col h-full">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg mb-4 shadow-inner">
+                            <i class="fa-solid fa-download"></i>
+                        </div>
+                        <h4 class="font-extrabold text-slate-800 text-base mb-1.5">1. Unduh Format</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-6 flex-1">Unduh data pegawai saat ini beserta format Excel standar yang wajib digunakan untuk mengisi data secara massal.</p>
+                        <a href="{{ route('pegawai.export') }}" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-600/20 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 mt-auto">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> Unduh File Excel
+                        </a>
+                    </div>
                 </div>
-            </form>
+
+                <!-- Section: Impor -->
+                <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group flex flex-col">
+                    <div class="absolute -right-6 -top-6 w-28 h-28 bg-blue-50 rounded-full opacity-50 group-hover:scale-[2] transition-transform duration-700 ease-out"></div>
+                    <div class="relative z-10 flex flex-col h-full">
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg mb-4 shadow-inner">
+                            <i class="fa-solid fa-upload"></i>
+                        </div>
+                        <h4 class="font-extrabold text-slate-800 text-base mb-1.5">2. Impor Data</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-6 flex-1">Unggah kembali file Excel yang telah Anda isi dengan data pegawai baru sesuai dengan format standar.</p>
+                        
+                        <form action="{{ route('pegawai.import') }}" method="POST" enctype="multipart/form-data" class="w-full flex flex-col gap-2.5 mt-auto">
+                            @csrf
+                            <div class="relative w-full">
+                                <input type="file" name="file" id="fileInput" accept=".xlsx,.xls" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" onchange="document.getElementById('fileName').textContent = this.files[0] ? this.files[0].name : 'Pilih file excel...'; document.getElementById('fileName').classList.add('text-blue-700')">
+                                <div class="w-full py-3 px-3.5 bg-slate-50 border-2 border-slate-200 border-dashed rounded-xl flex items-center justify-center gap-2 text-slate-500 group-hover:border-blue-400 group-hover:bg-blue-50/50 transition-colors z-10 relative shadow-inner">
+                                    <i class="fa-solid fa-paperclip text-sm"></i>
+                                    <span id="fileName" class="text-xs font-bold truncate max-w-[160px]">Pilih file excel...</span>
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-blue-600/20 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> Proses Impor
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+            </div>
         </div>
     </div>
 </div>
