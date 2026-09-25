@@ -318,13 +318,13 @@
                     datasets: [{
                         label: 'Total Pengeluaran (Rp)',
                         data: {!! json_encode($chartData ?? []) !!},
-                        borderColor: '#059669',
-                        backgroundColor: 'rgba(5, 150, 105, 0.08)',
+                        borderColor: '#ED1E54',
+                        backgroundColor: 'rgba(237, 30, 84, 0.08)',
                         fill: true,
                         tension: 0.4,
                         cubicInterpolationMode: 'monotone',
                         borderWidth: 2.5,
-                        pointBackgroundColor: '#059669',
+                        pointBackgroundColor: '#ED1E54',
                         pointHoverRadius: 6
                     }]
                 },
