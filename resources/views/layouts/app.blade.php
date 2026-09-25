@@ -30,30 +30,30 @@
                 extend: {
                     colors: {
                         emerald: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            200: '#a7f3d0',
-                            300: '#6ee7b7',
-                            400: '#34d399',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                            800: '#065f46',
-                            900: '#064e3b',
-                            950: '#022c22',
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#ef233c',
+                            600: '#d90429',
+                            700: '#b80324',
+                            800: '#8f071d',
+                            900: '#5c0a16',
+                            950: '#3b0710',
                         },
                         brand: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            200: '#a7f3d0',
-                            300: '#6ee7b7',
-                            400: '#34d399',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                            800: '#065f46',
-                            900: '#064e3b',
-                            950: '#022c22',
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#ef233c',
+                            600: '#d90429',
+                            700: '#b80324',
+                            800: '#8f071d',
+                            900: '#5c0a16',
+                            950: '#3b0710',
                         }
                     },
                     fontFamily: {
@@ -195,7 +195,7 @@
         @keyframes toastProgress { from { width: 100%; } to { width: 0%; } }
 
         /* Modern Toast Theme variants */
-        .toast-success { border-left: 4px solid #10b981 !important; }
+        .toast-success { border-left: 4px solid #d90429 !important; }
         .toast-error   { border-left: 4px solid #f43f5e !important; }
         .toast-warning { border-left: 4px solid #f59e0b !important; }
         .toast-info    { border-left: 4px solid #3b82f6 !important; }
@@ -264,13 +264,13 @@
 <body class="bg-slate-100 text-slate-800 antialiased selection:bg-emerald-600 selection:text-white min-h-full flex flex-col">
 
     <!-- Akses Digital Executive Deep Slate Charcoal Sidebar -->
-    <aside id="app-sidebar" class="w-64 h-screen fixed top-0 left-0 bg-[#0F172A] text-slate-300 z-50 flex flex-col justify-between border-r border-slate-800/80 shadow-2xl no-print">
+    <aside id="app-sidebar" class="w-64 h-screen fixed top-0 left-0 bg-[#5C0A16] text-slate-300 z-50 flex flex-col justify-between border-r border-red-950/60 shadow-2xl no-print">
         <div>
             <!-- Brand Header with Collapsible Akses Digital Logo -->
             <div class="px-3 py-5 border-b border-slate-800/80 flex items-center justify-center">
                 <a href="{{ route('dashboard') }}" class="block hover:opacity-90 transition-opacity">
-                    <img id="sidebarLogoFull" src="{{ asset('images/logo-akses-digital-dark-sidebar.png') }}" alt="Akses Digital Logo" class="h-14 w-auto max-w-[210px] object-contain">
-                    <img id="sidebarLogoIcon" src="{{ asset('images/logo-akses-digital-icon.png') }}" alt="Akses Digital Icon" class="h-10 w-auto object-contain hidden">
+                    <img id="sidebarLogoFull" src="{{ asset('images/perusahaan/BG-1.png') }}" alt="Akses Digital Logo" class="h-14 w-auto max-w-[210px] object-contain">
+                    <img id="sidebarLogoIcon" src="{{ asset('images/perusahaan/fbtnew.png') }}" alt="Akses Digital Icon" class="h-10 w-auto object-contain hidden">
                 </a>
             </div>
 
