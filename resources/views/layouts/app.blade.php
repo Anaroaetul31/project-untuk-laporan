@@ -277,21 +277,21 @@
 <body class="bg-slate-100 text-white/95 antialiased selection:bg-emerald-600 selection:text-white min-h-full flex flex-col">
 
     <!-- Akses Digital Executive Deep Slate Charcoal Sidebar -->
-    <aside id="app-sidebar" class="w-64 h-screen fixed top-0 left-0 bg-gradient-to-b from-[#ff3b7c] to-[#d91244] text-white z-50 flex flex-col justify-between border-r border-pink-500/50 shadow-2xl no-print">
+    <aside id="app-sidebar" class="w-64 h-screen fixed top-0 left-0 bg-gradient-to-b from-[#0f1014] to-[#1c080b] text-white z-50 flex flex-col justify-between border-r border-brand-500/40 shadow-2xl no-print">
         <div>
             <!-- Brand Header with Collapsible Akses Digital Logo -->
             <div class="px-3 py-5 border-b border-white/10 flex items-center justify-center">
                 <a href="{{ route('dashboard') }}" class="block hover:opacity-90 transition-opacity">
-                    <img id="sidebarLogoFull" src="{{ asset('images/perusahaan/BG-1.png') }}" alt="Akses Digital Logo" class="h-14 w-auto max-w-[210px] object-contain brightness-0 invert opacity-95">
-                    <img id="sidebarLogoIcon" src="{{ asset('images/perusahaan/fbtnew.png') }}" alt="Akses Digital Icon" class="h-10 w-auto object-contain hidden brightness-0 invert opacity-95">
+                    <img id="sidebarLogoFull" src="{{ asset('images/perusahaan/BG-1.png') }}" alt="Fibertrust Logo" class="h-14 w-auto max-w-[210px] object-contain brightness-0 invert opacity-95">
+                    <img id="sidebarLogoIcon" src="{{ asset('images/perusahaan/fbtnew.png') }}" alt="Fibertrust Icon" class="h-10 w-auto object-contain hidden brightness-0 invert opacity-95">
                 </a>
             </div>
 
             <!-- Main Navigation Menu -->
             <nav class="p-3.5 space-y-1.5">
                 <!-- Dashboard -->
-                <a href="{{ route('dashboard') }}" title="Dashboard" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('dashboard') ? 'bg-white/20 text-white font-bold border border-white/20 shadow-sm shadow-sm shadow-2xs' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
-                    <i class="fa-solid fa-chart-pie text-sm w-4 text-center {{ request()->routeIs('dashboard') ? 'text-white drop-shadow-sm' : 'text-white/70' }}"></i>
+                <a href="{{ route('dashboard') }}" title="Dashboard" class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 {{ request()->routeIs('dashboard') ? 'text-brand-400 font-bold bg-brand-600/10 border border-brand-500/30 shadow-sm shadow-sm shadow-2xs' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                    <i class="fa-solid fa-chart-pie text-sm w-4 text-center {{ request()->routeIs('dashboard') ? 'text-brand-500 drop-shadow-sm' : 'text-white/70' }}"></i>
                     <span class="sidebar-label">Dashboard</span>
                 </a>
 
@@ -299,9 +299,9 @@
                 <!-- Master Data Menu Group -->
                 @canany(['view_barang', 'view_gudang', 'view_pemasok', 'kelola_wilayah'])
                 <div class="sidebar-menu-group space-y-1" data-menu-id="master_data">
-                    <button type="button" title="Master Data" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') || request()->routeIs('wilayah_pelayanan.*') ? 'text-white font-bold bg-white/20 border border-white/20 shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                    <button type="button" title="Master Data" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') || request()->routeIs('wilayah_pelayanan.*') ? 'text-brand-400 font-bold bg-brand-600/10 border border-brand-500/30 shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                         <div class="flex items-center gap-3.5">
-                            <i class="fa-solid fa-database text-sm w-4 text-center {{ request()->routeIs('barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') || request()->routeIs('wilayah_pelayanan.*') ? 'text-white drop-shadow-sm' : 'text-white/70' }}"></i>
+                            <i class="fa-solid fa-database text-sm w-4 text-center {{ request()->routeIs('barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') || request()->routeIs('wilayah_pelayanan.*') ? 'text-brand-500 drop-shadow-sm' : 'text-white/70' }}"></i>
                             <span class="sidebar-label">Master Data</span>
                         </div>
                         <i class="fa-solid fa-chevron-down text-[10px] opacity-60 sidebar-label inline-block transition-transform duration-200 dropdown-chevron {{ request()->routeIs('barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') || request()->routeIs('wilayah_pelayanan.*') ? '' : '-rotate-90' }}"></i>
@@ -310,28 +310,28 @@
                     <!-- Submenu Tree Line Container -->
                     <div class="sidebar-submenu ml-4 pl-3.5 border-l border-slate-800/70 space-y-1 py-1 {{ request()->routeIs('barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') || request()->routeIs('wilayah_pelayanan.*') ? '' : 'hidden' }}">
                         @can('view_barang')
-                        <a href="{{ route('barang.index') }}" title="Daftar Barang" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('barang.*') ? 'bg-white/20 text-white font-bold border border-white/20 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                        <a href="{{ route('barang.index') }}" title="Daftar Barang" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('barang.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-boxes-stacked text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Daftar Barang</span>
                         </a>
                         @endcan
                         
                         @can('view_gudang')
-                        <a href="{{ route('gudang.index') }}" title="Warehouse" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('gudang.*') ? 'bg-white/20 text-white font-bold border border-white/20 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                        <a href="{{ route('gudang.index') }}" title="Warehouse" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('gudang.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-warehouse text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Warehouse</span>
                         </a>
                         @endcan
                         
                         @can('view_pemasok')
-                        <a href="{{ route('pemasok.index') }}" title="Data Supplier / Toko" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('pemasok.*') ? 'bg-white/20 text-white font-bold border border-white/20 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                        <a href="{{ route('pemasok.index') }}" title="Data Supplier / Toko" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('pemasok.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-store text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Data Supplier / Toko</span>
                         </a>
                         @endcan
                         
                         @can('kelola_wilayah')
-                        <a href="{{ route('wilayah_pelayanan.index') }}" title="Wilayah Pelayanan" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('wilayah_pelayanan.*') ? 'bg-white/20 text-white font-bold border border-white/20 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                        <a href="{{ route('wilayah_pelayanan.index') }}" title="Wilayah Pelayanan" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('wilayah_pelayanan.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-map-location-dot text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Wilayah Pelayanan</span>
                         </a>
@@ -343,9 +343,9 @@
                 @canany(['view_pegawai', 'kelola_jabatan'])
                 <!-- Kepegawaian (HR) Menu Group -->
                 <div class="sidebar-menu-group space-y-1" data-menu-id="kepegawaian">
-                    <button type="button" title="Kepegawaian" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('pegawai.*') || request()->routeIs('jabatan.*') ? 'text-white font-bold bg-white/20 border border-white/20 shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                    <button type="button" title="Kepegawaian" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('pegawai.*') || request()->routeIs('jabatan.*') ? 'text-brand-400 font-bold bg-brand-600/10 border border-brand-500/30 shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                         <div class="flex items-center gap-3.5">
-                            <i class="fa-solid fa-users text-sm w-4 text-center {{ request()->routeIs('pegawai.*') || request()->routeIs('jabatan.*') ? 'text-white drop-shadow-sm' : 'text-white/70' }}"></i>
+                            <i class="fa-solid fa-users text-sm w-4 text-center {{ request()->routeIs('pegawai.*') || request()->routeIs('jabatan.*') ? 'text-brand-500 drop-shadow-sm' : 'text-white/70' }}"></i>
                             <span class="sidebar-label">Kepegawaian</span>
                         </div>
                         <i class="fa-solid fa-chevron-down text-[10px] opacity-60 sidebar-label inline-block transition-transform duration-200 dropdown-chevron {{ request()->routeIs('pegawai.*') || request()->routeIs('jabatan.*') ? '' : '-rotate-90' }}"></i>
@@ -354,13 +354,13 @@
                     <!-- Submenu Tree Line Container -->
                     <div class="sidebar-submenu ml-4 pl-3.5 border-l border-slate-800/70 space-y-1 py-1 {{ request()->routeIs('pegawai.*') || request()->routeIs('jabatan.*') ? '' : 'hidden' }}">
                         @can('view_pegawai')
-                        <a href="{{ route('pegawai.index') }}" title="Data Pegawai" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('pegawai.*') ? 'bg-white/20 text-white font-bold border border-white/20 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                        <a href="{{ route('pegawai.index') }}" title="Data Pegawai" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('pegawai.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-users-gear text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Data Pegawai</span>
                         </a>
                         @endcan
                         @can('kelola_jabatan')
-                        <a href="{{ route('jabatan.index') }}" title="Manajemen Jabatan" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('jabatan.*') ? 'bg-white/20 text-white font-bold border border-white/20 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                        <a href="{{ route('jabatan.index') }}" title="Manajemen Jabatan" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('jabatan.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-user-shield text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Manajemen Jabatan</span>
                         </a>
@@ -373,9 +373,9 @@
                 <!-- Pengadaan Menu Group -->
                 @canany(['view_po', 'view_faktur', 'terima_barang'])
                 <div class="sidebar-menu-group space-y-1" data-menu-id="pengadaan">
-                    <button type="button" title="Pengadaan" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('purchase_order.*') || request()->routeIs('faktur_pemasok.*') ? 'text-white font-bold bg-white/20 border border-white/20 shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                    <button type="button" title="Pengadaan" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('purchase_order.*') || request()->routeIs('faktur_pemasok.*') ? 'text-brand-400 font-bold bg-brand-600/10 border border-brand-500/30 shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                         <div class="flex items-center gap-3.5">
-                            <i class="fa-solid fa-cart-shopping text-sm w-4 text-center {{ request()->routeIs('purchase_order.*') || request()->routeIs('faktur_pemasok.*') ? 'text-white drop-shadow-sm' : 'text-white/70' }}"></i>
+                            <i class="fa-solid fa-cart-shopping text-sm w-4 text-center {{ request()->routeIs('purchase_order.*') || request()->routeIs('faktur_pemasok.*') ? 'text-brand-500 drop-shadow-sm' : 'text-white/70' }}"></i>
                             <span class="sidebar-label">Pengadaan</span>
                         </div>
                         <i class="fa-solid fa-chevron-down text-[10px] opacity-60 sidebar-label inline-block transition-transform duration-200 dropdown-chevron {{ request()->routeIs('purchase_order.*') || request()->routeIs('faktur_pemasok.*') ? '' : '-rotate-90' }}"></i>
@@ -384,13 +384,13 @@
                     <!-- Submenu Tree Line Container -->
                     <div class="sidebar-submenu ml-4 pl-3.5 border-l border-slate-800/70 space-y-1 py-1 {{ request()->routeIs('purchase_order.*') || request()->routeIs('faktur_pemasok.*') ? '' : 'hidden' }}">
                         @can('view_po')
-                        <a href="{{ route('purchase_order.index') }}" title="Purchase Order" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('purchase_order.*') ? 'bg-white/20 text-white font-bold border border-white/20 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                        <a href="{{ route('purchase_order.index') }}" title="Purchase Order" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('purchase_order.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-file-signature text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Purchase Order</span>
                         </a>
                         @endcan
                         @canany(['view_faktur', 'terima_barang'])
-                        <a href="{{ route('faktur_pemasok.index') }}" title="Supplier Invoice" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('faktur_pemasok.*') ? 'bg-white/20 text-white font-bold border border-white/20 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                        <a href="{{ route('faktur_pemasok.index') }}" title="Supplier Invoice" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('faktur_pemasok.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-receipt text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Supplier Invoice</span>
                         </a>
@@ -402,9 +402,9 @@
                 <!-- Inventory & Assets Menu Group -->
                 @canany(['view_transaksi_gudang', 'view_aset', 'edit_gudang'])
                 <div class="sidebar-menu-group space-y-1" data-menu-id="inventory_assets">
-                    <button type="button" title="Inventaris & Gudang" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') || request()->routeIs('permintaan_barang.*') ? 'text-white font-bold bg-white/20 border border-white/20 shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                    <button type="button" title="Inventaris & Gudang" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') || request()->routeIs('permintaan_barang.*') ? 'text-brand-400 font-bold bg-brand-600/10 border border-brand-500/30 shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                         <div class="flex items-center gap-3.5">
-                            <i class="fa-solid fa-warehouse text-sm w-4 text-center {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') || request()->routeIs('permintaan_barang.*') ? 'text-white drop-shadow-sm' : 'text-white/70' }}"></i>
+                            <i class="fa-solid fa-warehouse text-sm w-4 text-center {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') || request()->routeIs('permintaan_barang.*') ? 'text-brand-500 drop-shadow-sm' : 'text-white/70' }}"></i>
                             <span class="sidebar-label">Gudang & Aset</span>
                         </div>
                         <i class="fa-solid fa-chevron-down text-[10px] opacity-60 sidebar-label inline-block transition-transform duration-200 dropdown-chevron {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') || request()->routeIs('permintaan_barang.*') ? '' : '-rotate-90' }}"></i>
@@ -413,21 +413,21 @@
                     <!-- Submenu Tree Line Container -->
                     <div class="sidebar-submenu ml-4 pl-3.5 border-l border-slate-800/70 space-y-1 py-1 {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') || request()->routeIs('permintaan_barang.*') ? '' : 'hidden' }}">
                         @can('view_transaksi_gudang')
-                        <a href="{{ route('transaksi_gudang.index') }}" title="Transaksi Gudang" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('transaksi_gudang.*') ? 'bg-white/20 text-white font-bold border border-white/20 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                        <a href="{{ route('transaksi_gudang.index') }}" title="Transaksi Gudang" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('transaksi_gudang.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-right-left text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Transaksi Gudang</span>
                         </a>
                         @endcan
                         
                         @can('view_aset')
-                        <a href="{{ route('aset.index') }}" title="Manajemen Aset" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('aset.*') ? 'bg-white/20 text-white font-bold border border-white/20 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                        <a href="{{ route('aset.index') }}" title="Manajemen Aset" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('aset.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-tower-cell text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Manajemen Aset</span>
                         </a>
                         @endcan
 
                         @can('view_transaksi_gudang')
-                        <a href="{{ route('permintaan_barang.index') }}" title="Permintaan Barang" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('permintaan_barang.*') ? 'bg-white/20 text-white font-bold border border-white/20 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                        <a href="{{ route('permintaan_barang.index') }}" title="Permintaan Barang" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('permintaan_barang.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-box-open text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Permintaan Barang</span>
                         </a>
@@ -439,9 +439,9 @@
                 @canany(['kelola_permission', 'lihat_log_aktivitas'])
                 <!-- Sistem & Keamanan Menu Group -->
                 <div class="sidebar-menu-group space-y-1" data-menu-id="sistem_keamanan">
-                    <button type="button" title="Sistem & Keamanan" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('permission.*') || request()->routeIs('activity_log.*') ? 'text-white font-bold bg-white/20 border border-white/20 shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                    <button type="button" title="Sistem & Keamanan" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('permission.*') || request()->routeIs('activity_log.*') ? 'text-brand-400 font-bold bg-brand-600/10 border border-brand-500/30 shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                         <div class="flex items-center gap-3.5">
-                            <i class="fa-solid fa-gears text-sm w-4 text-center {{ request()->routeIs('permission.*') || request()->routeIs('activity_log.*') ? 'text-white drop-shadow-sm' : 'text-white/70' }}"></i>
+                            <i class="fa-solid fa-gears text-sm w-4 text-center {{ request()->routeIs('permission.*') || request()->routeIs('activity_log.*') ? 'text-brand-500 drop-shadow-sm' : 'text-white/70' }}"></i>
                             <span class="sidebar-label">Sistem & Keamanan</span>
                         </div>
                         <i class="fa-solid fa-chevron-down text-[10px] opacity-60 sidebar-label inline-block transition-transform duration-200 dropdown-chevron {{ request()->routeIs('permission.*') || request()->routeIs('activity_log.*') ? '' : '-rotate-90' }}"></i>
@@ -450,13 +450,13 @@
                     <!-- Submenu Tree Line Container -->
                     <div class="sidebar-submenu ml-4 pl-3.5 border-l border-slate-800/70 space-y-1 py-1 {{ request()->routeIs('permission.*') || request()->routeIs('activity_log.*') ? '' : 'hidden' }}">
                         @can('kelola_permission')
-                        <a href="{{ route('permission.index') }}" title="Manajemen Permission" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('permission.*') ? 'bg-white/20 text-white font-bold border border-white/20 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                        <a href="{{ route('permission.index') }}" title="Manajemen Permission" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('permission.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-key text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Manajemen Permission</span>
                         </a>
                         @endcan
                         @can('lihat_log_aktivitas')
-                        <a href="{{ route('activity_log.index') }}" title="Log Aktivitas" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('activity_log.*') ? 'bg-white/20 text-white font-bold border border-white/20 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                        <a href="{{ route('activity_log.index') }}" title="Log Aktivitas" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('activity_log.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-clock-rotate-left text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Log Aktivitas</span>
                         </a>
@@ -473,14 +473,14 @@
     <header id="app-topbar" class="ml-64 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-8 py-3.5 sticky top-0 z-40 flex items-center justify-between shadow-2xs no-print">
         <!-- Left: Toggle Sidebar & Quick Search -->
         <div class="flex items-center gap-3">
-            <button type="button" id="btnToggleSidebar" class="w-9 h-9 rounded-xl text-white/70 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer">
+            <button type="button" id="btnToggleSidebar" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer">
                 <i class="fa-solid fa-bars text-sm"></i>
             </button>
             <div class="w-80 sm:w-96 relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-white/70 text-xs"></i>
-                <input type="text" placeholder="Search or type command..." class="w-full pl-9 pr-14 py-2 bg-slate-100/70 border border-slate-200/80 rounded-full text-xs font-medium text-white/95 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-2xs placeholder:text-white/70">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" placeholder="Search or type command..." class="w-full pl-9 pr-14 py-2 bg-slate-100/70 border border-slate-200/80 rounded-full text-xs font-medium text-slate-700 focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all shadow-sm placeholder:text-slate-400">
                 <div class="absolute right-3 top-1/2 -translate-y-1/2">
-                    <kbd class="px-1.5 py-0.5 text-[10px] font-bold text-white/60 bg-white border border-slate-200/90 rounded-md shadow-2xs">⌘K</kbd>
+                    <kbd class="px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-200/90 rounded-md shadow-sm">⌘K</kbd>
                 </div>
             </div>
         </div>
@@ -591,16 +591,16 @@
                 <button type="button" id="btnProfileDropdown" class="flex items-center gap-2.5 cursor-pointer focus:outline-none">
                     <div class="text-right leading-tight hidden sm:block">
                         <div class="font-heading font-bold text-xs text-slate-900">{{ Auth::user()->name ?? 'Admin User' }}</div>
-                        <div class="text-[10px] text-white/70 font-semibold truncate max-w-[120px]">{{ Auth::user()->email ?? 'admin@gmail.com' }}</div>
+                        <div class="text-[10px] text-slate-500 font-semibold truncate max-w-[120px]">{{ Auth::user()->email ?? 'admin@gmail.com' }}</div>
                     </div>
-                    <div class="w-8 h-8 rounded-full bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center shadow-2xs ring-2 ring-emerald-500/20 overflow-hidden shrink-0">
+                    <div class="w-8 h-8 rounded-full bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center shadow-sm ring-2 ring-brand-500/20 overflow-hidden shrink-0">
                         @if(Auth::user() && Auth::user()->foto)
                             <img src="{{ Storage::url(Auth::user()->foto) }}" alt="{{ Auth::user()->name }}" class="w-full h-full object-cover">
                         @else
                             {{ strtoupper(substr(Auth::user()->name ?? 'AU', 0, 2)) }}
                         @endif
                     </div>
-                    <i class="fa-solid fa-chevron-down text-[10px] text-white/70"></i>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
                 </button>
 
                 <!-- Profile Dropdown Menu -->
@@ -615,7 +615,7 @@
                         </div>
                         <div class="min-w-0">
                             <p class="text-xs font-bold text-slate-900 truncate">{{ Auth::user()->name ?? 'Admin User' }}</p>
-                            <p class="text-[11px] text-white/80 font-medium truncate">{{ Auth::user()->email ?? 'admin@gmail.com' }}</p>
+                            <p class="text-[11px] text-slate-500 font-medium truncate">{{ Auth::user()->email ?? 'admin@gmail.com' }}</p>
                             @if(Auth::user() && Auth::user()->wilayahPelayanan)
                                 <div class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-semibold">
                                     <i class="fa-solid fa-map-location-dot text-[9px]"></i>
@@ -631,7 +631,7 @@
                         </a>
                         <form action="{{ route('logout') }}" method="POST" class="w-full">
                             @csrf
-                            <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-white drop-shadow-sm hover:bg-white/15/80 transition-colors cursor-pointer text-left">
+                            <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50/80 transition-colors cursor-pointer text-left">
                                 <i class="fa-solid fa-right-from-bracket text-sm w-4 text-center"></i>
                                 <span>Keluar (Logout)</span>
                             </button>

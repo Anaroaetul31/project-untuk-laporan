@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="{{ asset('images/perusahaan/fbtnew.png') }}" type="image/svg+xml">
-    <link rel="shortcut icon" href="{{ asset('images/perusahaan/fbtnew.png') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('images/perusahaan/fbtnew.png') }}" type="image/png">
+    <link rel="shortcut icon" href="{{ asset('images/perusahaan/fbtnew.png') }}" type="image/png">
     <title>Login — Fibertrust Inventory</title>
 
     <!-- Fibertrust brand icon -->
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/perusahaan/fbtnew.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/perusahaan/fbtnew.png') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/perusahaan/fbtnew.png') }}">
     <link rel="shortcut icon" href="{{ asset('images/perusahaan/fbtnew.png') }}">
     
@@ -109,7 +109,7 @@
             <div class="relative z-10 flex-1 flex flex-col items-center justify-center w-full px-4 sm:px-8">
                 <!-- Direct logo placement, natural and clean with subtle float animation -->
                 <div class="animate-float-logo z-30">
-                    <img src="{{ asset('images/perusahaan/fbrnew_trans.png') }}" alt="Fibertrust Logo Besar" class="w-full max-w-[280px] sm:max-w-[340px] object-contain drop-shadow-md">
+                    <img src="{{ asset('images/perusahaan/BG-1.png') }}" alt="Fibertrust Logo" class="w-full max-w-[280px] sm:max-w-[340px] object-contain drop-shadow-md">
                 </div>
             </div>
 
@@ -232,7 +232,7 @@
                 <!-- Footer Text / Notice -->
                 <div class="mt-10 pt-6 border-t border-slate-200/80 text-center">
                     <p class="text-[11px] text-slate-400 font-medium">
-                        &copy; {{ date('Y') }} Fibertrust. All rights reserved.
+                        &copy; {{ date('Y') }} Fibertrust Inventory Enterprise. All rights reserved.
                     </p>
                 </div>
 
