@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="{{ asset('images/laravel-logomark.svg') }}" type="image/svg+xml">
-    <link rel="shortcut icon" href="{{ asset('images/laravel-logomark.svg') }}" type="image/svg+xml">
-    <title>Login — Akses Digital / InvPro</title>
+    <link rel="icon" href="{{ asset('images/perusahaan/fbtnew.png') }}" type="image/svg+xml">
+    <link rel="shortcut icon" href="{{ asset('images/perusahaan/fbtnew.png') }}" type="image/svg+xml">
+    <title>Login — Fibertrust Inventory</title>
 
     <!-- Favicon (Official Laravel Red Logo) -->
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
-    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/perusahaan/fbtnew.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/perusahaan/fbtnew.png') }}">
+    <link rel="shortcut icon" href="{{ asset('images/perusahaan/fbtnew.png') }}">
     
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -91,7 +91,7 @@
 
             <!-- Top Header Logo -->
             <div class="relative z-10">
-                <img src="{{ asset('images/logo-akses-digital-dark-sidebar.png') }}" alt="Akses Digital Logo" class="h-12 sm:h-14 w-auto max-w-[240px] object-contain drop-shadow-md">
+                <img src="{{ asset('images/perusahaan/BG-1.png') }}" alt="Fibertrust Logo" class="h-12 sm:h-14 w-auto max-w-[240px] object-contain drop-shadow-md">
             </div>
 
             <!-- Center Graphic Mockup (Pixel-Perfect Clean & Balanced) -->
@@ -169,7 +169,7 @@
             <div class="relative z-10 pt-4">
                 <p class="text-xs text-emerald-200/70 font-medium tracking-wide flex items-center gap-2">
                     <i class="fa-solid fa-shield-halved text-emerald-400 text-sm"></i>
-                    <span>Enterprise-grade secure authentication</span>
+                    <span>Fibertrust Inventory</span>
                 </p>
             </div>
 
