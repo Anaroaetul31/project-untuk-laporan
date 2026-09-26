@@ -222,13 +222,26 @@
 
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Gudang Penerima <span class="text-rose-500">*</span></label>
-                <select name="gudang_id" id="inputGudangTerima" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 shadow-2xs" required>
+                <div id="boxGudangOtomatis" class="hidden w-full px-3 py-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-semibold text-emerald-800 flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 truncate">
+                        <i class="fa-solid fa-warehouse text-emerald-600"></i>
+                        <span id="labelGudangOtomatis" class="truncate">-</span>
+                    </span>
+                    <span class="shrink-0 text-[9px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 rounded-md px-1.5 py-0.5">Auto</span>
+                </div>
+                <select name="gudang_id_select" id="inputGudangTerima" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 shadow-2xs">
                     <option value="" disabled selected>-- Pilih Gudang Penerima --</option>
                     @foreach($gudangList as $gudang)
-                        <option value="{{ $gudang->id }}">{{ $gudang->nama_gudang }}</option>
+                        <option value="{{ $gudang->id }}" data-wilayah="{{ $gudang->wilayah_pelayanan_id }}">{{ $gudang->nama_gudang }}</option>
                     @endforeach
                 </select>
-                <p class="text-[10px] text-slate-500 mt-1"><i class="fa-solid fa-circle-info mr-1"></i>Otomatis terpilih jika di PO sudah ditentukan.</p>
+                <input type="hidden" name="gudang_id" id="inputGudangTerimaHidden" value="">
+                <p id="infoGudangOtomatis" class="hidden text-[10px] text-emerald-600 mt-1 font-semibold">
+                    <i class="fa-solid fa-circle-check mr-1"></i>Otomatis terpilih dari wilayah faktur (dapat diubah).
+                </p>
+                <p id="infoGudangManual" class="hidden text-[10px] text-amber-600 mt-1 font-semibold">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>Wilayah faktur ini belum punya gudang terdaftar, pilih manual.
+                </p>
             </div>
 
             <div>
@@ -436,16 +449,64 @@ function closeModalLunasi() {
 
 function openModalTerima(actionUrl, gudangId = '') {
     document.getElementById('formTerimaBarang').setAttribute('action', actionUrl);
-    
+
     let gudangSelect = document.getElementById('inputGudangTerima');
+    let gudangHidden = document.getElementById('inputGudangTerimaHidden');
+    let boxOtomatis = document.getElementById('boxGudangOtomatis');
+    let labelOtomatis = document.getElementById('labelGudangOtomatis');
+    let infoOtomatis = document.getElementById('infoGudangOtomatis');
+    let infoManual = document.getElementById('infoGudangManual');
+
+    // Reset semua opsi agar tampil terlebih dahulu
+    Array.from(gudangSelect.options).forEach(option => {
+        option.style.display = '';
+    });
+
     if (gudangId) {
-        gudangSelect.value = gudangId;
+        let opt = gudangSelect.querySelector('option[value="' + gudangId + '"]');
+        let isBandung = opt && opt.textContent.toLowerCase().includes('bandung');
+        let wilayahId = opt ? opt.getAttribute('data-wilayah') : null;
+
+        if (isBandung) {
+            gudangSelect.classList.remove('hidden');
+            if(boxOtomatis) boxOtomatis.classList.add('hidden');
+            infoOtomatis.classList.remove('hidden');
+            infoOtomatis.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Otomatis terpilih dari wilayah faktur (dapat diubah khusus Bandung).';
+            infoManual.classList.add('hidden');
+            gudangSelect.value = gudangId;
+            gudangHidden.value = gudangId;
+            
+            // Sembunyikan opsi yang beda wilayah
+            Array.from(gudangSelect.options).forEach(option => {
+                if (option.value !== "" && option.getAttribute('data-wilayah') !== wilayahId) {
+                    option.style.display = 'none';
+                }
+            });
+        } else {
+            gudangSelect.classList.add('hidden');
+            if(boxOtomatis) boxOtomatis.classList.remove('hidden');
+            if(labelOtomatis) labelOtomatis.textContent = opt ? opt.textContent.trim() : 'Gudang #' + gudangId;
+            infoOtomatis.classList.remove('hidden');
+            infoOtomatis.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Otomatis terisi dari wilayah faktur.';
+            infoManual.classList.add('hidden');
+            gudangSelect.value = gudangId;
+            gudangHidden.value = gudangId;
+        }
     } else {
+        gudangSelect.classList.remove('hidden');
+        if(boxOtomatis) boxOtomatis.classList.add('hidden');
+        infoOtomatis.classList.add('hidden');
+        infoManual.classList.remove('hidden');
         gudangSelect.value = "";
+        gudangHidden.value = "";
     }
 
     document.getElementById('modalTerimaBarang').style.display = 'flex';
 }
+
+document.getElementById('inputGudangTerima').addEventListener('change', function() {
+    document.getElementById('inputGudangTerimaHidden').value = this.value;
+});
 
 function closeModalTerima() {
     document.getElementById('modalTerimaBarang').style.display = 'none';
