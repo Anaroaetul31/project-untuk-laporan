@@ -16,10 +16,15 @@ class EnsureApiToken
      */
     public function handle(Request $request, Closure $next, string $tokenKey = 'PERMINTAAN_API_TOKEN'): Response
     {
-        // Mendukung fallback ke config services jika diperlukan
-        $expected = (string) config('services.' . strtolower(str_replace('_API_TOKEN', '', $tokenKey)) . '.token', env($tokenKey));
+        $serviceKey = strtolower(str_replace('_API_TOKEN', '', $tokenKey));
+        $expected = (string) config("services.{$serviceKey}.token", env($tokenKey));
         
-        if ($expected === '' || $request->bearerToken() !== $expected) {
+        $bearer = $request->bearerToken();
+        $header = $request->header('X-API-TOKEN');
+        $query = $request->query('api_token');
+        $provided = $bearer ?: ($header ?: $query);
+
+        if (empty($expected) || $provided !== $expected) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized.'

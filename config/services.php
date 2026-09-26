@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'inventory' => [
+        'token' => env('INVENTORY_API_TOKEN', 'IhsmyuiA25WejcZ4HtqUBdJpEgw8FvlrDNx0MkoS'),
+        'url' => env('INVENTORY_API_URL', 'http://127.0.0.1:8000'),
+    ],
+
+    'permintaan' => [
+        'token' => env('PERMINTAAN_API_TOKEN', 'TeknisiReqAuth2026SecureKey99X'),
+        'url' => env('PERMINTAAN_API_URL', 'http://127.0.0.1:8001'),
+    ],
+
 ];
