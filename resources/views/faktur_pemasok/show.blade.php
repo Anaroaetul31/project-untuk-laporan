@@ -701,6 +701,17 @@
             @method('PATCH')
 
             <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Gudang Penerima <span class="text-rose-500">*</span></label>
+                <select name="gudang_id" id="inputGudangTerima" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 shadow-2xs" required>
+                    <option value="" disabled {{ !$faktur->gudang_id ? 'selected' : '' }}>-- Pilih Gudang Penerima --</option>
+                    @foreach($gudangList as $gudang)
+                        <option value="{{ $gudang->id }}" {{ $faktur->gudang_id == $gudang->id ? 'selected' : '' }}>{{ $gudang->nama_gudang }}</option>
+                    @endforeach
+                </select>
+                <p class="text-[10px] text-slate-500 mt-1"><i class="fa-solid fa-circle-info mr-1"></i>Otomatis terpilih jika di PO sudah ditentukan.</p>
+            </div>
+
+            <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Bukti Foto Barang Fisik <span class="text-rose-500">*</span></label>
                 <div class="border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-5 text-center bg-slate-50 relative transition-all flex flex-col items-center justify-center cursor-pointer group">
                     <div class="w-10 h-10 bg-white shadow-2xs rounded-xl mx-auto flex items-center justify-center text-emerald-600 mb-2 border border-slate-200 group-hover:scale-110 transition-transform">

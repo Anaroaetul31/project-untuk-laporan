@@ -1105,11 +1105,11 @@
                 buttonsStyling: false,
                 showConfirmButton: true,
                 backdrop: 'rgba(15, 23, 42, 0.5)',
-                background: 'transparent',
+                background: '#ffffff',
                 showClass: { popup: 'animate-in zoom-in-95 duration-200' },
                 hideClass: { popup: 'animate-out zoom-out-95 duration-150' },
                 customClass: {
-                    popup: 'backdrop-blur-2xl bg-white/50 rounded-[2rem] shadow-[0_32px_80px_-12px_rgba(0,0,0,0.35)] border border-white/60 p-2 max-w-sm',
+                    popup: 'rounded-[2rem] shadow-[0_32px_80px_-12px_rgba(0,0,0,0.35)] border-t-4 border-t-[#ED1E54] border-l-0 border-r-0 border-b-0 p-2 max-w-sm',
                     actions: 'w-full px-6 pb-6 pt-2 m-0',
                     confirmButton: 'w-full border-0 outline-none focus:outline-none text-white font-bold py-3.5 px-4 rounded-xl transition-all duration-200 ease-out transform hover:-translate-y-0.5'
                 }
@@ -1118,11 +1118,11 @@
             function createPremiumHTML(iconClass, bgCircle, textIcon, borderCircle, title, text) {
                 return `
                     <div class="flex flex-col items-center text-center pt-8 px-4 pb-2">
-                        <div class="w-20 h-20 rounded-full ${bgCircle} ${textIcon} flex items-center justify-center text-4xl mb-5 shadow-[0_0_0_8px_rgba(255,255,255,0.4),0_0_0_10px_rgba(0,0,0,0.04)] border ${borderCircle} backdrop-blur-md">
+                        <div class="w-20 h-20 rounded-full ${bgCircle} ${textIcon} flex items-center justify-center text-4xl mb-5 shadow-[0_0_0_8px_rgba(237,30,84,0.1),0_0_0_10px_rgba(0,0,0,0.04)] border border-[#ED1E54]/30">
                             <i class="fa-solid ${iconClass}"></i>
                         </div>
-                        <h2 class="font-heading font-extrabold text-2xl text-white/95 mb-2.5 tracking-tight">${title}</h2>
-                        <p class="text-white/80 font-medium text-[13.5px] leading-relaxed px-2">${text}</p>
+                        <h2 class="font-heading font-extrabold text-2xl text-slate-900 mb-2.5 tracking-tight">${title}</h2>
+                        <p class="text-slate-600 font-medium text-[13.5px] leading-relaxed px-2">${text}</p>
                     </div>
                 `;
             }
