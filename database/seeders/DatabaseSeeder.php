@@ -16,8 +16,9 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            BarangSeeder::class,
-            BarangKebutuhanTestSeeder::class, // dummy test integrasi (idempoten)
+            // BarangSeeder::class,
+            // BarangKebutuhanTestSeeder::class, // dummy test integrasi (idempoten)
+            RoleAndPermissionSeeder::class
         ]);
     }
 }

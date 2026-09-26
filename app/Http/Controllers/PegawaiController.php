@@ -181,7 +181,7 @@ class PegawaiController extends Controller
     {
         $pegawais = User::with(['wilayahPelayanan', 'roles'])->latest()->get();
 
-        $templatePath = base_path('cohtohpdf/data-pegawai-20260921-081025.xlsx');
+        $templatePath = base_path('cohtohpdf/data-pegawai-20260924-120259.xlsx');
         $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($templatePath);
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Data Pegawai');
@@ -262,7 +262,31 @@ class PegawaiController extends Controller
             // Center align the 'No' and 'Status' columns specifically
             $sheet->getStyle('A6:A' . ($row - 1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle('K6:K' . ($row - 1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
-            
+        }
+
+        // Apply Data Validation (Dropdown) for Jabatan (Column F) up to 500 rows so user can add more
+        $maxRow = max($row, 500);
+        $jabatanValidation = new \PhpOffice\PhpSpreadsheet\Cell\DataValidation();
+        $jabatanValidation->setType(\PhpOffice\PhpSpreadsheet\Cell\DataValidation::TYPE_LIST)
+            ->setErrorStyle(\PhpOffice\PhpSpreadsheet\Cell\DataValidation::STYLE_INFORMATION)
+            ->setAllowBlank(true)
+            ->setShowInputMessage(true)
+            ->setShowErrorMessage(true)
+            ->setShowDropDown(true)
+            ->setErrorTitle('Pilihan Tidak Valid')
+            ->setError('Silakan pilih jabatan dari daftar yang tersedia.')
+            ->setFormula1('"Admin,Admin HO,Direktur,Finance HO,Kepala Cabang,Marketing,NOC,SPV Marketing,SS Teknisi,Teknisi"');
+
+        // Apply Data Validation for Status (Column K)
+        $statusValidation = clone $jabatanValidation;
+        $statusValidation->setFormula1('"Aktif,Nonaktif"');
+
+        for ($r = 6; $r <= $maxRow; $r++) {
+            $sheet->getCell('F' . $r)->setDataValidation(clone $jabatanValidation);
+            $sheet->getCell('K' . $r)->setDataValidation(clone $statusValidation);
+        }
+
+        if ($row > 6) {
             // Apply specific Status styling AFTER the base styling to prevent overwriting
             $rowCounter = 6;
             foreach ($pegawais as $pegawai) {
@@ -295,5 +319,89 @@ class PegawaiController extends Controller
         $response->headers->set('Cache-Control', 'max-age=0');
 
         return $response;
+    }
+
+    /**
+     * Import data from Excel.
+     */
+    public function importExcel(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls|max:5120'
+        ]);
+
+        try {
+            $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($request->file('file'));
+            $sheet = $spreadsheet->getActiveSheet();
+            $highestRow = $sheet->getHighestDataRow();
+
+            for ($row = 6; $row <= $highestRow; $row++) {
+                $nip = $sheet->getCell('B' . $row)->getValue();
+                $name = $sheet->getCell('C' . $row)->getValue();
+                $username = $sheet->getCell('D' . $row)->getValue();
+                $email = $sheet->getCell('E' . $row)->getValue();
+                $roleNames = $sheet->getCell('F' . $row)->getValue();
+                // G is unused '-'
+                $wilayahStr = $sheet->getCell('H' . $row)->getValue();
+                $kontak = $sheet->getCell('I' . $row)->getValue();
+                $alamat = $sheet->getCell('J' . $row)->getValue();
+                $statusStr = $sheet->getCell('K' . $row)->getValue();
+
+                if (empty($name) || empty($email) || empty($username)) {
+                    continue; // Skip invalid rows
+                }
+
+                $status = (strtolower($statusStr) === 'aktif' || $statusStr == '1') ? 1 : 0;
+                $nip = ($nip === '-' || empty($nip)) ? null : $nip;
+                $kontak = ($kontak === '-' || empty($kontak)) ? null : $kontak;
+                $alamat = ($alamat === '-' || empty($alamat)) ? null : $alamat;
+
+                $user = User::where('email', $email)->first();
+                $data = [
+                    'nip' => $nip,
+                    'name' => $name,
+                    'username' => $username,
+                    'kontak' => $kontak,
+                    'alamat' => $alamat,
+                    'status' => $status
+                ];
+
+                // Setup Wilayah if exists
+                if ($wilayahStr && $wilayahStr !== '-' && $wilayahStr !== 'Pusat / Semua Wilayah') {
+                    $wilayah = WilayahPelayanan::where('nama_wilayah', $wilayahStr)->first();
+                    if ($wilayah) {
+                        $data['wilayah_pelayanan_id'] = $wilayah->id;
+                    }
+                }
+
+                if (!$user) {
+                    $data['password'] = Hash::make('password123'); // Default password
+                    $data['email'] = $email;
+                    $user = User::create($data);
+                } else {
+                    $user->update($data);
+                }
+
+                // Sync roles
+                if ($roleNames && $roleNames !== '-') {
+                    $rolesArray = array_map('trim', explode(',', $roleNames));
+                    $validRoles = [];
+                    foreach ($rolesArray as $rName) {
+                        if (!empty($rName)) {
+                            // Ensure the role exists in the database
+                            $role = Role::firstOrCreate(['name' => $rName]);
+                            $validRoles[] = $role->name;
+                        }
+                    }
+                    if (!empty($validRoles)) {
+                        $user->syncRoles($validRoles);
+                    }
+                }
+            }
+
+            return redirect()->route('pegawai.index')->with('success', 'Data pegawai berhasil diimpor.');
+        } catch (\Exception $e) {
+            return redirect()->route('pegawai.index')->with('error', 'Gagal mengimpor data: ' . $e->getMessage());
+        }
     }
 }

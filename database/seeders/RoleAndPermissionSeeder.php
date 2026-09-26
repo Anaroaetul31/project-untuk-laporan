@@ -25,8 +25,8 @@ class RoleAndPermissionSeeder extends Seeder
         // ============================================================
         // 2. Buat Wilayah Pelayanan
         // ============================================================
-        $wilayahJakarta = WilayahPelayanan::firstOrCreate(['nama_wilayah' => 'Cabang Jakarta']);
-        $wilayahBandung = WilayahPelayanan::firstOrCreate(['nama_wilayah' => 'Cabang Bandung']);
+        // $wilayahJakarta = WilayahPelayanan::firstOrCreate(['nama_wilayah' => 'Cabang Jakarta']);
+        // $wilayahBandung = WilayahPelayanan::firstOrCreate(['nama_wilayah' => 'Cabang Bandung']);
 
         // ============================================================
         // 3. Buat SEMUA Permissions
@@ -104,7 +104,7 @@ class RoleAndPermissionSeeder extends Seeder
             'username'             => 'staff_purchasing',
             'password'             => bcrypt('password'),
             'status'               => true,
-            'wilayah_pelayanan_id' => $wilayahJakarta->id,
+            // 'wilayah_pelayanan_id' => $wilayahJakarta->id,
         ]);
         $staff->syncRoles([$roleStaff]);
 
@@ -115,7 +115,7 @@ class RoleAndPermissionSeeder extends Seeder
             'username'             => 'staff_gudang',
             'password'             => bcrypt('password'),
             'status'               => true,
-            'wilayah_pelayanan_id' => $wilayahJakarta->id,
+            // 'wilayah_pelayanan_id' => $wilayahJakarta->id,
         ]);
         $gudang->syncRoles([$roleStaffGudang]);
 
@@ -126,7 +126,7 @@ class RoleAndPermissionSeeder extends Seeder
             'username'             => 'manager_purchasing',
             'password'             => bcrypt('password'),
             'status'               => true,
-            'wilayah_pelayanan_id' => $wilayahBandung->id,
+            // 'wilayah_pelayanan_id' => $wilayahBandung->id,
         ]);
         $manager->syncRoles([$roleManager]);
 

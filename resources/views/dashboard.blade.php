@@ -21,41 +21,41 @@
 </x-page-header>
 
 <!-- Clean Balanced Metric Summary Bar (100% Simple Everyday Indonesian & Perfectly Aligned) -->
-<div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+<div class="bg-slate-100 rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px">
         
         <!-- Segment 1: Nilai Total Stok -->
-        <div class="p-4 sm:p-5 flex items-center gap-3 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
+        <div class="p-4 sm:p-5 flex items-center gap-3 bg-white hover:bg-slate-50 transition-colors">
             <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center text-sm font-bold shrink-0">
                 <i class="fa-solid fa-wallet"></i>
             </div>
-            <div class="min-w-0 flex-1 overflow-hidden">
+            <div class="min-w-0 flex-1">
                 <span class="text-[10px] xl:text-[11px] font-bold text-slate-500 uppercase tracking-wider block leading-tight mb-0.5" title="Total Nilai Barang">TOTAL NILAI BARANG</span>
-                <p class="font-heading font-extrabold text-base sm:text-lg lg:text-xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
+                <p class="font-heading font-extrabold text-base lg:text-lg xl:text-xl text-slate-900 tracking-tight leading-tight my-0.5 break-words">
                     Rp {{ number_format($totalValue ?? 0, 0, ',', '.') }}
                 </p>
-                <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1.5 whitespace-nowrap truncate mt-0.5">
+                <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1.5 mt-0.5 break-words">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span> Total Uang Barang
                 </span>
             </div>
         </div>
 
         <!-- Segment 2: Total Stok Gudang -->
-        <div class="p-4 sm:p-5 flex items-center gap-3 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
+        <div class="p-4 sm:p-5 flex items-center gap-3 bg-white hover:bg-slate-50 transition-colors">
             <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 border border-sky-200/80 flex items-center justify-center text-sm font-bold shrink-0">
                 <i class="fa-solid fa-boxes-stacked"></i>
             </div>
-            <div class="min-w-0 flex-1 overflow-hidden">
+            <div class="min-w-0 flex-1">
                 <span class="text-[10px] xl:text-[11px] font-bold text-slate-500 uppercase tracking-wider block leading-tight mb-0.5" title="Total Stok Gudang">TOTAL STOK GUDANG</span>
-                <p class="font-heading font-extrabold text-lg sm:text-xl lg:text-2xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
+                <p class="font-heading font-extrabold text-lg lg:text-xl xl:text-2xl text-slate-900 tracking-tight leading-tight my-0.5 break-words">
                     {{ number_format($totalStokGudang ?? 0, 0, ',', '.') }} <span class="text-xs font-semibold text-slate-500">Unit</span>
                 </p>
                 @if(($lowStockCount ?? 0) > 0)
-                    <span class="text-[11px] text-rose-700 font-semibold flex items-center gap-1.5 whitespace-nowrap truncate mt-0.5">
+                    <span class="text-[11px] text-rose-700 font-semibold flex items-center gap-1.5 mt-0.5 break-words">
                         <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span> {{ $lowStockCount }} Item Perlu Restok
                     </span>
                 @else
-                    <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1.5 whitespace-nowrap truncate mt-0.5">
+                    <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1.5 mt-0.5 break-words">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span> Stok Gudang Aman
                     </span>
                 @endif
@@ -63,32 +63,32 @@
         </div>
 
         <!-- Segment 3: Pesanan Diproses -->
-        <div class="p-4 sm:p-5 flex items-center gap-3 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
+        <div class="p-4 sm:p-5 flex items-center gap-3 bg-white hover:bg-slate-50 transition-colors">
             <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/80 flex items-center justify-center text-sm font-bold shrink-0">
                 <i class="fa-solid fa-clock-rotate-left"></i>
             </div>
-            <div class="min-w-0 flex-1 overflow-hidden">
+            <div class="min-w-0 flex-1">
                 <span class="text-[10px] xl:text-[11px] font-bold text-slate-500 uppercase tracking-wider block leading-tight mb-0.5" title="Pesanan Diproses">PESANAN DIPROSES</span>
-                <p class="font-heading font-extrabold text-lg sm:text-xl lg:text-2xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
+                <p class="font-heading font-extrabold text-lg lg:text-xl xl:text-2xl text-slate-900 tracking-tight leading-tight my-0.5 break-words">
                     {{ $poMenunggu ?? 0 }} <span class="text-xs font-semibold text-slate-500">Pesanan</span>
                 </p>
-                <span class="text-[11px] text-amber-700 font-semibold flex items-center gap-1.5 whitespace-nowrap truncate mt-0.5">
+                <span class="text-[11px] text-amber-700 font-semibold flex items-center gap-1.5 mt-0.5 break-words">
                     <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span> Belum Selesai
                 </span>
             </div>
         </div>
 
         <!-- Segment 4: Total Pengeluaran -->
-        <div class="p-4 sm:p-5 flex items-center gap-3 bg-slate-50/30 hover:bg-slate-50/70 transition-colors">
+        <div class="p-4 sm:p-5 flex items-center gap-3 bg-white hover:bg-slate-50 transition-colors">
             <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80 flex items-center justify-center text-sm font-bold shrink-0">
                 <i class="fa-solid fa-money-bill-wave"></i>
             </div>
-            <div class="min-w-0 flex-1 overflow-hidden">
+            <div class="min-w-0 flex-1">
                 <span class="text-[10px] xl:text-[11px] font-bold text-slate-500 uppercase tracking-wider block leading-tight mb-0.5" title="Total Pengeluaran">TOTAL PENGELUARAN</span>
-                <p class="font-heading font-extrabold text-base sm:text-lg lg:text-xl text-slate-900 tracking-tight whitespace-nowrap leading-tight my-0.5">
+                <p class="font-heading font-extrabold text-base lg:text-lg xl:text-xl text-slate-900 tracking-tight leading-tight my-0.5 break-words">
                     Rp {{ number_format($totalPengeluaran ?? 0, 0, ',', '.') }}
                 </p>
-                <span class="text-[11px] text-indigo-700 font-semibold flex items-center gap-1.5 whitespace-nowrap truncate mt-0.5">
+                <span class="text-[11px] text-indigo-700 font-semibold flex items-center gap-1.5 mt-0.5 break-words">
                     <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span> Total Belanja Toko
                 </span>
             </div>
@@ -318,13 +318,13 @@
                     datasets: [{
                         label: 'Total Pengeluaran (Rp)',
                         data: {!! json_encode($chartData ?? []) !!},
-                        borderColor: '#059669',
-                        backgroundColor: 'rgba(5, 150, 105, 0.08)',
+                        borderColor: '#ED1E54',
+                        backgroundColor: 'rgba(237, 30, 84, 0.08)',
                         fill: true,
                         tension: 0.4,
                         cubicInterpolationMode: 'monotone',
                         borderWidth: 2.5,
-                        pointBackgroundColor: '#059669',
+                        pointBackgroundColor: '#ED1E54',
                         pointHoverRadius: 6
                     }]
                 },
