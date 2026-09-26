@@ -63,6 +63,7 @@
         font-weight: 600 !important;
         border-radius: 0.5rem !important;
         margin-bottom: 2px !important;
+        color: #0f172a !important; /* Force dark text for options */
     }
     .select2-container--default .select2-results__option--highlighted[aria-selected] {
         background-color: #059669 !important; /* emerald-600 */
@@ -82,10 +83,17 @@
         padding: 6px 10px !important;
         font-size: 0.75rem !important;
         outline: none !important;
+        color: #0f172a !important; /* Force dark text in search */
+        background-color: #ffffff !important;
     }
     .select2-search__field:focus {
         border-color: #059669 !important;
         box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15) !important;
+    }
+    /* Force text color for rendered selection to fix disappearing issue */
+    .select2-selection__rendered, 
+    .select2-results__option {
+        color: #0f172a !important;
     }
 </style>
 @endsection
@@ -443,7 +451,7 @@
                         <div class="grid grid-cols-3 gap-2.5">
                             <label class="cursor-pointer">
                                 <input type="radio" name="metode_pembayaran" value="cash" class="peer hidden">
-                                <div class="px-3 py-3 bg-white border border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/70 peer-checked:text-emerald-700 rounded-xl text-center transition-all shadow-2xs hover:border-slate-300">
+                                <div class="px-3 py-3 bg-white border border-slate-200 text-slate-700 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/70 peer-checked:text-emerald-700 rounded-xl text-center transition-all shadow-2xs hover:border-slate-300">
                                     <i class="fa-solid fa-money-bill-wave text-base block mb-1 text-slate-500 peer-checked:text-emerald-600"></i>
                                     <span class="text-xs font-bold block">Cash / Tunai</span>
                                 </div>
@@ -451,7 +459,7 @@
 
                             <label class="cursor-pointer">
                                 <input type="radio" name="metode_pembayaran" value="transfer" class="peer hidden" checked>
-                                <div class="px-3 py-3 bg-white border border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/70 peer-checked:text-emerald-700 rounded-xl text-center transition-all shadow-2xs hover:border-slate-300">
+                                <div class="px-3 py-3 bg-white border border-slate-200 text-slate-700 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/70 peer-checked:text-emerald-700 rounded-xl text-center transition-all shadow-2xs hover:border-slate-300">
                                     <i class="fa-solid fa-building-columns text-base block mb-1 text-slate-500 peer-checked:text-emerald-600"></i>
                                     <span class="text-xs font-bold block">Transfer Bank</span>
                                 </div>
@@ -459,7 +467,7 @@
 
                             <label class="cursor-pointer">
                                 <input type="radio" name="metode_pembayaran" value="ewallet" class="peer hidden">
-                                <div class="px-3 py-3 bg-white border border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/70 peer-checked:text-emerald-700 rounded-xl text-center transition-all shadow-2xs hover:border-slate-300">
+                                <div class="px-3 py-3 bg-white border border-slate-200 text-slate-700 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/70 peer-checked:text-emerald-700 rounded-xl text-center transition-all shadow-2xs hover:border-slate-300">
                                     <i class="fa-solid fa-qrcode text-base block mb-1 text-slate-500 peer-checked:text-emerald-600"></i>
                                     <span class="text-xs font-bold block">E-Wallet / QRIS</span>
                                 </div>
