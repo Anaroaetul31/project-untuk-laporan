@@ -702,13 +702,29 @@
 
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Gudang Penerima <span class="text-rose-500">*</span></label>
-                <select name="gudang_id" id="inputGudangTerima" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 shadow-2xs" required>
-                    <option value="" disabled {{ !$faktur->gudang_id ? 'selected' : '' }}>-- Pilih Gudang Penerima --</option>
-                    @foreach($gudangList as $gudang)
-                        <option value="{{ $gudang->id }}" {{ $faktur->gudang_id == $gudang->id ? 'selected' : '' }}>{{ $gudang->nama_gudang }}</option>
-                    @endforeach
-                </select>
-                <p class="text-[10px] text-slate-500 mt-1"><i class="fa-solid fa-circle-info mr-1"></i>Otomatis terpilih jika di PO sudah ditentukan.</p>
+                @if($gudangOtomatis)
+                    <input type="hidden" name="gudang_id" value="{{ $gudangOtomatis->id }}">
+                    <div class="w-full px-3 py-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-semibold text-emerald-800 flex items-center justify-between gap-2">
+                        <span class="flex items-center gap-2 truncate">
+                            <i class="fa-solid fa-warehouse text-emerald-600"></i>
+                            <span class="truncate">{{ $gudangOtomatis->nama_gudang }}</span>
+                        </span>
+                        <span class="shrink-0 text-[9px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 rounded-md px-1.5 py-0.5">Auto</span>
+                    </div>
+                    <p class="text-[10px] text-emerald-600 mt-1 font-semibold">
+                        <i class="fa-solid fa-circle-check mr-1"></i>Otomatis terisi dari wilayah {{ $faktur->wilayahPelayanan?->nama_wilayah ?? 'pelayanan' }} ({{ $faktur->wilayahPelayanan?->kota_kab_nama ?? '-' }}).
+                    </p>
+                @else
+                    <select name="gudang_id" id="inputGudangTerima" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 shadow-2xs" required>
+                        <option value="" disabled selected>-- Pilih Gudang Penerima --</option>
+                        @foreach($gudangList as $gudang)
+                            <option value="{{ $gudang->id }}" {{ $faktur->gudang_id == $gudang->id ? 'selected' : '' }}>{{ $gudang->nama_gudang }}</option>
+                        @endforeach
+                    </select>
+                    <p class="text-[10px] text-amber-600 mt-1 font-semibold">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i>Wilayah faktur ini belum punya gudang terdaftar, pilih manual.
+                    </p>
+                @endif
             </div>
 
             <div>
@@ -732,7 +748,7 @@
                 <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
                     @foreach($faktur->detailItems as $item)
                         @php
-                            $existingRak = \App\Models\GudangBarang::where('gudang_id', $faktur->gudang_id)
+                            $existingRak = \App\Models\GudangBarang::where('gudang_id', $gudangOtomatisId ?? $faktur->gudang_id)
                                 ->where('barang_id', $item->barang_id)
                                 ->value('lokasi_rak') ?: 'Utama';
                         @endphp

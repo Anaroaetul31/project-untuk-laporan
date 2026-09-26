@@ -31,42 +31,42 @@
                     colors: {
                         emerald: {
                             50: '#fdf2f5',
-                            100: '#fbe6ec',
-                            200: '#f8cdd6',
-                            300: '#f4a4b8',
-                            400: '#ef7191',
-                            500: '#ED1E54',
-                            600: '#d91244',
-                            700: '#b50c35',
-                            800: '#910d2d',
-                            900: '#790f28',
-                            950: '#440412',
+                            100: '#fae6eb',
+                            200: '#f5c2ce',
+                            300: '#f091a9',
+                            400: '#eb587b',
+                            500: '#e42558',
+                            600: '#cd1c46',
+                            700: '#a81638',
+                            800: '#8b1531',
+                            900: '#75152c',
+                            950: '#410715',
                         },
                         brand: {
                             50: '#fdf2f5',
-                            100: '#fbe6ec',
-                            200: '#f8cdd6',
-                            300: '#f4a4b8',
-                            400: '#ef7191',
-                            500: '#ED1E54',
-                            600: '#d91244',
-                            700: '#b50c35',
-                            800: '#910d2d',
-                            900: '#790f28',
-                            950: '#440412',
+                            100: '#fae6eb',
+                            200: '#f5c2ce',
+                            300: '#f091a9',
+                            400: '#eb587b',
+                            500: '#e42558',
+                            600: '#cd1c46',
+                            700: '#a81638',
+                            800: '#8b1531',
+                            900: '#75152c',
+                            950: '#410715',
                         },
                         teal: {
-                            50: '#fff0f3',
-                            100: '#ffe3e9',
-                            200: '#ffccd7',
-                            300: '#ffa3b8',
-                            400: '#ff7092',
-                            500: '#ff3b6b',
-                            600: '#fc144f',
-                            700: '#d90439',
-                            800: '#b50734',
-                            900: '#990a31',
-                            950: '#570217',
+                            50: '#fdf2f5',
+                            100: '#fae6eb',
+                            200: '#f5c2ce',
+                            300: '#f091a9',
+                            400: '#eb587b',
+                            500: '#e42558',
+                            600: '#cd1c46',
+                            700: '#a81638',
+                            800: '#8b1531',
+                            900: '#75152c',
+                            950: '#410715',
                         }
                     },
                     fontFamily: {
@@ -1106,8 +1106,6 @@
                 showConfirmButton: true,
                 backdrop: 'rgba(15, 23, 42, 0.5)',
                 background: '#ffffff',
-                showClass: { popup: 'animate-in zoom-in-95 duration-200' },
-                hideClass: { popup: 'animate-out zoom-out-95 duration-150' },
                 customClass: {
                     popup: 'rounded-[2rem] shadow-[0_32px_80px_-12px_rgba(0,0,0,0.35)] border-t-4 border-t-[#ED1E54] border-l-0 border-r-0 border-b-0 p-2 max-w-sm',
                     actions: 'w-full px-6 pb-6 pt-2 m-0',
@@ -1129,10 +1127,10 @@
 
             if (window.__flashSuccess) {
                 Swal.fire(Object.assign({}, swalBase, {
-                    html: createPremiumHTML('fa-check', 'bg-pink-50', 'text-[#ED1E54]', 'border-pink-100', 'Berhasil!', window.__flashSuccess),
+                    html: createPremiumHTML('fa-check', 'bg-brand-50', 'text-brand-500', 'border-brand-100', 'Berhasil!', window.__flashSuccess),
                     confirmButtonText: 'OK, Lanjutkan',
                     customClass: Object.assign({}, swalBase.customClass, {
-                        confirmButton: swalBase.customClass.confirmButton + ' bg-gradient-to-b from-[#ff4d79] to-[#ED1E54] hover:from-[#ff668e] hover:to-[#ff2e62] shadow-[inset_0_2px_4px_rgba(255,255,255,0.5),_0_8px_20px_-6px_rgba(237,30,84,0.5)] border border-[#d11043] text-white'
+                        confirmButton: swalBase.customClass.confirmButton + ' bg-brand-500 hover:bg-brand-600 shadow-[inset_0_2px_4px_rgba(255,255,255,0.5),_0_8px_20px_-6px_rgba(237,30,84,0.5)] border border-brand-600 text-white'
                     })
                 }));
             }

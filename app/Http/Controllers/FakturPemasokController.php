@@ -16,6 +16,23 @@ use Illuminate\Support\Facades\DB;
 
 class FakturPemasokController extends Controller
 {
+    /**
+     * Resolve gudang otomatis berdasarkan wilayah pelayanan faktur.
+     * Prioritas wilayah: faktur.wilayah_pelayanan_id -> purchaseOrder.wilayah_pelayanan_id
+     */
+    private function resolveGudangByWilayah(FakturPemasok $faktur): ?int
+    {
+        $wilayahId = $faktur->wilayah_pelayanan_id ?? $faktur->purchaseOrder?->wilayah_pelayanan_id;
+
+        if (! $wilayahId) {
+            return $faktur->gudang_id;
+        }
+
+        $gudang = Gudang::where('wilayah_pelayanan_id', $wilayahId)->first();
+
+        return $gudang?->id;
+    }
+
     public function index()
     {
         // Sync legacy/existing faktur total_harga with PO calculation (Subtotal - Diskon + Ongkir + PPN)
@@ -337,7 +354,9 @@ class FakturPemasokController extends Controller
                 }
                 if ($f->status_penerimaan !== 'diterima' && $showTerimaBarang && auth()->user()->can('terima_barang')) {
                     $actionTerimaUrl = route('faktur_pemasok.terima_barang', $f->id);
-                    $col6 .= '<button type="button" onclick="openModalTerima(\'' . addslashes($actionTerimaUrl) . '\', \'' . ($f->gudang_id ?? '') . '\')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Terima Barang ke Gudang (Upload Foto)">'
+                    $autoGudangId = $this->resolveGudangByWilayah($f);
+                    $gudangIdAttr = $autoGudangId ?? ($f->gudang_id ?? '');
+                    $col6 .= '<button type="button" onclick="openModalTerima(\'' . addslashes($actionTerimaUrl) . '\', \'' . addslashes((string) $gudangIdAttr) . '\')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Terima Barang ke Gudang (Upload Foto)">'
                           . '<i class="fa-solid fa-boxes-stacked text-xs"></i></button>';
                 }
 
@@ -407,7 +426,7 @@ class FakturPemasokController extends Controller
 
     public function show($id)
     {
-        $query = FakturPemasok::with(['purchaseOrder.pemasok', 'detailItems.barang']);
+        $query = FakturPemasok::with(['purchaseOrder.pemasok', 'detailItems.barang', 'wilayahPelayanan']);
         if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
             $query->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
         }
@@ -442,11 +461,14 @@ class FakturPemasokController extends Controller
 
         $gudangQuery = \App\Models\Gudang::orderBy('nama_gudang', 'asc');
         if (!auth()->user()->hasRole('Super Admin') && auth()->user()->wilayah_pelayanan_id) {
-            $gudangQuery->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayanan_id);
+            $gudangQuery->where('wilayah_pelayanan_id', auth()->user()->wilayah_pelayana_id);
         }
         $gudangList = $gudangQuery->get();
 
-        return view('faktur_pemasok.show', compact('faktur', 'gudangList'));
+        $gudangOtomatisId = $this->resolveGudangByWilayah($faktur);
+        $gudangOtomatis = $gudangOtomatisId ? $gudangList->firstWhere('id', $gudangOtomatisId) : null;
+
+        return view('faktur_pemasok.show', compact('faktur', 'gudangList', 'gudangOtomatis', 'gudangOtomatisId'));
     }
 
     public function getDetailPo($id)
@@ -776,12 +798,28 @@ class FakturPemasokController extends Controller
                 return redirect()->back()->with('error', 'Barang untuk Faktur ini sudah diterima sebelumnya.');
             }
 
+            // Gudang ditentukan otomatis oleh wilayah (1 wilayah = 1 gudang).
+            // Bila request mengirim gudang yang tidak sesuai wilayah, tolak.
+            $gudangOtomatisId = $this->resolveGudangByWilayah($faktur);
+
             if ($request->filled('gudang_id')) {
-                $faktur->update(['gudang_id' => $request->gudang_id]);
+                $requestedGudang = Gudang::find($request->gudang_id);
+
+                if (! $requestedGudang) {
+                    return redirect()->back()->with('error', 'Gudang penerimaan tidak ditemukan.');
+                }
+
+                if ($gudangOtomatisId && $requestedGudang->id !== $gudangOtomatisId) {
+                    return redirect()->back()->with('error', 'Gudang penerimaan harus sesuai dengan wilayah faktur. Gudang otomatis: ' . Gudang::find($gudangOtomatisId)->nama_gudang . '.');
+                }
+
+                $faktur->update(['gudang_id' => $requestedGudang->id]);
+            } elseif ($gudangOtomatisId) {
+                $faktur->update(['gudang_id' => $gudangOtomatisId]);
             }
 
             if (!$faktur->gudang_id) {
-                return redirect()->back()->with('error', 'Gudang penerimaan belum dipilih. Mohon pilih gudang terlebih dahulu.');
+                return redirect()->back()->with('error', 'Gudang penerimaan belum ditentukan. Mohon lengkapi data gudang pada wilayah faktur terlebih dahulu.');
             }
 
             $tanggalTerimaInput = $request->input('tanggal_terima', date('Y-m-d'));
