@@ -118,6 +118,7 @@
                     <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Profil Pegawai</th>
                     <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Jabatan</th>
                     <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Wilayah Pelayanan</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Alamat</th>
                     <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Status</th>
                     <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap text-center">Aksi</th>
                 </tr>
@@ -180,6 +181,9 @@
                             <span class="text-slate-400 italic text-[11px]">Pusat / Semua Wilayah</span>
                         @endif
                     </td>
+                    <td class="px-5 py-4 min-w-[140px] max-w-[200px]">
+                        <span class="text-slate-700 text-xs truncate block" title="{{ $pegawai->alamat ?: '-' }}">{{ $pegawai->alamat ?: '-' }}</span>
+                    </td>
                     <td class="px-5 py-4 whitespace-nowrap">
                         @if($pegawai->status)
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[11px] font-extrabold">
@@ -215,7 +219,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="px-5 py-14 text-center">
+                    <td colspan="7" class="px-5 py-14 text-center">
                         <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-2xl mx-auto mb-3">
                             <i class="fa-solid fa-users-slash"></i>
                         </div>

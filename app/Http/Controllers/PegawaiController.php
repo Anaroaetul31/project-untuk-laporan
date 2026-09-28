@@ -340,27 +340,47 @@ class PegawaiController extends Controller
             $highestRow = $sheet->getHighestDataRow();
 
             for ($row = 6; $row <= $highestRow; $row++) {
-                $nip = $sheet->getCell('B' . $row)->getValue();
-                $name = $sheet->getCell('C' . $row)->getValue();
-                $username = $sheet->getCell('D' . $row)->getValue();
-                $email = $sheet->getCell('E' . $row)->getValue();
-                $roleNames = $sheet->getCell('F' . $row)->getValue();
+                $nip = trim((string)$sheet->getCell('B' . $row)->getFormattedValue());
+                $name = trim((string)$sheet->getCell('C' . $row)->getFormattedValue());
+                $username = trim((string)$sheet->getCell('D' . $row)->getFormattedValue());
+                $email = trim((string)$sheet->getCell('E' . $row)->getFormattedValue());
+                $roleNames = trim((string)$sheet->getCell('F' . $row)->getFormattedValue());
                 // G is unused '-'
-                $wilayahStr = $sheet->getCell('H' . $row)->getValue();
-                $kontak = $sheet->getCell('I' . $row)->getValue();
-                $alamat = $sheet->getCell('J' . $row)->getValue();
-                $statusStr = $sheet->getCell('K' . $row)->getValue();
+                $wilayahStr = trim((string)$sheet->getCell('H' . $row)->getFormattedValue());
+                $kontak = trim((string)$sheet->getCell('I' . $row)->getFormattedValue());
+                $alamat = trim((string)$sheet->getCell('J' . $row)->getFormattedValue());
+                $statusStr = trim((string)$sheet->getCell('K' . $row)->getFormattedValue());
 
                 if (empty($name) || empty($email) || empty($username)) {
                     continue; // Skip invalid rows
                 }
 
-                $status = (strtolower($statusStr) === 'aktif' || $statusStr == '1') ? 1 : 0;
-                $nip = ($nip === '-' || empty($nip)) ? null : $nip;
-                $kontak = ($kontak === '-' || empty($kontak)) ? null : $kontak;
-                $alamat = ($alamat === '-' || empty($alamat)) ? null : $alamat;
+                $status = (strtolower($statusStr) === 'aktif' || $statusStr === '1') ? 1 : 0;
+                $nip = ($nip === '-' || $nip === '') ? null : $nip;
+                
+                // Clean kontak number (remove leading +62 or 62 if written in excel)
+                if ($kontak === '-' || $kontak === '') {
+                    $kontak = null;
+                } else {
+                    $kontak = preg_replace('/^\+?62/', '', $kontak);
+                    $kontak = ltrim($kontak, '0');
+                }
 
-                $user = User::where('email', $email)->first();
+                $alamat = ($alamat === '-' || $alamat === '') ? null : $alamat;
+
+                // Match user by email, username, or NIP
+                $query = User::query();
+                if (!empty($email)) {
+                    $query->where('email', $email);
+                }
+                if (!empty($username)) {
+                    $query->orWhere('username', $username);
+                }
+                if (!empty($nip)) {
+                    $query->orWhere('nip', $nip);
+                }
+                $user = $query->first();
+
                 $data = [
                     'nip' => $nip,
                     'name' => $name,
