@@ -134,22 +134,45 @@
                 <h3 class="text-base font-bold text-slate-800 mb-6">Foto Pegawai <span class="text-rose-500">*</span></h3>
                 
                 <div class="flex flex-col items-center">
-                    <!-- Preview Area (Draggable) -->
+                    <!-- Preview Area (Draggable & Zoomable) -->
                     <div id="photoPreview" class="w-full aspect-square bg-slate-200 rounded-2xl flex items-center justify-center mb-2 overflow-hidden relative border border-slate-300 select-none cursor-grab active:cursor-grabbing group">
                         <span id="photoPlaceholderText" class="text-5xl font-bold text-slate-400/50">Foto</span>
-                        <img id="imagePreview" src="#" alt="Preview" class="absolute inset-0 w-full h-full object-cover hidden pointer-events-none" style="object-position: center {{ old('foto_position', '15%') }};">
+                        <img id="imagePreview" src="#" alt="Preview" class="absolute inset-0 w-full h-full object-cover hidden pointer-events-none transition-transform duration-75" style="object-position: center {{ old('foto_position', '15%') }}; transform: scale({{ old('foto_zoom', '1') }});">
                         
-                        <!-- Overlay Hint Drag -->
+                        <!-- Overlay Hint Drag & Zoom -->
                         <div id="dragHint" class="absolute inset-x-0 bottom-0 bg-slate-900/60 text-white text-[11px] font-bold py-1.5 text-center backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 hidden">
-                            <i class="fa-solid fa-arrows-up-down text-xs"></i> Klik & Geser foto ke atas/bawah
+                            <i class="fa-solid fa-arrows-up-down text-xs"></i> Geser posisi & Scroll untuk Zoom
                         </div>
                     </div>
 
-                    <!-- Input Tersembunyi Posisi Foto -->
+                    <!-- Input Tersembunyi Posisi & Zoom Foto -->
                     <input type="hidden" name="foto_position" id="fotoPositionInput" value="{{ old('foto_position', '15%') }}">
+                    <input type="hidden" name="foto_zoom" id="fotoZoomInput" value="{{ old('foto_zoom', '1') }}">
                     
+                    <!-- Zoom Controller Bar -->
+                    <div id="zoomControls" class="w-full mb-3 bg-slate-50 border border-slate-200 rounded-xl p-2.5 hidden">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
+                                <i class="fa-solid fa-magnifying-glass-plus text-emerald-600 text-xs"></i> Ukuran / Zoom
+                            </span>
+                            <span id="zoomValText" class="text-[11px] font-mono font-bold text-emerald-600">{{ round((float)old('foto_zoom', '1') * 100) }}%</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="adjustZoom(-0.1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 font-bold hover:bg-slate-100 text-xs flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-minus"></i>
+                            </button>
+                            <input type="range" id="zoomRange" min="1" max="2.5" step="0.05" value="{{ old('foto_zoom', '1') }}" 
+                                   class="flex-1 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
+                                   oninput="setZoom(this.value)">
+                            <button type="button" onclick="adjustZoom(0.1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 font-bold hover:bg-slate-100 text-xs flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                            <button type="button" onclick="setZoom(1)" class="px-2 py-1 text-[10px] font-bold bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">Reset</button>
+                        </div>
+                    </div>
+
                     <p class="text-[11px] text-slate-500 mb-4 text-center flex items-center justify-center gap-1">
-                        <i class="fa-solid fa-hand-pointer text-emerald-600 text-xs"></i> Geser foto di dalam kotak untuk mengatur posisi
+                        <i class="fa-solid fa-hand-pointer text-emerald-600 text-xs"></i> Klik & geser untuk posisi, scroll untuk zoom foto
                     </p>
 
                     <!-- Upload Button -->
@@ -194,11 +217,31 @@
 </form>
 
 <script>
+function setZoom(val) {
+    val = Math.max(1, Math.min(2.5, parseFloat(val) || 1));
+    const formatted = val.toFixed(2);
+    const img = document.getElementById('imagePreview');
+    const zoomInput = document.getElementById('fotoZoomInput');
+    const zoomRange = document.getElementById('zoomRange');
+    const zoomText = document.getElementById('zoomValText');
+    
+    if (img) img.style.transform = `scale(${formatted})`;
+    if (zoomInput) zoomInput.value = formatted;
+    if (zoomRange) zoomRange.value = formatted;
+    if (zoomText) zoomText.textContent = Math.round(val * 100) + '%';
+}
+
+function adjustZoom(delta) {
+    const zoomInput = document.getElementById('fotoZoomInput');
+    const curVal = parseFloat(zoomInput ? zoomInput.value : '1') || 1;
+    setZoom(curVal + delta);
+}
+
 function initImageDrag() {
     const previewBox = document.getElementById('photoPreview');
     const img = document.getElementById('imagePreview');
     const input = document.getElementById('fotoPositionInput');
-    const dragHint = document.getElementById('dragHint');
+    const zoomInput = document.getElementById('fotoZoomInput');
     
     let isDragging = false;
     let startY = 0;
@@ -228,7 +271,6 @@ function initImageDrag() {
         if (!isDragging) return;
         const deltaY = e.clientY - startY;
         const boxHeight = previewBox.clientHeight || 250;
-        // Dragging down moves photo down (increases percentage), dragging up moves photo up (decreases percentage)
         const deltaPercent = (deltaY / boxHeight) * 100;
         updatePos(startVal + deltaPercent);
     });
@@ -239,6 +281,15 @@ function initImageDrag() {
             previewBox.classList.remove('cursor-grabbing');
         }
     });
+
+    // Mouse wheel zoom inside previewBox
+    previewBox.addEventListener('wheel', function(e) {
+        if (img.classList.contains('hidden')) return;
+        e.preventDefault();
+        const curZoom = parseFloat(zoomInput.value) || 1;
+        const delta = e.deltaY < 0 ? 0.05 : -0.05;
+        setZoom(curZoom + delta);
+    }, {passive: false});
 
     // Touch events for mobile support
     previewBox.addEventListener('touchstart', function(e) {
@@ -273,6 +324,9 @@ function previewImage(input, previewId, placeholderId) {
             
             var dragHint = document.getElementById('dragHint');
             if (dragHint) dragHint.classList.remove('hidden');
+
+            var zoomControls = document.getElementById('zoomControls');
+            if (zoomControls) zoomControls.classList.remove('hidden');
         }
         
         reader.readAsDataURL(input.files[0]);
@@ -283,8 +337,10 @@ document.addEventListener('DOMContentLoaded', function() {
     initImageDrag();
     var imgEl = document.getElementById('imagePreview');
     var dragHint = document.getElementById('dragHint');
-    if (imgEl && !imgEl.classList.contains('hidden') && dragHint) {
-        dragHint.classList.remove('hidden');
+    var zoomControls = document.getElementById('zoomControls');
+    if (imgEl && !imgEl.classList.contains('hidden')) {
+        if (dragHint) dragHint.classList.remove('hidden');
+        if (zoomControls) zoomControls.classList.remove('hidden');
     }
 });
 </script>
