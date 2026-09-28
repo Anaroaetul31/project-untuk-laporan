@@ -340,16 +340,25 @@ class PegawaiController extends Controller
             $highestRow = $sheet->getHighestDataRow();
 
             for ($row = 6; $row <= $highestRow; $row++) {
-                $nip = trim((string)$sheet->getCell('B' . $row)->getFormattedValue());
-                $name = trim((string)$sheet->getCell('C' . $row)->getFormattedValue());
-                $username = trim((string)$sheet->getCell('D' . $row)->getFormattedValue());
-                $email = trim((string)$sheet->getCell('E' . $row)->getFormattedValue());
-                $roleNames = trim((string)$sheet->getCell('F' . $row)->getFormattedValue());
-                // G is unused '-'
-                $wilayahStr = trim((string)$sheet->getCell('H' . $row)->getFormattedValue());
-                $kontak = trim((string)$sheet->getCell('I' . $row)->getFormattedValue());
-                $alamat = trim((string)$sheet->getCell('J' . $row)->getFormattedValue());
-                $statusStr = trim((string)$sheet->getCell('K' . $row)->getFormattedValue());
+                $nipCell = $sheet->getCell('B' . $row);
+                $nameCell = $sheet->getCell('C' . $row);
+                $usernameCell = $sheet->getCell('D' . $row);
+                $emailCell = $sheet->getCell('E' . $row);
+                $roleCell = $sheet->getCell('F' . $row);
+                $wilayahCell = $sheet->getCell('H' . $row);
+                $kontakCell = $sheet->getCell('I' . $row);
+                $alamatCell = $sheet->getCell('J' . $row);
+                $statusCell = $sheet->getCell('K' . $row);
+
+                $nip = trim((string)($nipCell->getCalculatedValue() ?? $nipCell->getValue()));
+                $name = trim((string)($nameCell->getCalculatedValue() ?? $nameCell->getValue()));
+                $username = trim((string)($usernameCell->getCalculatedValue() ?? $usernameCell->getValue()));
+                $email = trim((string)($emailCell->getCalculatedValue() ?? $emailCell->getValue()));
+                $roleNames = trim((string)($roleCell->getCalculatedValue() ?? $roleCell->getValue()));
+                $wilayahStr = trim((string)($wilayahCell->getCalculatedValue() ?? $wilayahCell->getValue()));
+                $rawKontak = trim((string)($kontakCell->getCalculatedValue() ?? $kontakCell->getValue()));
+                $rawAlamat = trim((string)($alamatCell->getCalculatedValue() ?? $alamatCell->getValue()));
+                $statusStr = trim((string)($statusCell->getCalculatedValue() ?? $statusCell->getValue()));
 
                 if (empty($name) || empty($email) || empty($username)) {
                     continue; // Skip invalid rows
@@ -358,37 +367,43 @@ class PegawaiController extends Controller
                 $status = (strtolower($statusStr) === 'aktif' || $statusStr === '1') ? 1 : 0;
                 $nip = ($nip === '-' || $nip === '') ? null : $nip;
                 
-                // Clean kontak number (remove leading +62 or 62 if written in excel)
-                if ($kontak === '-' || $kontak === '') {
+                // Parse Kontak
+                if ($rawKontak === '-' || $rawKontak === '') {
                     $kontak = null;
                 } else {
-                    $kontak = preg_replace('/^\+?62/', '', $kontak);
-                    $kontak = ltrim($kontak, '0');
+                    $cleanKontak = preg_replace('/[^0-9]/', '', $rawKontak);
+                    if (str_starts_with($cleanKontak, '62')) {
+                        $cleanKontak = substr($cleanKontak, 2);
+                    } elseif (str_starts_with($cleanKontak, '0')) {
+                        $cleanKontak = substr($cleanKontak, 1);
+                    }
+                    $kontak = $cleanKontak ?: $rawKontak;
                 }
 
-                $alamat = ($alamat === '-' || $alamat === '') ? null : $alamat;
+                // Parse Alamat
+                $alamat = ($rawAlamat === '-' || $rawAlamat === '') ? null : $rawAlamat;
 
                 // Match user by email, username, or NIP
-                $query = User::query();
+                $user = null;
                 if (!empty($email)) {
-                    $query->where('email', $email);
+                    $user = User::where('email', $email)->first();
                 }
-                if (!empty($username)) {
-                    $query->orWhere('username', $username);
+                if (!$user && !empty($username)) {
+                    $user = User::where('username', $username)->first();
                 }
-                if (!empty($nip)) {
-                    $query->orWhere('nip', $nip);
+                if (!$user && !empty($nip)) {
+                    $user = User::where('nip', $nip)->first();
                 }
-                $user = $query->first();
 
                 $data = [
-                    'nip' => $nip,
                     'name' => $name,
                     'username' => $username,
-                    'kontak' => $kontak,
-                    'alamat' => $alamat,
                     'status' => $status
                 ];
+
+                if ($nip !== null) $data['nip'] = $nip;
+                if ($kontak !== null) $data['kontak'] = $kontak;
+                if ($alamat !== null) $data['alamat'] = $alamat;
 
                 // Setup Wilayah if exists
                 if ($wilayahStr && $wilayahStr !== '-' && $wilayahStr !== 'Pusat / Semua Wilayah') {
