@@ -108,6 +108,19 @@
             display: none !important;
         }
 
+        /* Animated SVG checkmark keyframes */
+        @keyframes swal-circle-draw {
+            to { stroke-dashoffset: 0; }
+        }
+        @keyframes swal-check-draw {
+            to { stroke-dashoffset: 0; }
+        }
+        @keyframes swal-dot-pop {
+            0%   { opacity: 0; transform: scale(0); }
+            60%  { opacity: 1; transform: scale(1.3); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
         /* Custom Smooth Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
@@ -1114,9 +1127,101 @@
             };
 
             function createPremiumHTML(iconClass, bgCircle, textIcon, borderCircle, title, text) {
+                // Animated SVG checkmark for success
+                if (iconClass === 'fa-check') {
+                    return `
+                    <div class="flex flex-col items-center text-center pt-8 px-4 pb-2">
+                        <div style="position:relative;width:88px;height:88px;margin-bottom:20px;">
+                            <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:88px;height:88px;">
+                                <circle cx="44" cy="44" r="40" stroke="#e42558" stroke-width="4" stroke-opacity="0.15" fill="#fdf2f5"/>
+                                <circle cx="44" cy="44" r="40" stroke="#e42558" stroke-width="4" fill="none"
+                                    stroke-dasharray="251.2" stroke-dashoffset="251.2"
+                                    stroke-linecap="round"
+                                    style="animation: swal-circle-draw 0.55s cubic-bezier(0.65,0,0.45,1) 0.1s forwards;"/>
+                                <polyline points="26,45 39,58 63,32" stroke="#e42558" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"
+                                    stroke-dasharray="60" stroke-dashoffset="60"
+                                    style="animation: swal-check-draw 0.35s cubic-bezier(0.65,0,0.45,1) 0.55s forwards;"/>
+                            </svg>
+                        </div>
+                        <h2 class="font-heading font-extrabold text-2xl text-slate-900 mb-2.5 tracking-tight">${title}</h2>
+                        <p class="text-slate-600 font-medium text-[13.5px] leading-relaxed px-2">${text}</p>
+                    </div>
+                    `;
+                }
+                // Animated SVG X mark for error
+                if (iconClass === 'fa-xmark') {
+                    return `
+                    <div class="flex flex-col items-center text-center pt-8 px-4 pb-2">
+                        <div style="position:relative;width:88px;height:88px;margin-bottom:20px;">
+                            <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:88px;height:88px;">
+                                <circle cx="44" cy="44" r="40" stroke="#ef4444" stroke-width="4" stroke-opacity="0.15" fill="#fef2f2"/>
+                                <circle cx="44" cy="44" r="40" stroke="#ef4444" stroke-width="4" fill="none"
+                                    stroke-dasharray="251.2" stroke-dashoffset="251.2"
+                                    stroke-linecap="round"
+                                    style="animation: swal-circle-draw 0.55s cubic-bezier(0.65,0,0.45,1) 0.1s forwards;"/>
+                                <line x1="30" y1="30" x2="58" y2="58" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round"
+                                    stroke-dasharray="40" stroke-dashoffset="40"
+                                    style="animation: swal-check-draw 0.25s cubic-bezier(0.65,0,0.45,1) 0.55s forwards;"/>
+                                <line x1="58" y1="30" x2="30" y2="58" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round"
+                                    stroke-dasharray="40" stroke-dashoffset="40"
+                                    style="animation: swal-check-draw 0.25s cubic-bezier(0.65,0,0.45,1) 0.75s forwards;"/>
+                            </svg>
+                        </div>
+                        <h2 class="font-heading font-extrabold text-2xl text-slate-900 mb-2.5 tracking-tight">${title}</h2>
+                        <p class="text-slate-600 font-medium text-[13.5px] leading-relaxed px-2">${text}</p>
+                    </div>
+                    `;
+                }
+                // Animated SVG exclamation for warning
+                if (iconClass === 'fa-exclamation') {
+                    return `
+                    <div class="flex flex-col items-center text-center pt-8 px-4 pb-2">
+                        <div style="position:relative;width:88px;height:88px;margin-bottom:20px;">
+                            <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:88px;height:88px;">
+                                <circle cx="44" cy="44" r="40" stroke="#f59e0b" stroke-width="4" stroke-opacity="0.15" fill="#fffbeb"/>
+                                <circle cx="44" cy="44" r="40" stroke="#f59e0b" stroke-width="4" fill="none"
+                                    stroke-dasharray="251.2" stroke-dashoffset="251.2"
+                                    stroke-linecap="round"
+                                    style="animation: swal-circle-draw 0.55s cubic-bezier(0.65,0,0.45,1) 0.1s forwards;"/>
+                                <line x1="44" y1="28" x2="44" y2="50" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round"
+                                    stroke-dasharray="24" stroke-dashoffset="24"
+                                    style="animation: swal-check-draw 0.3s cubic-bezier(0.65,0,0.45,1) 0.55s forwards;"/>
+                                <circle cx="44" cy="60" r="3.5" fill="#f59e0b"
+                                    style="opacity:0;animation: swal-dot-pop 0.2s ease 0.85s forwards;"/>
+                            </svg>
+                        </div>
+                        <h2 class="font-heading font-extrabold text-2xl text-slate-900 mb-2.5 tracking-tight">${title}</h2>
+                        <p class="text-slate-600 font-medium text-[13.5px] leading-relaxed px-2">${text}</p>
+                    </div>
+                    `;
+                }
+                // Animated SVG info circle for info
+                if (iconClass === 'fa-info') {
+                    return `
+                    <div class="flex flex-col items-center text-center pt-8 px-4 pb-2">
+                        <div style="position:relative;width:88px;height:88px;margin-bottom:20px;">
+                            <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:88px;height:88px;">
+                                <circle cx="44" cy="44" r="40" stroke="#3b82f6" stroke-width="4" stroke-opacity="0.15" fill="#eff6ff"/>
+                                <circle cx="44" cy="44" r="40" stroke="#3b82f6" stroke-width="4" fill="none"
+                                    stroke-dasharray="251.2" stroke-dashoffset="251.2"
+                                    stroke-linecap="round"
+                                    style="animation: swal-circle-draw 0.55s cubic-bezier(0.65,0,0.45,1) 0.1s forwards;"/>
+                                <circle cx="44" cy="30" r="3.5" fill="#3b82f6"
+                                    style="opacity:0;animation: swal-dot-pop 0.2s ease 0.55s forwards;"/>
+                                <line x1="44" y1="40" x2="44" y2="60" stroke="#3b82f6" stroke-width="5.5" stroke-linecap="round"
+                                    stroke-dasharray="22" stroke-dashoffset="22"
+                                    style="animation: swal-check-draw 0.3s cubic-bezier(0.65,0,0.45,1) 0.7s forwards;"/>
+                            </svg>
+                        </div>
+                        <h2 class="font-heading font-extrabold text-2xl text-slate-900 mb-2.5 tracking-tight">${title}</h2>
+                        <p class="text-slate-600 font-medium text-[13.5px] leading-relaxed px-2">${text}</p>
+                    </div>
+                    `;
+                }
+                // Fallback
                 return `
                     <div class="flex flex-col items-center text-center pt-8 px-4 pb-2">
-                        <div class="w-20 h-20 rounded-full ${bgCircle} ${textIcon} flex items-center justify-center text-4xl mb-5 shadow-[0_0_0_8px_rgba(237,30,84,0.1),0_0_0_10px_rgba(0,0,0,0.04)] border border-[#ED1E54]/30">
+                        <div class="w-20 h-20 rounded-full ${bgCircle} ${textIcon} flex items-center justify-center text-4xl mb-5 border border-[#e42558]/30">
                             <i class="fa-solid ${iconClass}"></i>
                         </div>
                         <h2 class="font-heading font-extrabold text-2xl text-slate-900 mb-2.5 tracking-tight">${title}</h2>

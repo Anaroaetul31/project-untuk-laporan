@@ -42,9 +42,28 @@ class PermintaanBarangController extends Controller
             $query->where('status', $request->status);
         }
 
-        $permintaanBarangs = $query->orderBy('created_at', 'desc')->paginate(10);
+        if ($request->filled('wilayah_pelayanan_id')) {
+            $query->where('wilayah_pelayanan_id', $request->wilayah_pelayanan_id);
+        }
 
-        return view('permintaan_barang.index', compact('permintaanBarangs'));
+        if ($request->filled('gudang_id')) {
+            $query->where('gudang_id', $request->gudang_id);
+        }
+
+        if ($request->filled('tanggal_mulai')) {
+            $query->whereDate('tanggal_permintaan', '>=', $request->tanggal_mulai);
+        }
+
+        if ($request->filled('tanggal_akhir')) {
+            $query->whereDate('tanggal_permintaan', '<=', $request->tanggal_akhir);
+        }
+
+        $permintaanBarangs = $query->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
+
+        $wilayahList = \App\Models\WilayahPelayanan::orderBy('nama_wilayah', 'asc')->get();
+        $gudangList = \App\Models\Gudang::orderBy('nama_gudang', 'asc')->get();
+
+        return view('permintaan_barang.index', compact('permintaanBarangs', 'wilayahList', 'gudangList'));
     }
 
     /**

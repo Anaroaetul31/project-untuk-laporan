@@ -134,11 +134,23 @@
                 <h3 class="text-base font-bold text-slate-800 mb-6">Foto Pegawai <span class="text-rose-500">*</span></h3>
                 
                 <div class="flex flex-col items-center">
-                    <!-- Preview Area -->
-                    <div id="photoPreview" class="w-full aspect-square bg-slate-200 rounded-2xl flex items-center justify-center mb-4 overflow-hidden relative border border-slate-300">
+                    <!-- Preview Area (Draggable) -->
+                    <div id="photoPreview" class="w-full aspect-square bg-slate-200 rounded-2xl flex items-center justify-center mb-2 overflow-hidden relative border border-slate-300 select-none cursor-grab active:cursor-grabbing group">
                         <span id="photoPlaceholderText" class="text-5xl font-bold text-slate-400/50">Foto</span>
-                        <img id="imagePreview" src="#" alt="Preview" class="absolute inset-0 w-full h-full object-cover hidden">
+                        <img id="imagePreview" src="#" alt="Preview" class="absolute inset-0 w-full h-full object-cover hidden pointer-events-none" style="object-position: center {{ old('foto_position', '15%') }};">
+                        
+                        <!-- Overlay Hint Drag -->
+                        <div id="dragHint" class="absolute inset-x-0 bottom-0 bg-slate-900/60 text-white text-[11px] font-bold py-1.5 text-center backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 hidden">
+                            <i class="fa-solid fa-arrows-up-down text-xs"></i> Klik & Geser foto ke atas/bawah
+                        </div>
                     </div>
+
+                    <!-- Input Tersembunyi Posisi Foto -->
+                    <input type="hidden" name="foto_position" id="fotoPositionInput" value="{{ old('foto_position', '15%') }}">
+                    
+                    <p class="text-[11px] text-slate-500 mb-4 text-center flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-hand-pointer text-emerald-600 text-xs"></i> Geser foto di dalam kotak untuk mengatur posisi
+                    </p>
 
                     <!-- Upload Button -->
                     <label for="fotoUpload" class="w-full py-3 px-4 border-2 border-dashed border-slate-300 rounded-xl text-center cursor-pointer hover:bg-slate-50 transition-colors group">
@@ -182,18 +194,98 @@
 </form>
 
 <script>
+function initImageDrag() {
+    const previewBox = document.getElementById('photoPreview');
+    const img = document.getElementById('imagePreview');
+    const input = document.getElementById('fotoPositionInput');
+    const dragHint = document.getElementById('dragHint');
+    
+    let isDragging = false;
+    let startY = 0;
+    let startVal = 15;
+
+    function getCurPercent() {
+        const valStr = input.value || '15%';
+        return parseFloat(valStr) || 15;
+    }
+
+    function updatePos(percent) {
+        percent = Math.max(0, Math.min(100, percent));
+        const formatted = Math.round(percent) + '%';
+        input.value = formatted;
+        img.style.objectPosition = 'center ' + formatted;
+    }
+
+    previewBox.addEventListener('mousedown', function(e) {
+        if (img.classList.contains('hidden')) return;
+        isDragging = true;
+        startY = e.clientY;
+        startVal = getCurPercent();
+        previewBox.classList.add('cursor-grabbing');
+    });
+
+    window.addEventListener('mousemove', function(e) {
+        if (!isDragging) return;
+        const deltaY = e.clientY - startY;
+        const boxHeight = previewBox.clientHeight || 250;
+        // Dragging down moves photo down (increases percentage), dragging up moves photo up (decreases percentage)
+        const deltaPercent = (deltaY / boxHeight) * 100;
+        updatePos(startVal + deltaPercent);
+    });
+
+    window.addEventListener('mouseup', function() {
+        if (isDragging) {
+            isDragging = false;
+            previewBox.classList.remove('cursor-grabbing');
+        }
+    });
+
+    // Touch events for mobile support
+    previewBox.addEventListener('touchstart', function(e) {
+        if (img.classList.contains('hidden')) return;
+        isDragging = true;
+        startY = e.touches[0].clientY;
+        startVal = getCurPercent();
+    }, {passive: true});
+
+    window.addEventListener('touchmove', function(e) {
+        if (!isDragging) return;
+        const deltaY = e.touches[0].clientY - startY;
+        const boxHeight = previewBox.clientHeight || 250;
+        const deltaPercent = (deltaY / boxHeight) * 100;
+        updatePos(startVal + deltaPercent);
+    }, {passive: true});
+
+    window.addEventListener('touchend', function() {
+        isDragging = false;
+    });
+}
+
 function previewImage(input, previewId, placeholderId) {
     if (input.files && input.files[0]) {
         var reader = new FileReader();
         
         reader.onload = function(e) {
-            document.getElementById(previewId).src = e.target.result;
-            document.getElementById(previewId).classList.remove('hidden');
+            var imgEl = document.getElementById(previewId);
+            imgEl.src = e.target.result;
+            imgEl.classList.remove('hidden');
             document.getElementById(placeholderId).classList.add('hidden');
+            
+            var dragHint = document.getElementById('dragHint');
+            if (dragHint) dragHint.classList.remove('hidden');
         }
         
         reader.readAsDataURL(input.files[0]);
     }
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    initImageDrag();
+    var imgEl = document.getElementById('imagePreview');
+    var dragHint = document.getElementById('dragHint');
+    if (imgEl && !imgEl.classList.contains('hidden') && dragHint) {
+        dragHint.classList.remove('hidden');
+    }
+});
 </script>
 @endsection

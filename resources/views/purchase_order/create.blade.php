@@ -17,8 +17,9 @@
         height: 42px !important;
         display: flex;
         align-items: center;
-        padding-left: 0.5rem;
-        padding-right: 0.5rem;
+        padding-left: 0.75rem !important;
+        padding-right: 2.25rem !important;
+        position: relative !important;
         transition: all 0.2s ease;
     }
     .select2-container--default .select2-selection--single .select2-selection__rendered {
@@ -26,10 +27,27 @@
         font-size: 0.75rem !important;
         font-weight: 600;
         line-height: 40px !important;
-        padding-left: 0.25rem !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
         display: flex !important;
         align-items: center !important;
         width: 100% !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__clear {
+        position: absolute !important;
+        right: 26px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        margin: 0 !important;
+        float: none !important;
+        z-index: 2 !important;
+        color: #94a3b8 !important;
+        font-size: 1rem !important;
+        line-height: 1 !important;
+        cursor: pointer;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+        color: #f43f5e !important;
     }
     .select2-container--default .select2-selection--single .select2-selection__arrow {
         height: 40px !important;
@@ -43,8 +61,8 @@
     }
     .select2-container--default.select2-container--focus .select2-selection--single,
     .select2-container--default.select2-container--open .select2-selection--single {
-        border-color: #059669 !important; /* emerald-600 */
-        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15) !important;
+        border-color: #f43f5e !important; /* rose-500 */
+        box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.15) !important;
         outline: none !important;
     }
     .select2-dropdown {
@@ -66,12 +84,12 @@
         color: #0f172a !important; /* Force dark text for options */
     }
     .select2-container--default .select2-results__option--highlighted[aria-selected] {
-        background-color: #059669 !important; /* emerald-600 */
+        background-color: #f43f5e !important; /* rose-500 */
         color: #ffffff !important;
     }
     .select2-container--default .select2-results__option[aria-selected="true"] {
-        background-color: #ecfdf5 !important;
-        color: #047857 !important;
+        background-color: #fff1f2 !important;
+        color: #be123c !important;
         font-weight: 700 !important;
     }
     .select2-search--dropdown {
@@ -87,8 +105,8 @@
         background-color: #ffffff !important;
     }
     .select2-search__field:focus {
-        border-color: #059669 !important;
-        box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15) !important;
+        border-color: #f43f5e !important;
+        box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.15) !important;
     }
     /* Force text color for rendered selection to fix disappearing issue */
     .select2-selection__rendered, 
@@ -179,7 +197,7 @@
                     @if(auth()->user()->hasRole('Super Admin'))
                     <div class="sm:col-span-2">
                         <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">WILAYAH PELAYANAN</label>
-                        <select name="wilayah_pelayanan_id" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-2xs">
+                        <select name="wilayah_pelayanan_id" id="selectWilayah" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-2xs">
                             <option value="">-- Pilih Wilayah (Opsional) --</option>
                             @foreach($wilayahList as $wilayah)
                                 <option value="{{ $wilayah->id }}">{{ $wilayah->nama_wilayah }}</option>
@@ -607,7 +625,13 @@
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 $(document).ready(function() {
-    // Initialize Select2 on Supplier and Gudang
+    // Initialize Select2 on Wilayah, Supplier and Gudang
+    $('#selectWilayah').select2({
+        placeholder: '-- Pilih Wilayah (Opsional) --',
+        allowClear: true,
+        width: '100%'
+    });
+
     $('#selectPemasok').select2({
         placeholder: '-- Pilih Toko/Supplier --',
         allowClear: true,

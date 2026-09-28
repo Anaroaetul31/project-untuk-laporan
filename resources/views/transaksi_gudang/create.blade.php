@@ -26,8 +26,9 @@
         height: 40px !important;
         display: flex;
         align-items: center;
-        padding-left: 0.5rem;
-        padding-right: 0.5rem;
+        padding-left: 0.75rem !important;
+        padding-right: 2.25rem !important;
+        position: relative !important;
         transition: all 0.2s ease;
     }
     .select2-container--default .select2-selection--single .select2-selection__rendered {
@@ -35,10 +36,27 @@
         font-size: 0.75rem !important;
         font-weight: 600;
         line-height: 38px !important;
-        padding-left: 0.25rem !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
         display: flex !important;
         align-items: center !important;
         width: 100% !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__clear {
+        position: absolute !important;
+        right: 26px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        margin: 0 !important;
+        float: none !important;
+        z-index: 2 !important;
+        color: #94a3b8 !important;
+        font-size: 1rem !important;
+        line-height: 1 !important;
+        cursor: pointer;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+        color: #f43f5e !important;
     }
     .select2-container--default .select2-selection--single .select2-selection__arrow {
         height: 38px !important;
@@ -1963,6 +1981,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const jenis = urlParams.get('jenis_transaksi');
     const ket = urlParams.get('keterangan');
     const gudangId = urlParams.get('gudang_id');
+    const teknisi = urlParams.get('teknisi');
 
     if (reqId && tgItemsStr) {
         try {
@@ -1981,6 +2000,10 @@ document.addEventListener('DOMContentLoaded', function() {
             // Set Gudang
             if (gudangId) {
                 $('#selectGudangStandard').val(gudangId).trigger('change');
+            }
+
+            if (teknisi) {
+                $('input[name="nama_pelanggan[]"]').val(teknisi);
             }
 
             setTimeout(function() {
