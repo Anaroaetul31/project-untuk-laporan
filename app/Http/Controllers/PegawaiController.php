@@ -404,9 +404,14 @@ class PegawaiController extends Controller
                     'status' => $status
                 ];
 
-                // Setup Wilayah if exists
+                // Setup Wilayah if Zone Code / Wilayah String exists
                 if ($wilayahStr && $wilayahStr !== '-' && $wilayahStr !== 'Pusat / Semua Wilayah') {
-                    $wilayah = WilayahPelayanan::where('nama_wilayah', $wilayahStr)->first();
+                    // Match by Zone Code (kota_kab_code) or nama_wilayah or kota_kab_nama
+                    $wilayah = WilayahPelayanan::where('kota_kab_code', $wilayahStr)
+                        ->orWhere('nama_wilayah', $wilayahStr)
+                        ->orWhere('kota_kab_nama', 'like', '%' . $wilayahStr . '%')
+                        ->first();
+
                     if ($wilayah) {
                         $data['wilayah_pelayanan_id'] = $wilayah->id;
                     }
