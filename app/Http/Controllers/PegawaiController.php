@@ -398,12 +398,11 @@ class PegawaiController extends Controller
                 $data = [
                     'name' => $name,
                     'username' => $username,
+                    'nip' => $nip,
+                    'kontak' => $kontak,
+                    'alamat' => $alamat,
                     'status' => $status
                 ];
-
-                if ($nip !== null) $data['nip'] = $nip;
-                if ($kontak !== null) $data['kontak'] = $kontak;
-                if ($alamat !== null) $data['alamat'] = $alamat;
 
                 // Setup Wilayah if exists
                 if ($wilayahStr && $wilayahStr !== '-' && $wilayahStr !== 'Pusat / Semua Wilayah') {
