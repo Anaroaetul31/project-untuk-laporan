@@ -23,9 +23,13 @@ class WilayahPelayananController extends Controller
             $query = WilayahPelayanan::query();
             if ($request->filled('search')) {
                 $search = trim($request->search);
-                $query->where('kota_kab_nama', 'like', "%{$search}%")
+                $query->where(function($q) use ($search) {
+                    $q->where('kota_kab_nama', 'like', "%{$search}%")
                       ->orWhere('nama_wilayah', 'like', "%{$search}%")
-                      ->orWhere('provinsi_nama', 'like', "%{$search}%");
+                      ->orWhere('provinsi_nama', 'like', "%{$search}%")
+                      ->orWhere('kota_kab_code', 'like', "%{$search}%")
+                      ->orWhere('provinsi_code', 'like', "%{$search}%");
+                });
             }
             $wilayahs = $query->orderBy('provinsi_nama')->orderBy('kota_kab_nama')->paginate(10)->withQueryString();
         } else {
