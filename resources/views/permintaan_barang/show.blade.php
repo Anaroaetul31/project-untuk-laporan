@@ -267,11 +267,11 @@
             </div>
 
             <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-                <!-- Tombol 1: Tolak (Selalu Ada) -->
+                <!-- Tombol 1: Tolak -->
                 <form action="{{ route('permintaan_barang.reject', $permintaan->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menolak permintaan ini?');" class="w-full sm:w-auto">
                     @csrf
-                    <button type="submit" class="w-full px-5 py-2.5 bg-white border border-rose-300 text-rose-600 rounded-xl font-bold text-xs hover:bg-rose-50 transition-colors shadow-2xs flex items-center justify-center gap-2 whitespace-nowrap">
-                        <i class="fa-solid fa-xmark"></i> Tolak Permintaan
+                    <button type="submit" class="w-full px-5 py-2.5 bg-white border border-rose-300 text-rose-600 rounded-xl font-bold text-xs hover:bg-rose-50 transition-colors shadow-2xs flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer">
+                        <i class="fa-solid fa-xmark text-sm"></i> Tolak
                     </button>
                 </form>
 
@@ -279,26 +279,20 @@
                     $poItems = [];
                     foreach($kebutuhanMap as $bid => $qtyTotal) {
                         $stokTersedia = $stokMap[$bid] ?? 0;
-                        if ($stokTersedia < $qtyTotal) {
-                            $poItems[] = [
-                                'barang_id' => $bid,
-                                'qty' => $qtyTotal - $stokTersedia
-                            ];
-                        }
+                        $qtyPO = ($stokTersedia < $qtyTotal) ? ($qtyTotal - $stokTersedia) : $qtyTotal;
+                        $poItems[] = [
+                            'barang_id' => $bid,
+                            'qty' => $qtyPO
+                        ];
                     }
                     $poParam = json_encode($poItems);
-                    $hasKurang = count($poItems) > 0;
-                @endphp
-
-                @php
                     $isDiprosesPO = $permintaan->status == 'Diproses PO';
-                    $disablePOButton = !$hasKurang || $isDiprosesPO;
                 @endphp
 
-                <!-- Tombol 2: Buat PO (Aktif jika stok kurang & belum diproses PO) -->
-                <a href="{{ !$disablePOButton ? route('purchase_order.create') . '?req_id=' . $permintaan->id . '&po_items=' . urlencode($poParam) : '#' }}" 
-                   class="w-full px-6 py-2.5 {{ !$disablePOButton ? 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white cursor-pointer shadow-blue-600/25 transform hover:-translate-y-0.5' : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200 opacity-60' }} font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg transition-all text-center flex items-center justify-center gap-2 whitespace-nowrap"
-                   {{ $disablePOButton ? 'onclick="return false;"' : '' }}>
+                <!-- Tombol 2: Buat PO -->
+                <a href="{{ !$isDiprosesPO ? route('purchase_order.create') . '?req_id=' . $permintaan->id . '&po_items=' . urlencode($poParam) : '#' }}" 
+                   class="w-full px-5 py-2.5 {{ !$isDiprosesPO ? 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white cursor-pointer shadow-md shadow-blue-600/20 transform hover:-translate-y-0.5' : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200 opacity-60' }} font-bold text-xs uppercase tracking-wider rounded-xl transition-all text-center flex items-center justify-center gap-2 whitespace-nowrap"
+                   {{ $isDiprosesPO ? 'onclick="return false;"' : '' }}>
                     @if($isDiprosesPO)
                         <i class="fa-solid fa-clock-rotate-left"></i> PO Sedang Diproses
                     @else
@@ -315,10 +309,11 @@
                         ];
                     }
                     $tgParam = json_encode($tgItems);
+                    $teknisiParam = urlencode($permintaan->nama_teknisi ?? '');
                 @endphp
-                <!-- Tombol 3: Kirim (Aktif jika stok cukup) -->
-                <a href="{{ $canSend ? route('transaksi_gudang.create') . '?req_id=' . $permintaan->id . '&gudang_id=' . $gudangKandidat . '&jenis_transaksi=KELUAR&keterangan=' . urlencode($permintaan->kode_permintaan) . '&tg_items=' . urlencode($tgParam) : '#' }}" 
-                   class="w-full px-6 py-2.5 {{ $canSend ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white cursor-pointer shadow-emerald-600/25 transform hover:-translate-y-0.5' : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200 opacity-60' }} font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 whitespace-nowrap"
+                <!-- Tombol 3: Kirim Barang -->
+                <a href="{{ $canSend ? route('transaksi_gudang.create') . '?req_id=' . $permintaan->id . '&gudang_id=' . $gudangKandidat . '&jenis_transaksi=KELUAR&keterangan=' . urlencode($permintaan->kode_permintaan) . '&teknisi=' . $teknisiParam . '&tg_items=' . urlencode($tgParam) : '#' }}" 
+                   class="w-full px-5 py-2.5 {{ $canSend ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white cursor-pointer shadow-md shadow-emerald-600/20 transform hover:-translate-y-0.5' : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200 opacity-60' }} font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 whitespace-nowrap"
                    {{ !$canSend ? 'onclick="return false;"' : '' }}>
                     <i class="fa-solid fa-truck-fast"></i> Kirim Barang
                 </a>

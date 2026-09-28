@@ -12,29 +12,29 @@
         </x-slot>
     </x-page-header>
 
+    <!-- Standard Search & Filter (Identical to all other menus) -->
+    <x-search-filter 
+        action="{{ route('permintaan_barang.index') }}"
+        placeholder="Cari kode permintaan, referensi, wilayah, gudang..."
+        filterLabel="Filter Status"
+        allLabel="Semua Status"
+        :options="[
+            'Menunggu' => 'Menunggu',
+            'Diproses PO' => 'Diproses PO',
+            'Dikirim' => 'Dikirim',
+            'Ditolak' => 'Ditolak'
+        ]"
+    />
+
     <!-- Content Card -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200">
-        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <h2 class="text-base font-bold text-slate-800">Daftar Permintaan</h2>
-            
-            <!-- Custom Search Filter -->
-            <form action="{{ route('permintaan_barang.index') }}" method="GET" class="w-full sm:w-auto flex items-center gap-3">
-                <div class="relative w-full sm:w-64">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode/referensi/wilayah/gudang..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none">
-                    <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                </div>
-                <select name="status" class="py-2 pl-3 pr-8 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none" onchange="this.form.submit()">
-                    <option value="">Semua Status</option>
-                    <option value="Menunggu" {{ request('status') == 'Menunggu' ? 'selected' : '' }}>Menunggu</option>
-                    <option value="Diproses PO" {{ request('status') == 'Diproses PO' ? 'selected' : '' }}>Diproses PO</option>
-                    <option value="Dikirim" {{ request('status') == 'Dikirim' ? 'selected' : '' }}>Dikirim</option>
-                    <option value="Ditolak" {{ request('status') == 'Ditolak' ? 'selected' : '' }}>Ditolak</option>
-                </select>
-                @if(request('search') || request('status'))
-                    <a href="{{ route('permintaan_barang.index') }}" class="px-3 py-2 bg-slate-100 text-slate-600 border border-slate-200 rounded-xl text-sm font-medium hover:bg-slate-200 transition-colors">Reset</a>
-                @endif
-                <button type="submit" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold shadow-sm hover:bg-emerald-700 hover:shadow-md transition-all active:scale-[0.98] focus:ring-2 focus:ring-emerald-500/30">Cari</button>
-            </form>
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm mb-8 relative z-10 overflow-hidden">
+        <!-- Header Tabel -->
+        <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/50 rounded-t-2xl flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                <h3 class="font-heading font-bold text-slate-900 text-sm">Daftar Permintaan</h3>
+            </div>
+            <div class="text-xs text-slate-500 font-medium">Total: <span class="font-bold text-slate-800">{{ $permintaanBarangs->total() }}</span> Permintaan</div>
         </div>
 
         <div class="p-0 overflow-x-auto">

@@ -137,7 +137,7 @@
                         <div class="flex items-center gap-3">
                             <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-200 to-slate-300 flex items-center justify-center overflow-hidden shrink-0 border border-slate-200/80 shadow-xs">
                                 @if($pegawai->foto)
-                                    <img src="{{ Storage::url($pegawai->foto) }}" alt="{{ $pegawai->name }}" class="w-full h-full object-cover">
+                                    <img src="{{ Storage::url($pegawai->foto) }}" alt="{{ $pegawai->name }}" class="w-full h-full object-cover" style="object-position: center {{ $pegawai->foto_position ?? '15%' }};">
                                 @else
                                     <span class="text-slate-600 font-extrabold text-xs">{{ strtoupper(substr($pegawai->name, 0, 2)) }}</span>
                                 @endif

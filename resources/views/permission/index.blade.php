@@ -29,30 +29,44 @@
 </div>
 @endif
 
-<div class="bg-white rounded-2xl shadow-sm overflow-hidden mb-8">
-    <!-- Top Bar: Search & Sort -->
-    <form id="searchForm" method="GET" action="{{ route('permission.index') }}" class="px-6 py-5 border-b border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="w-full sm:w-64 relative">
-            <input type="text" id="searchInput" name="search" value="{{ request('search') }}" placeholder="Cari permission..." class="w-full pl-4 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all text-slate-700 placeholder:text-slate-400">
-            <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-500 transition-colors">
-                <i class="fa-solid fa-magnifying-glass"></i>
-            </button>
-        </div>
-        <div class="flex flex-col sm:flex-row items-center gap-3">
-            <select id="modulSelect" name="modul" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all appearance-none pr-8 relative cursor-pointer" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2394a3b8%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.7rem top 50%; background-size: 0.65rem auto;">
+<x-search-filter 
+    action="{{ route('permission.index') }}"
+    placeholder="Cari permission..."
+    searchId="searchInput"
+    searchName="search">
+    <x-slot:filterSlot>
+        <div class="w-full sm:w-48 relative group shrink-0">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-emerald-500 transition-colors">
+                <i class="fa-solid fa-layer-group text-[13px]"></i>
+            </span>
+            <select id="modulSelect" name="modul" onchange="this.form.submit()" class="w-full pl-10 pr-8 py-2.5 bg-white border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-sm appearance-none cursor-pointer">
                 <option value="">Semua Modul</option>
                 @foreach($moduls as $m)
                     <option value="{{ $m }}" {{ request('modul') == $m ? 'selected' : '' }}>{{ $m }}</option>
                 @endforeach
             </select>
-            <select id="guardSelect" name="guard" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all appearance-none pr-8 relative cursor-pointer" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2394a3b8%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.7rem top 50%; background-size: 0.65rem auto;">
+            <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 pointer-events-none">
+                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+            </span>
+        </div>
+        <div class="w-full sm:w-44 relative group shrink-0">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-emerald-500 transition-colors">
+                <i class="fa-solid fa-shield-halved text-[13px]"></i>
+            </span>
+            <select id="guardSelect" name="guard" onchange="this.form.submit()" class="w-full pl-10 pr-8 py-2.5 bg-white border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-sm appearance-none cursor-pointer">
                 <option value="">Semua Guard</option>
                 @foreach($guards as $g)
                     <option value="{{ $g }}" {{ request('guard') == $g ? 'selected' : '' }}>{{ $g }}</option>
                 @endforeach
             </select>
+            <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 pointer-events-none">
+                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+            </span>
         </div>
-    </form>
+    </x-slot:filterSlot>
+</x-search-filter>
+
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm mb-8 overflow-hidden">
 
     <div class="w-full overflow-x-auto">
         <table class="w-full text-left border-collapse">
