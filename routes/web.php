@@ -150,6 +150,7 @@ Route::middleware(['permission:kelola_wilayah'])->group(function () {
 
 // Permintaan Barang Routes (Microservice)
 Route::middleware(['auth'])->group(function () {
+    Route::get('/permintaan_barang/data-json', [App\Http\Controllers\PermintaanBarangController::class, 'getDataJson'])->name('permintaan_barang.data_json');
     Route::resource('permintaan_barang', App\Http\Controllers\PermintaanBarangController::class)->only(['index', 'show']);
     Route::post('/permintaan_barang/{id}/confirm', [App\Http\Controllers\PermintaanBarangController::class, 'confirm'])->name('permintaan_barang.confirm');
     Route::post('/permintaan_barang/{id}/reject', [App\Http\Controllers\PermintaanBarangController::class, 'reject'])->name('permintaan_barang.reject');
@@ -191,8 +192,11 @@ Route::get('/bantuan', function () {
 Route::group(['middleware' => ['role:Super Admin']], function () {
     Route::get('pegawai/export', [PegawaiController::class, 'exportExcel'])->name('pegawai.export');
     Route::post('pegawai/import', [PegawaiController::class, 'importExcel'])->name('pegawai.import');
+    Route::get('pegawai/data-json', [PegawaiController::class, 'getDataJson'])->name('pegawai.data_json');
     Route::resource('pegawai', PegawaiController::class)->except(['show']);
+    Route::get('jabatan/data-json', [JabatanController::class, 'getDataJson'])->name('jabatan.data_json');
     Route::resource('jabatan', JabatanController::class)->except(['show']);
+    Route::get('permission/data-json', [PermissionController::class, 'getDataJson'])->name('permission.data_json');
     Route::resource('permission', PermissionController::class)->except(['show']);
 });
 

@@ -20,8 +20,166 @@ class PegawaiController extends Controller
      */
     public function index()
     {
-        $pegawais = User::with(['wilayahPelayanan', 'roles', 'permissions'])->latest()->get();
-        return view('pegawai.index', compact('pegawais'));
+        $totalPegawai = User::count();
+        $totalAktif = User::where('status', 1)->count();
+        $totalNonaktif = User::where('status', 0)->count();
+        $totalWilayah = WilayahPelayanan::count();
+
+        return view('pegawai.index', compact('totalPegawai', 'totalAktif', 'totalNonaktif', 'totalWilayah'));
+    }
+
+    /**
+     * Get data for DataTables (Server-side)
+     */
+    public function getDataJson(Request $request)
+    {
+        $query = User::with(['wilayahPelayanan', 'roles', 'permissions']);
+
+        // Global search
+        if ($request->filled('search') && isset($request->search['value'])) {
+            $search = trim($request->search['value']);
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('username', 'like', "%{$search}%");
+            });
+        }
+
+        // Custom filters
+        if ($request->filled('role')) {
+            $role = $request->role;
+            $query->whereHas('roles', function($q) use ($role) {
+                $q->where('name', $role);
+            });
+        }
+
+        if ($request->filled('status')) {
+            $status = $request->status;
+            if ($status === 'aktif') {
+                $query->where('status', 1);
+            } elseif ($status === 'nonaktif') {
+                $query->where('status', 0);
+            }
+        }
+
+        $totalRecords = User::count();
+        $totalFiltered = $query->count();
+
+        // Order logic
+        if ($request->has('order')) {
+            $orderColumnIndex = $request->order[0]['column'];
+            $orderDir = $request->order[0]['dir'];
+            $columns = ['id', 'name', 'id', 'wilayah_pelayanan_id', 'alamat', 'status'];
+
+            if (isset($columns[$orderColumnIndex]) && $columns[$orderColumnIndex] != 'id') {
+                $query->orderBy($columns[$orderColumnIndex], $orderDir);
+            } else {
+                $query->latest();
+            }
+        } else {
+            $query->latest();
+        }
+
+        // Pagination
+        $start = $request->input('start', 0);
+        $length = $request->input('length', 10);
+        
+        if ($length != -1) {
+            $query->offset($start)->limit($length);
+        }
+
+        $pegawais = $query->get();
+        $data = [];
+
+        foreach ($pegawais as $pegawai) {
+            
+            // Profil HTML
+            $fotoHtml = '';
+            if ($pegawai->foto) {
+                $zoom = $pegawai->foto_zoom ?? '1';
+                $pos = $pegawai->foto_position ?? '15%';
+                $fotoHtml = '<img src="' . Storage::url($pegawai->foto) . '" alt="' . htmlspecialchars($pegawai->name) . '" class="w-full h-full object-cover" style="object-position: center ' . $pos . '; transform: scale(' . $zoom . ');">';
+            } else {
+                $fotoHtml = '<span class="text-slate-600 font-extrabold text-xs">' . strtoupper(substr($pegawai->name, 0, 2)) . '</span>';
+            }
+
+            $kontakHtml = $pegawai->kontak ? '<span class="text-[11px] text-slate-400 flex items-center mt-0.5"><i class="fa-solid fa-phone text-[9px] mr-1"></i>' . htmlspecialchars($pegawai->kontak) . '</span>' : '';
+
+            $profil = '
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-200 to-slate-300 flex items-center justify-center overflow-hidden shrink-0 border border-slate-200/80 shadow-xs">
+                    ' . $fotoHtml . '
+                </div>
+                <div class="min-w-0">
+                    <span class="font-extrabold text-slate-900 text-xs block truncate">' . htmlspecialchars($pegawai->name) . '</span>
+                    <span class="text-[11px] text-slate-500 block truncate">' . htmlspecialchars($pegawai->email) . '</span>
+                    <span class="text-[11px] text-slate-400 font-mono block">' . htmlspecialchars($pegawai->username) . '</span>
+                    ' . $kontakHtml . '
+                </div>
+            </div>';
+
+            // Jabatan HTML
+            $jabatanHtml = '';
+            if ($pegawai->roles->count() > 0) {
+                foreach ($pegawai->roles as $role) {
+                    $roleColor = match($role->name) {
+                        'Super Admin' => 'bg-violet-50 text-violet-700 border-violet-200/60',
+                        'Manager Purchasing' => 'bg-amber-50 text-amber-700 border-amber-200/60',
+                        'Staff Purchasing' => 'bg-sky-50 text-sky-700 border-sky-200/60',
+                        'Staff Gudang' => 'bg-teal-50 text-teal-700 border-teal-200/60',
+                        default => 'bg-slate-100 text-slate-600 border-slate-200/60',
+                    };
+                    $jabatanHtml .= '<span class="inline-flex items-center px-2.5 py-1 rounded-lg border text-[11px] font-extrabold ' . $roleColor . ' mr-1 mb-1">' . htmlspecialchars($role->name) . '</span>';
+                }
+            } else {
+                $jabatanHtml = '<span class="text-slate-400 italic text-[11px]">Belum ada role</span>';
+            }
+
+            // Wilayah HTML
+            $wilayahHtml = '';
+            if ($pegawai->wilayahPelayanan) {
+                $wilayahHtml = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-sky-50 text-sky-700 border border-sky-200/60 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-location-dot text-[10px]"></i> ' . htmlspecialchars($pegawai->wilayahPelayanan->nama_wilayah) . '</span>';
+            } else {
+                $wilayahHtml = '<span class="text-slate-400 italic text-[11px]">Pusat / Semua Wilayah</span>';
+            }
+
+            // Status HTML
+            $statusHtml = '';
+            if ($pegawai->status) {
+                $statusHtml = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[11px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Aktif</span>';
+            } else {
+                $statusHtml = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200/60 text-[11px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Non-Aktif</span>';
+            }
+
+            // Aksi HTML
+            $aksiHtml = '<div class="flex items-center justify-center gap-2">';
+            $aksiHtml .= '<a href="' . route('pegawai.edit', $pegawai->id) . '" class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 hover:bg-amber-100 border border-amber-200/60 flex items-center justify-center transition-colors shadow-xs" title="Edit Pegawai"><i class="fa-solid fa-pen-to-square text-[11px]"></i></a>';
+            if (auth()->id() !== $pegawai->id) {
+                $aksiHtml .= '<form action="' . route('pegawai.destroy', $pegawai->id) . '" method="POST" onsubmit="return confirm(\'Yakin ingin menghapus pegawai ' . htmlspecialchars(addslashes($pegawai->name)) . '?\');">';
+                $aksiHtml .= csrf_field();
+                $aksiHtml .= method_field('DELETE');
+                $aksiHtml .= '<button type="submit" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200/60 flex items-center justify-center transition-colors shadow-xs" title="Hapus Pegawai"><i class="fa-solid fa-trash-can text-[11px]"></i></button>';
+                $aksiHtml .= '</form>';
+            }
+            $aksiHtml .= '</div>';
+
+            $data[] = [
+                '',
+                $profil,
+                $jabatanHtml,
+                $wilayahHtml,
+                '<span class="text-slate-700 text-xs truncate block" title="' . htmlspecialchars($pegawai->alamat ?: '-') . '">' . htmlspecialchars($pegawai->alamat ?: '-') . '</span>',
+                $statusHtml,
+                $aksiHtml
+            ];
+        }
+
+        return response()->json([
+            "draw" => intval($request->input('draw')),
+            "recordsTotal" => intval($totalRecords),
+            "recordsFiltered" => intval($totalFiltered),
+            "data" => $data
+        ]);
     }
 
     /**
@@ -340,39 +498,78 @@ class PegawaiController extends Controller
             $highestRow = $sheet->getHighestDataRow();
 
             for ($row = 6; $row <= $highestRow; $row++) {
-                $nip = $sheet->getCell('B' . $row)->getValue();
-                $name = $sheet->getCell('C' . $row)->getValue();
-                $username = $sheet->getCell('D' . $row)->getValue();
-                $email = $sheet->getCell('E' . $row)->getValue();
-                $roleNames = $sheet->getCell('F' . $row)->getValue();
-                // G is unused '-'
-                $wilayahStr = $sheet->getCell('H' . $row)->getValue();
-                $kontak = $sheet->getCell('I' . $row)->getValue();
-                $alamat = $sheet->getCell('J' . $row)->getValue();
-                $statusStr = $sheet->getCell('K' . $row)->getValue();
+                $nipCell = $sheet->getCell('B' . $row);
+                $nameCell = $sheet->getCell('C' . $row);
+                $usernameCell = $sheet->getCell('D' . $row);
+                $emailCell = $sheet->getCell('E' . $row);
+                $roleCell = $sheet->getCell('F' . $row);
+                $wilayahCell = $sheet->getCell('H' . $row);
+                $kontakCell = $sheet->getCell('I' . $row);
+                $alamatCell = $sheet->getCell('J' . $row);
+                $statusCell = $sheet->getCell('K' . $row);
+
+                $nip = trim((string)($nipCell->getCalculatedValue() ?? $nipCell->getValue()));
+                $name = trim((string)($nameCell->getCalculatedValue() ?? $nameCell->getValue()));
+                $username = trim((string)($usernameCell->getCalculatedValue() ?? $usernameCell->getValue()));
+                $email = trim((string)($emailCell->getCalculatedValue() ?? $emailCell->getValue()));
+                $roleNames = trim((string)($roleCell->getCalculatedValue() ?? $roleCell->getValue()));
+                $wilayahStr = trim((string)($wilayahCell->getCalculatedValue() ?? $wilayahCell->getValue()));
+                $rawKontak = trim((string)($kontakCell->getCalculatedValue() ?? $kontakCell->getValue()));
+                $rawAlamat = trim((string)($alamatCell->getCalculatedValue() ?? $alamatCell->getValue()));
+                $statusStr = trim((string)($statusCell->getCalculatedValue() ?? $statusCell->getValue()));
 
                 if (empty($name) || empty($email) || empty($username)) {
                     continue; // Skip invalid rows
                 }
 
-                $status = (strtolower($statusStr) === 'aktif' || $statusStr == '1') ? 1 : 0;
-                $nip = ($nip === '-' || empty($nip)) ? null : $nip;
-                $kontak = ($kontak === '-' || empty($kontak)) ? null : $kontak;
-                $alamat = ($alamat === '-' || empty($alamat)) ? null : $alamat;
+                $status = (strtolower($statusStr) === 'aktif' || $statusStr === '1') ? 1 : 0;
+                $nip = ($nip === '-' || $nip === '') ? null : $nip;
+                
+                // Parse Kontak
+                if ($rawKontak === '-' || $rawKontak === '') {
+                    $kontak = null;
+                } else {
+                    $cleanKontak = preg_replace('/[^0-9]/', '', $rawKontak);
+                    if (str_starts_with($cleanKontak, '62')) {
+                        $cleanKontak = substr($cleanKontak, 2);
+                    } elseif (str_starts_with($cleanKontak, '0')) {
+                        $cleanKontak = substr($cleanKontak, 1);
+                    }
+                    $kontak = $cleanKontak ?: $rawKontak;
+                }
 
-                $user = User::where('email', $email)->first();
+                // Parse Alamat
+                $alamat = ($rawAlamat === '-' || $rawAlamat === '') ? null : $rawAlamat;
+
+                // Match user by email, username, or NIP
+                $user = null;
+                if (!empty($email)) {
+                    $user = User::where('email', $email)->first();
+                }
+                if (!$user && !empty($username)) {
+                    $user = User::where('username', $username)->first();
+                }
+                if (!$user && !empty($nip)) {
+                    $user = User::where('nip', $nip)->first();
+                }
+
                 $data = [
-                    'nip' => $nip,
                     'name' => $name,
                     'username' => $username,
+                    'nip' => $nip,
                     'kontak' => $kontak,
                     'alamat' => $alamat,
                     'status' => $status
                 ];
 
-                // Setup Wilayah if exists
+                // Setup Wilayah if Zone Code / Wilayah String exists
                 if ($wilayahStr && $wilayahStr !== '-' && $wilayahStr !== 'Pusat / Semua Wilayah') {
-                    $wilayah = WilayahPelayanan::where('nama_wilayah', $wilayahStr)->first();
+                    // Match by Zone Code (kota_kab_code) or nama_wilayah or kota_kab_nama
+                    $wilayah = WilayahPelayanan::where('kota_kab_code', $wilayahStr)
+                        ->orWhere('nama_wilayah', $wilayahStr)
+                        ->orWhere('kota_kab_nama', 'like', '%' . $wilayahStr . '%')
+                        ->first();
+
                     if ($wilayah) {
                         $data['wilayah_pelayanan_id'] = $wilayah->id;
                     }

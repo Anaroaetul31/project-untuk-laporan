@@ -58,12 +58,128 @@ class PermintaanBarangController extends Controller
             $query->whereDate('tanggal_permintaan', '<=', $request->tanggal_akhir);
         }
 
-        $permintaanBarangs = $query->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
+        $permintaanBarangs = $query->orderBy('created_at', 'desc')->get(); // Just get it for total count later in view if needed, or pass empty. But actually, view doesn't need to load all of them. So we can just count total.
+        $totalPermintaan = PermintaanBarang::count();
 
         $wilayahList = \App\Models\WilayahPelayanan::orderBy('nama_wilayah', 'asc')->get();
         $gudangList = \App\Models\Gudang::orderBy('nama_gudang', 'asc')->get();
 
-        return view('permintaan_barang.index', compact('permintaanBarangs', 'wilayahList', 'gudangList'));
+        return view('permintaan_barang.index', compact('totalPermintaan', 'wilayahList', 'gudangList'));
+    }
+
+    /**
+     * Get data for DataTables (Server-side)
+     */
+    public function getDataJson(Request $request)
+    {
+        abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasPermissionTo('view_gudang'), 403, 'Akses ditolak.');
+
+        $query = PermintaanBarang::with(['details', 'wilayahPelayanan.gudang', 'gudang']);
+
+        if ($request->filled('search') && isset($request->search['value'])) {
+            $search = trim($request->search['value']);
+            $query->where(function ($q) use ($search) {
+                $q->where('kode_permintaan', 'like', "%{$search}%")
+                  ->orWhere('referensi_pemasangan_id', 'like', "%{$search}%")
+                  ->orWhere('zone_code', 'like', "%{$search}%")
+                  ->orWhereHas('wilayahPelayanan', function ($w) use ($search) {
+                      $w->where('nama_wilayah', 'like', "%{$search}%")
+                        ->orWhere('kota_kab_nama', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('gudang', function ($g) use ($search) {
+                      $g->where('nama_gudang', 'like', "%{$search}%")
+                        ->orWhere('kode_gudang', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $totalRecords = PermintaanBarang::count();
+        $totalFiltered = $query->count();
+
+        if ($request->has('order')) {
+            $orderColumnIndex = $request->order[0]['column'];
+            $orderDir = $request->order[0]['dir'];
+            $columns = ['id', 'kode_permintaan', 'tanggal_permintaan', 'referensi_pemasangan_id', 'id', 'status', 'id'];
+
+            if (isset($columns[$orderColumnIndex]) && $columns[$orderColumnIndex] != 'id') {
+                $query->orderBy($columns[$orderColumnIndex], $orderDir);
+            } else {
+                $query->orderBy('created_at', 'desc');
+            }
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $start = $request->input('start', 0);
+        $length = $request->input('length', 10);
+        
+        if ($length != -1) {
+            $query->offset($start)->limit($length);
+        }
+
+        $permintaanBarangs = $query->get();
+        $data = [];
+
+        foreach ($permintaanBarangs as $pb) {
+            // Gudang/Wilayah HTML
+            $gudangHtml = '';
+            if($pb->gudang) {
+                $gudangHtml .= '<p class="font-bold text-slate-800">' . htmlspecialchars($pb->gudang->nama_gudang) . '</p>';
+                $gudangHtml .= '<p class="text-xs text-slate-500 font-mono mt-0.5">' . htmlspecialchars($pb->gudang->kode_gudang) . '</p>';
+            } elseif($pb->wilayahPelayanan?->gudang) {
+                $gudangHtml .= '<p class="font-bold text-slate-800">' . htmlspecialchars($pb->wilayahPelayanan->gudang->nama_gudang) . '</p>';
+                $gudangHtml .= '<p class="text-xs text-slate-500 font-mono mt-0.5">' . htmlspecialchars($pb->wilayahPelayanan->gudang->kode_gudang) . '</p>';
+            } elseif($pb->wilayah_pelayanan_id) {
+                $gudangHtml .= '<p class="text-xs font-medium text-amber-600">Wilayah belum punya gudang</p>';
+            } else {
+                $gudangHtml .= '<p class="text-xs font-medium text-slate-400 italic">Tanpa wilayah</p>';
+            }
+
+            if($pb->wilayahPelayanan) {
+                $gudangHtml .= '<p class="text-xs text-slate-500 mt-1">' . htmlspecialchars($pb->wilayahPelayanan->nama_wilayah) . ' <span class="font-mono">(' . htmlspecialchars($pb->zone_code ?? '-') . ')</span></p>';
+            } elseif($pb->zone_code) {
+                $gudangHtml .= '<p class="text-xs text-slate-500 mt-1 font-mono">' . htmlspecialchars($pb->zone_code) . '</p>';
+            } else {
+                $gudangHtml .= '<p class="text-xs text-slate-400 mt-1">Tanpa wilayah</p>';
+            }
+
+            // Status HTML
+            $statusHtml = '';
+            if($pb->status == 'Menunggu') {
+                $statusHtml = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-600 border border-amber-200"><i class="fa-solid fa-clock opacity-70"></i> Menunggu</span>';
+            } elseif($pb->status == 'Diproses PO') {
+                $statusHtml = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-600 border border-blue-200"><i class="fa-solid fa-cart-arrow-down opacity-70"></i> Diproses PO</span>';
+            } elseif($pb->status == 'Dikirim') {
+                $statusHtml = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-200"><i class="fa-solid fa-check-circle opacity-70"></i> Dikirim</span>';
+            } elseif($pb->status == 'Ditolak') {
+                $statusHtml = '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200"><i class="fa-solid fa-xmark-circle opacity-70"></i> Ditolak</span>';
+            }
+
+            // Aksi HTML
+            $aksiHtml = '<a href="' . route('permintaan_barang.show', $pb->id) . '" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700 transition-colors tooltip-trigger" data-tooltip="Lihat Detail"><i class="fa-solid fa-eye text-sm"></i></a>';
+
+            $data[] = [
+                '',
+                '<span class="text-sm font-semibold text-slate-700 whitespace-nowrap">' . htmlspecialchars($pb->kode_permintaan) . '</span>',
+                '<span class="text-sm text-slate-600 whitespace-nowrap">' . \Carbon\Carbon::parse($pb->tanggal_permintaan)->format('d M Y') . '</span>',
+                '<span class="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-semibold font-mono border border-slate-200">' . htmlspecialchars($pb->referensi_pemasangan_id ?? '-') . '</span>',
+                $gudangHtml,
+                $statusHtml,
+                $aksiHtml
+            ];
+        }
+
+        return response()->json([
+            "draw" => intval($request->input('draw')),
+            "recordsTotal" => intval($totalRecords),
+            "recordsFiltered" => intval($totalFiltered),
+            "data" => $data
+        ]);
+
     }
 
     /**

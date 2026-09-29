@@ -24,12 +24,7 @@
 </x-page-header>
 
 {{-- Summary Stats --}}
-@php
-    $totalPegawai = $pegawais->count();
-    $totalAktif   = $pegawais->where('status', true)->count();
-    $totalNonaktif = $pegawais->where('status', false)->count();
-    $totalWilayah = \App\Models\WilayahPelayanan::count();
-@endphp
+
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-6">
     <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-slate-100">
         <div class="p-4 sm:p-5 flex items-center gap-3 hover:bg-slate-50/70 transition-colors">
@@ -89,7 +84,7 @@
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs px-5 py-4 mb-5 flex flex-col sm:flex-row sm:items-center gap-3">
     <div class="relative flex-1 max-w-sm">
         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-        <input type="text" id="searchPegawai" placeholder="Cari nama, email, atau username..."
+        <input type="search" id="searchPegawai" placeholder="Cari nama, email, atau username..."
             class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all placeholder:text-slate-400">
     </div>
     @php
@@ -118,117 +113,23 @@
                     <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Profil Pegawai</th>
                     <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Jabatan</th>
                     <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Wilayah Pelayanan</th>
+                    <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Alamat</th>
                     <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Status</th>
                     <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
-                @forelse($pegawais as $index => $pegawai)
-                @php
-                    $roleNames = $pegawai->roles->pluck('name')->implode(' ');
-                    $statusStr = $pegawai->status ? 'aktif' : 'nonaktif';
-                @endphp
-                <tr class="hover:bg-slate-50/80 transition-colors pegawai-row"
-                    data-search="{{ strtolower($pegawai->name . ' ' . $pegawai->email . ' ' . $pegawai->username) }}"
-                    data-role="{{ $roleNames }}"
-                    data-status="{{ $statusStr }}">
-                    <td class="px-5 py-4 text-slate-400 font-mono font-bold text-[11px]">{{ $index + 1 }}</td>
-                    <td class="px-5 py-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-200 to-slate-300 flex items-center justify-center overflow-hidden shrink-0 border border-slate-200/80 shadow-xs">
-                                @if($pegawai->foto)
-                                    <img src="{{ Storage::url($pegawai->foto) }}" alt="{{ $pegawai->name }}" class="w-full h-full object-cover" style="object-position: center {{ $pegawai->foto_position ?? '15%' }}; transform: scale({{ $pegawai->foto_zoom ?? '1' }});">
-                                @else
-                                    <span class="text-slate-600 font-extrabold text-xs">{{ strtoupper(substr($pegawai->name, 0, 2)) }}</span>
-                                @endif
-                            </div>
-                            <div class="min-w-0">
-                                <span class="font-extrabold text-slate-900 text-xs block truncate">{{ $pegawai->name }}</span>
-                                <span class="text-[11px] text-slate-500 block truncate">{{ $pegawai->email }}</span>
-                                <span class="text-[11px] text-slate-400 font-mono block">{{ $pegawai->username }}</span>
-                                @if($pegawai->kontak)
-                                    <span class="text-[11px] text-slate-400 flex items-center mt-0.5"><i class="fa-solid fa-phone text-[9px] mr-1"></i>{{ $pegawai->kontak }}</span>
-                                @endif
-                            </div>
-                        </div>
-                    </td>
-                    <td class="px-5 py-4 whitespace-nowrap">
-                        @forelse($pegawai->roles as $role)
-                            @php
-                                $roleColor = match($role->name) {
-                                    'Super Admin' => 'bg-violet-50 text-violet-700 border-violet-200/60',
-                                    'Manager Purchasing' => 'bg-amber-50 text-amber-700 border-amber-200/60',
-                                    'Staff Purchasing' => 'bg-sky-50 text-sky-700 border-sky-200/60',
-                                    'Staff Gudang' => 'bg-teal-50 text-teal-700 border-teal-200/60',
-                                    default => 'bg-slate-100 text-slate-600 border-slate-200/60',
-                                };
-                            @endphp
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg border text-[11px] font-extrabold {{ $roleColor }}">
-                                {{ $role->name }}
-                            </span>
-                        @empty
-                            <span class="text-slate-400 italic text-[11px]">Belum ada role</span>
-                        @endforelse
-                    </td>
-                    <td class="px-5 py-4 whitespace-nowrap">
-                        @if($pegawai->wilayahPelayanan)
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-sky-50 text-sky-700 border border-sky-200/60 rounded-lg text-[11px] font-bold">
-                                <i class="fa-solid fa-location-dot text-[10px]"></i>
-                                {{ $pegawai->wilayahPelayanan->nama_wilayah }}
-                            </span>
-                        @else
-                            <span class="text-slate-400 italic text-[11px]">Pusat / Semua Wilayah</span>
-                        @endif
-                    </td>
-                    <td class="px-5 py-4 whitespace-nowrap">
-                        @if($pegawai->status)
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[11px] font-extrabold">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Aktif
-                            </span>
-                        @else
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200/60 text-[11px] font-extrabold">
-                                <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Non-Aktif
-                            </span>
-                        @endif
-                    </td>
-                    <td class="px-5 py-4 whitespace-nowrap">
-                        <div class="flex items-center justify-center gap-2">
-                            <a href="{{ route('pegawai.edit', $pegawai->id) }}"
-                                class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 hover:bg-amber-100 border border-amber-200/60 flex items-center justify-center transition-colors shadow-xs"
-                                title="Edit Pegawai">
-                                <i class="fa-solid fa-pen-to-square text-[11px]"></i>
-                            </a>
-                            @if(auth()->id() !== $pegawai->id)
-                            <form action="{{ route('pegawai.destroy', $pegawai->id) }}" method="POST"
-                                onsubmit="return confirm('Yakin ingin menghapus pegawai {{ $pegawai->name }}?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit"
-                                    class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200/60 flex items-center justify-center transition-colors shadow-xs"
-                                    title="Hapus Pegawai">
-                                    <i class="fa-solid fa-trash-can text-[11px]"></i>
-                                </button>
-                            </form>
-                            @endif
-                        </div>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="6" class="px-5 py-14 text-center">
-                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-2xl mx-auto mb-3">
-                            <i class="fa-solid fa-users-slash"></i>
-                        </div>
-                        <h4 class="font-heading font-extrabold text-slate-900 text-sm mb-1">Belum Ada Data Pegawai</h4>
-                        <p class="text-xs text-slate-500">Silakan tambahkan pegawai baru menggunakan tombol di atas.</p>
-                    </td>
-                </tr>
-                @endforelse
             </tbody>
         </table>
     </div>
-    <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-3 text-xs text-slate-500 font-medium">
-        <span id="pegawaiInfo">Menampilkan <strong class="text-slate-800">{{ $pegawais->count() }}</strong> pegawai</span>
+    <!-- Custom Tailwind Pagination Container -->
+    <div id="tabelPegawai_custom_pagination" class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div id="pegawaiTableInfo" class="text-xs font-medium text-slate-500">
+            Memuat data pegawai...
+        </div>
+        <div id="pegawaiTablePages" class="flex items-center gap-1.5">
+            <!-- Page buttons dynamically rendered -->
+        </div>
     </div>
 </div>
 
@@ -305,32 +206,153 @@
 
 @section('scripts')
 <script>
-    const rows = document.querySelectorAll('.pegawai-row');
-    const searchEl = document.getElementById('searchPegawai');
-    const filterRoleEl = document.getElementById('filterRole');
-    const filterStatusEl = document.getElementById('filterStatus');
-    const infoEl = document.getElementById('pegawaiInfo');
+    $(document).ready(function() {
+        $.fn.dataTable.ext.errMode = 'none';
 
-    function applyFilters() {
-        const q = searchEl.value.toLowerCase();
-        const role = filterRoleEl.value.toLowerCase();
-        const status = filterStatusEl.value.toLowerCase();
-        let visible = 0;
+        window.tablePegawai = $('#tabelPegawai').DataTable({
+            processing: true,
+            serverSide: true,
+            order: [[1, 'asc']], // order name ascending by default
+            dom: 't',
+            ajax: {
+                url: "{{ route('pegawai.data_json') }}",
+                type: "GET",
+                data: function(d) {
+                    d.role = $('#filterRole').val();
+                    d.status = $('#filterStatus').val();
+                },
+                error: function(xhr, error, code) {
+                    console.error("AJAX Pegawai error:", error, code, xhr.responseText);
+                }
+            },
+            columns: [
+                { 
+                    data: 0, 
+                    orderable: false, 
+                    searchable: false, 
+                    className: 'px-5 py-4 text-slate-400 font-mono font-bold text-[11px]',
+                    render: function (data, type, row, meta) {
+                        return meta.row + meta.settings._iDisplayStart + 1;
+                    }
+                },
+                { data: 1, name: 'name', className: 'px-5 py-4' },
+                { data: 2, name: 'id', orderable: false, searchable: false, className: 'px-5 py-4 whitespace-nowrap' }, // role display is complex
+                { data: 3, name: 'wilayah_pelayanan_id', className: 'px-5 py-4 whitespace-nowrap' },
+                { data: 4, name: 'alamat', className: 'px-5 py-4 min-w-[140px] max-w-[200px]' },
+                { data: 5, name: 'status', className: 'px-5 py-4 whitespace-nowrap' },
+                { data: 6, name: 'id', orderable: false, searchable: false, className: 'px-5 py-4 whitespace-nowrap' }
+            ],
+            createdRow: function(row, data, dataIndex) {
+                $(row).addClass('hover:bg-slate-50/80 transition-colors pegawai-row');
+            },
+            language: {
+                zeroRecords: '<div class="px-5 py-14 text-center"><div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-2xl mx-auto mb-3"><i class="fa-solid fa-users-slash"></i></div><h4 class="font-heading font-extrabold text-slate-900 text-sm mb-1">Belum Ada Data Pegawai</h4><p class="text-xs text-slate-500">Silakan tambahkan pegawai baru menggunakan tombol di atas, atau sesuaikan filter pencarian.</p></div>',
+                processing: '<div class="py-6 flex items-center justify-center gap-2 text-emerald-700 font-bold text-xs"><i class="fa-solid fa-circle-notch fa-spin text-base"></i> Memuat data pegawai...</div>'
+            },
+            drawCallback: function(settings) {
+                const api = this.api();
+                const info = api.page.info();
+                
+                if (info.recordsTotal === 0 || info.recordsDisplay === 0) {
+                    $('#pegawaiTableInfo').text('Tidak ada data pegawai');
+                    $('#pegawaiTablePages').empty();
+                    return;
+                }
 
-        rows.forEach(row => {
-            const matchSearch = row.dataset.search.includes(q);
-            const matchRole   = role ? row.dataset.role.toLowerCase().includes(role) : true;
-            const matchStatus = status ? row.dataset.status === status : true;
-            const show = matchSearch && matchRole && matchStatus;
-            row.style.display = show ? '' : 'none';
-            if (show) visible++;
+                const start = info.start + 1;
+                const end = info.end;
+                const total = info.recordsDisplay;
+                $('#pegawaiTableInfo').html(`Menampilkan <span class="font-bold text-slate-800">${start}</span> sampai <span class="font-bold text-slate-800">${end}</span> dari <span class="font-bold text-slate-800">${total}</span> pegawai`);
+
+                const $pagination = $('#pegawaiTablePages');
+                $pagination.empty();
+
+                if (info.pages <= 1) {
+                    return;
+                }
+
+                // Prev Button
+                const $prevBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page > 0 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page === 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left text-[10px]"></i></button>`);
+                $prevBtn.on('click', function() {
+                    if (info.page > 0) api.page('previous').draw('page');
+                });
+                $pagination.append($prevBtn);
+
+                // Page Numbers
+                let pagesToShow = [];
+                if (info.pages <= 8) {
+                    for (let i = 0; i < info.pages; i++) {
+                        pagesToShow.push(i);
+                    }
+                } else {
+                    let startPage = Math.max(0, info.page - 2);
+                    let endPage = Math.min(info.pages - 1, info.page + 2);
+
+                    if (info.page <= 3) {
+                        startPage = 0;
+                        endPage = Math.min(info.pages - 1, 4);
+                    } else if (info.page >= info.pages - 4) {
+                        startPage = Math.max(0, info.pages - 5);
+                        endPage = info.pages - 1;
+                    }
+
+                    if (startPage > 0) {
+                        pagesToShow.push(0);
+                        if (startPage > 1) {
+                            pagesToShow.push('...');
+                        }
+                    }
+
+                    for (let i = startPage; i <= endPage; i++) {
+                        pagesToShow.push(i);
+                    }
+
+                    if (endPage < info.pages - 1) {
+                        if (endPage < info.pages - 2) {
+                            pagesToShow.push('...');
+                        }
+                        pagesToShow.push(info.pages - 1);
+                    }
+                }
+
+                pagesToShow.forEach(item => {
+                    if (item === '...') {
+                        $pagination.append(`<span class="w-6 text-center text-slate-400 text-xs font-bold">...</span>`);
+                    } else {
+                        const isActive = item === info.page;
+                        const $pageBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${isActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs'}">${item + 1}</button>`);
+                        $pageBtn.on('click', function() {
+                            api.page(item).draw('page');
+                        });
+                        $pagination.append($pageBtn);
+                    }
+                });
+
+                // Next Button
+                const $nextBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page < info.pages - 1 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page >= info.pages - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right text-[10px]"></i></button>`);
+                $nextBtn.on('click', function() {
+                    if (info.page < info.pages - 1) api.page('next').draw('page');
+                });
+                $pagination.append($nextBtn);
+            }
         });
 
-        infoEl.innerHTML = `Menampilkan <strong class="text-slate-800">${visible}</strong> pegawai`;
-    }
+        // Real-time Search Handler
+        let searchTimeout = null;
+        $('#searchPegawai').on('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                window.tablePegawai.search(this.value).draw();
+            }, 300);
+        });
 
-    searchEl.addEventListener('input', applyFilters);
-    filterRoleEl.addEventListener('change', applyFilters);
-    filterStatusEl.addEventListener('change', applyFilters);
+        $('#filterRole').on('change', function() {
+            window.tablePegawai.draw();
+        });
+
+        $('#filterStatus').on('change', function() {
+            window.tablePegawai.draw();
+        });
+    });
 </script>
 @endsection

@@ -19,23 +19,91 @@ class WilayahPelayananController extends Controller
         $user = Auth::user();
         $isSuperAdmin = $user->hasRole('Super Admin');
 
+        return view('wilayah_pelayanan.index', compact('isSuperAdmin'));
+    }
+
+    /**
+     * Get data for DataTables (Server-side)
+     */
+    public function getDataJson(Request $request)
+    {
+        $user = Auth::user();
+        $isSuperAdmin = $user->hasRole('Super Admin');
+
         if ($isSuperAdmin) {
             $query = WilayahPelayanan::query();
-            if ($request->filled('search')) {
-                $search = trim($request->search);
-                $query->where('kota_kab_nama', 'like', "%{$search}%")
-                      ->orWhere('nama_wilayah', 'like', "%{$search}%")
-                      ->orWhere('provinsi_nama', 'like', "%{$search}%");
-            }
-            $wilayahs = $query->orderBy('provinsi_nama')->orderBy('kota_kab_nama')->paginate(10)->withQueryString();
         } else {
             $wilayahId = $user->wilayah_pelayanan_id;
-            $wilayahs = $wilayahId
-                ? WilayahPelayanan::where('id', $wilayahId)->paginate(10)
-                : WilayahPelayanan::where('id', 0)->paginate(10);
+            if ($wilayahId) {
+                $query = WilayahPelayanan::where('id', $wilayahId);
+            } else {
+                $query = WilayahPelayanan::where('id', 0); // No wilayah
+            }
         }
 
-        return view('wilayah_pelayanan.index', compact('wilayahs', 'isSuperAdmin'));
+        // Search logic
+        if ($request->filled('search') && isset($request->search['value'])) {
+            $search = trim($request->search['value']);
+            $query->where(function($q) use ($search) {
+                $q->where('kota_kab_nama', 'like', "%{$search}%")
+                  ->orWhere('nama_wilayah', 'like', "%{$search}%")
+                  ->orWhere('provinsi_nama', 'like', "%{$search}%")
+                  ->orWhere('kota_kab_code', 'like', "%{$search}%")
+                  ->orWhere('provinsi_code', 'like', "%{$search}%");
+            });
+        }
+
+        // Get total records before pagination
+        $totalRecords = $query->count();
+        $totalFiltered = $totalRecords; // Without advanced filtering they are the same here (except search, wait, totalFiltered is AFTER search)
+
+        // Re-count after search
+        $totalFiltered = $query->count();
+
+        // Order logic
+        if ($request->has('order')) {
+            $orderColumnIndex = $request->order[0]['column'];
+            $orderDir = $request->order[0]['dir'];
+            $columns = ['provinsi_code', 'provinsi_nama', 'kota_kab_code', 'kota_kab_nama', 'server_radius', 'kota_kab_alamat'];
+
+            if (isset($columns[$orderColumnIndex])) {
+                $query->orderBy($columns[$orderColumnIndex], $orderDir);
+            } else {
+                $query->orderBy('provinsi_nama')->orderBy('kota_kab_nama');
+            }
+        } else {
+            $query->orderBy('provinsi_nama')->orderBy('kota_kab_nama');
+        }
+
+        // Pagination
+        $start = $request->input('start', 0);
+        $length = $request->input('length', 10);
+
+        if ($length != -1) {
+            $query->offset($start)->limit($length);
+        }
+
+        $wilayahs = $query->get();
+
+        $data = [];
+        foreach ($wilayahs as $w) {
+            $data[] = [
+                '', // Placeholder for NO
+                $w->provinsi_code ?: '-',
+                $w->provinsi_nama ?: '-',
+                $w->kota_kab_code ?: '-',
+                $w->kota_kab_nama ?: $w->nama_wilayah,
+                $w->server_radius ?: '-',
+                $w->kota_kab_alamat ?: '-'
+            ];
+        }
+
+        return response()->json([
+            "draw" => intval($request->input('draw')),
+            "recordsTotal" => intval($totalRecords), // Total records BEFORE search
+            "recordsFiltered" => intval($totalFiltered), // Total records AFTER search
+            "data" => $data
+        ]);
     }
 
     /**
