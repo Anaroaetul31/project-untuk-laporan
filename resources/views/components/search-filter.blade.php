@@ -23,7 +23,7 @@
 
         <!-- Search (Single Unified Search) -->
         <div class="w-full sm:flex-1 relative group">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-emerald-500 transition-colors">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-emerald-500 transition-colors pointer-events-none">
                 <i class="fa-solid fa-search text-[13px]"></i>
             </span>
             <input type="search" 
@@ -33,7 +33,7 @@
                    @if($oninput) oninput="{{ $oninput }}" @endif
                    onsearch="if(this.value=='') { @if($oninput) {{ $oninput }}; @endif this.form.submit(); }" 
                    placeholder="{{ $placeholder }}" 
-                   class="w-full pl-10 pr-3.5 py-2.5 bg-white border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-sm placeholder:text-slate-400">
+                   class="w-full pl-10 pr-3.5 py-2.5 bg-white border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-sm placeholder:text-slate-400">
         </div>
 
         @if(isset($filterSlot))

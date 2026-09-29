@@ -29,56 +29,39 @@
 </div>
 @endif
 
-<x-search-filter 
-    action="{{ route('jabatan.index') }}"
-    placeholder="Cari jabatan..."
-    searchId="searchInput"
-    searchName="search">
-    <x-slot:filterSlot>
-        <div class="w-full sm:w-56 relative group shrink-0">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 group-focus-within:text-emerald-500 transition-colors">
-                <i class="fa-solid fa-arrow-down-a-z text-[13px]"></i>
-            </span>
-            <select id="sortSelect" name="sort" class="w-full pl-10 pr-8 py-2.5 bg-white border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all hover:border-slate-300 shadow-sm appearance-none cursor-pointer">
-                <option value="">Urutkan Berdasarkan...</option>
-                <option value="A - Z" {{ request('sort') == 'A - Z' ? 'selected' : '' }}>A - Z</option>
-                <option value="Z - A" {{ request('sort') == 'Z - A' ? 'selected' : '' }}>Z - A</option>
-                <option value="Terbaru" {{ request('sort') == 'Terbaru' ? 'selected' : '' }}>Terbaru</option>
-                <option value="Terlama" {{ request('sort') == 'Terlama' ? 'selected' : '' }}>Terlama</option>
-            </select>
-            <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 pointer-events-none">
-                <i class="fa-solid fa-chevron-down text-[10px]"></i>
-            </span>
-        </div>
-    </x-slot:filterSlot>
-</x-search-filter>
+    <div class="p-5 bg-white/80 backdrop-blur-sm flex items-center justify-between flex-wrap gap-3">
+        <form onsubmit="return false;" class="flex items-center gap-2 w-full max-w-sm">
+            <div class="relative flex-1 w-full">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="search" id="searchInput" placeholder="Cari jabatan..." class="w-full pl-9 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all font-medium text-slate-700">
+            </div>
+        </form>
+    </div>
 
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm mb-8 overflow-hidden">
     <div class="w-full overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+        <table id="tabelJabatan" class="w-full text-left border-collapse">
             <thead>
                 <tr class="bg-white border-b border-slate-100">
-                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap w-16">
-                        NO <i class="fa-solid fa-sort ml-1 text-slate-300"></i>
-                    </th>
-                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap">
-                        NAMA JABATAN
-                    </th>
-                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap">
-                        JUMLAH PERMISSION <i class="fa-solid fa-sort ml-1 text-slate-300"></i>
-                    </th>
-                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap">
-                        GUARD
-                    </th>
-                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap text-center">
-                        AKSI <i class="fa-solid fa-sort ml-1 text-slate-300"></i>
-                    </th>
+                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap w-16">NO <i class="fa-solid fa-sort ml-1 text-slate-300"></i></th>
+                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap">NAMA JABATAN <i class="fa-solid fa-sort ml-1 text-slate-300"></i></th>
+                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap">JUMLAH PERMISSION</th>
+                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap">GUARD <i class="fa-solid fa-sort ml-1 text-slate-300"></i></th>
+                    <th class="px-6 py-4 text-[11px] font-extrabold uppercase tracking-widest text-slate-600 whitespace-nowrap text-center">AKSI</th>
                 </tr>
             </thead>
             <tbody id="table-body" class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
-                @include('jabatan.partials.table')
             </tbody>
         </table>
+    </div>
+    <!-- Custom Tailwind Pagination Container -->
+    <div id="tabelJabatan_custom_pagination" class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div id="jabatanTableInfo" class="text-xs font-medium text-slate-500">
+            Memuat data jabatan...
+        </div>
+        <div id="jabatanTablePages" class="flex items-center gap-1.5">
+            <!-- Page buttons dynamically rendered -->
+        </div>
     </div>
 </div>
 
@@ -194,43 +177,139 @@
 
 @section('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const searchInput = document.getElementById('searchInput');
-        const sortSelect = document.getElementById('sortSelect');
-        const tableBody = document.getElementById('table-body');
-        let debounceTimer;
+    $(document).ready(function() {
+        $.fn.dataTable.ext.errMode = 'none';
 
-        function fetchRoles() {
-            const search = searchInput.value;
-            const sort = sortSelect.value;
-            const url = `{{ route('jabatan.index') }}?search=${encodeURIComponent(search)}&sort=${encodeURIComponent(sort)}`;
-
-            fetch(url, {
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
+        window.tableJabatan = $('#tabelJabatan').DataTable({
+            processing: true,
+            serverSide: true,
+            order: [[1, 'asc']], // order by name asc
+            dom: 't',
+            ajax: {
+                url: "{{ route('jabatan.data_json') }}",
+                type: "GET",
+                error: function(xhr, error, code) {
+                    console.error("AJAX Jabatan error:", error, code, xhr.responseText);
                 }
-            })
-            .then(response => response.json())
-            .then(data => {
-                tableBody.innerHTML = data.html;
-            })
-            .catch(error => console.error('Error fetching data:', error));
-        }
+            },
+            columns: [
+                { 
+                    data: 0, 
+                    orderable: false, 
+                    searchable: false, 
+                    className: 'px-6 py-4 text-slate-800 font-extrabold text-sm w-16',
+                    render: function (data, type, row, meta) {
+                        return meta.row + meta.settings._iDisplayStart + 1;
+                    }
+                },
+                { data: 1, name: 'name', className: 'px-6 py-4' },
+                { data: 2, name: 'id', orderable: false, searchable: false, className: 'px-6 py-4' },
+                { data: 3, name: 'guard_name', className: 'px-6 py-4' },
+                { data: 4, name: 'id', orderable: false, searchable: false, className: 'px-6 py-4 whitespace-nowrap text-center' }
+            ],
+            createdRow: function(row, data, dataIndex) {
+                $(row).addClass('hover:bg-slate-50/50 transition-colors border-b border-slate-50 last:border-0');
+            },
+            language: {
+                zeroRecords: '<div class="px-5 py-14 text-center"><div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-2xl mx-auto mb-3"><i class="fa-solid fa-users-slash"></i></div><h4 class="font-heading font-extrabold text-slate-900 text-sm mb-1">Belum Ada Data Jabatan</h4></div>',
+                processing: '<div class="py-6 flex items-center justify-center gap-2 text-emerald-700 font-bold text-xs"><i class="fa-solid fa-circle-notch fa-spin text-base"></i> Memuat data jabatan...</div>'
+            },
+            drawCallback: function(settings) {
+                const api = this.api();
+                const info = api.page.info();
+                
+                if (info.recordsTotal === 0 || info.recordsDisplay === 0) {
+                    $('#jabatanTableInfo').text('Tidak ada data jabatan');
+                    $('#jabatanTablePages').empty();
+                    return;
+                }
 
-        searchInput.addEventListener('input', function() {
-            clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(fetchRoles, 300); // 300ms delay for live search
+                const start = info.start + 1;
+                const end = info.end;
+                const total = info.recordsDisplay;
+                $('#jabatanTableInfo').html(`Menampilkan <span class="font-bold text-slate-800">${start}</span> sampai <span class="font-bold text-slate-800">${end}</span> dari <span class="font-bold text-slate-800">${total}</span> jabatan`);
+
+                const $pagination = $('#jabatanTablePages');
+                $pagination.empty();
+
+                if (info.pages <= 1) {
+                    return;
+                }
+
+                // Prev Button
+                const $prevBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page > 0 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page === 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left text-[10px]"></i></button>`);
+                $prevBtn.on('click', function() {
+                    if (info.page > 0) api.page('previous').draw('page');
+                });
+                $pagination.append($prevBtn);
+
+                // Page Numbers
+                let pagesToShow = [];
+                if (info.pages <= 8) {
+                    for (let i = 0; i < info.pages; i++) {
+                        pagesToShow.push(i);
+                    }
+                } else {
+                    let startPage = Math.max(0, info.page - 2);
+                    let endPage = Math.min(info.pages - 1, info.page + 2);
+
+                    if (info.page <= 3) {
+                        startPage = 0;
+                        endPage = Math.min(info.pages - 1, 4);
+                    } else if (info.page >= info.pages - 4) {
+                        startPage = Math.max(0, info.pages - 5);
+                        endPage = info.pages - 1;
+                    }
+
+                    if (startPage > 0) {
+                        pagesToShow.push(0);
+                        if (startPage > 1) {
+                            pagesToShow.push('...');
+                        }
+                    }
+
+                    for (let i = startPage; i <= endPage; i++) {
+                        pagesToShow.push(i);
+                    }
+
+                    if (endPage < info.pages - 1) {
+                        if (endPage < info.pages - 2) {
+                            pagesToShow.push('...');
+                        }
+                        pagesToShow.push(info.pages - 1);
+                    }
+                }
+
+                pagesToShow.forEach(item => {
+                    if (item === '...') {
+                        $pagination.append(`<span class="w-6 text-center text-slate-400 text-xs font-bold">...</span>`);
+                    } else {
+                        const isActive = item === info.page;
+                        const $pageBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${isActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs'}">${item + 1}</button>`);
+                        $pageBtn.on('click', function() {
+                            api.page(item).draw('page');
+                        });
+                        $pagination.append($pageBtn);
+                    }
+                });
+
+                // Next Button
+                const $nextBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page < info.pages - 1 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page >= info.pages - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right text-[10px]"></i></button>`);
+                $nextBtn.on('click', function() {
+                    if (info.page < info.pages - 1) api.page('next').draw('page');
+                });
+                $pagination.append($nextBtn);
+            }
         });
 
-        sortSelect.addEventListener('change', fetchRoles);
-        
-        const searchForm = document.getElementById('searchForm');
-        if (searchForm) {
-            searchForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-            });
-        }
+        // Real-time Search Handler
+        let searchTimeout = null;
+        $('#searchInput').on('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                window.tableJabatan.search(this.value).draw();
+            }, 300);
+        });
 
         @if($errors->any())
             // Reopen modal if there are validation errors

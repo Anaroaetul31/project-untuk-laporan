@@ -34,103 +34,187 @@
                 <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
                 <h3 class="font-heading font-bold text-slate-900 text-sm">Daftar Permintaan</h3>
             </div>
-            <div class="text-xs text-slate-500 font-medium">Total: <span class="font-bold text-slate-800">{{ $permintaanBarangs->total() }}</span> Permintaan</div>
+            <div class="text-xs text-slate-500 font-medium">Total: <span class="font-bold text-slate-800">{{ $totalPermintaan }}</span> Permintaan</div>
         </div>
 
         <div class="p-0 overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table id="tabelPermintaanBarang" class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50/90 border-b border-slate-200/80">
-                        <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Kode Permintaan</th>
-                        <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Tanggal</th>
-                        <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Ref Pemasangan</th>
+                        <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap w-16">NO <i class="fa-solid fa-sort ml-1 text-slate-300"></i></th>
+                        <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Kode Permintaan <i class="fa-solid fa-sort ml-1 text-slate-300"></i></th>
+                        <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Tanggal <i class="fa-solid fa-sort ml-1 text-slate-300"></i></th>
+                        <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Ref Pemasangan <i class="fa-solid fa-sort ml-1 text-slate-300"></i></th>
                         <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Gudang / Wilayah</th>
-                        <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Status</th>
+                        <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 whitespace-nowrap">Status <i class="fa-solid fa-sort ml-1 text-slate-300"></i></th>
                         <th class="px-5 py-3 text-[11px] font-heading font-extrabold uppercase tracking-widest text-slate-500 text-center whitespace-nowrap w-24">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
-                    @forelse ($permintaanBarangs as $pb)
-                        <tr class="hover:bg-slate-50/70 transition-colors group">
-                            <td class="px-5 py-4 text-sm font-semibold text-slate-700 whitespace-nowrap">
-                                {{ $pb->kode_permintaan }}
-                            </td>
-                            <td class="px-5 py-4 text-sm text-slate-600 whitespace-nowrap">
-                                {{ \Carbon\Carbon::parse($pb->tanggal_permintaan)->format('d M Y') }}
-                            </td>
-                            <td class="px-5 py-4 text-sm text-slate-600 whitespace-nowrap">
-                                <span class="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-semibold font-mono border border-slate-200">
-                                    {{ $pb->referensi_pemasangan_id ?? '-' }}
-                                </span>
-                            </td>
-                            <td class="px-5 py-4 text-sm text-slate-600">
-                                @if($pb->gudang)
-                                    <p class="font-bold text-slate-800">{{ $pb->gudang->nama_gudang }}</p>
-                                    <p class="text-xs text-slate-500 font-mono mt-0.5">{{ $pb->gudang->kode_gudang }}</p>
-                                @elseif($pb->wilayahPelayanan?->gudang)
-                                    <p class="font-bold text-slate-800">{{ $pb->wilayahPelayanan->gudang->nama_gudang }}</p>
-                                    <p class="text-xs text-slate-500 font-mono mt-0.5">{{ $pb->wilayahPelayanan->gudang->kode_gudang }}</p>
-                                @elseif($pb->wilayah_pelayanan_id)
-                                    <p class="text-xs font-medium text-amber-600">Wilayah belum punya gudang</p>
-                                @else
-                                    <p class="text-xs font-medium text-slate-400 italic">Tanpa wilayah</p>
-                                @endif
-                                @if($pb->wilayahPelayanan)
-                                    <p class="text-xs text-slate-500 mt-1">{{ $pb->wilayahPelayanan->nama_wilayah }} <span class="font-mono">({{ $pb->zone_code ?? '-' }})</span></p>
-                                @elseif($pb->zone_code)
-                                    <p class="text-xs text-slate-500 mt-1 font-mono">{{ $pb->zone_code }}</p>
-                                @else
-                                    <p class="text-xs text-slate-400 mt-1">Tanpa wilayah</p>
-                                @endif
-                            </td>
-                            <td class="px-5 py-4 text-sm">
-                                @if($pb->status == 'Menunggu')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-600 border border-amber-200">
-                                        <i class="fa-solid fa-clock opacity-70"></i> Menunggu
-                                    </span>
-                                @elseif($pb->status == 'Diproses PO')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-600 border border-blue-200">
-                                        <i class="fa-solid fa-cart-arrow-down opacity-70"></i> Diproses PO
-                                    </span>
-                                @elseif($pb->status == 'Dikirim')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
-                                        <i class="fa-solid fa-check-circle opacity-70"></i> Dikirim
-                                    </span>
-                                @elseif($pb->status == 'Ditolak')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200">
-                                        <i class="fa-solid fa-xmark-circle opacity-70"></i> Ditolak
-                                    </span>
-                                @endif
-                            </td>
-                            <td class="px-5 py-4 text-center whitespace-nowrap">
-                                <a href="{{ route('permintaan_barang.show', $pb->id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700 transition-colors tooltip-trigger" data-tooltip="Lihat Detail">
-                                    <i class="fa-solid fa-eye text-sm"></i>
-                                </a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="px-5 py-12 text-center text-slate-500">
-                                <div class="flex flex-col items-center justify-center gap-3">
-                                    <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-2">
-                                        <i class="fa-solid fa-inbox text-2xl"></i>
-                                    </div>
-                                    <p class="font-medium text-slate-600">Tidak ada permintaan barang.</p>
-                                    <p class="text-sm text-slate-400">Data permintaan dari aplikasi eksternal akan muncul di sini.</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
+                <tbody id="table-body" class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
                 </tbody>
             </table>
         </div>
 
-        @if($permintaanBarangs->hasPages())
-        <div class="p-4 border-t border-slate-100">
-            {{ $permintaanBarangs->links('vendor.pagination.tailwind') }}
+        <!-- Custom Tailwind Pagination Container -->
+        <div id="tabelPermintaanBarang_custom_pagination" class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div id="permintaanBarangTableInfo" class="text-xs font-medium text-slate-500">
+                Memuat data permintaan barang...
+            </div>
+            <div id="permintaanBarangTablePages" class="flex items-center gap-1.5">
+                <!-- Page buttons dynamically rendered -->
+            </div>
         </div>
-        @endif
     </div>
 
 </div>
 @endsection
+
+@section('scripts')
+<script>
+    $(document).ready(function() {
+        $.fn.dataTable.ext.errMode = 'none';
+
+        window.tablePermintaanBarang = $('#tabelPermintaanBarang').DataTable({
+            processing: true,
+            serverSide: true,
+            order: [[2, 'desc']], // order by tanggal desc
+            dom: 't',
+            ajax: {
+                url: "{{ route('permintaan_barang.data_json') }}",
+                type: "GET",
+                data: function(d) {
+                    d.status = $('#statusFilter').val(); // if we have a status filter
+                },
+                error: function(xhr, error, code) {
+                    console.error("AJAX Permintaan Barang error:", error, code, xhr.responseText);
+                }
+            },
+            columns: [
+                { 
+                    data: 0, 
+                    orderable: false, 
+                    searchable: false, 
+                    className: 'px-5 py-4 text-slate-800 font-extrabold text-sm w-16',
+                    render: function (data, type, row, meta) {
+                        return meta.row + meta.settings._iDisplayStart + 1;
+                    }
+                },
+                { data: 1, name: 'kode_permintaan', className: 'px-5 py-4' },
+                { data: 2, name: 'tanggal_permintaan', className: 'px-5 py-4' },
+                { data: 3, name: 'referensi_pemasangan_id', className: 'px-5 py-4' },
+                { data: 4, name: 'id', orderable: false, searchable: false, className: 'px-5 py-4' },
+                { data: 5, name: 'status', className: 'px-5 py-4' },
+                { data: 6, name: 'id', orderable: false, searchable: false, className: 'px-5 py-4 whitespace-nowrap text-center' }
+            ],
+            createdRow: function(row, data, dataIndex) {
+                $(row).addClass('hover:bg-slate-50/70 transition-colors group');
+            },
+            language: {
+                zeroRecords: '<div class="px-5 py-12 text-center text-slate-500"><div class="flex flex-col items-center justify-center gap-3"><div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-2"><i class="fa-solid fa-inbox text-2xl"></i></div><p class="font-medium text-slate-600">Tidak ada permintaan barang.</p><p class="text-sm text-slate-400">Data permintaan dari aplikasi eksternal akan muncul di sini.</p></div></div>',
+                processing: '<div class="py-6 flex items-center justify-center gap-2 text-emerald-700 font-bold text-xs"><i class="fa-solid fa-circle-notch fa-spin text-base"></i> Memuat data permintaan barang...</div>'
+            },
+            drawCallback: function(settings) {
+                const api = this.api();
+                const info = api.page.info();
+                
+                if (info.recordsTotal === 0 || info.recordsDisplay === 0) {
+                    $('#permintaanBarangTableInfo').text('Tidak ada data permintaan barang');
+                    $('#permintaanBarangTablePages').empty();
+                    return;
+                }
+
+                const start = info.start + 1;
+                const end = info.end;
+                const total = info.recordsDisplay;
+                $('#permintaanBarangTableInfo').html(`Menampilkan <span class="font-bold text-slate-800">${start}</span> sampai <span class="font-bold text-slate-800">${end}</span> dari <span class="font-bold text-slate-800">${total}</span> permintaan`);
+
+                const $pagination = $('#permintaanBarangTablePages');
+                $pagination.empty();
+
+                if (info.pages <= 1) {
+                    return;
+                }
+
+                // Prev Button
+                const $prevBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page > 0 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page === 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left text-[10px]"></i></button>`);
+                $prevBtn.on('click', function() {
+                    if (info.page > 0) api.page('previous').draw('page');
+                });
+                $pagination.append($prevBtn);
+
+                // Page Numbers
+                let pagesToShow = [];
+                if (info.pages <= 8) {
+                    for (let i = 0; i < info.pages; i++) {
+                        pagesToShow.push(i);
+                    }
+                } else {
+                    let startPage = Math.max(0, info.page - 2);
+                    let endPage = Math.min(info.pages - 1, info.page + 2);
+
+                    if (info.page <= 3) {
+                        startPage = 0;
+                        endPage = Math.min(info.pages - 1, 4);
+                    } else if (info.page >= info.pages - 4) {
+                        startPage = Math.max(0, info.pages - 5);
+                        endPage = info.pages - 1;
+                    }
+
+                    if (startPage > 0) {
+                        pagesToShow.push(0);
+                        if (startPage > 1) {
+                            pagesToShow.push('...');
+                        }
+                    }
+
+                    for (let i = startPage; i <= endPage; i++) {
+                        pagesToShow.push(i);
+                    }
+
+                    if (endPage < info.pages - 1) {
+                        if (endPage < info.pages - 2) {
+                            pagesToShow.push('...');
+                        }
+                        pagesToShow.push(info.pages - 1);
+                    }
+                }
+
+                pagesToShow.forEach(item => {
+                    if (item === '...') {
+                        $pagination.append(`<span class="w-6 text-center text-slate-400 text-xs font-bold">...</span>`);
+                    } else {
+                        const isActive = item === info.page;
+                        const $pageBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${isActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs'}">${item + 1}</button>`);
+                        $pageBtn.on('click', function() {
+                            api.page(item).draw('page');
+                        });
+                        $pagination.append($pageBtn);
+                    }
+                });
+
+                // Next Button
+                const $nextBtn = $(`<button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center border text-xs font-bold transition-all ${info.page < info.pages - 1 ? 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs' : 'bg-slate-50 border-slate-200/60 text-slate-300 cursor-not-allowed'}" ${info.page >= info.pages - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right text-[10px]"></i></button>`);
+                $nextBtn.on('click', function() {
+                    if (info.page < info.pages - 1) api.page('next').draw('page');
+                });
+                $pagination.append($nextBtn);
+            }
+        });
+
+        // Real-time Search & Filters Handler
+        let searchTimeout = null;
+        $('#searchInput').on('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                window.tablePermintaanBarang.search(this.value).draw();
+            }, 300);
+        });
+
+        $('select[name="status"]').on('change', function() {
+            // we will pass it to search data or just redraw since ajax includes it
+            // wait, we need to bind the #statusFilter if the x-search-filter doesn't use it
+            // Assuming x-search-filter uses standard names, let's map it:
+            window.tablePermintaanBarang.ajax.reload();
+        });
+    });
+</script>

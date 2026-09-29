@@ -287,7 +287,7 @@
     </style>
     @yield('styles')
 </head>
-<body class="bg-slate-100 text-white/95 antialiased selection:bg-emerald-600 selection:text-white min-h-full flex flex-col">
+<body class="bg-slate-100 text-slate-800 antialiased selection:bg-emerald-600 selection:text-white min-h-full flex flex-col">
 
     <!-- Akses Digital Executive Deep Slate Charcoal Sidebar -->
     <aside id="app-sidebar" class="w-64 h-screen fixed top-0 left-0 bg-gradient-to-b from-[#0f1014] to-[#1c080b] text-white z-50 flex flex-col justify-between border-r border-brand-500/40 shadow-2xl no-print">
@@ -491,7 +491,7 @@
             </button>
             <div class="w-80 sm:w-96 relative">
                 <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="text" placeholder="Search or type command..." class="w-full pl-9 pr-14 py-2 bg-slate-100/70 border border-slate-200/80 rounded-full text-xs font-medium text-slate-700 focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all shadow-sm placeholder:text-slate-400">
+                <input type="text" placeholder="Search or type command..." class="w-full pl-9 pr-14 py-2 bg-slate-100/70 border border-slate-200/80 rounded-full text-xs font-medium !text-slate-900 focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all shadow-sm placeholder:text-slate-400">
                 <div class="absolute right-3 top-1/2 -translate-y-1/2">
                     <kbd class="px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-200/90 rounded-md shadow-sm">⌘K</kbd>
                 </div>
