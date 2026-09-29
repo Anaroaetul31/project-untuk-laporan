@@ -15,6 +15,8 @@
     <!-- Standard Search & Filter (Identical to all other menus) -->
     <x-search-filter 
         action="{{ route('permintaan_barang.index') }}"
+        searchId="searchInput"
+        filterId="statusFilter"
         placeholder="Cari kode permintaan, referensi, wilayah, gudang..."
         filterLabel="Filter Status"
         allLabel="Semua Status"
@@ -71,6 +73,32 @@
 
 @section('scripts')
 <script>
+    // Helper: tampilkan pesan kegagalan pada area info (agar tidak "stuck" di teks loading).
+    function tampilkanErrorPermintaan(xhr) {
+        let pesan;
+        const status = xhr ? xhr.status : 0;
+
+        if (status === 403) {
+            pesan = 'Akses ditolak (403). Anda tidak memiliki izin melihat permintaan barang.';
+        } else if (status === 401 || status === 419) {
+            pesan = 'Sesi berakhir. Silakan muat ulang halaman dan masuk kembali.';
+        } else if (status === 0) {
+            pesan = 'Tidak dapat menghubungi server. Periksa koneksi lalu muat ulang halaman.';
+        } else if (status >= 500) {
+            pesan = 'Terjadi kesalahan server (status ' + status + '). Silakan coba lagi.';
+        } else if (status === 200) {
+            // 200 tapi bukan JSON => kemungkinan diarahkan ke halaman login (sesi kedaluwarsa).
+            pesan = 'Sesi berakhir / respons tidak valid. Silakan muat ulang halaman dan masuk kembali.';
+        } else {
+            pesan = 'Gagal memuat data permintaan barang (status ' + status + '). Silakan muat ulang halaman.';
+        }
+
+        $('#permintaanBarangTableInfo').html(
+            '<span class="inline-flex items-center gap-1.5 text-rose-600 font-semibold"><i class="fa-solid fa-triangle-exclamation"></i> ' + pesan + '</span>'
+        );
+        $('#permintaanBarangTablePages').empty();
+    }
+
     $(document).ready(function() {
         $.fn.dataTable.ext.errMode = 'none';
 
@@ -82,11 +110,29 @@
             ajax: {
                 url: "{{ route('permintaan_barang.data_json') }}",
                 type: "GET",
+                dataType: 'json',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
                 data: function(d) {
-                    d.status = $('#statusFilter').val(); // if we have a status filter
+                    d.status = $('#statusFilter').val() || '';
+                },
+                dataFilter: function(data) {
+                    // Deteksi bila server mengembalikan HTML (mis. redirect ke halaman login)
+                    // alih-alih JSON. Lempar error agar ditangani oleh handler error di bawah,
+                    // sehingga teks loading tidak "stuck".
+                    if (typeof data === 'string' && data.replace(/^\s+/, '').substr(0, 1) === '<') {
+                        console.error('Permintaan Barang: server mengembalikan HTML, bukan JSON.');
+                        throw new Error('Permintaan Barang: respons bukan JSON (kemungkinan diarahkan ke halaman login).');
+                    }
+                    return data;
                 },
                 error: function(xhr, error, code) {
-                    console.error("AJAX Permintaan Barang error:", error, code, xhr.responseText);
+                    console.error("AJAX Permintaan Barang error:", error, code, xhr ? xhr.responseText : '');
+                    // Bila parse gagal (status 200 & respons HTML), tampilkan sebagai sesi berakhir.
+                    if (xhr && xhr.status === 200) {
+                        tampilkanErrorPermintaan({ status: 200 });
+                    } else {
+                        tampilkanErrorPermintaan(xhr);
+                    }
                 }
             },
             columns: [
@@ -205,16 +251,28 @@
         let searchTimeout = null;
         $('#searchInput').on('input', function() {
             clearTimeout(searchTimeout);
+            const val = this.value;
             searchTimeout = setTimeout(() => {
-                window.tablePermintaanBarang.search(this.value).draw();
+                window.tablePermintaanBarang.search(val).draw();
             }, 300);
         });
 
-        $('select[name="status"]').on('change', function() {
-            // we will pass it to search data or just redraw since ajax includes it
-            // wait, we need to bind the #statusFilter if the x-search-filter doesn't use it
-            // Assuming x-search-filter uses standard names, let's map it:
+        // Cegah reload halaman penuh saat menekan Enter di kolom pencarian.
+        $('#searchInput').closest('form').on('submit', function(e) {
+            e.preventDefault();
+            window.tablePermintaanBarang.search($('#searchInput').val()).draw();
+        });
+
+        // Filter status via AJAX (bukan full-page reload).
+        // Komponen x-search-filter merender onchange bawaan (this.form.submit()),
+        // jadi kita override agar tidak reload halaman.
+        const statusFilterEl = document.getElementById('statusFilter');
+        if (statusFilterEl) {
+            statusFilterEl.removeAttribute('onchange');
+        }
+        $('#statusFilter').on('change', function() {
             window.tablePermintaanBarang.ajax.reload();
         });
     });
 </script>
+@endsection

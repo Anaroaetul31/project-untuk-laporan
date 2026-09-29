@@ -17,7 +17,7 @@ class PermintaanBarangController extends Controller
      */
     public function index(Request $request)
     {
-        abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasPermissionTo('view_gudang'), 403, 'Akses ditolak.');
+        abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasAnyPermission(['view_gudang', 'view_transaksi_gudang']), 403, 'Akses ditolak.');
 
         $query = PermintaanBarang::with(['details', 'wilayahPelayanan.gudang', 'gudang']);
 
@@ -72,7 +72,7 @@ class PermintaanBarangController extends Controller
      */
     public function getDataJson(Request $request)
     {
-        abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasPermissionTo('view_gudang'), 403, 'Akses ditolak.');
+        abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasAnyPermission(['view_gudang', 'view_transaksi_gudang']), 403, 'Akses ditolak.');
 
         $query = PermintaanBarang::with(['details', 'wilayahPelayanan.gudang', 'gudang']);
 
@@ -187,7 +187,7 @@ class PermintaanBarangController extends Controller
      */
     public function show(string $id)
     {
-        abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasPermissionTo('view_gudang'), 403, 'Akses ditolak.');
+        abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasAnyPermission(['view_gudang', 'view_transaksi_gudang']), 403, 'Akses ditolak.');
 
         $permintaan = PermintaanBarang::with(['details.barang', 'wilayahPelayanan', 'gudang'])->findOrFail($id);
 
