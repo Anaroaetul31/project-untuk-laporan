@@ -19,6 +19,7 @@ Route::middleware(['api.token:INVENTORY_API_TOKEN', 'throttle:60,1'])->group(fun
 Route::middleware(['api.token:PERMINTAAN_API_TOKEN', 'throttle:60,1'])->group(function () {
     Route::get('/stok', [\App\Http\Controllers\Api\PermintaanBarangApiController::class, 'stok']);
     Route::get('/permintaan-barang', [\App\Http\Controllers\Api\PermintaanBarangApiController::class, 'index']);
+    Route::post('/barang-masuk', [\App\Http\Controllers\Api\BarangMasukApiController::class, 'store']);
     Route::post('/permintaan-barang', [\App\Http\Controllers\Api\PermintaanBarangApiController::class, 'store']);
     Route::get('/permintaan-barang/{id}', [\App\Http\Controllers\Api\PermintaanBarangApiController::class, 'show'])->whereNumber('id');
     Route::post('/permintaan-barang/{id}/acc', [\App\Http\Controllers\Api\PermintaanBarangApiController::class, 'acc'])->whereNumber('id');
