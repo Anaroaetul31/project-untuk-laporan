@@ -37,9 +37,11 @@
             <!-- Avatar Display -->
             <div class="relative group">
                 @if($pegawai->foto)
-                    <img id="avatarPreview" src="{{ \Illuminate\Support\Facades\Storage::url($pegawai->foto) }}" alt="{{ $pegawai->name }}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-emerald-500/30 shadow-md ring-4 ring-emerald-50">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-emerald-500/30 shadow-md ring-4 ring-emerald-50 overflow-hidden bg-slate-100 flex items-center justify-center shrink-0">
+                        <img id="avatarPreview" src="{{ \Illuminate\Support\Facades\Storage::url($pegawai->foto) }}" alt="{{ $pegawai->name }}" class="w-full h-full object-cover pointer-events-none transition-transform duration-75" style="object-position: center {{ $pegawai->foto_position ?? '15%' }}; transform: scale({{ $pegawai->foto_zoom ?? '1' }});">
+                    </div>
                 @else
-                    <div id="avatarFallback" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-extrabold text-2xl flex items-center justify-center shadow-md ring-4 ring-emerald-50">
+                    <div id="avatarFallback" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-extrabold text-2xl flex items-center justify-center shadow-md ring-4 ring-emerald-50 shrink-0">
                         {{ strtoupper(substr($pegawai->name ?? 'AU', 0, 2)) }}
                     </div>
                 @endif

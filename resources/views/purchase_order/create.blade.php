@@ -960,7 +960,20 @@ $(document).ready(function() {
     const $selectWilayah = $('select[name="wilayah_pelayanan_id"]');
     if ($selectWilayah.length > 0) {
         const $selectGudang = $('#selectGudang');
-        const allGudangOptions = $selectGudang.find('option').clone();
+        
+        // Simpan data option asli ke array (lebih aman dari clone)
+        const allGudangOptions = [];
+        $selectGudang.find('option').each(function() {
+            if ($(this).val() !== '') {
+                allGudangOptions.push({
+                    value: $(this).val(),
+                    text: $(this).text(),
+                    wilayahId: $(this).attr('data-wilayah-id'),
+                    alamat: $(this).attr('data-alamat'),
+                    keterangan: $(this).attr('data-keterangan')
+                });
+            }
+        });
 
         $selectWilayah.on('change', function() {
             let wilayahId = $(this).val();
@@ -968,13 +981,16 @@ $(document).ready(function() {
             $selectGudang.empty();
             $selectGudang.append('<option value="">-- Pilih Gudang Tujuan --</option>');
             
-            allGudangOptions.each(function() {
-                if ($(this).val() !== '') {
-                    let gudangWilayahId = $(this).data('wilayah-id');
-                    // Jika wilayahId kosong (pilih semua), atau cocok dengan gudangWilayahId
-                    if (!wilayahId || gudangWilayahId == wilayahId) {
-                        $selectGudang.append($(this).clone());
-                    }
+            allGudangOptions.forEach(function(opt) {
+                // Jika wilayahId kosong (pilih semua), atau cocok dengan gudangWilayahId
+                if (!wilayahId || opt.wilayahId == wilayahId) {
+                    let $newOpt = $('<option></option>')
+                        .attr('value', opt.value)
+                        .attr('data-wilayah-id', opt.wilayahId)
+                        .attr('data-alamat', opt.alamat)
+                        .attr('data-keterangan', opt.keterangan)
+                        .text(opt.text);
+                    $selectGudang.append($newOpt);
                 }
             });
             
@@ -993,8 +1009,8 @@ $(document).ready(function() {
     // Show Gudang Detail Info on Change
     $('#selectGudang').on('change', function() {
         let opt = $(this).find(':selected');
-        let alamat = opt.data('alamat');
-        let ket = opt.data('keterangan');
+        let alamat = opt.attr('data-alamat');
+        let ket = opt.attr('data-keterangan');
 
         if ($(this).val()) {
             $('#infoNamaGudang').text(opt.text().trim());

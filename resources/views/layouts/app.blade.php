@@ -608,7 +608,7 @@
                     </div>
                     <div class="w-8 h-8 rounded-full bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center shadow-sm ring-2 ring-brand-500/20 overflow-hidden shrink-0">
                         @if(Auth::user() && Auth::user()->foto)
-                            <img src="{{ Storage::url(Auth::user()->foto) }}" alt="{{ Auth::user()->name }}" class="w-full h-full object-cover">
+                            <img src="{{ Storage::url(Auth::user()->foto) }}" alt="{{ Auth::user()->name }}" class="w-full h-full object-cover pointer-events-none transition-transform duration-75" style="object-position: center {{ Auth::user()->foto_position ?? '15%' }}; transform: scale({{ Auth::user()->foto_zoom ?? '1' }});">
                         @else
                             {{ strtoupper(substr(Auth::user()->name ?? 'AU', 0, 2)) }}
                         @endif
@@ -621,7 +621,7 @@
                     <div class="px-4 py-3 border-b border-white/10 bg-slate-50/50 flex items-center gap-3">
                         <div class="w-10 h-10 rounded-full bg-emerald-700 text-white font-extrabold text-sm flex items-center justify-center shadow-2xs ring-2 ring-emerald-500/20 overflow-hidden shrink-0">
                             @if(Auth::user() && Auth::user()->foto)
-                                <img src="{{ Storage::url(Auth::user()->foto) }}" alt="{{ Auth::user()->name }}" class="w-full h-full object-cover">
+                                <img src="{{ Storage::url(Auth::user()->foto) }}" alt="{{ Auth::user()->name }}" class="w-full h-full object-cover pointer-events-none transition-transform duration-75" style="object-position: center {{ Auth::user()->foto_position ?? '15%' }}; transform: scale({{ Auth::user()->foto_zoom ?? '1' }});">
                             @else
                                 {{ strtoupper(substr(Auth::user()->name ?? 'AU', 0, 2)) }}
                             @endif

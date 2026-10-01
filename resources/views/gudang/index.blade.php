@@ -2,6 +2,59 @@
 
 @section('title', 'Warehouse - Stoknesia')
 
+@section('styles')
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    /* Select2 Modern Tailwind Styling */
+    .select2-container { width: 100% !important; }
+    .select2-container--default .select2-selection--single {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem !important;
+        height: 42px !important;
+        display: flex;
+        align-items: center;
+        padding-left: 0.5rem !important;
+        position: relative !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #1e293b !important;
+        font-size: 0.75rem !important;
+        font-weight: 600;
+        line-height: 40px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px !important;
+        right: 10px !important;
+    }
+    .select2-container--default.select2-container--focus .select2-selection--single,
+    .select2-container--default.select2-container--open .select2-selection--single {
+        border-color: #e11d48 !important; /* rose-600 */
+        box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.1) !important;
+        outline: none !important;
+    }
+    .select2-dropdown {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 0.75rem !important;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15) !important;
+        z-index: 9999 !important;
+        overflow: hidden !important;
+        font-size: 0.75rem !important;
+    }
+    .select2-results__option {
+        padding: 8px 12px !important;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        color: #0f172a !important;
+    }
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+        background-color: #e11d48 !important; /* rose-600 */
+        color: #ffffff !important;
+    }
+</style>
+@endsection
+
 @section('content')
 <!-- Page Header Component -->
 <x-page-header 
@@ -119,7 +172,7 @@
             @if(auth()->user()->hasRole('Super Admin'))
             <div>
                 <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">WILAYAH PELAYANAN</label>
-                <select name="wilayah_pelayanan_id" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
+                <select name="wilayah_pelayanan_id" id="tambahWilayahPelayanan" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
                     <option value="">-- Pilih Wilayah --</option>
                     @foreach($wilayahList as $wilayah)
                         <option value="{{ $wilayah->id }}">{{ $wilayah->nama_wilayah }}</option>
@@ -203,6 +256,8 @@
 @endsection
 
 @section('scripts')
+<!-- Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 function openModalTambahGudang() {
     $('#modalTambahGudang').removeClass('hidden');
@@ -217,7 +272,7 @@ function openModalEditGudang(gudang) {
     $('#editAlamatGudang').val(gudang.alamat_lokasi);
     $('#editKeteranganGudang').val(gudang.keterangan);
     if ($('#editWilayahPelayanan').length > 0) {
-        $('#editWilayahPelayanan').val(gudang.wilayah_pelayanan_id);
+        $('#editWilayahPelayanan').val(gudang.wilayah_pelayanan_id).trigger('change');
     }
     
     let url = "{{ url('gudang') }}/" + gudang.id;
@@ -229,6 +284,23 @@ function closeModalEditGudang() {
 }
 
 $(document).ready(function() {
+    // Initialize Select2 on Modals
+    if ($('#tambahWilayahPelayanan').length > 0) {
+        $('#tambahWilayahPelayanan').select2({
+            dropdownParent: $('#modalTambahGudang'),
+            placeholder: '-- Pilih Wilayah --',
+            allowClear: true
+        });
+    }
+    
+    if ($('#editWilayahPelayanan').length > 0) {
+        $('#editWilayahPelayanan').select2({
+            dropdownParent: $('#modalEditGudang'),
+            placeholder: '-- Pilih Wilayah --',
+            allowClear: true
+        });
+    }
+
     let searchTimeout = null;
 
     function reloadGudangCards() {
