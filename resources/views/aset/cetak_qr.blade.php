@@ -16,8 +16,8 @@
     <style>
         :root {
             --bg-canvas: #f8fafc;
-            --brand-emerald: #10b981;
-            --brand-emerald-dark: #059669;
+            --brand-rose: #ED1E54;
+            --brand-rose-dark: #E11D48;
         }
 
         * {
@@ -81,9 +81,9 @@
             width: 30px;
             height: 30px;
             border-radius: 8px;
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #059669;
+            background: #fff1f2;
+            border: 1px solid #fda4af;
+            color: #E11D48;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -168,14 +168,14 @@
         }
 
         .btn-print {
-            background: linear-gradient(135deg, #10b981, #059669);
+            background: linear-gradient(135deg, #ED1E54, #E11D48);
             color: #ffffff;
-            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25);
+            box-shadow: 0 2px 10px rgba(237, 30, 84, 0.25);
         }
 
         .btn-print:hover {
             transform: translateY(-1px);
-            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+            box-shadow: 0 4px 14px rgba(237, 30, 84, 0.35);
         }
 
         .btn-close {
@@ -242,9 +242,9 @@
         }
 
         .size-btn.active {
-            background: linear-gradient(135deg, #10b981, #059669);
+            background: linear-gradient(135deg, #ED1E54, #E11D48);
             color: #ffffff;
-            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+            box-shadow: 0 2px 8px rgba(237, 30, 84, 0.3);
         }
 
         /* Canvas Workspace Area */
@@ -301,7 +301,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-bottom: 2px solid #10b981;
+            border-bottom: 2px solid #ED1E54;
         }
 
         .sticker-brand {
@@ -316,18 +316,18 @@
         }
 
         .sticker-brand i {
-            color: #10b981;
+            color: #ED1E54;
             font-size: 10px;
         }
 
         .sticker-tag {
             font-size: 8px;
             font-weight: 700;
-            background: rgba(16, 185, 129, 0.2);
-            color: #34d399;
+            background: rgba(237, 30, 84, 0.2);
+            color: #fb7185;
             padding: 2px 6px;
             border-radius: 4px;
-            border: 1px solid rgba(16, 185, 129, 0.3);
+            border: 1px solid rgba(237, 30, 84, 0.3);
             letter-spacing: 0.5px;
         }
 
@@ -354,7 +354,7 @@
 
         .code-badge {
             background: #0f172a;
-            color: #10b981;
+            color: #ED1E54;
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             font-weight: 800;
@@ -448,7 +448,7 @@
         }
 
         .btn-print-single:hover {
-            background: #059669;
+            background: #E11D48;
         }
 
         /* Print Media Styles */
@@ -556,7 +556,7 @@
 
     <!-- Size Selector Sub-Header Bar -->
     <div class="size-toolbar no-print">
-        <span class="size-title"><i class="fa-solid fa-ruler-combined text-emerald-600"></i> Ukuran Stiker:</span>
+        <span class="size-title"><i class="fa-solid fa-ruler-combined text-rose-600"></i> Ukuran Stiker:</span>
         <div class="size-buttons">
             <button type="button" class="size-btn active" onclick="changeFormat('standard', this)">
                 Standard (60x40)
@@ -579,7 +579,7 @@
                 <div class="sticker-wrapper" id="wrapper-{{ $aset->id }}">
                     @if(count($asets) > 1)
                     <div class="sticker-actions no-print">
-                        <span class="unit-badge"><i class="fa-solid fa-tag text-emerald-600"></i> Unit #{{ $index + 1 }}</span>
+                        <span class="unit-badge"><i class="fa-solid fa-tag text-rose-600"></i> Unit #{{ $index + 1 }}</span>
                         <button type="button" onclick="printSingleSticker('wrapper-{{ $aset->id }}', {{ $aset->id }})" class="btn-print-single" title="Cetak Stiker Unit Ini">
                             <i class="fa-solid fa-print"></i> Cetak Stiker Ini
                         </button>
@@ -604,12 +604,12 @@
                             <div class="asset-name" title="{{ $aset->nama_aset }}">{{ $aset->nama_aset }}</div>
                             <div class="asset-meta">
                                 @if($aset->barang?->kode_barang)
-                                    <span class="barang-code-tag" style="font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 1px 5px; border-radius: 4px; font-size: 9px; display: inline-flex; align-items: center; gap: 3px;">
+                                    <span class="barang-code-tag" style="font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #be123c; background: #fff1f2; border: 1px solid #fda4af; padding: 1px 5px; border-radius: 4px; font-size: 9px; display: inline-flex; align-items: center; gap: 3px;">
                                         <i class="fa-solid fa-barcode text-[8px]"></i> {{ $aset->barang->kode_barang }}
                                     </span>
                                     <span style="color: #cbd5e1;">•</span>
                                 @endif
-                                <i class="fa-solid fa-warehouse text-[9px] text-emerald-600"></i>
+                                <i class="fa-solid fa-warehouse text-[9px] text-rose-600"></i>
                                 <span>{{ $aset->gudang?->nama_gudang ?? 'Gudang Utama' }}</span>
                             </div>
                         </div>

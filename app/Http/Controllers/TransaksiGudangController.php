@@ -10,6 +10,7 @@ use App\Models\DetailTransaksiGudang;
 use App\Services\LayananKodeOtomatis;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\AsetController;
 
 class TransaksiGudangController extends Controller
 {
