@@ -86,8 +86,12 @@
                 @endif
             @else
                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Status Penerimaan Stok</span>
+                @php
+                    // Hanya item yang benar-benar menambah stok (bukan RUSAK/HILANG).
+                    $jumlahStokMasuk = $transaksi->detailItems->filter(fn($d) => ! in_array($d->kondisi_label, ['RUSAK', 'HILANG'], true))->sum('jumlah');
+                @endphp
                 <span class="px-3 py-1 rounded-xl font-bold text-xs border inline-flex items-center gap-1.5 bg-slate-100/90 text-slate-700 border-slate-200">
-                    <i class="fa-solid fa-boxes-stacked text-xs text-emerald-600"></i> Barang Masuk (+{{ number_format($transaksi->detailItems->sum('jumlah'), 0, ',', '.') }} {{ $transaksi->detailItems->first()->barang->satuan ?? 'Unit' }} • Aset Tidak Tetap)
+                    <i class="fa-solid fa-boxes-stacked text-xs text-emerald-600"></i> Barang Masuk (+{{ number_format($jumlahStokMasuk, 0, ',', '.') }} {{ $transaksi->detailItems->first()->barang->satuan ?? 'Unit' }} • Aset Tidak Tetap)
                 </span>
             @endif
         </div>
@@ -97,7 +101,7 @@
         <div class="mt-4 pt-4 border-t border-slate-100">
             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Catatan Keterangan</span>
             <p class="text-xs font-semibold text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                {{ $transaksi->keterangan }}
+                {{ $transaksi->keterangan_tampil }}
             </p>
         </div>
     @endif
@@ -115,7 +119,7 @@
         </span>
     </div>
 
-    <x-table :headers="['NO', 'KODE BARANG', 'NAMA BARANG', 'JUMLAH MUTASI', 'SATUAN']">
+    <x-table :headers="['NO', 'KODE BARANG', 'NAMA BARANG', 'JUMLAH MUTASI', 'SATUAN', 'KONDISI']">
         @foreach($transaksi->detailItems as $index => $item)
             <tr class="hover:bg-slate-50 transition-colors">
                 <td class="px-5 py-4 font-bold text-slate-500 text-xs">{{ $index + 1 }}</td>
@@ -128,16 +132,44 @@
                     {{ $item->barang->nama_barang ?? 'Item #' . $item->barang_id }}
                 </td>
                 <td class="px-5 py-4 whitespace-nowrap">
-                    <span class="font-heading font-extrabold text-slate-900 text-sm px-3 py-1 bg-slate-100 rounded-lg border border-slate-200">
-                        @if($transaksi->jenis_transaksi === 'PINDAH')
+                    @php
+                        // Rusak/hilang tidak menambah stok: tampilkan angka polos
+                        // (tanpa tanda +) agar tidak menyesatkan.
+                        $tanpaTambahStok = $transaksi->jenis_transaksi === 'MASUK' && in_array($item->kondisi_label, ['RUSAK', 'HILANG'], true);
+                    @endphp
+                    @if($tanpaTambahStok)
+                        <span class="font-heading font-extrabold text-slate-500 text-sm px-3 py-1 bg-slate-50 rounded-lg border border-slate-200" title="Tidak menambah stok">
                             {{ number_format($item->jumlah, 0, ',', '.') }}
-                        @else
+                        </span>
+                    @elseif($transaksi->jenis_transaksi === 'PINDAH')
+                        <span class="font-heading font-extrabold text-slate-900 text-sm px-3 py-1 bg-slate-100 rounded-lg border border-slate-200">
+                            {{ number_format($item->jumlah, 0, ',', '.') }}
+                        </span>
+                    @else
+                        <span class="font-heading font-extrabold text-slate-900 text-sm px-3 py-1 bg-slate-100 rounded-lg border border-slate-200">
                             {{ $transaksi->jenis_transaksi === 'MASUK' ? '+' : '-' }}{{ number_format($item->jumlah, 0, ',', '.') }}
-                        @endif
-                    </span>
+                        </span>
+                    @endif
                 </td>
                 <td class="px-5 py-4 text-xs font-semibold text-slate-600 whitespace-nowrap">
                     {{ $item->barang->satuan ?? 'Unit' }}
+                </td>
+                <td class="px-5 py-4 whitespace-nowrap">
+                    @if($item->kondisi_label === 'BAIK')
+                        <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold rounded-lg inline-flex items-center gap-1">
+                            <i class="fa-solid fa-circle-check text-xs text-emerald-600"></i> Baik
+                        </span>
+                    @elseif($item->kondisi_label === 'RUSAK')
+                        <span class="px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold rounded-lg inline-flex items-center gap-1">
+                            <i class="fa-solid fa-triangle-exclamation text-xs text-rose-600"></i> Rusak
+                        </span>
+                    @elseif($item->kondisi_label === 'HILANG')
+                        <span class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold rounded-lg inline-flex items-center gap-1">
+                            <i class="fa-solid fa-clock text-xs text-amber-600"></i> Hilang
+                        </span>
+                    @else
+                        <span class="text-slate-400 font-medium italic">-</span>
+                    @endif
                 </td>
             </tr>
         @endforeach

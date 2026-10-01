@@ -28,5 +28,20 @@ class DetailTransaksiGudang extends Model
         return $this->belongsTo(Barang::class, 'barang_id');
     }
 
+    /**
+     * Kondisi perangkat per baris (BAIK/RUSAK/HILANG) untuk transaksi barang
+     * masuk via API, diekstrak dari keterangan_item yang ditulis dengan
+     * format baku "Pengembalian perangkat (kondisi: X)". Baris dari alur
+     * lain (teks bebas) mengembalikan null.
+     */
+    public function getKondisiLabelAttribute(): ?string
+    {
+        if (preg_match('/\(kondisi:\s*(BAIK|RUSAK|HILANG)\)/i', (string) $this->keterangan_item, $m)) {
+            return strtoupper($m[1]);
+        }
+
+        return null;
+    }
+
 }
 

@@ -20,6 +20,7 @@ class TransaksiGudang extends Model
 
     protected $fillable = [
         'kode_transaksi',
+        'kode_referensi',
         'gudang_id',
         'gudang_tujuan_id',
         'purchase_order_id',
@@ -37,6 +38,32 @@ class TransaksiGudang extends Model
     protected $casts = [
         'tanggal_transaksi' => 'datetime',
     ];
+
+    /**
+     * Keterangan siap tampil: buang bagian teknis agar yang terlihat hanya
+     * teks yang bermakna bagi pengguna gudang.
+     * - Selalu buang ekor "[ref: ...]" (data asli tetap di DB).
+     * - Baris barang masuk via API (punya kode_referensi): kembalikan teks
+     *   pengirim ("Pengembalian perangkat WO Upgrade/Downgrade ...") dan
+     *   buang awalan generik. Bila teks pengirim kosong, teks generik
+     *   dipertahankan.
+     */
+    public function getKeteranganTampilAttribute(): string
+    {
+        $teks = preg_replace('/\s*\[ref:[^\]]*\]\s*$/', '', (string) ($this->keterangan ?? ''));
+
+        if ($this->jenis_transaksi === 'MASUK' && ! empty($this->kode_referensi)) {
+            $teks = preg_replace('/^Pengembalian perangkat \(Barang Masuk\) dari .+? - /s', '', $teks);
+            // Ringkas teks pengirim: "Pengembalian perangkat WO Upgrade/
+            // Downgrade WO/DOWN/... (site: X)" -> "Pengembalian perangkat
+            // WO/DOWN/...". Varian Upgrade saja / Downgrade saja ikut
+            // diringkas. Tidak cocok -> teks dibiarkan apa adanya.
+            $teks = preg_replace('/\s*\(site:[^)]*\)\s*$/', '', $teks);
+            $teks = preg_replace('/\bWO\s+(?:Upgrade\/Downgrade|Upgrade|Downgrade)\s+/i', '', $teks);
+        }
+
+        return $teks !== '' ? $teks : '-';
+    }
 
     public function gudang(): BelongsTo
     {

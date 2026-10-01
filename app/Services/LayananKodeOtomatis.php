@@ -82,6 +82,34 @@ class LayananKodeOtomatis
         return $prefix . str_pad($nextNum, 3, '0', STR_PAD_LEFT);
     }
 
+    /**
+     * Generate automatic Barang Masuk code in format: BM/YYYY/MM/001
+     * Sekuens sendiri (tidak memakai WT) agar retur/inbound API tidak
+     * mencampuri penomoran transaksi gudang manual. Reset tiap bulan.
+     */
+    public static function buatKodeBM(?Carbon $date = null): string
+    {
+        $targetDate = $date ?? now();
+        $year = $targetDate->format('Y');
+        $month = $targetDate->format('m');
+        $prefix = 'BM/' . $year . '/' . $month . '/';
+
+        $last = TransaksiGudang::where('kode_transaksi', 'LIKE', $prefix . '%')
+            ->lockForUpdate()
+            ->orderByDesc('id')
+            ->first();
+
+        if ($last) {
+            $parts = explode('/', $last->kode_transaksi);
+            $lastNum = (int) end($parts);
+            $nextNum = $lastNum + 1;
+        } else {
+            $nextNum = 1;
+        }
+
+        return $prefix . str_pad($nextNum, 3, '0', STR_PAD_LEFT);
+    }
+
     public static function buatKodePembayaranTermin(): string
     {
         $prefix = 'BYR-' . date('Ym') . '-';

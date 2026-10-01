@@ -32,6 +32,7 @@ class TransaksiGudangController extends Controller
             $search = trim($request->search);
             $query->where(function($q) use ($search) {
                 $q->where('kode_transaksi', 'like', "%{$search}%")
+                  ->orWhere('kode_referensi', 'like', "%{$search}%")
                   ->orWhere('keterangan', 'like', "%{$search}%")
                   ->orWhereHas('gudang', function($qG) use ($search) {
                       $qG->where('nama_gudang', 'like', "%{$search}%");
@@ -204,6 +205,7 @@ class TransaksiGudangController extends Controller
             if ($searchValue !== '') {
                 $query->where(function($q) use ($searchValue) {
                     $q->where('kode_transaksi', 'like', "%{$searchValue}%")
+                      ->orWhere('kode_referensi', 'like', "%{$searchValue}%")
                       ->orWhere('keterangan', 'like', "%{$searchValue}%")
                       ->orWhereHas('gudang', function($qG) use ($searchValue) {
                           $qG->where('nama_gudang', 'like', "%{$searchValue}%");
@@ -295,9 +297,15 @@ class TransaksiGudangController extends Controller
                     ' . $t->detailItems->count() . ' Jenis Item (' . $totalJumlahItem . ' Unit)
                 </span>';
 
+                // Baris dari API Barang Masuk (retur corp-fbt): tampilkan teks
+                // pengirim apa adanya, tanpa badge kategori otomatis.
+                $isApiMasuk = $t->jenis_transaksi === 'MASUK' && ! empty($t->kode_referensi);
+
                 $badgeCatatan = '';
                 if ($t->status_transaksi === 'Hold') {
                     $badgeCatatan = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap" title="Tujuan belum jelas"><i class="fa-solid fa-pause text-[9px] text-amber-600"></i> HOLD</span>';
+                } elseif ($isApiMasuk) {
+                    $badgeCatatan = '';
                 } elseif ($isRusak) {
                     $badgeCatatan = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-extrabold me-1 shadow-2xs whitespace-nowrap"><i class="fa-solid fa-triangle-exclamation text-[9px] text-rose-600"></i> RUSAK</span>';
                 } elseif ($isMaintenance) {
@@ -321,7 +329,10 @@ class TransaksiGudangController extends Controller
                     $penerimaInfo = '<div class="mt-1 text-[10px] font-semibold text-slate-500"><i class="fa-solid fa-user-check me-1"></i>Penerima: <span class="text-slate-700">' . e($t->userPenerima->name) . '</span></div>';
                 }
                 
-                $colCatatan = '<div class="text-xs font-medium text-slate-700 max-w-xs sm:max-w-sm whitespace-normal break-words">' . $badgeCatatan . '<span>' . e($t->keterangan ?? '-') . '</span>' . $penerimaInfo . '</div>';
+                // Teks tampil via accessor model (aturan terpusat, dipakai juga
+                // halaman detail). Data asli tetap di DB untuk audit & search.
+                $ketTampil = $t->keterangan_tampil;
+                $colCatatan = '<div class="text-xs font-medium text-slate-700 max-w-xs sm:max-w-sm whitespace-normal break-words">' . $badgeCatatan . ($ketTampil !== '-' ? '<span>' . e($ketTampil) . '</span>' : '') . $penerimaInfo . '</div>';
 
                 $showUrl = route('transaksi_gudang.show', $t->id);
                 $barcodeUrl = route('transaksi_gudang.cetak_barcode', $t->id);

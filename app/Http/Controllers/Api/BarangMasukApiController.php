@@ -11,8 +11,10 @@ use App\Models\RiwayatAset;
 use App\Models\TransaksiGudang;
 use App\Models\DetailTransaksiGudang;
 use App\Models\WilayahPelayanan;
+use App\Services\LayananKodeOtomatis;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * API Inbound "Barang Masuk" (pengembalian perangkat dari projek lain / corp-fbt).
@@ -30,7 +32,11 @@ use Illuminate\Support\Facades\DB;
  *                                                          dengan catatan HILANG,
  *                                                          stok TIDAK bertambah
  *
- * Idempoten berdasarkan kode_referensi -> kode_transaksi = 'RETUR-{kode_referensi}'.
+ * Penomoran baru: kode_transaksi = 'BM/YYYY/MM/NNN' (sekuens sendiri via
+ * LayananKodeOtomatis::buatKodeBM, reset bulanan). Referensi asal pengirim
+ * (mis. WO-UD-...) disimpan di kolom kode_referensi (unique) dan dipakai
+ * untuk idempoten. Format lama 'RETUR-{ref}' tetap dibaca (dual-read) agar
+ * data lama tidak rusak.
  * Pengiriman ulang dengan kode sama mengembalikan 409 (data existing), sehingga
  * pemanggil dapat memperlakukannya sebagai sukses.
  */
@@ -49,17 +55,26 @@ class BarangMasukApiController extends Controller
             'items.*.kondisi' => 'nullable|string|in:baik,rusak,hilang',
         ]);
 
-        $kodeTransaksi = $this->kodeTransaksi($data['kode_referensi']);
+        $kodeReferensi = trim((string) $data['kode_referensi']);
+        $kodeReferensiBersih = preg_replace('/[^A-Za-z0-9\-_]/', '-', $kodeReferensi);
 
-        // Idempoten: transaksi dengan kode referensi sama sudah ada.
-        $existing = TransaksiGudang::where('kode_transaksi', $kodeTransaksi)->first();
+        // Idempoten: cari berdasarkan kolom kode_referensi dulu (format baru),
+        // lalu fallback ke kode_transaksi legacy 'RETUR-{ref}' (dual-read).
+        $existing = TransaksiGudang::where('kode_referensi', $kodeReferensi)->first()
+            ?? TransaksiGudang::where('kode_referensi', $kodeReferensiBersih)->first()
+            ?? TransaksiGudang::where('kode_transaksi', 'RETUR-' . $kodeReferensiBersih)->first();
         if ($existing) {
+            if (str_starts_with((string) $existing->kode_transaksi, 'RETUR-')) {
+                Log::warning("BarangMasuk dual-read legacy hit: {$existing->kode_transaksi}");
+            }
+
             return response()->json([
                 'success' => false,
                 'message' => 'Barang masuk dengan kode referensi tersebut sudah ada.',
                 'data' => [
                     'id' => $existing->id,
                     'kode_transaksi' => $existing->kode_transaksi,
+                    'kode_referensi' => $existing->kode_referensi,
                     'jenis_transaksi' => $existing->jenis_transaksi,
                     'gudang_id' => $existing->gudang_id,
                 ],
@@ -125,14 +140,18 @@ class BarangMasukApiController extends Controller
         $asetDikembalikan = 0;
 
         try {
-            DB::transaction(function () use ($data, $items, $gudang, &$diproses, &$dilewati, &$asetDikembalikan, $kodeTransaksi) {
+            $kodeTransaksi = null;
+            DB::transaction(function () use ($data, $items, $gudang, &$diproses, &$dilewati, &$asetDikembalikan, $kodeReferensi, &$kodeTransaksi) {
+                $kodeTransaksi = LayananKodeOtomatis::buatKodeBM();
                 $trx = TransaksiGudang::create([
                     'kode_transaksi' => $kodeTransaksi,
+                    'kode_referensi' => $kodeReferensi,
                     'gudang_id' => $gudang->id,
                     'jenis_transaksi' => 'MASUK',
                     'tanggal_transaksi' => now(),
                     'keterangan' => 'Pengembalian perangkat (Barang Masuk) dari ' . ($data['referensi_pemasangan_id'] ?? 'projek lain')
-                        . (! empty($data['keterangan']) ? ' - ' . $data['keterangan'] : ''),
+                        . (! empty($data['keterangan']) ? ' - ' . $data['keterangan'] : '')
+                        . ' [ref: ' . $kodeReferensi . ']',
                     'status_transaksi' => 'Selesai',
                     'status_pelabelan' => 'selesai',
                 ]);
@@ -188,6 +207,24 @@ class BarangMasukApiController extends Controller
                 }
             });
         } catch (\Throwable $e) {
+            // Race duplikat kode_referensi (unique): perlakukan sebagai idempoten.
+            if (str_contains($e->getMessage(), 'kode_referensi') || str_contains($e->getMessage(), 'Duplicate entry')) {
+                $duplikat = TransaksiGudang::where('kode_referensi', $kodeReferensi)->first();
+                if ($duplikat) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Barang masuk dengan kode referensi tersebut sudah ada.',
+                        'data' => [
+                            'id' => $duplikat->id,
+                            'kode_transaksi' => $duplikat->kode_transaksi,
+                            'kode_referensi' => $duplikat->kode_referensi,
+                            'jenis_transaksi' => $duplikat->jenis_transaksi,
+                            'gudang_id' => $duplikat->gudang_id,
+                        ],
+                    ], 409);
+                }
+            }
+
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal memproses barang masuk: ' . $e->getMessage(),
@@ -199,6 +236,7 @@ class BarangMasukApiController extends Controller
             'message' => 'Barang masuk berhasil dicatat.',
             'data' => [
                 'kode_transaksi' => $kodeTransaksi,
+                'kode_referensi' => $kodeReferensi,
                 'gudang_id' => $gudang->id,
                 'diproses' => $diproses,
                 'dilewati' => $dilewati,
@@ -275,7 +313,11 @@ class BarangMasukApiController extends Controller
         }
     }
 
-    private function kodeTransaksi(string $kodeReferensi): string
+    /**
+     * @deprecated Format lama 'RETUR-{ref}'. Dipertahankan hanya untuk
+     * dual-read data legacy. Kode baru memakai BM/YYYY/MM/NNN.
+     */
+    private function kodeTransaksiLegacy(string $kodeReferensi): string
     {
         $bersih = preg_replace('/[^A-Za-z0-9\-_]/', '-', $kodeReferensi);
 
