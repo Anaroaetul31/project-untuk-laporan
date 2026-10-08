@@ -377,18 +377,6 @@
                 Gaji Anda akan langsung ditransfer ke rekening BCA setiap bulannya.
             </p>
         </div>
-
-        <div class="flex items-center space-x-4 relative z-10 shrink-0">
-            <div class="border border-emerald-500/30 rounded-xl p-3 bg-emerald-900/20 flex flex-col items-center">
-                <div class="text-[8px] font-bold text-emerald-400 uppercase tracking-widest mb-1 text-center">DISETUJUI OLEH</div>
-                <div class="text-[11px] font-bold text-white mb-0.5">Kartika Chandra, S.E., M.Ak</div>
-                <div class="text-[8px] text-slate-400 font-mono">TOKEN: 2025-03-MRF-A8829377AL</div>
-            </div>
-            <div class="bg-white p-1.5 rounded-xl flex flex-col items-center shadow-lg">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=VALID_PAYROLL_AD88421_202503" alt="QR" class="w-14 h-14 rounded-lg">
-                <div class="text-[6px] font-black uppercase text-slate-800 mt-1">SCAN BUKTI</div>
-            </div>
-        </div>
     </div>
 
     <!-- Bottom Grids -->
