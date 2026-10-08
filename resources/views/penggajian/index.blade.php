@@ -128,80 +128,80 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-0 border border-slate-100 rounded-xl overflow-hidden divide-y md:divide-y-0 md:divide-x divide-slate-100">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-5">
             <!-- Skor Kehadiran -->
-            <div class="p-5 flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:space-x-5 bg-white lg:col-span-1">
+            <div class="p-5 flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:space-x-5 bg-white border border-slate-100 rounded-xl shadow-sm lg:col-span-1">
                 <div class="relative w-28 h-28 flex items-center justify-center shrink-0">
                     <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                        <path class="text-slate-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="2.5"/>
-                        <path class="text-emerald-500" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                        <path class="text-slate-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4.5"/>
+                        <path class="text-emerald-500" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
                     </svg>
-                    <div class="absolute inset-0 flex flex-col items-center justify-center text-slate-800">
-                        <span class="text-3xl font-black leading-none text-emerald-600">100%</span>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1">Sempurna</span>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span class="text-3xl font-black leading-none text-slate-800">100%</span>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-600 mt-1">Sempurna</span>
                     </div>
                 </div>
                 <div>
                     <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Skor Kehadiran</div>
                     <div class="text-[13px] font-bold text-slate-800 leading-tight mb-1">21 Hari Masuk Penuh</div>
                     <p class="text-[10px] text-slate-500 leading-snug mb-2">Tanpa alpha, izin mangkir, maupun denda keterlambatan.</p>
-                    <div class="inline-flex items-center space-x-1 bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded text-[9px] font-bold">
-                        <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <div class="inline-flex items-center space-x-1 bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-md text-[9px] font-bold border border-emerald-100/50">
+                        <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span>Reward: +Rp 750.000 cair</span>
                     </div>
                 </div>
             </div>
 
             <!-- Hari Kerja -->
-            <div class="p-5 bg-white flex flex-col justify-between">
+            <div class="p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between">
                 <div class="flex justify-between items-start mb-2">
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Hari Kerja</span>
-                    <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
                 <div class="flex items-baseline space-x-1.5 mb-2 mt-auto">
                     <span class="text-3xl font-black text-slate-800 leading-none">21</span>
                     <span class="text-[11px] font-bold text-slate-400">Hari</span>
                 </div>
-                <div class="text-[9px] font-medium text-slate-400">Sesuai Kalender Ops</div>
+                <div class="text-[10px] font-medium text-slate-400">Sesuai Kalender Ops</div>
             </div>
 
             <!-- Tepat Waktu -->
-            <div class="p-5 bg-white flex flex-col justify-between">
+            <div class="p-5 bg-emerald-50/70 border border-emerald-100/60 rounded-xl shadow-sm flex flex-col justify-between">
                 <div class="flex justify-between items-start mb-2">
-                    <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Tepat Waktu</span>
-                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Tepat Waktu</span>
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
                 <div class="flex items-baseline space-x-1.5 mb-2 mt-auto">
-                    <span class="text-3xl font-black text-emerald-600 leading-none">21</span>
-                    <span class="text-[11px] font-bold text-slate-400">/ 21 Hari</span>
+                    <span class="text-3xl font-black text-emerald-700 leading-none">21</span>
+                    <span class="text-[11px] font-bold text-emerald-600/70">/ 21 Hari</span>
                 </div>
-                <div class="text-[9px] font-bold text-emerald-600">100% Face ID GPS Valid</div>
+                <div class="text-[10px] font-bold text-emerald-700">100% Face ID GPS Valid</div>
             </div>
 
             <!-- Izin & Cuti -->
-            <div class="p-5 bg-white flex flex-col justify-between">
+            <div class="p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between">
                 <div class="flex justify-between items-start mb-2">
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Izin & Cuti</span>
-                    <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
                 <div class="flex items-baseline space-x-1.5 mb-2 mt-auto">
                     <span class="text-3xl font-black text-slate-800 leading-none">0</span>
                     <span class="text-[11px] font-bold text-slate-400">Hari</span>
                 </div>
-                <div class="text-[9px] font-medium text-slate-400">Sisa Cuti: 10 Hari</div>
+                <div class="text-[10px] font-medium text-emerald-600">Sisa Cuti: 10 Hari</div>
             </div>
 
             <!-- Potongan Denda -->
-            <div class="p-5 bg-white flex flex-col justify-between">
+            <div class="p-5 bg-emerald-50/70 border border-emerald-100/60 rounded-xl shadow-sm flex flex-col justify-between">
                 <div class="flex justify-between items-start mb-2">
-                    <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Potongan Denda</span>
-                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Potongan Denda</span>
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
-                <div class="flex items-baseline space-x-1 mb-2 mt-auto text-emerald-600">
+                <div class="flex items-baseline space-x-1 mb-2 mt-auto text-emerald-700">
                     <span class="text-[13px] font-bold">Rp</span>
                     <span class="text-3xl font-black leading-none">0</span>
                 </div>
-                <div class="text-[9px] font-bold text-emerald-600">Bebas Penalti Menit</div>
+                <div class="text-[10px] font-bold text-emerald-700">Bebas Penalti Menit</div>
             </div>
         </div>
     </div>
