@@ -69,7 +69,7 @@
     <!-- 4 Ringkasan Data Pegawai -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Card 1: TOTAL TALENTA AKTIF -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer">
+        <div class="metric-card bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-4">
                 <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">TOTAL TALENTA AKTIF</span>
                 <div class="w-8 h-8 rounded-lg bg-slate-50 text-slate-600 flex items-center justify-center shrink-0">
@@ -87,7 +87,7 @@
         </div>
 
         <!-- Card 2: HADIR DI KANTOR (WFO) -->
-        <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer">
+        <div class="metric-card bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-4">
                 <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider w-24 leading-tight">HADIR DI KANTOR<br>(WFO)</span>
                 <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -111,7 +111,7 @@
         </div>
 
         <!-- Card 3: KERJA REMOTE (WFH) -->
-        <div class="bg-white rounded-2xl p-5 border border-blue-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer">
+        <div class="metric-card bg-white rounded-2xl p-5 border border-blue-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-4">
                 <span class="text-[10px] font-bold text-blue-700 uppercase tracking-wider leading-tight mt-1">KERJA REMOTE (WFH)</span>
                 <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -129,7 +129,7 @@
         </div>
 
         <!-- Card 4: IZIN & CUTI -->
-        <div class="bg-white rounded-2xl p-5 border border-amber-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-amber-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer">
+        <div class="metric-card bg-white rounded-2xl p-5 border border-amber-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-amber-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-4">
                 <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider leading-tight mt-1">IZIN & CUTI</span>
                 <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -665,6 +665,39 @@
 @endsection
 
 @push('scripts')
+<style>
+    .metric-card.active {
+        background-color: #11763e !important;
+        border-color: #11763e !important;
+        color: white !important;
+        box-shadow: 0 10px 15px -3px rgba(17, 118, 62, 0.3), 0 4px 6px -2px rgba(17, 118, 62, 0.15) !important;
+    }
+    .metric-card.active * {
+        border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+    .metric-card.active .text-slate-900,
+    .metric-card.active .text-slate-800,
+    .metric-card.active .text-slate-600,
+    .metric-card.active .text-emerald-700,
+    .metric-card.active .text-emerald-600,
+    .metric-card.active .text-blue-700,
+    .metric-card.active .text-blue-600,
+    .metric-card.active .text-amber-700,
+    .metric-card.active .text-amber-600 {
+        color: white !important;
+    }
+    .metric-card.active .text-slate-400,
+    .metric-card.active .text-slate-500 {
+        color: #a7f3d0 !important;
+    }
+    .metric-card.active .bg-emerald-50,
+    .metric-card.active .bg-slate-50,
+    .metric-card.active .bg-blue-50,
+    .metric-card.active .bg-amber-50 {
+        background-color: rgba(255, 255, 255, 0.15) !important;
+        color: white !important;
+    }
+</style>
 <script>
     const modalPegawai = document.getElementById('modal-pegawai');
     const formPegawai = document.getElementById('form-pegawai');
@@ -810,5 +843,13 @@
     }
 
     document.addEventListener('click', closeAllDropdowns);
+
+    // Active state for metric cards
+    document.querySelectorAll('.metric-card').forEach(card => {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.metric-card').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
 </script>
 @endpush
