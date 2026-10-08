@@ -27,24 +27,24 @@
         <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full">
             <!-- Left Side -->
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
-                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Gaji Bersih Diterima</h1>
-                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-xl mb-7">
+                <h1 class="text-3xl font-extrabold text-white mb-1.5 tracking-tight leading-tight">Gaji Bersih Diterima</h1>
+                <div class="text-emerald-50/70 text-[13px] font-normal mb-4">
                     Rincian penerimaan gaji Anda secara transparan.
                 </div>
                 
-                <div class="flex items-end text-white space-x-2 mb-3">
-                    <span class="text-4xl font-bold mb-1.5">Rp</span>
-                    <span class="text-[64px] font-black tracking-tight leading-none">16.450.000</span>
-                    <span class="text-2xl font-bold mb-1.5 text-emerald-400">,00</span>
+                <div class="flex items-end text-white space-x-1.5 mb-4">
+                    <span class="text-2xl font-bold mb-1">Rp</span>
+                    <span class="text-5xl font-black tracking-tight leading-none">16.450.000</span>
+                    <span class="text-xl font-bold mb-0.5 text-emerald-400">,00</span>
                 </div>
                 
-                <div class="flex flex-wrap items-center gap-6 mt-6 text-[12px] text-emerald-100 font-medium">
-                    <div class="flex items-center space-x-2">
-                        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                <div class="flex flex-wrap items-center gap-4 text-[12px] text-emerald-100 font-medium">
+                    <div class="flex items-center space-x-1.5">
+                        <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
                         <span>BCA **** 8129</span>
                     </div>
-                    <div class="flex items-center space-x-2">
-                        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <div class="flex items-center space-x-1.5">
+                        <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                         <span>Ref: PAY-202503-774902</span>
                     </div>
                 </div>
