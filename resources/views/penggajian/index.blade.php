@@ -391,6 +391,7 @@
                     <div>
                         <h3 class="text-[15px] font-bold text-slate-800">Riwayat Slip Gaji</h3>
                     </div>
+                </div>
             </div>
 
             <div class="space-y-3">
