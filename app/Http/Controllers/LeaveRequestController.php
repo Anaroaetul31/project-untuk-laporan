@@ -1,0 +1,165 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Employee;
+use App\Models\LeaveRequest;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+
+class LeaveRequestController extends Controller
+{
+    public function index()
+    {
+        $employees = Employee::orderBy('full_name')->get();
+        $requests = LeaveRequest::with('employee')->latest()->get();
+
+        $activeRequest = $requests->firstWhere('status', 'menunggu');
+
+        $counts = [
+            'semua' => $requests->count(),
+            'disetujui' => $requests->where('status', 'disetujui')->count(),
+            'menunggu' => $requests->where('status', 'menunggu')->count(),
+            'ditolak' => $requests->where('status', 'ditolak')->count(),
+        ];
+
+        // Pegawai yang sedang/akan cuti dalam 30 hari ke depan (sudah disetujui)
+        $upcomingLeaves = LeaveRequest::with('employee')
+            ->where('status', 'disetujui')
+            ->whereDate('tanggal_selesai', '>=', today())
+            ->whereDate('tanggal_mulai', '<=', today()->addDays(30))
+            ->orderBy('tanggal_mulai')
+            ->take(5)
+            ->get();
+
+        // Sisa cuti pegawai yang emailnya sama dengan akun yang login (jika ada)
+        $currentEmployee = Employee::where('email', Auth::user()->email)->first();
+        $remainingLeave = $currentEmployee?->remainingAnnualLeave();
+
+        return view('cuti.index', compact(
+            'employees', 'requests', 'activeRequest', 'counts', 'upcomingLeaves', 'currentEmployee', 'remainingLeave'
+        ));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'employee_id' => ['required', 'exists:pegawai,id'],
+            'jenis_cuti' => ['required', Rule::in(array_keys(LeaveRequest::JENIS))],
+            'keterangan_jenis' => ['nullable', 'string', 'max:255'],
+            'tanggal_mulai' => ['required', 'date'],
+            'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
+            'alasan' => ['required', 'string', 'max:500'],
+            'lampiran' => [
+                Rule::requiredIf(in_array($request->jenis_cuti, ['menikah', 'sakit'])),
+                'nullable', 'file', 'mimes:pdf,png,jpg,jpeg', 'max:5120',
+            ],
+        ], [
+            'employee_id.required' => 'Silakan pilih pegawai yang mengajukan cuti.',
+            'jenis_cuti.required' => 'Silakan pilih kategori cuti.',
+            'tanggal_mulai.required' => 'Tanggal mulai cuti wajib diisi.',
+            'tanggal_selesai.required' => 'Tanggal selesai cuti wajib diisi.',
+            'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
+            'alasan.required' => 'Alasan cuti wajib diisi.',
+            'alasan.max' => 'Alasan cuti maksimal 500 karakter.',
+            'lampiran.required' => 'Berkas pendukung wajib dilampirkan untuk cuti menikah atau sakit.',
+            'lampiran.mimes' => 'Berkas harus berformat PDF, PNG, atau JPG.',
+            'lampiran.max' => 'Ukuran berkas maksimal 5 MB.',
+        ]);
+
+        $days = $this->countWorkingDays($validated['tanggal_mulai'], $validated['tanggal_selesai']);
+
+        if ($days < 1) {
+            return back()->withInput()->withErrors(['tanggal_mulai' => 'Rentang tanggal yang dipilih tidak mengandung hari kerja (Senin–Jumat).']);
+        }
+
+        $employee = Employee::findOrFail($validated['employee_id']);
+
+        if ($validated['jenis_cuti'] === 'tahunan' && $days > $employee->remainingAnnualLeave()) {
+            return back()->withInput()->withErrors([
+                'tanggal_selesai' => "Sisa cuti tahunan {$employee->full_name} hanya {$employee->remainingAnnualLeave()} hari, sedangkan pengajuan {$days} hari.",
+            ]);
+        }
+
+        $path = $request->hasFile('lampiran')
+            ? $request->file('lampiran')->store('lampiran-cuti', 'public')
+            : null;
+
+        LeaveRequest::create([
+            'kode_pengajuan' => $this->generateCode(),
+            'employee_id' => $employee->id,
+            'diajukan_oleh' => Auth::id(),
+            'jenis_cuti' => $validated['jenis_cuti'],
+            'keterangan_jenis' => $validated['keterangan_jenis'] ?? null,
+            'tanggal_mulai' => $validated['tanggal_mulai'],
+            'tanggal_selesai' => $validated['tanggal_selesai'],
+            'jumlah_hari' => $days,
+            'alasan' => $validated['alasan'],
+            'lampiran' => $path,
+            'status' => 'menunggu',
+        ]);
+
+        return redirect()->route('cuti.index')->with('success', 'Pengajuan cuti berhasil dikirim dan sedang menunggu persetujuan.');
+    }
+
+    public function approve(Request $request, LeaveRequest $leave)
+    {
+        return $this->process($request, $leave, 'disetujui', 'Pengajuan cuti telah disetujui.');
+    }
+
+    public function reject(Request $request, LeaveRequest $leave)
+    {
+        return $this->process($request, $leave, 'ditolak', 'Pengajuan cuti telah ditolak.');
+    }
+
+    public function destroy(LeaveRequest $leave)
+    {
+        if ($leave->status !== 'menunggu') {
+            return back()->with('error', 'Hanya pengajuan yang masih menunggu yang dapat dibatalkan.');
+        }
+
+        if ($leave->lampiran) {
+            Storage::disk('public')->delete($leave->lampiran);
+        }
+
+        $leave->delete();
+
+        return back()->with('success', 'Pengajuan cuti berhasil dibatalkan.');
+    }
+
+    private function process(Request $request, LeaveRequest $leave, string $status, string $message)
+    {
+        if ($leave->status !== 'menunggu') {
+            return back()->with('error', 'Pengajuan ini sudah diproses sebelumnya.');
+        }
+
+        $leave->update([
+            'status' => $status,
+            'catatan_persetujuan' => $request->input('catatan_persetujuan'),
+            'diproses_oleh' => Auth::id(),
+            'diproses_pada' => now(),
+        ]);
+
+        return back()->with('success', $message);
+    }
+
+    private function countWorkingDays(string $start, string $end): int
+    {
+        return collect(CarbonPeriod::create(Carbon::parse($start), Carbon::parse($end)))
+            ->filter(fn (Carbon $date) => ! $date->isWeekend())
+            ->count();
+    }
+
+    private function generateCode(): string
+    {
+        $prefix = 'CT-'.now()->format('Ym').'-';
+        $last = LeaveRequest::where('kode_pengajuan', 'like', $prefix.'%')->max('kode_pengajuan');
+        $next = $last ? ((int) substr($last, -4)) + 1 : 1;
+
+        return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+    }
+}

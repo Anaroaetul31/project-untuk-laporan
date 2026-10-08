@@ -31,12 +31,12 @@
 <body class="text-slate-800 antialiased flex h-screen overflow-hidden">
 
     <!-- Sidebar -->
-    @include('dashboard.sidebar')
+    @include('layouts.sidebar')
 
     <!-- Main Content Wrapper -->
     <div class="flex-1 flex flex-col h-screen overflow-hidden relative">
         <!-- Topbar -->
-        @include('dashboard.topbar')
+        @include('layouts.topbar')
 
         <!-- Main Content Area -->
         <main class="flex-1 overflow-y-auto p-6 scroll-smooth">
@@ -46,5 +46,6 @@
         </main>
     </div>
 
+    @stack('scripts')
 </body>
 </html>

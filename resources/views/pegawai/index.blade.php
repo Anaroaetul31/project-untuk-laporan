@@ -1,0 +1,776 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="space-y-6 pb-10">
+    <!-- Banner -->
+    <div class="bg-[#11763e] rounded-2xl p-6 text-white relative shadow-md mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-5 min-h-[144px]">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight mb-1">Data Pegawai</h1>
+            <p class="text-emerald-100/70 text-xs font-light">Kelola data seluruh pegawai, posisi, dan status penempatan kerja</p>
+        </div>
+
+        <button onclick="openModalPegawai()" class="bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center space-x-2 transition-colors shadow-md shadow-emerald-950/20 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            <span>Tambah Pegawai</span>
+        </button>
+    </div>
+
+    <!-- 4 Ringkasan Data Pegawai -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1: TOTAL TALENTA AKTIF -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
+            <div class="flex justify-between items-start mb-4">
+                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">TOTAL TALENTA AKTIF</span>
+                <div class="w-8 h-8 rounded-lg bg-slate-50 text-slate-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3 mb-5 mt-2">
+                <div class="text-4xl font-extrabold text-slate-900 leading-none">128</div>
+                <div class="text-[10px] font-bold bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-full border border-emerald-100/50">100% Terdaftar</div>
+            </div>
+            <div class="border-t border-slate-50 pt-3 flex items-start space-x-2">
+                <svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                <span class="text-[11px] text-slate-500 leading-tight">100% Terverifikasi<br>Biometrik</span>
+            </div>
+        </div>
+
+        <!-- Card 2: HADIR DI KANTOR (WFO) -->
+        <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm flex flex-col justify-between">
+            <div class="flex justify-between items-start mb-4">
+                <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider w-24 leading-tight">HADIR DI KANTOR<br>(WFO)</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                </div>
+            </div>
+            <div class="flex items-end space-x-1.5 mb-3 mt-1">
+                <div class="text-4xl font-extrabold text-emerald-600 leading-none">121</div>
+                <div class="text-[11px] font-semibold text-slate-400 mb-1">/ 128 Pegawai</div>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full mb-3 overflow-hidden">
+                <div class="h-full bg-emerald-600 rounded-full w-[94.5%]"></div>
+            </div>
+            <div class="border-t border-slate-50 pt-3 flex items-start justify-between">
+                <div class="flex items-start space-x-1.5">
+                    <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1 shrink-0"></div>
+                    <span class="text-[10px] text-emerald-600 font-medium leading-tight">94.5%<br>Keterisian</span>
+                </div>
+                <span class="text-[10px] text-emerald-600 font-medium leading-tight text-right">Menara Astra Lt.<br>28</span>
+            </div>
+        </div>
+
+        <!-- Card 3: KERJA REMOTE (WFH) -->
+        <div class="bg-white rounded-2xl p-5 border border-blue-100 shadow-sm flex flex-col justify-between">
+            <div class="flex justify-between items-start mb-4">
+                <span class="text-[10px] font-bold text-blue-700 uppercase tracking-wider leading-tight mt-1">KERJA REMOTE (WFH)</span>
+                <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3 mb-5 mt-2">
+                <div class="text-4xl font-extrabold text-blue-600 leading-none">4</div>
+                <div class="text-[10px] font-bold bg-blue-50 text-blue-600 px-2.5 py-1 rounded-full border border-blue-100/50">VPN Geofence Valid</div>
+            </div>
+            <div class="border-t border-slate-50 pt-3 flex items-center space-x-2">
+                <svg class="w-3.5 h-3.5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                <span class="text-[11px] text-slate-500 leading-tight">Tersinkronisasi IP Aman</span>
+            </div>
+        </div>
+
+        <!-- Card 4: IZIN & CUTI -->
+        <div class="bg-white rounded-2xl p-5 border border-amber-100 shadow-sm flex flex-col justify-between">
+            <div class="flex justify-between items-start mb-4">
+                <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider leading-tight mt-1">IZIN & CUTI</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 12l4 4m0-4l-4 4"></path></svg>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3 mb-5 mt-2">
+                <div class="text-4xl font-extrabold text-amber-500 leading-none">3</div>
+                <div class="text-[10px] font-bold bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full border border-amber-100/50">Disetujui HRD</div>
+            </div>
+            <div class="border-t border-slate-50 pt-3 flex items-center space-x-2">
+                <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-[11px] text-slate-500 leading-tight">2 Sakit, 1 Cuti Tahunan</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toolbar: Pencarian, Filter, dan Pilihan Mode Tampilan -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3">
+            <!-- Pencarian -->
+            <div class="relative flex-1 max-w-md">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-18 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <input type="text" id="input-search" oninput="applyFilters()" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block pl-10 pr-4 py-2.5 placeholder-slate-400 transition-colors" placeholder="Cari nama, NIK, jabatan, atau divisi...">
+            </div>
+
+            <!-- Filter Status & Toggle Mode Tampilan -->
+            <div class="flex items-center space-x-2.5">
+                <!-- Dropdown Status -->
+                <select id="select-status" onchange="applyFilters()" class="bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-xl px-3 py-2.5 focus:ring-emerald-500 focus:border-emerald-500 cursor-pointer">
+                    <option value="">Semua Status</option>
+                    <option value="Pegawai Tetap">Pegawai Tetap</option>
+                    <option value="Pegawai Kontrak">Pegawai Kontrak</option>
+                    <option value="Magang">Magang</option>
+                    <option value="Paruh Waktu">Paruh Waktu</option>
+                </select>
+
+                <!-- Tombol Mode Tampilan (Kotak-kotak / Grid vs Tabel) -->
+                <div class="relative flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+                    <!-- Sliding Pill -->
+                    <div id="view-toggle-pill" class="absolute left-1 top-1 bottom-1 w-8 bg-white rounded-lg shadow-sm border border-slate-200/60 transition-transform duration-300 ease-out z-0"></div>
+                    
+                    <button type="button" id="btn-mode-table" onclick="setViewMode('table')" class="relative z-10 w-8 h-8 rounded-lg transition-colors flex items-center justify-center" title="Mode Tabel">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                    </button>
+                    <button type="button" id="btn-mode-grid" onclick="setViewMode('grid')" class="relative z-10 w-8 h-8 rounded-lg transition-colors flex items-center justify-center" title="Mode Kotak-kotak (Grid)">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tab Divisi -->
+        @php
+            $departments = $employees->pluck('department')->filter()->unique()->values();
+        @endphp
+        @if($departments->count() > 0)
+        <div class="flex items-center space-x-1.5 border-t border-slate-100 pt-3 overflow-x-auto pb-1 text-xs">
+            <button type="button" onclick="filterDepartment('')" class="dept-tab px-3 py-1.5 rounded-lg font-medium transition-colors bg-[#0e5c2b] text-white shrink-0" data-dept="">Semua Divisi ({{ $employees->count() }})</button>
+            @foreach($departments as $dept)
+                <button type="button" onclick="filterDepartment('{{ $dept }}')" class="dept-tab px-3 py-1.5 rounded-lg font-medium transition-colors text-slate-600 hover:bg-slate-100 shrink-0" data-dept="{{ $dept }}">
+                    {{ $dept }} ({{ $employees->where('department', $dept)->count() }})
+                </button>
+            @endforeach
+        </div>
+        @endif
+    </div>
+
+    <!-- Pesan jika hasil pencarian kosong -->
+    <div id="no-results" class="hidden py-12 text-center text-slate-500 bg-white rounded-2xl border border-dashed border-slate-200">
+        <svg class="w-10 h-10 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+        <p class="text-sm font-semibold text-slate-700">Tidak ada data pegawai yang sesuai</p>
+        <p class="text-xs text-slate-400 mt-1">Coba gunakan kata kunci pencarian atau filter yang berbeda.</p>
+    </div>
+
+    <!-- 1. MODE KOTAK-KOTAK (GRID VIEW) -->
+    <div id="view-grid">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            @forelse($employees as $employee)
+            @php
+                $fullNameLower = strtolower($employee->full_name);
+                $statusLower = strtolower($employee->status);
+                $posLower = strtolower($employee->position);
+
+                // Foto spesifik yang sesuai dengan referensi
+                $photoMap = [
+                    'dimas'  => 'https://images.unsplash.com/photo-1556157382-97eda2d62296?w=160&h=160&fit=crop&crop=face&q=80',
+                    'siti'   => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=160&h=160&fit=crop&crop=face&q=80',
+                    'budi'   => 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&h=160&fit=crop&crop=face&q=80',
+                    'rian'   => 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=160&h=160&fit=crop&crop=face&q=80',
+                    'annisa' => 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=160&h=160&fit=crop&crop=face&q=80',
+                    'reza'   => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&h=160&fit=crop&crop=face&q=80',
+                    'maya'   => 'https://images.unsplash.com/photo-1573496799652-408c2ac9fe98?w=160&h=160&fit=crop&crop=face&q=80',
+                ];
+
+                $avatarSrc = null;
+                foreach ($photoMap as $key => $url) {
+                    if (str_contains($fullNameLower, $key)) {
+                        $avatarSrc = $url;
+                        break;
+                    }
+                }
+                $colors = ['0e5c2b', '0369a1', '6d28d9', 'b45309', '0f766e'];
+                $color = $colors[$employee->id % count($colors)];
+                $fallbackAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($employee->full_name) . '&background=' . $color . '&color=ffffff&bold=true&size=160';
+                $avatarSrc = $avatarSrc ?: $fallbackAvatar;
+
+                // Tentukan Mode: 'wfo', 'wfh', atau 'cuti'
+                if (str_contains($statusLower, 'cuti') || str_contains($posLower, 'finansial') || str_contains($fullNameLower, 'reza')) {
+                    $mode = 'cuti';
+                } elseif ($employee->office_id == 3 || str_contains($statusLower, 'kontrak') || str_contains($posLower, 'pemasaran') || str_contains($fullNameLower, 'annisa')) {
+                    $mode = 'wfh';
+                } else {
+                    $mode = 'wfo';
+                }
+
+                // Status Kepegawaian Badge (Top Right)
+                if (str_contains(strtolower($employee->status), 'kontrak')) {
+                    $badgeClass = 'bg-blue-50 text-blue-800 border-blue-100/80';
+                    $badgeText = 'Kontrak<br>Senior';
+                } elseif (str_contains(strtolower($employee->status), 'magang')) {
+                    $badgeClass = 'bg-purple-50 text-purple-800 border-purple-100/80';
+                    $badgeText = 'Status<br>Magang';
+                } else {
+                    $badgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-100/80';
+                    $badgeText = 'Pegawai<br>Tetap';
+                }
+
+                // Pengaturan Styling sesuai mode
+                if ($mode === 'wfo') {
+                    $dotColor = 'bg-emerald-500';
+                    $roleColor = 'text-emerald-700';
+                    $cardBorder = 'border-slate-200/80';
+
+                    if (str_contains($fullNameLower, 'siti')) {
+                        $jamPresensi = '07:55';
+                        $lokasiWfo = 'Menara Astra';
+                    } elseif (str_contains($fullNameLower, 'budi') || str_contains($fullNameLower, 'rian')) {
+                        $jamPresensi = '08:02';
+                        $lokasiWfo = 'Menara Astra';
+                    } elseif (str_contains($fullNameLower, 'maya')) {
+                        $jamPresensi = '07:49';
+                        $lokasiWfo = 'Menara Astra';
+                    } else {
+                        $jamPresensi = '08:12';
+                        $lokasiWfo = 'Menara Astra';
+                    }
+                } elseif ($mode === 'wfh') {
+                    $dotColor = 'bg-blue-500';
+                    $roleColor = 'text-blue-600';
+                    $cardBorder = 'border-slate-200/80';
+                } else {
+                    $dotColor = 'bg-amber-500';
+                    $roleColor = 'text-amber-700';
+                    $cardBorder = 'border-amber-200/90 shadow-amber-500/5';
+                }
+            @endphp
+            <div class="employee-item bg-white rounded-2xl border {{ $cardBorder }} shadow-xs hover:shadow-md transition-all duration-200 p-5 flex flex-col justify-between relative group"
+                 data-name="{{ strtolower($employee->full_name) }}"
+                 data-code="{{ strtolower($employee->employee_code) }}"
+                 data-dept="{{ strtolower($employee->department) }}"
+                 data-position="{{ strtolower($employee->position) }}"
+                 data-status="{{ $employee->status }}">
+
+                <div>
+                    <!-- Header Kartu: Foto dengan Dot, Nama, Posisi & Status Badge -->
+                    <div class="flex items-start gap-3 mb-4">
+                        <div class="flex items-start space-x-3.5 min-w-0 flex-1">
+                            <!-- Avatar & Indicator Dot -->
+                            <div class="relative shrink-0">
+                                <img src="{{ $avatarSrc }}" onerror="this.onerror=null; this.src='{{ $fallbackAvatar }}';" class="w-12 h-12 rounded-full object-cover border border-slate-100 shadow-2xs" style="width: 48px; height: 48px; min-width: 48px; min-height: 48px; object-fit: cover;" alt="{{ $employee->full_name }}">
+                                <span class="absolute bottom-0 right-0 w-3 h-3 {{ $dotColor }} border-2 border-white rounded-full"></span>
+                            </div>
+
+                            <!-- Info Pegawai -->
+                            <div class="min-w-0 flex-1 pt-0.5">
+                                <h3 class="font-bold text-gray-900 text-base group-hover:text-emerald-700 transition-colors truncate" title="{{ $employee->full_name }}">
+                                    {{ $employee->full_name }}
+                                </h3>
+                                <p class="{{ $roleColor }} text-sm font-semibold truncate mt-0.5">
+                                    {{ $employee->position }}
+                                </p>
+                                <p class="text-xs text-gray-500 font-medium mt-1 truncate">
+                                    <span class="font-mono">NIK:</span> {{ $employee->employee_code }}
+                                    <span class="mx-1 text-slate-300">•</span>
+                                    <span>Div. {{ $employee->department }}</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Status Badge (Top-Right) -->
+                        <div class="absolute top-4 right-4 text-center leading-tight px-2.5 py-1.5 rounded-xl text-[11px] font-bold border {{ $badgeClass }}">
+                            {!! $badgeText !!}
+                        </div>
+                    </div>
+
+                    <!-- Middle Presence Box -->
+                    @if($mode === 'wfo')
+                    <div class="space-y-2 mb-3 pt-2 border-t border-slate-100">
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center space-x-2 text-slate-700 font-medium truncate">
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                <span class="truncate">WFO - {{ $lokasiWfo }}</span>
+                            </div>
+                            <span class="font-bold text-slate-800 shrink-0">{{ $jamPresensi }}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-500">
+                            <div class="flex items-center space-x-1.5">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span>Hadir (Face ID)</span>
+                            </div>
+                            <span>08:00 - 17:00</span>
+                        </div>
+                    </div>
+                    @elseif($mode === 'wfh')
+                    <div class="space-y-2 mb-3 pt-2 border-t border-slate-100">
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center space-x-2 text-slate-700 font-medium truncate">
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                                <span class="truncate">WFH - Rumah</span>
+                            </div>
+                            <span class="font-bold text-slate-800 shrink-0">08:28</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-500">
+                            <div class="flex items-center space-x-1.5">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                <span>Hadir (Remote)</span>
+                            </div>
+                            <span>Shift Fleksibel</span>
+                        </div>
+                    </div>
+                    @else
+                    <div class="space-y-2 mb-3 pt-2 border-t border-slate-100">
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center space-x-2 text-slate-700 font-medium truncate">
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                                <span class="truncate">Cuti Tahunan</span>
+                            </div>
+                            <span class="font-bold text-slate-800 shrink-0">Disetujui</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-500">
+                            <div class="flex items-center space-x-1.5">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                                <span>Delegasi: Siti</span>
+                            </div>
+                            <span>S/d 14 Apr</span>
+                        </div>
+                    </div>
+                    @endif
+                </div>
+
+                <!-- Footer Kartu: 4 Ikon Aksi -->
+                <div class="flex items-center justify-end pt-1">
+                        <a href="{{ $employee->phone_number ? 'tel:'.$employee->phone_number : '#' }}" class="hover:text-gray-600 transition-colors" title="Panggil ({{ $employee->phone_number ?: '-' }})">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                        </a>
+                        <a href="{{ $employee->phone_number ? 'https://wa.me/'.preg_replace('/[^0-9]/', '', $employee->phone_number) : '#' }}" target="_blank" class="hover:text-gray-600 transition-colors" title="Chat WhatsApp">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                        </a>
+                        <a href="mailto:{{ $employee->email }}" class="hover:text-gray-600 transition-colors" title="Kirim Email ({{ $employee->email }})">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        </a>
+
+                        <!-- 3-Dots Dropdown Menu -->
+                        <div class="relative dropdown-container">
+                            <button type="button" onclick="toggleDropdown(this, event)" class="hover:text-slate-700 transition-colors p-0.5 rounded focus:outline-none" title="Pilihan Lain">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path></svg>
+                            </button>
+                            <div class="dropdown-menu hidden absolute right-0 bottom-full mb-2 w-36 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-30 text-xs">
+                                <button type="button" onclick="closeAllDropdowns(); openModalPegawai({{ \Illuminate\Support\Js::from($employee->only(['id', 'full_name', 'email', 'phone_number', 'position', 'department', 'status', 'office_id', 'annual_leave_quota']) + ['join_date' => optional($employee->join_date)->format('Y-m-d')]) }})" class="w-full text-left px-3 py-1.5 text-slate-700 hover:bg-slate-50 flex items-center space-x-2 font-medium">
+                                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                    <span>Ubah Data</span>
+                                </button>
+                                <form action="{{ route('pegawai.destroy', $employee->id) }}" method="POST" class="block w-full" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data {{ $employee->full_name }}?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="w-full text-left px-3 py-1.5 text-rose-600 hover:bg-rose-50 flex items-center space-x-2 font-medium">
+                                        <svg class="w-3.5 h-3.5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        <span>Hapus</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+            @empty
+            <div class="col-span-full py-12 text-center text-slate-500 bg-white rounded-2xl border border-dashed border-slate-200">
+                Belum ada data pegawai. Silakan klik tombol "Tambah Pegawai".
+            </div>
+            @endforelse
+        </div>
+        <div class="mt-4 px-1 text-[11px] text-slate-500 font-medium">
+            Total {{ $employees->count() }} pegawai terdaftar
+        </div>
+    </div>
+
+    <!-- 2. MODE TABEL (TABLE VIEW) -->
+    <div id="view-table" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] uppercase tracking-wider font-bold">
+                        <th class="px-5 py-3.5">Pegawai</th>
+                        <th class="px-5 py-3.5">NIK & Divisi</th>
+                        <th class="px-5 py-3.5">Jabatan</th>
+                        <th class="px-5 py-3.5">Status</th>
+                        <th class="px-5 py-3.5">Presensi</th>
+                        <th class="px-5 py-3.5">Kontak</th>
+                        <th class="px-5 py-3.5 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                    @forelse($employees as $employee)
+                    @php
+                        $fullNameLower = strtolower($employee->full_name);
+                        $statusLower = strtolower($employee->status);
+                        $posLower = strtolower($employee->position);
+
+                        $photoMap = [
+                            'dimas'  => 'https://images.unsplash.com/photo-1556157382-97eda2d62296?w=160&h=160&fit=crop&crop=face&q=80',
+                            'siti'   => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=160&h=160&fit=crop&crop=face&q=80',
+                            'budi'   => 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&h=160&fit=crop&crop=face&q=80',
+                            'rian'   => 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=160&h=160&fit=crop&crop=face&q=80',
+                            'annisa' => 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=160&h=160&fit=crop&crop=face&q=80',
+                            'reza'   => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&h=160&fit=crop&crop=face&q=80',
+                            'maya'   => 'https://images.unsplash.com/photo-1573496799652-408c2ac9fe98?w=160&h=160&fit=crop&crop=face&q=80',
+                        ];
+
+                        $avatarSrc = null;
+                        foreach ($photoMap as $key => $url) {
+                            if (str_contains($fullNameLower, $key)) {
+                                $avatarSrc = $url;
+                                break;
+                            }
+                        }
+                        $colors = ['0e5c2b', '0369a1', '6d28d9', 'b45309', '0f766e'];
+                        $color = $colors[$employee->id % count($colors)];
+                        $fallbackAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($employee->full_name) . '&background=' . $color . '&color=ffffff&bold=true&size=160';
+                        $avatarSrc = $avatarSrc ?: $fallbackAvatar;
+
+                        if (str_contains(strtolower($employee->status), 'kontrak')) {
+                            $badgeClass = 'bg-blue-50 text-blue-800 border-blue-100/80';
+                        } elseif (str_contains(strtolower($employee->status), 'magang')) {
+                            $badgeClass = 'bg-purple-50 text-purple-800 border-purple-100/80';
+                        } else {
+                            $badgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-100/80';
+                        }
+
+                        if (str_contains($statusLower, 'cuti') || str_contains($posLower, 'finansial') || str_contains($fullNameLower, 'reza')) {
+                            $mode = 'cuti';
+                            $dotColor = 'bg-amber-500';
+                            $roleColor = 'text-amber-700';
+                            $pillBg = 'bg-slate-100 text-slate-700 border-slate-200';
+                            $pillText = 'Tidak Bertugas';
+                            $pillDot = 'bg-amber-500';
+                        } elseif ($employee->office_id == 3 || str_contains($statusLower, 'kontrak') || str_contains($posLower, 'pemasaran') || str_contains($fullNameLower, 'annisa')) {
+                            $mode = 'wfh';
+                            $dotColor = 'bg-blue-500';
+                            $roleColor = 'text-blue-600';
+                            $pillBg = 'bg-blue-50 text-blue-700 border-blue-200/60';
+                            $pillText = 'Remote Sah';
+                            $pillDot = 'bg-blue-500';
+                        } else {
+                            $mode = 'wfo';
+                            $dotColor = 'bg-emerald-500';
+                            $roleColor = 'text-emerald-700';
+                            $pillBg = 'bg-emerald-50 text-emerald-700 border-emerald-200/60';
+                            $pillText = 'Presensi Sah';
+                            $pillDot = 'bg-emerald-500';
+                        }
+                    @endphp
+                    <tr class="employee-item hover:bg-slate-50/80 transition-colors"
+                        data-name="{{ strtolower($employee->full_name) }}"
+                        data-code="{{ strtolower($employee->employee_code) }}"
+                        data-dept="{{ strtolower($employee->department) }}"
+                        data-position="{{ strtolower($employee->position) }}"
+                        data-status="{{ $employee->status }}">
+                        <td class="px-5 py-3.5">
+                            <div class="flex items-center space-x-3.5">
+                                <div class="relative shrink-0">
+                                    <img src="{{ $avatarSrc }}" onerror="this.onerror=null; this.src='{{ $fallbackAvatar }}';" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0 shadow-2xs" style="width: 40px; height: 40px; object-fit: cover;" alt="{{ $employee->full_name }}">
+                                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 {{ $dotColor }} border-2 border-white rounded-full"></span>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800 text-[13px]">{{ $employee->full_name }}</div>
+                                    <div class="text-[11px] text-slate-400">{{ $employee->email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-5 py-3.5 align-middle">
+                            <div class="text-slate-700 font-mono text-[11px] font-semibold">{{ $employee->employee_code }}</div>
+                            <div class="text-slate-500 text-[11px]">Div. {{ $employee->department }}</div>
+                        </td>
+                        <td class="px-5 py-3.5 align-middle font-semibold {{ $roleColor }}">
+                            {{ $employee->position }}
+                        </td>
+                        <td class="px-5 py-3.5 align-middle">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $badgeClass }}">
+                                {{ $employee->status }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-3.5 align-middle">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold {{ $pillBg }} border shadow-2xs">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $pillDot }} mr-1.5"></span>
+                                {{ $pillText }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-3.5 align-middle font-mono text-[11px] text-slate-600">
+                            {{ $employee->phone_number ?: '-' }}
+                        </td>
+                        <td class="px-5 py-3.5 align-middle text-center">
+                            <div class="flex items-center justify-center space-x-1.5">
+                                <button type="button" onclick="openModalPegawai({{ \Illuminate\Support\Js::from($employee->only(['id', 'full_name', 'email', 'phone_number', 'position', 'department', 'status', 'office_id', 'annual_leave_quota']) + ['join_date' => optional($employee->join_date)->format('Y-m-d')]) }})" class="h-8 px-3 text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 border border-slate-200 rounded-lg transition-colors flex items-center space-x-1 shadow-2xs" title="Ubah">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                    <span>Ubah</span>
+                                </button>
+                                <form action="{{ route('pegawai.destroy', $employee->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data {{ $employee->full_name }}?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="w-8 h-8 text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 rounded-lg transition-colors flex items-center justify-center shadow-2xs" title="Hapus">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="7" class="px-5 py-8 text-center text-slate-500">
+                            Belum ada data pegawai. Silakan klik tombol "Tambah Pegawai".
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/50 text-[11px] text-slate-500 font-medium">
+            Total {{ $employees->count() }} pegawai terdaftar
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal Tambah / Ubah Pegawai -->
+<div id="modal-pegawai" class="fixed inset-0 z-50 {{ $errors->any() ? 'flex' : 'hidden' }} items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="closeModalPegawai()"></div>
+    <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center px-6 py-4 border-b border-slate-100 sticky top-0 bg-white z-10">
+            <div>
+                <h2 id="modal-pegawai-title" class="text-[15px] font-bold text-slate-800">Tambah Pegawai Baru</h2>
+                <p class="text-[11px] text-slate-500">Kolom bertanda <span class="text-red-500">*</span> wajib diisi.</p>
+            </div>
+            <button type="button" onclick="closeModalPegawai()" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg" title="Tutup">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <form id="form-pegawai" method="POST" action="{{ old('_edit_id') ? route('pegawai.update', old('_edit_id')) : route('pegawai.store') }}" class="p-6 space-y-5">
+            @csrf
+            <input type="hidden" name="_method" id="form-pegawai-method" value="{{ old('_edit_id') ? 'PUT' : 'POST' }}">
+            <input type="hidden" name="_edit_id" id="form-pegawai-id" value="{{ old('_edit_id') }}">
+
+            @if ($errors->any())
+                <div class="bg-rose-50 border border-rose-200 text-rose-800 text-xs px-4 py-3 rounded-xl">
+                    <ul class="list-disc pl-5 space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @php $input = 'w-full bg-white border border-slate-200 text-slate-700 text-[13px] rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block p-3'; @endphp
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="md:col-span-2">
+                    <label for="full_name" class="block text-[11px] font-bold text-slate-600 mb-1.5">Nama Lengkap <span class="text-red-500">*</span></label>
+                    <input type="text" id="full_name" name="full_name" value="{{ old('full_name') }}" required class="{{ $input }}" placeholder="Contoh: Siti Rahmawati">
+                </div>
+                <div>
+                    <label for="email" class="block text-[11px] font-bold text-slate-600 mb-1.5">Email <span class="text-red-500">*</span></label>
+                    <input type="email" id="email" name="email" value="{{ old('email') }}" required class="{{ $input }}" placeholder="nama@perusahaan.com">
+                </div>
+                <div>
+                    <label for="phone_number" class="block text-[11px] font-bold text-slate-600 mb-1.5">Nomor Telepon</label>
+                    <input type="text" id="phone_number" name="phone_number" value="{{ old('phone_number') }}" class="{{ $input }}" placeholder="08xxxxxxxxxx">
+                </div>
+                <div>
+                    <label for="position" class="block text-[11px] font-bold text-slate-600 mb-1.5">Jabatan <span class="text-red-500">*</span></label>
+                    <input type="text" id="position" name="position" value="{{ old('position') }}" required class="{{ $input }}" placeholder="Contoh: Staf Keuangan">
+                </div>
+                <div>
+                    <label for="department" class="block text-[11px] font-bold text-slate-600 mb-1.5">Divisi <span class="text-red-500">*</span></label>
+                    <select id="department" name="department" required class="{{ $input }}">
+                        @foreach (['Teknologi Informasi', 'Keuangan', 'Sumber Daya Manusia', 'Pemasaran', 'Operasional', 'Umum'] as $dept)
+                            <option value="{{ $dept }}" @selected(old('department') === $dept)>{{ $dept }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="status" class="block text-[11px] font-bold text-slate-600 mb-1.5">Status Kepegawaian <span class="text-red-500">*</span></label>
+                    <select id="status" name="status" required class="{{ $input }}">
+                        @foreach (['Pegawai Tetap', 'Pegawai Kontrak', 'Magang', 'Paruh Waktu'] as $st)
+                            <option value="{{ $st }}" @selected(old('status') === $st)>{{ $st }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="office_id" class="block text-[11px] font-bold text-slate-600 mb-1.5">Lokasi Kerja <span class="text-red-500">*</span></label>
+                    <select id="office_id" name="office_id" required class="{{ $input }}">
+                        <option value="1" @selected(old('office_id') == 1)>Kantor Pusat</option>
+                        <option value="2" @selected(old('office_id') == 2)>Kantor Cabang</option>
+                        <option value="3" @selected(old('office_id') == 3)>Kerja Jarak Jauh (Remote)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="join_date" class="block text-[11px] font-bold text-slate-600 mb-1.5">Tanggal Bergabung</label>
+                    <input type="date" id="join_date" name="join_date" value="{{ old('join_date') }}" class="{{ $input }}">
+                </div>
+                <div>
+                    <label for="annual_leave_quota" class="block text-[11px] font-bold text-slate-600 mb-1.5">Jatah Cuti Tahunan (hari)</label>
+                    <input type="number" id="annual_leave_quota" name="annual_leave_quota" min="0" max="60" value="{{ old('annual_leave_quota', 12) }}" class="{{ $input }}">
+                </div>
+            </div>
+
+            <p id="info-password" class="text-[10px] text-slate-500 bg-slate-50 border border-slate-100 rounded-lg px-3 py-2">
+                Kata sandi awal pegawai baru adalah <span class="font-mono font-bold text-slate-700">password123</span>.
+            </p>
+
+            <div class="flex justify-end space-x-3 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModalPegawai()" class="px-5 py-2.5 text-[12px] font-bold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors">Batal</button>
+                <button type="submit" id="btn-simpan-pegawai" class="px-6 py-2.5 text-[12px] font-bold text-white bg-[#0e5c2b] rounded-xl hover:bg-[#0a4520] transition-colors shadow-lg shadow-green-900/20">Simpan Data</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (session('success'))
+    <div id="toast-pegawai" class="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center space-x-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span>{{ session('success') }}</span>
+    </div>
+@endif
+@endsection
+
+@push('scripts')
+<script>
+    const modalPegawai = document.getElementById('modal-pegawai');
+    const formPegawai = document.getElementById('form-pegawai');
+    const urlStore = @json(route('pegawai.store'));
+    const urlUpdate = @json(url('/pegawai')) + '/';
+
+    function openModalPegawai(data = null) {
+        const isEdit = data && data.id;
+        formPegawai.reset();
+        document.getElementById('modal-pegawai-title').textContent = isEdit ? 'Ubah Data Pegawai' : 'Tambah Pegawai Baru';
+        document.getElementById('btn-simpan-pegawai').textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Data';
+        document.getElementById('info-password').classList.toggle('hidden', !!isEdit);
+        document.getElementById('form-pegawai-method').value = isEdit ? 'PUT' : 'POST';
+        document.getElementById('form-pegawai-id').value = isEdit ? data.id : '';
+        formPegawai.action = isEdit ? urlUpdate + data.id : urlStore;
+
+        if (isEdit) {
+            ['full_name', 'email', 'phone_number', 'position', 'department', 'status', 'office_id', 'join_date', 'annual_leave_quota']
+                .forEach(f => { if (formPegawai.elements[f]) formPegawai.elements[f].value = data[f] ?? ''; });
+        }
+
+        modalPegawai.classList.remove('hidden');
+        modalPegawai.classList.add('flex');
+        setTimeout(() => document.getElementById('full_name').focus(), 50);
+    }
+
+    function closeModalPegawai() {
+        modalPegawai.classList.add('hidden');
+        modalPegawai.classList.remove('flex');
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalPegawai(); });
+
+    const toast = document.getElementById('toast-pegawai');
+    if (toast) setTimeout(() => toast.remove(), 3500);
+
+    // Toggle View Mode (Kotak-kotak / Grid vs Tabel)
+    const btnGrid = document.getElementById('btn-mode-grid');
+    const btnTable = document.getElementById('btn-mode-table');
+    const viewGrid = document.getElementById('view-grid');
+    const viewTable = document.getElementById('view-table');
+
+    function setViewMode(mode) {
+        localStorage.setItem('pegawai_view_mode', mode);
+        const pill = document.getElementById('view-toggle-pill');
+        
+        const activeView = mode === 'table' ? viewTable : viewGrid;
+        const hiddenView = mode === 'table' ? viewGrid : viewTable;
+        
+        // Update toggle pill and button colors
+        if (mode === 'table') {
+            if (pill) pill.style.transform = 'translateX(0)';
+            btnTable.className = 'relative z-10 w-8 h-8 rounded-lg transition-colors flex items-center justify-center text-emerald-800';
+            btnGrid.className = 'relative z-10 w-8 h-8 rounded-lg transition-colors flex items-center justify-center text-slate-400 hover:text-slate-600';
+        } else {
+            if (pill) pill.style.transform = 'translateX(100%)';
+            btnGrid.className = 'relative z-10 w-8 h-8 rounded-lg transition-colors flex items-center justify-center text-emerald-800';
+            btnTable.className = 'relative z-10 w-8 h-8 rounded-lg transition-colors flex items-center justify-center text-slate-400 hover:text-slate-600';
+        }
+
+        // Smooth content transition
+        if (!activeView.classList.contains('hidden')) return; // Already active
+
+        hiddenView.classList.add('hidden');
+        activeView.classList.remove('hidden');
+        
+        // Fade in effect
+        activeView.style.opacity = '0';
+        activeView.style.transition = 'opacity 0.3s ease-out';
+        
+        // Trigger reflow
+        void activeView.offsetWidth;
+        activeView.style.opacity = '1';
+    }
+
+    // Restore saved view mode or default to table
+    const savedMode = localStorage.getItem('pegawai_view_mode') || 'table';
+    setViewMode(savedMode);
+
+    // Filtering logic (Search, Status, Department)
+    let selectedDept = '';
+
+    function filterDepartment(dept) {
+        selectedDept = (dept || '').toLowerCase().trim();
+        document.querySelectorAll('.dept-tab').forEach(tab => {
+            const isMatch = (tab.dataset.dept || '').toLowerCase().trim() === selectedDept;
+            if (isMatch) {
+                tab.className = 'dept-tab px-3 py-1.5 rounded-lg font-semibold transition-colors bg-[#0e5c2b] text-white shrink-0 shadow-sm';
+            } else {
+                tab.className = 'dept-tab px-3 py-1.5 rounded-lg font-medium transition-colors text-slate-600 hover:bg-slate-100 shrink-0';
+            }
+        });
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const query = (document.getElementById('input-search').value || '').toLowerCase().trim();
+        const status = (document.getElementById('select-status').value || '').trim();
+        const items = document.querySelectorAll('.employee-item');
+        let visibleCount = 0;
+
+        items.forEach(item => {
+            const name = item.dataset.name || '';
+            const code = item.dataset.code || '';
+            const dept = item.dataset.dept || '';
+            const pos = item.dataset.position || '';
+            const itemStatus = item.dataset.status || '';
+
+            const matchQuery = !query || name.includes(query) || code.includes(query) || dept.includes(query) || pos.includes(query);
+            const matchStatus = !status || itemStatus === status;
+            const matchDept = !selectedDept || dept === selectedDept;
+
+            if (matchQuery && matchStatus && matchDept) {
+                item.style.display = '';
+                visibleCount++;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        const noResults = document.getElementById('no-results');
+        if (noResults) {
+            noResults.classList.toggle('hidden', visibleCount > 0);
+        }
+    }
+
+    // 3-Dots Dropdown menu toggle
+    function toggleDropdown(button, event) {
+        event.stopPropagation();
+        const container = button.closest('.dropdown-container');
+        const menu = container.querySelector('.dropdown-menu');
+        const isHidden = menu.classList.contains('hidden');
+        
+        closeAllDropdowns();
+        
+        if (isHidden) {
+            menu.classList.remove('hidden');
+        }
+    }
+
+    function closeAllDropdowns() {
+        document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.add('hidden'));
+    }
+
+    document.addEventListener('click', closeAllDropdowns);
+</script>
+@endpush

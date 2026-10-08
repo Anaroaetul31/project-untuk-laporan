@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class Employee extends Authenticatable
 {
     use HasFactory, Notifiable;
+
+    protected $table = 'pegawai';
 
     protected $fillable = [
         'employee_code',
@@ -22,7 +24,17 @@ class Employee extends Authenticatable
         'office_id',
         'role',
         'status',
+        'join_date',
+        'annual_leave_quota',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'join_date' => 'date',
+            'base_salary' => 'decimal:2',
+        ];
+    }
 
     protected $hidden = [
         'password',
@@ -43,5 +55,27 @@ class Employee extends Authenticatable
     public function attendances()
     {
         return $this->hasMany(Attendance::class);
+    }
+
+    /**
+     * Get the leave requests for the employee.
+     */
+    public function leaveRequests()
+    {
+        return $this->hasMany(LeaveRequest::class);
+    }
+
+    /**
+     * Remaining annual leave days for the current year.
+     */
+    public function remainingAnnualLeave(): int
+    {
+        $used = $this->leaveRequests()
+            ->where('jenis_cuti', 'tahunan')
+            ->whereIn('status', ['menunggu', 'disetujui'])
+            ->whereYear('tanggal_mulai', now()->year)
+            ->sum('jumlah_hari');
+
+        return max(0, (int) $this->annual_leave_quota - (int) $used);
     }
 }

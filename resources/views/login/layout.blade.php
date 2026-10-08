@@ -18,11 +18,8 @@
     @include('login.header')
 
     <!-- Main Content -->
-    <main class="flex-grow flex items-center justify-center w-full max-w-[1200px] mx-auto px-4 py-2 gap-6">
+    <main class="flex-grow flex items-center justify-center w-full max-w-[1200px] mx-auto px-4 py-8">
         @yield('content')
     </main>
-
-    <!-- Footer Component -->
-    @include('login.footer')
 </body>
 </html>
