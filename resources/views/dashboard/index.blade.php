@@ -48,7 +48,7 @@
     <!-- 4 Key Metrics Cards -->
     <div class="grid grid-cols-4 gap-4">
         <!-- Card 1 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 group cursor-pointer relative overflow-hidden">
+        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative">
                 <div class="flex justify-between items-start mb-4">
                     <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Kehadiran Bulan Ini</h3>
@@ -71,7 +71,7 @@
         </div>
 
         <!-- Card 2 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 group cursor-pointer relative overflow-hidden">
+        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative">
                 <div class="flex justify-between items-start mb-4">
                     <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Sisa Hak Cuti Tahunan</h3>
@@ -94,7 +94,7 @@
         </div>
 
         <!-- Card 3 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 group cursor-pointer relative overflow-hidden">
+        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative flex flex-col h-full">
                 <div class="flex justify-between items-start mb-4">
                     <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Akumulasi Jam Kerja</h3>
@@ -114,7 +114,7 @@
         </div>
 
         <!-- Card 4 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 group cursor-pointer relative overflow-hidden">
+        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative flex flex-col h-full">
                 <div class="flex justify-between items-start mb-3">
                     <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Take Home Pay Bersih</h3>
@@ -402,6 +402,35 @@
     </div>
 </div>
 
+<style>
+    .metric-card.active {
+        background-color: #11763e !important;
+        border-color: #11763e !important;
+        color: white !important;
+        box-shadow: 0 10px 15px -3px rgba(17, 118, 62, 0.3), 0 4px 6px -2px rgba(17, 118, 62, 0.15) !important;
+    }
+    .metric-card.active * {
+        border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+    .metric-card.active .text-slate-800,
+    .metric-card.active .text-slate-600,
+    .metric-card.active .text-emerald-700 {
+        color: white !important;
+    }
+    .metric-card.active .text-slate-400,
+    .metric-card.active .text-emerald-600 {
+        color: #a7f3d0 !important;
+    }
+    .metric-card.active .bg-emerald-50,
+    .metric-card.active .bg-slate-100 {
+        background-color: rgba(255, 255, 255, 0.15) !important;
+        color: white !important;
+    }
+    .metric-card.active .bg-emerald-500 {
+        background-color: white !important;
+    }
+</style>
+
 <script>
     function updateClock() {
         const now = new Date();
@@ -418,5 +447,13 @@
     // Update clock immediately and then every second
     updateClock();
     setInterval(updateClock, 1000);
+
+    // Active state for metric cards
+    document.querySelectorAll('.metric-card').forEach(card => {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.metric-card').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
 </script>
 @endsection

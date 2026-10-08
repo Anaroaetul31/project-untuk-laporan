@@ -130,7 +130,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-5">
             <!-- Skor Kehadiran -->
-            <div class="p-4 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-row items-center gap-3 hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 cursor-pointer group overflow-hidden">
+            <div class="metric-card p-4 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-row items-center gap-3 hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer group overflow-hidden">
                 <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
                     <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                         <path class="text-slate-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4"/>
@@ -152,7 +152,7 @@
             </div>
 
             <!-- Hari Kerja -->
-            <div class="p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 cursor-pointer group">
+            <div class="metric-card p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer group">
                 <div class="flex justify-between items-start mb-2">
                     <span class="text-[10px] font-bold text-slate-400 group-active:text-emerald-100 uppercase tracking-wider transition-colors">Hari Kerja</span>
                     <svg class="w-4 h-4 text-slate-400 group-active:text-emerald-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
@@ -165,7 +165,7 @@
             </div>
 
             <!-- Tepat Waktu -->
-            <div class="p-5 bg-emerald-50/70 border border-emerald-100/60 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 cursor-pointer group">
+            <div class="metric-card p-5 bg-emerald-50/70 border border-emerald-100/60 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 transition-all duration-200 cursor-pointer group">
                 <div class="flex justify-between items-start mb-2">
                     <span class="text-[10px] font-bold text-emerald-700 group-active:text-white uppercase tracking-wider transition-colors">Tepat Waktu</span>
                     <svg class="w-4 h-4 text-emerald-600 group-active:text-emerald-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -178,7 +178,7 @@
             </div>
 
             <!-- Izin & Cuti -->
-            <div class="p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 cursor-pointer group">
+            <div class="metric-card p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer group">
                 <div class="flex justify-between items-start mb-2">
                     <span class="text-[10px] font-bold text-slate-400 group-active:text-emerald-100 uppercase tracking-wider transition-colors">Izin & Cuti</span>
                     <svg class="w-4 h-4 text-slate-400 group-active:text-emerald-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
@@ -191,7 +191,7 @@
             </div>
 
             <!-- Potongan Denda -->
-            <div class="p-5 bg-emerald-50/70 border border-emerald-100/60 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 cursor-pointer group">
+            <div class="metric-card p-5 bg-emerald-50/70 border border-emerald-100/60 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 transition-all duration-200 cursor-pointer group">
                 <div class="flex justify-between items-start mb-2">
                     <span class="text-[10px] font-bold text-emerald-700 group-active:text-white uppercase tracking-wider transition-colors">Potongan Denda</span>
                     <svg class="w-4 h-4 text-emerald-600 group-active:text-emerald-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -541,4 +541,49 @@
         </div>
     </div>
 </div>
+
+<style>
+    .metric-card.active {
+        background-color: #11763e !important;
+        border-color: #11763e !important;
+        color: white !important;
+        box-shadow: 0 10px 15px -3px rgba(17, 118, 62, 0.3), 0 4px 6px -2px rgba(17, 118, 62, 0.15) !important;
+    }
+    .metric-card.active * {
+        border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+    .metric-card.active .text-slate-800,
+    .metric-card.active .text-slate-600,
+    .metric-card.active .text-emerald-700 {
+        color: white !important;
+    }
+    .metric-card.active .text-slate-400,
+    .metric-card.active .text-emerald-600 {
+        color: #a7f3d0 !important;
+    }
+    .metric-card.active .bg-emerald-50,
+    .metric-card.active .bg-slate-100 {
+        background-color: rgba(255, 255, 255, 0.15) !important;
+        color: white !important;
+    }
+    .metric-card.active .bg-emerald-500 {
+        background-color: white !important;
+    }
+    .metric-card.active p.text-slate-500 {
+        color: #a7f3d0 !important;
+    }
+    .metric-card.active .text-emerald-600\/70 {
+        color: #a7f3d0 !important;
+    }
+</style>
+
+<script>
+    // Active state for metric cards
+    document.querySelectorAll('.metric-card').forEach(card => {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.metric-card').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+</script>
 @endsection
