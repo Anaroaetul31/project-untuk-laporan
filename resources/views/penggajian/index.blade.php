@@ -130,18 +130,18 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-5">
             <!-- Skor Kehadiran -->
-            <div class="p-5 flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:space-x-5 bg-white border border-slate-100 rounded-xl shadow-sm lg:col-span-1">
-                <div class="relative w-28 h-28 flex items-center justify-center shrink-0">
+            <div class="p-4 lg:p-5 flex flex-col xl:flex-row xl:items-center space-y-4 xl:space-y-0 xl:space-x-4 bg-white border border-slate-100 rounded-xl shadow-sm lg:col-span-1">
+                <div class="relative w-24 h-24 mx-auto xl:mx-0 flex items-center justify-center shrink-0">
                     <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                        <path class="text-slate-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4.5"/>
-                        <path class="text-emerald-500" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+                        <path class="text-slate-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"/>
+                        <path class="text-emerald-500" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
                     </svg>
-                    <div class="absolute inset-0 flex flex-col items-center justify-center">
-                        <span class="text-3xl font-black leading-none text-slate-800">100%</span>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-600 mt-1">Sempurna</span>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center pt-0.5">
+                        <span class="text-2xl font-black leading-none text-slate-800">100%</span>
+                        <span class="text-[8px] font-bold uppercase tracking-widest text-emerald-600 mt-1">Sempurna</span>
                     </div>
                 </div>
-                <div>
+                <div class="text-center xl:text-left">
                     <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Skor Kehadiran</div>
                     <div class="text-[13px] font-bold text-slate-800 leading-tight mb-1">21 Hari Masuk Penuh</div>
                     <p class="text-[10px] text-slate-500 leading-snug mb-2">Tanpa alpha, izin mangkir, maupun denda keterlambatan.</p>
