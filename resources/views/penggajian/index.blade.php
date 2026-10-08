@@ -391,18 +391,6 @@
                     <div>
                         <h3 class="text-[15px] font-bold text-slate-800">Riwayat Slip Gaji</h3>
                     </div>
-                </div>
-                <div class="flex items-end space-x-2">
-                    <div class="text-[9px] font-bold text-slate-400 uppercase">TREN 5<br>BLN</div>
-                    <div class="flex items-end space-x-1 h-6">
-                        <div class="w-1.5 bg-emerald-200 rounded-t-sm h-[60%]"></div>
-                        <div class="w-1.5 bg-emerald-300 rounded-t-sm h-[70%]"></div>
-                        <div class="w-1.5 bg-emerald-400 rounded-t-sm h-[65%]"></div>
-                        <div class="w-1.5 bg-emerald-500 rounded-t-sm h-[90%]"></div>
-                        <div class="w-1.5 bg-emerald-600 rounded-t-sm h-[75%]"></div>
-                    </div>
-                    <div class="text-[10px] font-bold text-emerald-600 ml-1">+1.2%<br>Stabil</div>
-                </div>
             </div>
 
             <div class="space-y-3">
