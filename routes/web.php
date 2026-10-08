@@ -4,6 +4,8 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\ScheduleController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -31,3 +33,6 @@ Route::middleware('auth')->controller(LeaveRequestController::class)->group(func
 });
 
 Route::get('/penggajian', [PayrollController::class, 'index'])->name('penggajian.index')->middleware('auth');
+
+Route::get('/absensi', [AttendanceController::class, 'index'])->name('absensi.index')->middleware('auth');
+Route::get('/kalender', [ScheduleController::class, 'index'])->name('kalender.index')->middleware('auth');
