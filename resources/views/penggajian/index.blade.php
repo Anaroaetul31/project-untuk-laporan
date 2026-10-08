@@ -128,32 +128,32 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 lg:gap-5">
             <!-- Skor Kehadiran -->
-            <div class="p-4 lg:p-5 flex flex-col xl:flex-row xl:items-center space-y-4 xl:space-y-0 xl:space-x-4 bg-white border border-slate-100 rounded-xl shadow-sm lg:col-span-1">
-                <div class="relative w-24 h-24 mx-auto xl:mx-0 flex items-center justify-center shrink-0">
+            <div class="col-span-1 md:col-span-2 lg:col-span-2 p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-row items-center gap-4 hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer group overflow-hidden">
+                <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
                     <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                         <path class="text-slate-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"/>
                         <path class="text-emerald-500" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center pt-0.5">
-                        <span class="text-2xl font-black leading-none text-slate-800">100%</span>
-                        <span class="text-[8px] font-bold uppercase tracking-widest text-emerald-600 mt-1">Sempurna</span>
+                        <span class="text-xl font-black leading-none text-slate-800">100%</span>
+                        <span class="text-[7px] font-bold uppercase tracking-widest text-emerald-600 mt-1">Sempurna</span>
                     </div>
                 </div>
-                <div class="text-center xl:text-left">
-                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Skor Kehadiran</div>
-                    <div class="text-[13px] font-bold text-slate-800 leading-tight mb-1">21 Hari Masuk Penuh</div>
-                    <p class="text-[10px] text-slate-500 leading-snug mb-2">Tanpa alpha, izin mangkir, maupun denda keterlambatan.</p>
-                    <div class="inline-flex items-center space-x-1 bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-md text-[9px] font-bold border border-emerald-100/50">
+                <div class="text-left flex-1 min-w-0">
+                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1 truncate">Skor Kehadiran</div>
+                    <div class="text-[13px] font-bold text-slate-800 leading-tight mb-1 truncate">21 Hari Masuk Penuh</div>
+                    <p class="text-[10px] text-slate-500 leading-snug mb-2 line-clamp-2">Tanpa absen, izin, maupun denda keterlambatan.</p>
+                    <div class="inline-flex items-center space-x-1 bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-md text-[9px] font-bold border border-emerald-100/50 whitespace-nowrap">
                         <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Reward: +Rp 750.000 cair</span>
+                        <span>Bonus: +Rp 750.000 cair</span>
                     </div>
                 </div>
             </div>
 
             <!-- Hari Kerja -->
-            <div class="p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between">
+            <div class="p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer">
                 <div class="flex justify-between items-start mb-2">
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Hari Kerja</span>
                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
@@ -162,11 +162,11 @@
                     <span class="text-3xl font-black text-slate-800 leading-none">21</span>
                     <span class="text-[11px] font-bold text-slate-400">Hari</span>
                 </div>
-                <div class="text-[10px] font-medium text-slate-400">Sesuai Kalender Ops</div>
+                <div class="text-[10px] font-medium text-slate-400">Sesuai Kalender Kerja</div>
             </div>
 
             <!-- Tepat Waktu -->
-            <div class="p-5 bg-emerald-50/70 border border-emerald-100/60 rounded-xl shadow-sm flex flex-col justify-between">
+            <div class="p-5 bg-emerald-50/70 border border-emerald-100/60 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 active:scale-[0.97] active:bg-emerald-100 active:border-emerald-400 transition-all duration-200 cursor-pointer">
                 <div class="flex justify-between items-start mb-2">
                     <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Tepat Waktu</span>
                     <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -175,11 +175,11 @@
                     <span class="text-3xl font-black text-emerald-700 leading-none">21</span>
                     <span class="text-[11px] font-bold text-emerald-600/70">/ 21 Hari</span>
                 </div>
-                <div class="text-[10px] font-bold text-emerald-700">100% Face ID GPS Valid</div>
+                <div class="text-[10px] font-bold text-emerald-700">Absen selalu di lokasi kantor</div>
             </div>
 
             <!-- Izin & Cuti -->
-            <div class="p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between">
+            <div class="p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer">
                 <div class="flex justify-between items-start mb-2">
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Izin & Cuti</span>
                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
@@ -192,7 +192,7 @@
             </div>
 
             <!-- Potongan Denda -->
-            <div class="p-5 bg-emerald-50/70 border border-emerald-100/60 rounded-xl shadow-sm flex flex-col justify-between">
+            <div class="p-5 bg-emerald-50/70 border border-emerald-100/60 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 active:scale-[0.97] active:bg-emerald-100 active:border-emerald-400 transition-all duration-200 cursor-pointer">
                 <div class="flex justify-between items-start mb-2">
                     <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Potongan Denda</span>
                     <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -201,7 +201,7 @@
                     <span class="text-[13px] font-bold">Rp</span>
                     <span class="text-3xl font-black leading-none">0</span>
                 </div>
-                <div class="text-[10px] font-bold text-emerald-700">Bebas Penalti Menit</div>
+                <div class="text-[10px] font-bold text-emerald-700">Tidak ada denda bulan ini</div>
             </div>
         </div>
     </div>
@@ -210,25 +210,8 @@
     <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mt-6">
         <div class="flex flex-col md:flex-row justify-between items-end mb-6">
             <div>
-                <h3 class="text-[15px] font-bold text-slate-800 mb-1">Proporsi Finansial Slip Gaji</h3>
-                <p class="text-[11px] text-slate-500">Perbandingan perolehan Gaji Bersih (96.2%) terhadap Potongan Pajak & BPJS (4.8%) dari bruto</p>
+                <h3 class="text-[15px] font-bold text-slate-800 mb-1">Rincian Gaji</h3>
             </div>
-            <div class="flex items-center space-x-6 mt-4 md:mt-0">
-                <div class="flex items-center space-x-2">
-                    <div class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
-                    <div class="text-[10px] font-bold text-slate-600 leading-tight">Diterima Bersih: Rp<br><span class="text-slate-900 text-[11px]">16.450.000</span></div>
-                </div>
-                <div class="flex items-center space-x-2">
-                    <div class="w-2.5 h-2.5 rounded-full bg-rose-500"></div>
-                    <div class="text-[10px] font-bold text-slate-600 leading-tight">Potongan: Rp<br><span class="text-slate-900 text-[11px]">700.000</span></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- The Bar -->
-        <div class="w-full h-2.5 flex rounded-full overflow-hidden mb-8 shadow-inner">
-            <div class="bg-emerald-500 h-full w-[95.2%]"></div>
-            <div class="bg-rose-500 h-full w-[4.8%]"></div>
         </div>
 
         <!-- Two Columns -->
@@ -242,12 +225,11 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                         </div>
                         <div>
-                            <h4 class="text-sm font-bold text-slate-800">Penerimaan & Pendapatan</h4>
-                            <div class="text-[10px] text-slate-500">4 Komponen Hak Finansial Karyawan</div>
+                            <h4 class="text-sm font-bold text-slate-800">Pemasukan</h4>
                         </div>
                     </div>
                     <div class="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded text-[9px] font-bold uppercase tracking-wider">
-                        Kredit / Masuk
+                        Masuk
                     </div>
                 </div>
 
@@ -256,55 +238,44 @@
                     <div class="flex justify-between items-center py-2.5 border-b border-emerald-100/50 border-dashed">
                         <div>
                             <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-slate-800">Gaji Pokok (Basic Salary)</span>
-                                <span class="bg-slate-100 text-slate-500 text-[8px] font-bold px-1.5 py-0.5 rounded uppercase">Kontrak</span>
+                                <span class="text-xs font-bold text-slate-800">Gaji Pokok</span>
                             </div>
-                            <div class="text-[10px] text-slate-500 mt-0.5">Jabatan Senior Software Engineer</div>
                         </div>
-                        <div class="text-[13px] font-bold text-slate-800 font-mono">Rp 12.500.000</div>
+                        <div class="text-[13px] font-bold text-slate-800 font-mono">Rp 0</div>
                     </div>
                     <!-- Item -->
                     <div class="flex justify-between items-center py-2.5 border-b border-emerald-100/50 border-dashed">
                         <div>
                             <div class="flex items-center space-x-2">
                                 <span class="text-xs font-bold text-slate-800">Tunjangan Jabatan</span>
-                                <span class="bg-slate-100 text-slate-500 text-[8px] font-bold px-1.5 py-0.5 rounded uppercase">Struktural</span>
                             </div>
-                            <div class="text-[10px] text-slate-500 mt-0.5">Fungsional Tingkat Senior / Lead</div>
                         </div>
-                        <div class="text-[13px] font-bold text-slate-800 font-mono">Rp 2.000.000</div>
+                        <div class="text-[13px] font-bold text-slate-800 font-mono">Rp 0</div>
                     </div>
                     <!-- Item -->
                     <div class="flex justify-between items-center py-2.5 border-b border-emerald-100/50 border-dashed">
                         <div>
                             <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-slate-800">Tunjangan Transport & Makan</span>
-                                <span class="bg-slate-100 text-slate-500 text-[8px] font-bold px-1.5 py-0.5 rounded uppercase">Kehadiran</span>
+                                <span class="text-xs font-bold text-slate-800">Uang Makan & Transport</span>
                             </div>
-                            <div class="text-[10px] text-slate-500 mt-0.5">Kalkulasi Rp 71.428 &times; 21 Hari Masuk</div>
                         </div>
-                        <div class="text-[13px] font-bold text-slate-800 font-mono">Rp 1.500.000</div>
+                        <div class="text-[13px] font-bold text-slate-800 font-mono">Rp 0</div>
                     </div>
                     <!-- Item -->
                     <div class="flex justify-between items-center py-2.5 border-b border-emerald-100/50 border-dashed bg-emerald-50/50 -mx-2 px-2 rounded-lg">
                         <div>
                             <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-emerald-800">Insentif Presensi Disiplin</span>
-                                <span class="bg-emerald-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded uppercase shadow-sm">Reward</span>
+                                <span class="text-xs font-bold text-emerald-800">Bonus Disiplin</span>
                             </div>
-                            <div class="text-[10px] text-emerald-600 mt-0.5">Bonus 100% Ketepatan Jam Masuk GPS Menara Astra</div>
                         </div>
-                        <div class="text-[13px] font-bold text-emerald-700 font-mono">Rp 750.000</div>
+                        <div class="text-[13px] font-bold text-emerald-700 font-mono">Rp 0</div>
                     </div>
                 </div>
 
                 <div class="mt-6 pt-4 border-t border-emerald-200 flex justify-between items-center">
                     <div>
-                        <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">TOTAL PENDAPATAN BRUTO</div>
-                        <div class="text-lg font-black text-slate-800 font-mono">Rp 16.750.000</div>
-                    </div>
-                    <div class="bg-emerald-600 text-white px-3 py-1.5 rounded-full text-[10px] font-bold shadow-sm shadow-emerald-500/20">
-                        100% Hak Terpenuhi
+                        <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">TOTAL PEMASUKAN</div>
+                        <div class="text-lg font-black text-slate-800 font-mono">Rp 0</div>
                     </div>
                 </div>
             </div>
@@ -317,12 +288,11 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
                         </div>
                         <div>
-                            <h4 class="text-sm font-bold text-slate-800">Potongan Resmi & Pajak</h4>
-                            <div class="text-[10px] text-slate-500">3 Komponen Regulasi Ketentuan Pemerintah</div>
+                            <h4 class="text-sm font-bold text-slate-800">Potongan</h4>
                         </div>
                     </div>
                     <div class="bg-rose-100 text-rose-700 px-2.5 py-1 rounded text-[9px] font-bold uppercase tracking-wider">
-                        Debet / Keluar
+                        Potongan
                     </div>
                 </div>
 
@@ -332,42 +302,34 @@
                         <div>
                             <div class="flex items-center space-x-2">
                                 <span class="text-xs font-bold text-slate-800">BPJS Ketenagakerjaan</span>
-                                <span class="bg-slate-100 text-slate-500 text-[8px] font-bold px-1.5 py-0.5 rounded">2.0%</span>
                             </div>
-                            <div class="text-[10px] text-slate-500 mt-0.5">JHT Jaminan Hari Tua & JP Karyawan</div>
                         </div>
-                        <div class="text-[13px] font-bold text-rose-600 font-mono">Rp 250.000</div>
+                        <div class="text-[13px] font-bold text-rose-600 font-mono">Rp 0</div>
                     </div>
                     <!-- Item -->
                     <div class="flex justify-between items-center py-2.5 border-b border-rose-100/50 border-dashed">
                         <div>
                             <div class="flex items-center space-x-2">
                                 <span class="text-xs font-bold text-slate-800">BPJS Kesehatan</span>
-                                <span class="bg-slate-100 text-slate-500 text-[8px] font-bold px-1.5 py-0.5 rounded">1.0%</span>
                             </div>
-                            <div class="text-[10px] text-slate-500 mt-0.5">Iuran Program Jaminan Pemeliharaan Kesehatan</div>
                         </div>
-                        <div class="text-[13px] font-bold text-rose-600 font-mono">Rp 125.000</div>
+                        <div class="text-[13px] font-bold text-rose-600 font-mono">Rp 0</div>
                     </div>
                     <!-- Item -->
                     <div class="flex justify-between items-center py-2.5 border-b border-rose-100/50 border-dashed bg-rose-50/50 -mx-2 px-2 rounded-lg">
                         <div>
                             <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-rose-900">PPh 21 (Metode TER)</span>
-                                <span class="bg-slate-200 text-slate-600 text-[8px] font-bold px-1.5 py-0.5 rounded uppercase">Kategori A</span>
+                                <span class="text-xs font-bold text-rose-900">Pajak Penghasilan (PPh 21)</span>
                             </div>
-                            <div class="text-[10px] text-rose-700/80 mt-0.5">PP No. 58 Tahun 2023: PTKP TK/0</div>
                         </div>
-                        <div class="text-[13px] font-bold text-rose-600 font-mono">Rp 325.000</div>
+                        <div class="text-[13px] font-bold text-rose-600 font-mono">Rp 0</div>
                     </div>
                     <!-- Item -->
                     <div class="flex justify-between items-center py-2.5 border-b border-rose-100/50 border-dashed opacity-60">
                         <div>
                             <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-slate-400">Denda Mangkir / Keterlambatan</span>
-                                <span class="bg-emerald-100 text-emerald-600 text-[8px] font-bold px-1.5 py-0.5 rounded uppercase">Nihil</span>
+                                <span class="text-xs font-bold text-slate-400">Denda Terlambat</span>
                             </div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">Presensi sempurna 100%, tanpa penalti</div>
                         </div>
                         <div class="text-[13px] font-bold text-slate-400 font-mono">Rp 0</div>
                     </div>
@@ -375,11 +337,8 @@
 
                 <div class="mt-6 pt-4 border-t border-rose-200 flex justify-between items-center">
                     <div>
-                        <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">TOTAL POTONGAN RESMI</div>
-                        <div class="text-lg font-black text-rose-600 font-mono">Rp 700.000</div>
-                    </div>
-                    <div class="bg-rose-100 text-rose-700 px-3 py-1.5 rounded-full text-[10px] font-bold border border-rose-200">
-                        Kepatuhan UU RI
+                        <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">TOTAL POTONGAN</div>
+                        <div class="text-lg font-black text-rose-600 font-mono">Rp 0</div>
                     </div>
                 </div>
             </div>
@@ -395,40 +354,40 @@
         <div class="w-full md:w-auto relative z-10">
             <div class="flex items-center space-x-2 mb-4">
                 <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                <h4 class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">FORMULA TRANSPARANSI SLIP GAJI (NETTO)</h4>
+                <h4 class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">HITUNGAN GAJI BERSIH</h4>
             </div>
             
             <div class="flex flex-wrap items-center gap-4 text-sm font-mono mb-4">
                 <div class="flex flex-col">
-                    <span class="text-[10px] font-sans text-slate-400 mb-0.5">Total Bruto</span>
-                    <span class="text-lg font-bold">Rp 16.750.000</span>
+                    <span class="text-[10px] font-sans text-slate-400 mb-0.5">Total Pemasukan</span>
+                    <span class="text-lg font-bold">Rp 0</span>
                 </div>
                 <div class="text-rose-400 text-xl font-bold mt-3">-</div>
                 <div class="flex flex-col">
-                    <span class="text-[10px] font-sans text-rose-400/80 mb-0.5">Potongan</span>
-                    <span class="text-lg font-bold text-rose-400">Rp 700.000</span>
+                    <span class="text-[10px] font-sans text-rose-400/80 mb-0.5">Total Potongan</span>
+                    <span class="text-lg font-bold text-rose-400">Rp 0</span>
                 </div>
                 <div class="text-emerald-400 text-xl font-bold mt-3">=</div>
                 <div class="flex flex-col bg-emerald-900/40 border border-emerald-500/30 px-4 py-2 rounded-xl">
-                    <span class="text-[10px] font-sans text-emerald-300 mb-0.5">NETTO DITERIMA</span>
-                    <span class="text-xl font-black text-emerald-400">Rp 16.450.000</span>
+                    <span class="text-[10px] font-sans text-emerald-300 mb-0.5">GAJI BERSIH</span>
+                    <span class="text-xl font-black text-emerald-400">Rp 0</span>
                 </div>
             </div>
             
             <p class="text-[11px] text-slate-400 font-medium">
-                Sistem penggajian otomatis terhubung langsung dengan core banking BCA Corporate Host-to-Host.
+                Gaji Anda akan langsung ditransfer ke rekening BCA setiap bulannya.
             </p>
         </div>
 
         <div class="flex items-center space-x-4 relative z-10 shrink-0">
             <div class="border border-emerald-500/30 rounded-xl p-3 bg-emerald-900/20 flex flex-col items-center">
-                <div class="text-[8px] font-bold text-emerald-400 uppercase tracking-widest mb-1 text-center">DISETUJUI HEAD OF FINANCE</div>
+                <div class="text-[8px] font-bold text-emerald-400 uppercase tracking-widest mb-1 text-center">DISETUJUI OLEH</div>
                 <div class="text-[11px] font-bold text-white mb-0.5">Kartika Chandra, S.E., M.Ak</div>
                 <div class="text-[8px] text-slate-400 font-mono">TOKEN: 2025-03-MRF-A8829377AL</div>
             </div>
             <div class="bg-white p-1.5 rounded-xl flex flex-col items-center shadow-lg">
                 <img src="https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=VALID_PAYROLL_AD88421_202503" alt="QR" class="w-14 h-14 rounded-lg">
-                <div class="text-[6px] font-black uppercase text-slate-800 mt-1">SCAN VALIDASI</div>
+                <div class="text-[6px] font-black uppercase text-slate-800 mt-1">SCAN BUKTI</div>
             </div>
         </div>
     </div>
@@ -443,8 +402,7 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
                     </div>
                     <div>
-                        <h3 class="text-[15px] font-bold text-slate-800">Arsip Slip Gaji & Tren Penghasilan</h3>
-                        <p class="text-[11px] text-slate-500">Histori remunerasi tersimpan aman di cloud</p>
+                        <h3 class="text-[15px] font-bold text-slate-800">Riwayat Slip Gaji</h3>
                     </div>
                 </div>
                 <div class="flex items-end space-x-2">
@@ -474,7 +432,7 @@
                     </div>
                     <div class="flex items-center space-x-4">
                         <div class="text-right">
-                            <div class="text-sm font-bold text-slate-800 font-mono">Rp 16.450.000</div>
+                            <div class="text-sm font-bold text-slate-800 font-mono">Rp 0</div>
                             <div class="flex items-center justify-end space-x-1 mt-0.5 text-emerald-600">
                                 <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
                                 <span class="text-[9px] font-bold">Lunas</span>
@@ -498,7 +456,7 @@
                     </div>
                     <div class="flex items-center space-x-4">
                         <div class="text-right">
-                            <div class="text-sm font-bold text-slate-800 font-mono">Rp 16.320.000</div>
+                            <div class="text-sm font-bold text-slate-800 font-mono">Rp 0</div>
                             <div class="flex items-center justify-end space-x-1 mt-0.5 text-emerald-600">
                                 <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
                                 <span class="text-[9px] font-bold">Lunas</span>
@@ -525,7 +483,7 @@
                     </div>
                     <div class="flex items-center space-x-4">
                         <div class="text-right">
-                            <div class="text-sm font-bold text-slate-800 font-mono">Rp 24.950.000</div>
+                            <div class="text-sm font-bold text-slate-800 font-mono">Rp 0</div>
                             <div class="flex items-center justify-end space-x-1 mt-0.5 text-emerald-600">
                                 <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
                                 <span class="text-[9px] font-bold">Lunas</span>

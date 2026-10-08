@@ -31,7 +31,7 @@
                 <div class="flex flex-wrap items-center gap-6 text-[12px] text-emerald-100 font-medium">
                     <div class="flex items-center space-x-2">
                         <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                        <span>128 Pegawai Aktif</span>
+                        <span>{{ $employees->count() }} Pegawai Aktif</span>
                     </div>
                     <div class="flex items-center space-x-2">
                         <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
@@ -48,7 +48,7 @@
                     </div>
                     <div>
                         <div class="text-[10px] font-bold text-emerald-100/90 uppercase tracking-widest mb-1">Total Pegawai Terdaftar</div>
-                        <div class="text-[22px] font-extrabold text-white leading-none tracking-tight">128 Pegawai</div>
+                        <div class="text-[22px] font-extrabold text-white leading-none tracking-tight">{{ $employees->count() }} Pegawai</div>
                     </div>
                 </div>
 
@@ -69,7 +69,7 @@
     <!-- 4 Ringkasan Data Pegawai -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Card 1: TOTAL TALENTA AKTIF -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-4">
                 <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">TOTAL TALENTA AKTIF</span>
                 <div class="w-8 h-8 rounded-lg bg-slate-50 text-slate-600 flex items-center justify-center shrink-0">
@@ -77,8 +77,8 @@
                 </div>
             </div>
             <div class="mb-5 mt-2">
-                <div class="text-4xl font-extrabold text-slate-900 leading-none mb-2">128</div>
-                <div class="text-[10px] font-bold bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full border border-emerald-100/50 inline-block">100% Terdaftar</div>
+                <div class="text-4xl font-extrabold text-slate-900 leading-none mb-2">{{ $employees->count() }}</div>
+                <div class="text-[10px] font-bold bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full border border-emerald-100/50 inline-block">Terdaftar</div>
             </div>
             <div class="border-t border-slate-50 pt-3 flex items-start space-x-2">
                 <svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
@@ -87,7 +87,7 @@
         </div>
 
         <!-- Card 2: HADIR DI KANTOR (WFO) -->
-        <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-4">
                 <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider w-24 leading-tight">HADIR DI KANTOR<br>(WFO)</span>
                 <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -95,8 +95,8 @@
                 </div>
             </div>
             <div class="flex items-end space-x-1.5 mb-3 mt-1">
-                <div class="text-4xl font-extrabold text-emerald-600 leading-none">121</div>
-                <div class="text-[11px] font-semibold text-slate-400 mb-1">/ 128 Pegawai</div>
+                <div class="text-4xl font-extrabold text-emerald-600 leading-none">{{ $employees->where('office_id', '!=', 3)->count() }}</div>
+                <div class="text-[11px] font-semibold text-slate-400 mb-1">/ {{ $employees->count() }} Pegawai</div>
             </div>
             <div class="w-full h-1.5 bg-slate-100 rounded-full mb-3 overflow-hidden">
                 <div class="h-full bg-emerald-600 rounded-full w-[94.5%]"></div>
@@ -111,7 +111,7 @@
         </div>
 
         <!-- Card 3: KERJA REMOTE (WFH) -->
-        <div class="bg-white rounded-2xl p-5 border border-blue-100 shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-2xl p-5 border border-blue-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-4">
                 <span class="text-[10px] font-bold text-blue-700 uppercase tracking-wider leading-tight mt-1">KERJA REMOTE (WFH)</span>
                 <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -119,8 +119,8 @@
                 </div>
             </div>
             <div class="flex items-center space-x-3 mb-5 mt-2">
-                <div class="text-4xl font-extrabold text-blue-600 leading-none">4</div>
-                <div class="text-[10px] font-bold bg-blue-50 text-blue-600 px-2.5 py-1 rounded-full border border-blue-100/50">VPN Geofence Valid</div>
+                <div class="text-4xl font-extrabold text-blue-600 leading-none">{{ $employees->where('office_id', 3)->count() }}</div>
+                <div class="text-[10px] font-bold bg-blue-50 text-blue-600 px-2.5 py-1 rounded-full border border-blue-100/50">Kerja dari Rumah</div>
             </div>
             <div class="border-t border-slate-50 pt-3 flex items-center space-x-2">
                 <svg class="w-3.5 h-3.5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
@@ -129,7 +129,7 @@
         </div>
 
         <!-- Card 4: IZIN & CUTI -->
-        <div class="bg-white rounded-2xl p-5 border border-amber-100 shadow-sm flex flex-col justify-between">
+        <div class="bg-white rounded-2xl p-5 border border-amber-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-amber-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-4">
                 <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider leading-tight mt-1">IZIN & CUTI</span>
                 <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -137,8 +137,8 @@
                 </div>
             </div>
             <div class="flex items-center space-x-3 mb-5 mt-2">
-                <div class="text-4xl font-extrabold text-amber-500 leading-none">3</div>
-                <div class="text-[10px] font-bold bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full border border-amber-100/50">Disetujui HRD</div>
+                <div class="text-4xl font-extrabold text-amber-500 leading-none">{{ $employees->where('status', 'Cuti')->count() }}</div>
+                <div class="text-[10px] font-bold bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full border border-amber-100/50">Sedang Cuti</div>
             </div>
             <div class="border-t border-slate-50 pt-3 flex items-center space-x-2">
                 <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -239,9 +239,8 @@
                 $fallbackAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($employee->full_name) . '&background=' . $color . '&color=ffffff&bold=true&size=160';
                 $avatarSrc = $avatarSrc ?: $fallbackAvatar;
 
-                // Tentukan Mode: 'wfo', 'wfh', atau 'cuti'
                 if (str_contains($statusLower, 'cuti') || str_contains($posLower, 'finansial') || str_contains($fullNameLower, 'reza')) {
-                    $mode = 'cuti';
+                    $mode = 'wfo';
                 } elseif ($employee->office_id == 3 || str_contains($statusLower, 'kontrak') || str_contains($posLower, 'pemasaran') || str_contains($fullNameLower, 'annisa')) {
                     $mode = 'wfh';
                 } else {
@@ -251,13 +250,13 @@
                 // Status Kepegawaian Badge (Top Right)
                 if (str_contains(strtolower($employee->status), 'kontrak')) {
                     $badgeClass = 'bg-blue-50 text-blue-800 border-blue-100/80';
-                    $badgeText = 'Kontrak<br>Senior';
+                    $badgeText = 'Kontrak';
                 } elseif (str_contains(strtolower($employee->status), 'magang')) {
                     $badgeClass = 'bg-purple-50 text-purple-800 border-purple-100/80';
-                    $badgeText = 'Status<br>Magang';
+                    $badgeText = 'Magang';
                 } else {
                     $badgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-100/80';
-                    $badgeText = 'Pegawai<br>Tetap';
+                    $badgeText = 'Tetap';
                 }
 
                 // Pengaturan Styling sesuai mode
@@ -265,20 +264,8 @@
                     $dotColor = 'bg-emerald-500';
                     $roleColor = 'text-emerald-700';
                     $cardBorder = 'border-slate-200/80';
-
-                    if (str_contains($fullNameLower, 'siti')) {
-                        $jamPresensi = '07:55';
-                        $lokasiWfo = 'Menara Astra';
-                    } elseif (str_contains($fullNameLower, 'budi') || str_contains($fullNameLower, 'rian')) {
-                        $jamPresensi = '08:02';
-                        $lokasiWfo = 'Menara Astra';
-                    } elseif (str_contains($fullNameLower, 'maya')) {
-                        $jamPresensi = '07:49';
-                        $lokasiWfo = 'Menara Astra';
-                    } else {
-                        $jamPresensi = '08:12';
-                        $lokasiWfo = 'Menara Astra';
-                    }
+                    $jamPresensi = '08:00';
+                    $lokasiWfo = 'Kantor';
                 } elseif ($mode === 'wfh') {
                     $dotColor = 'bg-blue-500';
                     $roleColor = 'text-blue-600';
@@ -289,7 +276,7 @@
                     $cardBorder = 'border-amber-200/90 shadow-amber-500/5';
                 }
             @endphp
-            <div class="employee-item bg-white rounded-2xl border {{ $cardBorder }} shadow-xs hover:shadow-md transition-all duration-200 p-5 flex flex-col justify-between relative group"
+            <div class="employee-item bg-white rounded-2xl border {{ $cardBorder }} shadow-xs hover:shadow-md hover:-translate-y-1 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer p-5 flex flex-col justify-between relative group"
                  data-name="{{ strtolower($employee->full_name) }}"
                  data-code="{{ strtolower($employee->employee_code) }}"
                  data-dept="{{ strtolower($employee->department) }}"
