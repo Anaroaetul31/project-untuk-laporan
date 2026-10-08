@@ -1,13 +1,13 @@
 <?php
 
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\HelpController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PayrollController;
-use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SettingController;
-use App\Http\Controllers\HelpController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {

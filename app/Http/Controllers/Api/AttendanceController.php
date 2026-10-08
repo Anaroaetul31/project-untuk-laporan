@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Attendance;
-use App\Models\OfficeLocation;
 use App\Models\Employee;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class AttendanceController extends Controller
 {
@@ -40,13 +39,13 @@ class AttendanceController extends Controller
             'employee_id' => 'required|exists:employees,id',
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
-            'photo' => 'required|image|max:2048' // Maksimal 2MB
+            'photo' => 'required|image|max:2048', // Maksimal 2MB
         ]);
 
         $employee = Employee::with('office')->findOrFail($request->employee_id);
         $office = $employee->office;
 
-        if (!$office) {
+        if (! $office) {
             return response()->json(['message' => 'Lokasi kantor pegawai belum diatur.'], 400);
         }
 
@@ -60,7 +59,7 @@ class AttendanceController extends Controller
         if ($distance > $office->radius_allowed) {
             return response()->json([
                 'message' => 'Anda berada di luar jangkauan kantor.',
-                'distance' => round($distance) . ' meter'
+                'distance' => round($distance).' meter',
             ], 403);
         }
 
@@ -86,12 +85,12 @@ class AttendanceController extends Controller
             'clock_in_long' => $request->longitude,
             'clock_in_distance' => round($distance),
             'clock_in_photo_url' => $photoPath,
-            'status' => 'present' // Logika keterlambatan bisa ditambahkan di sini
+            'status' => 'present', // Logika keterlambatan bisa ditambahkan di sini
         ]);
 
         return response()->json([
             'message' => 'Berhasil absen masuk.',
-            'data' => $attendance
+            'data' => $attendance,
         ], 200);
     }
 }

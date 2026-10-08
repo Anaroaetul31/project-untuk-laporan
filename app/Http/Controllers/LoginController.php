@@ -18,6 +18,7 @@ class LoginController extends Controller
         // Laravel uses getAuthPasswordName() to check 'kata_sandi' in DB
         if (Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password']], $request->has('remember'))) {
             $request->session()->regenerate();
+
             return redirect()->intended('/dashboard');
         }
 
@@ -31,6 +32,7 @@ class LoginController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect('/');
     }
 }

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Attendance extends Model
 {
     use HasFactory;
-    
+
     protected $table = 'absensi';
 
     protected $fillable = [
