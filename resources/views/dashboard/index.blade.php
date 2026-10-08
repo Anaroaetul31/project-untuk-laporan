@@ -48,16 +48,16 @@
     <!-- 4 Key Metrics Cards -->
     <div class="grid grid-cols-4 gap-4">
         <!-- Card 1 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 group cursor-pointer relative overflow-hidden">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative">
                 <div class="flex justify-between items-start mb-4">
-                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 transition-colors">Kehadiran Bulan Ini</h3>
+                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Kehadiran Bulan Ini</h3>
                     <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
                 </div>
                 <div class="flex items-end mb-2">
-                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 transition-colors">100%</span>
+                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">100%</span>
                     <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full mb-1 border border-emerald-100">21/21 Hari</span>
                 </div>
                 <div class="w-full bg-slate-100 rounded-full h-1.5 mb-3 overflow-hidden">
@@ -71,16 +71,16 @@
         </div>
 
         <!-- Card 2 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 group cursor-pointer relative overflow-hidden">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative">
                 <div class="flex justify-between items-start mb-4">
-                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 transition-colors">Sisa Hak Cuti Tahunan</h3>
+                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Sisa Hak Cuti Tahunan</h3>
                     <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
                     </div>
                 </div>
                 <div class="flex items-end mb-2">
-                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 transition-colors">9</span>
+                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">9</span>
                     <span class="text-xs font-bold text-slate-400 mb-1">/ 12 Hari Kerja</span>
                 </div>
                 <div class="w-full bg-slate-100 rounded-full h-1.5 mb-3 overflow-hidden">
@@ -94,16 +94,16 @@
         </div>
 
         <!-- Card 3 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 group cursor-pointer relative overflow-hidden">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative flex flex-col h-full">
                 <div class="flex justify-between items-start mb-4">
-                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 transition-colors">Akumulasi Jam Kerja</h3>
+                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Akumulasi Jam Kerja</h3>
                     <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
                 </div>
                 <div class="flex items-end mb-4">
-                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 transition-colors">168</span>
+                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">168</span>
                     <span class="text-[10px] font-bold text-slate-400 leading-tight mb-0.5">Jam (Target 160<br>Jam)</span>
                 </div>
                 <div class="flex items-center text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-lg mt-auto border border-emerald-100/50 group-hover:bg-emerald-100 transition-colors">
@@ -114,16 +114,16 @@
         </div>
 
         <!-- Card 4 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 group cursor-pointer relative overflow-hidden">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative flex flex-col h-full">
                 <div class="flex justify-between items-start mb-3">
-                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 transition-colors">Take Home Pay Bersih</h3>
+                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Take Home Pay Bersih</h3>
                     <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                     </div>
                 </div>
                 <div class="mb-4 mt-1">
-                    <span class="text-2xl font-bold text-slate-800 font-mono tracking-tight group-hover:text-emerald-700 transition-colors">Rp 16.450.000</span>
+                    <span class="text-2xl font-bold text-slate-800 font-mono tracking-tight group-hover:text-emerald-700 group-active:text-white transition-colors">Rp 16.450.000</span>
                 </div>
                 <div class="flex items-center justify-between text-[10px] font-bold mt-auto border-t border-slate-100 pt-3">
                     <div class="flex items-center text-emerald-600 bg-emerald-50 px-2 py-1 rounded">

@@ -130,20 +130,20 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-5">
             <!-- Skor Kehadiran -->
-            <div class="p-4 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-row items-center gap-3 hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer group overflow-hidden">
+            <div class="p-4 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-row items-center gap-3 hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 cursor-pointer group overflow-hidden">
                 <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
                     <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                         <path class="text-slate-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4"/>
                         <path class="text-emerald-500" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center pt-0.5">
-                        <span class="text-base font-black leading-none text-slate-800">100%</span>
+                        <span class="text-base font-black leading-none text-slate-800 group-active:text-white transition-colors">100%</span>
                     </div>
                 </div>
                 <div class="text-left flex-1 min-w-0">
-                    <div class="text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5 truncate">Skor Kehadiran</div>
-                    <div class="text-[11px] font-bold text-slate-800 leading-tight mb-1 truncate">21 Hari Masuk</div>
-                    <p class="text-[9px] text-slate-500 leading-snug mb-1.5 truncate">Tanpa bolos & telat.</p>
+                    <div class="text-[8px] font-bold text-slate-400 group-active:text-emerald-100 uppercase tracking-widest mb-0.5 truncate transition-colors">Skor Kehadiran</div>
+                    <div class="text-[11px] font-bold text-slate-800 group-active:text-white leading-tight mb-1 truncate transition-colors">21 Hari Masuk</div>
+                    <p class="text-[9px] text-slate-500 group-active:text-emerald-50 leading-snug mb-1.5 truncate transition-colors">Tanpa bolos & telat.</p>
                     <div class="inline-flex items-center space-x-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded text-[8px] font-bold border border-emerald-100/50 whitespace-nowrap">
                         <svg class="w-2 h-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span>Bonus: +Rp 0 cair</span>
@@ -152,55 +152,55 @@
             </div>
 
             <!-- Hari Kerja -->
-            <div class="p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer">
+            <div class="p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 cursor-pointer group">
                 <div class="flex justify-between items-start mb-2">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Hari Kerja</span>
-                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <span class="text-[10px] font-bold text-slate-400 group-active:text-emerald-100 uppercase tracking-wider transition-colors">Hari Kerja</span>
+                    <svg class="w-4 h-4 text-slate-400 group-active:text-emerald-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
                 <div class="flex items-baseline space-x-1.5 mb-2 mt-auto">
-                    <span class="text-3xl font-black text-slate-800 leading-none">21</span>
-                    <span class="text-[11px] font-bold text-slate-400">Hari</span>
+                    <span class="text-3xl font-black text-slate-800 group-active:text-white leading-none transition-colors">21</span>
+                    <span class="text-[11px] font-bold text-slate-400 group-active:text-emerald-100 transition-colors">Hari</span>
                 </div>
-                <div class="text-[10px] font-medium text-slate-400">Sesuai Kalender Kerja</div>
+                <div class="text-[10px] font-medium text-slate-400 group-active:text-emerald-50 transition-colors">Sesuai Kalender Kerja</div>
             </div>
 
             <!-- Tepat Waktu -->
-            <div class="p-5 bg-emerald-50/70 border border-emerald-100/60 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 active:scale-[0.97] active:bg-emerald-100 active:border-emerald-400 transition-all duration-200 cursor-pointer">
+            <div class="p-5 bg-emerald-50/70 border border-emerald-100/60 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 cursor-pointer group">
                 <div class="flex justify-between items-start mb-2">
-                    <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Tepat Waktu</span>
-                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="text-[10px] font-bold text-emerald-700 group-active:text-white uppercase tracking-wider transition-colors">Tepat Waktu</span>
+                    <svg class="w-4 h-4 text-emerald-600 group-active:text-emerald-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
                 <div class="flex items-baseline space-x-1.5 mb-2 mt-auto">
-                    <span class="text-3xl font-black text-emerald-700 leading-none">21</span>
-                    <span class="text-[11px] font-bold text-emerald-600/70">/ 21 Hari</span>
+                    <span class="text-3xl font-black text-emerald-700 group-active:text-white leading-none transition-colors">21</span>
+                    <span class="text-[11px] font-bold text-emerald-600/70 group-active:text-emerald-100 transition-colors">/ 21 Hari</span>
                 </div>
-                <div class="text-[10px] font-bold text-emerald-700">Absen selalu di lokasi kantor</div>
+                <div class="text-[10px] font-bold text-emerald-700 group-active:text-emerald-50 transition-colors">Absen selalu di lokasi kantor</div>
             </div>
 
             <!-- Izin & Cuti -->
-            <div class="p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer">
+            <div class="p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 cursor-pointer group">
                 <div class="flex justify-between items-start mb-2">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Izin & Cuti</span>
-                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <span class="text-[10px] font-bold text-slate-400 group-active:text-emerald-100 uppercase tracking-wider transition-colors">Izin & Cuti</span>
+                    <svg class="w-4 h-4 text-slate-400 group-active:text-emerald-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
                 <div class="flex items-baseline space-x-1.5 mb-2 mt-auto">
-                    <span class="text-3xl font-black text-slate-800 leading-none">0</span>
-                    <span class="text-[11px] font-bold text-slate-400">Hari</span>
+                    <span class="text-3xl font-black text-slate-800 group-active:text-white leading-none transition-colors">0</span>
+                    <span class="text-[11px] font-bold text-slate-400 group-active:text-emerald-100 transition-colors">Hari</span>
                 </div>
-                <div class="text-[10px] font-medium text-emerald-600">Sisa Cuti: 10 Hari</div>
+                <div class="text-[10px] font-medium text-emerald-600 group-active:text-emerald-50 transition-colors">Sisa Cuti: 10 Hari</div>
             </div>
 
             <!-- Potongan Denda -->
-            <div class="p-5 bg-emerald-50/70 border border-emerald-100/60 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 active:scale-[0.97] active:bg-emerald-100 active:border-emerald-400 transition-all duration-200 cursor-pointer">
+            <div class="p-5 bg-emerald-50/70 border border-emerald-100/60 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 active:scale-[0.97] active:bg-emerald-500 active:border-emerald-600 transition-all duration-200 cursor-pointer group">
                 <div class="flex justify-between items-start mb-2">
-                    <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Potongan Denda</span>
-                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="text-[10px] font-bold text-emerald-700 group-active:text-white uppercase tracking-wider transition-colors">Potongan Denda</span>
+                    <svg class="w-4 h-4 text-emerald-600 group-active:text-emerald-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
-                <div class="flex items-baseline space-x-1 mb-2 mt-auto text-emerald-700">
+                <div class="flex items-baseline space-x-1 mb-2 mt-auto text-emerald-700 group-active:text-white transition-colors">
                     <span class="text-[13px] font-bold">Rp</span>
                     <span class="text-3xl font-black leading-none">0</span>
                 </div>
-                <div class="text-[10px] font-bold text-emerald-700">Tidak ada denda bulan ini</div>
+                <div class="text-[10px] font-bold text-emerald-700 group-active:text-emerald-50 transition-colors">Tidak ada denda bulan ini</div>
             </div>
         </div>
     </div>
