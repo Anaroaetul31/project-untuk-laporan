@@ -14,7 +14,7 @@ Route::post('/login', [LoginController::class, 'authenticate']);
 
 Route::get('/dashboard', function () {
     return view('dashboard.index');
-})->middleware('auth');
+})->middleware('auth')->name('dashboard');
 
 Route::get('/pegawai', [EmployeeController::class, 'index'])->name('pegawai.index')->middleware('auth');
 Route::post('/pegawai', [EmployeeController::class, 'store'])->name('pegawai.store')->middleware('auth');
@@ -30,3 +30,49 @@ Route::middleware('auth')->controller(LeaveRequestController::class)->group(func
 });
 
 Route::get('/penggajian', [PayrollController::class, 'index'])->name('penggajian.index')->middleware('auth');
+
+Route::get('/kalender', function () {
+    return view('kalender.index');
+})->middleware('auth')->name('kalender');
+
+use App\Models\Setting;
+use Illuminate\Http\Request;
+
+Route::get('/absensi', function () {
+    // Ambil pengaturan dari Database
+    $setting = Setting::first();
+    $pengaturan_absensi = [
+        'nama_kantor' => $setting ? $setting->nama_kantor : 'Menara Astra Lt. 24',
+        'kantor_lat' => $setting ? $setting->kantor_lat : -6.7103751,
+        'kantor_lng' => $setting ? $setting->kantor_lng : 108.5429418,
+        'radius_toleransi' => $setting ? $setting->radius_toleransi : 500
+    ];
+
+    return view('absensi.index', compact('pengaturan_absensi'));
+})->middleware('auth')->name('absensi');
+
+Route::get('/pengaturan', function () {
+    $setting = Setting::first();
+    $pengaturan_absensi = [
+        'nama_kantor' => $setting ? $setting->nama_kantor : 'Menara Astra Lt. 24',
+        'kantor_lat' => $setting ? $setting->kantor_lat : -6.7103751,
+        'kantor_lng' => $setting ? $setting->kantor_lng : 108.5429418,
+        'radius_toleransi' => $setting ? $setting->radius_toleransi : 500
+    ];
+    return view('pengaturan.index', compact('pengaturan_absensi'));
+})->middleware('auth')->name('pengaturan');
+
+// Route untuk menangani proses simpan pengaturan
+Route::post('/pengaturan', function (Request $request) {
+    $setting = Setting::first();
+    if (!$setting) {
+        $setting = new Setting();
+    }
+    $setting->nama_kantor = $request->nama_kantor;
+    $setting->kantor_lat = $request->kantor_lat;
+    $setting->kantor_lng = $request->kantor_lng;
+    $setting->radius_toleransi = $request->radius_toleransi;
+    $setting->save();
+
+    return redirect()->back()->with('success', 'Pengaturan berhasil disimpan ke Database!');
+})->middleware('auth')->name('pengaturan.store');
