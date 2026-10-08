@@ -62,6 +62,11 @@ Route::get('/pengaturan', function () {
     return view('pengaturan.index', compact('pengaturan_absensi'));
 })->middleware('auth')->name('pengaturan');
 
+Route::get('/pengaturan-akun', function () {
+    return view('pengaturan_akun.index');
+})->middleware('auth')->name('pengaturan-akun');
+
+
 // Route untuk menangani proses simpan pengaturan
 Route::post('/pengaturan', function (Request $request) {
     $setting = Setting::first();
