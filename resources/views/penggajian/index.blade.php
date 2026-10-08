@@ -128,26 +128,25 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 lg:gap-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-5">
             <!-- Skor Kehadiran -->
-            <div class="col-span-1 md:col-span-2 lg:col-span-2 p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-row items-center gap-4 hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer group overflow-hidden">
-                <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+            <div class="p-4 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-row items-center gap-3 hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer group overflow-hidden">
+                <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
                     <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                        <path class="text-slate-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"/>
-                        <path class="text-emerald-500" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+                        <path class="text-slate-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4"/>
+                        <path class="text-emerald-500" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center pt-0.5">
-                        <span class="text-xl font-black leading-none text-slate-800">100%</span>
-                        <span class="text-[7px] font-bold uppercase tracking-widest text-emerald-600 mt-1">Sempurna</span>
+                        <span class="text-base font-black leading-none text-slate-800">100%</span>
                     </div>
                 </div>
                 <div class="text-left flex-1 min-w-0">
-                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1 truncate">Skor Kehadiran</div>
-                    <div class="text-[13px] font-bold text-slate-800 leading-tight mb-1 truncate">21 Hari Masuk Penuh</div>
-                    <p class="text-[10px] text-slate-500 leading-snug mb-2 line-clamp-2">Tanpa absen, izin, maupun denda keterlambatan.</p>
-                    <div class="inline-flex items-center space-x-1 bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-md text-[9px] font-bold border border-emerald-100/50 whitespace-nowrap">
-                        <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Bonus: +Rp 750.000 cair</span>
+                    <div class="text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-0.5 truncate">Skor Kehadiran</div>
+                    <div class="text-[11px] font-bold text-slate-800 leading-tight mb-1 truncate">21 Hari Masuk</div>
+                    <p class="text-[9px] text-slate-500 leading-snug mb-1.5 truncate">Tanpa bolos & telat.</p>
+                    <div class="inline-flex items-center space-x-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded text-[8px] font-bold border border-emerald-100/50 whitespace-nowrap">
+                        <svg class="w-2 h-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Bonus: +Rp 0 cair</span>
                     </div>
                 </div>
             </div>
