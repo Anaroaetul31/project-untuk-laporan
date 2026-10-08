@@ -6,6 +6,8 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\SettingController;
+use App\Http\Controllers\HelpController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -36,3 +38,5 @@ Route::get('/penggajian', [PayrollController::class, 'index'])->name('penggajian
 
 Route::get('/absensi', [AttendanceController::class, 'index'])->name('absensi.index')->middleware('auth');
 Route::get('/kalender', [ScheduleController::class, 'index'])->name('kalender.index')->middleware('auth');
+Route::get('/pengaturan', [SettingController::class, 'index'])->name('pengaturan.index')->middleware('auth');
+Route::get('/bantuan', [HelpController::class, 'index'])->name('bantuan.index')->middleware('auth');
