@@ -131,14 +131,14 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-0 border border-slate-100 rounded-xl overflow-hidden divide-y md:divide-y-0 md:divide-x divide-slate-100">
             <!-- Skor Kehadiran -->
             <div class="p-5 flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:space-x-4 bg-white lg:col-span-1">
-                <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
+                <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
                     <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                         <path class="text-slate-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"/>
                         <path class="text-emerald-500" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center text-slate-800">
-                        <span class="text-lg font-black leading-none text-emerald-600">100%</span>
-                        <span class="text-[7px] font-bold uppercase tracking-widest text-slate-400 mt-0.5">Sempurna</span>
+                        <span class="text-[22px] font-black leading-none text-emerald-600">100%</span>
+                        <span class="text-[8px] font-bold uppercase tracking-widest text-slate-400 mt-1">Sempurna</span>
                     </div>
                 </div>
                 <div>
