@@ -4,26 +4,38 @@
 <div class="space-y-6 pb-10">
     
     <!-- Welcome Banner / Dashboard Header -->
-    <div class="bg-[#11763e] rounded-2xl p-6 text-white relative shadow-md">
-        <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-5">
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight mb-1">
-                    Selamat Pagi, Dimas Prasetyo!
-                </h1>
-                <p class="text-emerald-100/70 text-xs font-light">Desainer Produk Senior <span class="mx-2 opacity-50">•</span> Divisi Teknologi & Inovasi Digital <span class="mx-2 opacity-50">•</span> PT Akses Digital Nusantara</p>
+    <div class="relative bg-[#11763e] rounded-2xl p-8 overflow-hidden shadow-lg mb-6">
+        <!-- Geometric Decorative Circles (Crisp & Precise) -->
+        <div class="absolute -top-24 -right-12 w-80 h-80 rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute top-8 right-24 w-40 h-40 rounded-full border-8 border-white/5 pointer-events-none"></div>
+        <div class="absolute -bottom-32 left-1/4 w-96 h-96 rounded-full bg-black/5 pointer-events-none"></div>
+
+        <!-- Top Badge -->
+        <div class="relative z-10 mb-5">
+            <span class="bg-black/20 text-emerald-50 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
+                Tahun Operasional 2025 &bull; Periode Semester 1
+            </span>
+        </div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full">
+            <!-- Left Side -->
+            <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
+                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Selamat Pagi, Dimas Prasetyo!</h1>
+                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-3xl mb-1">
+                    Desainer Produk Senior <span class="mx-2 opacity-50">•</span> Divisi Teknologi & Inovasi Digital <span class="mx-2 opacity-50">•</span> PT Akses Digital Nusantara
+                </div>
             </div>
 
-            <!-- Stats in Banner -->
-            <div class="flex flex-col space-y-3 shrink-0">
-                <div class="bg-black/20 backdrop-blur-md border border-white/10 rounded-xl p-4 w-[280px]">
-                    <div class="flex justify-between items-center mb-1">
-                        <span class="text-[10px] text-slate-300 font-medium">Tingkat Kehadiran Bulan Ini</span>
-                        <span class="text-[9px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded font-bold">100% Hadir</span>
+            <!-- Right Side (Single Clean Card) -->
+            <div class="shrink-0 flex flex-col space-y-4 w-full lg:w-[320px]">
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 shadow-sm">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-[10px] font-bold text-emerald-100/90 uppercase tracking-widest">Tingkat Kehadiran Bulan Ini</span>
+                        <span class="text-[10px] bg-emerald-500/30 text-emerald-200 px-2 py-0.5 rounded-full font-bold border border-emerald-500/40">100% Hadir</span>
                     </div>
-                    <div class="text-xl font-bold mb-1">21 <span class="text-sm font-medium text-slate-300">/ 21 Hari Masuk</span></div>
-                    <div class="text-[10px] text-slate-400">Tidak ada keterlambatan</div>
+                    <div class="text-[32px] font-extrabold text-white mb-1 leading-none tracking-tight">21 <span class="text-[16px] font-semibold text-emerald-100">/ 21 Hari Masuk</span></div>
+                    <div class="text-[11px] text-emerald-100/80 font-medium">Tidak ada keterlambatan</div>
                 </div>
-
             </div>
         </div>
     </div>

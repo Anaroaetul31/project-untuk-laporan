@@ -1,88 +1,74 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="space-y-6 pb-12 overflow-x-hidden">    <!-- Header & Breadcrumb -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
-        <div class="flex items-center space-x-2 text-xs">
-            <span class="text-slate-500 hover:text-slate-800 cursor-pointer transition-colors">Perusahaan</span>
-            <span><svg class="w-3 h-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></span>
-            <span class="hover:text-slate-800 cursor-pointer transition-colors">Keuangan & SDM</span>
-            <span><svg class="w-3 h-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></span>
-            <span class="text-slate-800 font-bold">Penggajian & Slip Gaji</span>
-        </div>
-        
-        <div class="flex items-center space-x-2 shrink-0 mt-4 md:mt-0">
-            <div class="bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider flex items-center space-x-1.5 border border-emerald-100/50">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span>Enterprise Payroll</span>
-            </div>
-            <div class="bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center space-x-1.5 border border-emerald-100/50">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                <span>Enkripsi Finansial SHA-256 Terverifikasi</span>
-            </div>
-            <button class="bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center space-x-1.5 transition-colors shadow-sm">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                <span>Tiket Bantuan Payroll</span>
-            </button>
-        </div>
-    </div>
+<div class="space-y-6 pb-12 overflow-x-hidden">
 
 
 
     <!-- Main Green Banner (Take Home Pay) -->
-    <div class="relative bg-[#11763e] rounded-2xl p-6 overflow-hidden shadow-md flex flex-col lg:flex-row justify-between items-start lg:items-center mt-6">
-        <div class="relative z-10 w-full lg:w-auto">
+    <div class="relative bg-[#11763e] rounded-2xl p-8 overflow-hidden shadow-lg mb-6">
+        <!-- Geometric Decorative Circles (Crisp & Precise) -->
+        <div class="absolute -top-24 -right-12 w-80 h-80 rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute top-8 right-24 w-40 h-40 rounded-full border-8 border-white/5 pointer-events-none"></div>
+        <div class="absolute -bottom-32 left-1/4 w-96 h-96 rounded-full bg-black/5 pointer-events-none"></div>
 
+        <!-- Top Badge -->
+        <div class="relative z-10 mb-5">
+            <span class="bg-black/20 text-emerald-50 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
+                Siklus Penggajian &bull; 26 Feb - 25 Mar 2025
+            </span>
+        </div>
 
-            <!-- Main Value -->
-            <div class="mb-5">
-                <h3 class="text-[11px] font-bold text-emerald-300 uppercase tracking-widest mb-1.5 opacity-90">GAJI BERSIH DITERIMA (TAKE HOME PAY)</h3>
-                <div class="flex items-end text-white space-x-2">
-                    <span class="text-3xl font-bold mb-1.5">Rp</span>
-                    <span class="text-5xl font-black tracking-tight leading-none">16.450.000</span>
-                    <span class="text-xl font-bold mb-1.5 text-emerald-400">,00</span>
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full">
+            <!-- Left Side -->
+            <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
+                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Gaji Bersih Diterima</h1>
+                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-3xl mb-7">
+                    Kelola dan tinjau rincian penerimaan gaji Anda secara transparan dan aman.
                 </div>
-                <div class="text-xs font-medium text-emerald-200/70 italic mt-2.5">
-                    Terbilang: "Enam Belas Juta Empat Ratus Lima Puluh Ribu Rupiah"
+                
+                <div class="flex items-end text-white space-x-2 mb-3">
+                    <span class="text-4xl font-bold mb-1.5">Rp</span>
+                    <span class="text-[64px] font-black tracking-tight leading-none">16.450.000</span>
+                    <span class="text-2xl font-bold mb-1.5 text-emerald-400">,00</span>
+                </div>
+                
+                <div class="flex flex-wrap items-center gap-6 mt-6 text-[12px] text-emerald-100 font-medium">
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                        <span>Rekening: BCA **** 8129</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <span>Ref: PAY-202503-774902</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Detail Cards inside Banner -->
-            <div class="flex flex-wrap gap-3 mt-8">
-                <div class="bg-black/20 backdrop-blur-sm border border-emerald-500/20 rounded-xl p-3.5 pr-8 min-w-[160px]">
-                    <div class="flex items-center space-x-1.5 text-[9px] font-bold text-emerald-300 uppercase tracking-wider mb-1.5">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                        <span>TANGGAL PENCAIRAN</span>
+            <!-- Right Side (Single Clean Card) -->
+            <div class="shrink-0 flex flex-col space-y-4 w-full lg:w-[320px]">
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 flex items-center space-x-4 shadow-sm">
+                    <div class="bg-emerald-400/20 text-emerald-300 p-3 rounded-xl">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
-                    <div class="text-sm font-bold text-white mb-0.5">25 Maret 2025</div>
-                    <div class="text-[9px] text-emerald-200/60">Pukul 02:14:05 WIB (Batch 1)</div>
+                    <div>
+                        <div class="text-[10px] font-bold text-emerald-100/90 uppercase tracking-widest mb-1">Status Pembayaran</div>
+                        <div class="text-[22px] font-extrabold text-white leading-none tracking-tight">Sukses Ditransfer</div>
+                    </div>
                 </div>
-                <div class="bg-black/20 backdrop-blur-sm border border-emerald-500/20 rounded-xl p-3.5 pr-8 min-w-[160px]">
-                    <div class="flex items-center space-x-1.5 text-[9px] font-bold text-emerald-300 uppercase tracking-wider mb-1.5">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
-                        <span>REKENING PAYROLL</span>
-                    </div>
-                    <div class="flex items-center space-x-2 mb-0.5">
-                        <span class="bg-blue-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">BCA</span>
-                        <span class="text-sm font-bold text-white">**** 8129</span>
-                    </div>
-                    <div class="text-[9px] text-emerald-200/60">a/n Dimas Prasetyo</div>
-                </div>
-                <div class="bg-black/20 backdrop-blur-sm border border-emerald-500/20 rounded-xl p-3.5 pr-8 min-w-[160px]">
-                    <div class="flex items-center space-x-1.5 text-[9px] font-bold text-emerald-300 uppercase tracking-wider mb-1.5">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        <span>NO. REFERENSI <span class="text-emerald-500/80">SKN/BI-FAST</span></span>
-                    </div>
-                    <div class="text-sm font-bold text-white mb-0.5">PAY-202503-774902</div>
-                    <div class="flex items-center space-x-1">
-                        <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
-                        <span class="text-[9px] text-emerald-200/60">Sukses Kliring Bank</span>
-                    </div>
+                
+                <div class="flex space-x-3">
+                    <button class="flex-1 flex justify-center items-center space-x-2 bg-white text-emerald-900 hover:bg-emerald-50 px-4 py-3 rounded-xl text-[13px] font-bold transition-all shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span>Unduh PDF</span>
+                    </button>
+                    <button class="flex-1 flex justify-center items-center space-x-2 bg-black/20 text-white hover:bg-black/30 border border-white/20 px-4 py-3 rounded-xl text-[13px] font-bold transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        <span>Pratinjau</span>
+                    </button>
                 </div>
             </div>
         </div>
-
-
     </div>
 
 

@@ -3,16 +3,34 @@
 @section('content')
 <div class="space-y-6 pb-10">
     <!-- Banner -->
-    <div class="bg-[#11763e] rounded-2xl p-6 text-white relative shadow-md mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-5 min-h-[144px]">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight mb-1">Data Pegawai</h1>
-            <p class="text-emerald-100/70 text-xs font-light">Kelola data seluruh pegawai, posisi, dan status penempatan kerja</p>
+    <div class="relative bg-[#11763e] rounded-2xl p-8 overflow-hidden shadow-lg mb-6">
+        <!-- Geometric Decorative Circles (Crisp & Precise) -->
+        <div class="absolute -top-24 -right-12 w-80 h-80 rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute top-8 right-24 w-40 h-40 rounded-full border-8 border-white/5 pointer-events-none"></div>
+        <div class="absolute -bottom-32 left-1/4 w-96 h-96 rounded-full bg-black/5 pointer-events-none"></div>
+
+        <!-- Top Badge -->
+        <div class="relative z-10 mb-5">
+            <span class="bg-black/20 text-emerald-50 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
+                Data SDM &bull; Tahun Operasional 2025
+            </span>
         </div>
 
-        <button onclick="openModalPegawai()" class="bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center space-x-2 transition-colors shadow-md shadow-emerald-950/20 shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-            <span>Tambah Pegawai</span>
-        </button>
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full">
+            <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
+                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Data Pegawai</h1>
+                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-3xl">
+                    Kelola data seluruh pegawai, posisi, dan status penempatan kerja secara terpusat dan terstruktur.
+                </div>
+            </div>
+
+            <div class="relative z-10 shrink-0">
+                <button onclick="openModalPegawai()" class="bg-white text-emerald-900 hover:bg-emerald-50 px-6 py-3 rounded-xl text-[14px] font-bold flex items-center space-x-2.5 transition-all shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    <span>Tambah Pegawai</span>
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- 4 Ringkasan Data Pegawai -->
