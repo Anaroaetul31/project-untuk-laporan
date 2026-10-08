@@ -59,19 +59,19 @@
 
         <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full">
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
-                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Portal Pengajuan Cuti & Dispensasi Kerja</h1>
-                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-3xl mb-7">
-                    Kelola permohonan istirahat tahunan, izin sakit tervalidasi, hingga cuti istimewa secara fleksibel dengan otomasi alur delegasi (handover) terintegrasi sistem HRD.
+                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Pengajuan Cuti & Dispensasi</h1>
+                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-xl mb-7">
+                    Ajukan cuti tahunan, izin sakit, dan dispensasi kerja dengan mudah.
                 </div>
                 
                 <div class="flex flex-wrap items-center gap-6 text-[12px] text-emerald-100 font-medium">
                     <div class="flex items-center space-x-2">
                         <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Otorisasi SLA: 1x24 Jam Kerja</span>
+                        <span>SLA: 1x24 Jam</span>
                     </div>
                     <div class="flex items-center space-x-2">
                         <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                        <span>Aturan: PKB Bab V Ketentuan Cuti</span>
+                        <span>PKB Bab V</span>
                     </div>
                 </div>
             </div>

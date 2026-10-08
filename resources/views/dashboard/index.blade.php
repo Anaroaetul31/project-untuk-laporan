@@ -26,8 +26,8 @@
             <!-- Left Side -->
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
                 <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Selamat Pagi, Dimas Prasetyo!</h1>
-                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-3xl mb-1">
-                    Desainer Produk Senior <span class="mx-2 opacity-50">•</span> Divisi Teknologi & Inovasi Digital <span class="mx-2 opacity-50">•</span> PT Akses Digital Nusantara
+                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-xl mb-1">
+                    Desainer Produk Senior &bull; Divisi Teknologi & Inovasi &bull; PT Akses Digital Nusantara
                 </div>
             </div>
 
