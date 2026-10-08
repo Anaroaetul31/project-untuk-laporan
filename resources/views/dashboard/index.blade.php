@@ -157,7 +157,7 @@
                 <div>
                     <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide mb-1 flex items-center">
                         <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Waktu Indonesia Barat (WIB) • Real-Time
+                        Waktu Indonesia Barat (WIB)
                     </div>
                     <div class="flex items-baseline space-x-2">
                         <span id="realtime-clock" class="text-5xl font-bold font-mono text-slate-800 tracking-tight">18:54:04</span>
@@ -387,7 +387,7 @@
                     </div>
                     <h3 class="text-sm font-bold text-slate-800">Aktivitas Terkini</h3>
                 </div>
-                <span class="text-[9px] font-mono text-slate-400 bg-slate-50 px-2 py-0.5 rounded border border-slate-100">Real-Time Log</span>
+
             </div>
 
             <!-- Empty State Aktivitas -->
