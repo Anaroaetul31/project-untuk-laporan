@@ -124,6 +124,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
 
     // 4. Form Submission (Send to Backend)
+    let userMarker = null;
     const btnSubmit = document.getElementById('btn-submit');
     if (btnSubmit) {
         btnSubmit.addEventListener('click', () => {
@@ -235,7 +236,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             radius: maxRadius
         }).addTo(map);
 
-        let userMarker;
+        // userMarker is now declared globally above
         
         function calculateDistance(lat1, lon1, lat2, lon2) {
             const R = 6371e3; 
