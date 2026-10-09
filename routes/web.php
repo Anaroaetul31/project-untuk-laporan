@@ -88,8 +88,8 @@ Route::post('/absensi/store', function(Request $request) {
             'employee_id' => $employee->id,
             'date' => $today,
             'clock_in_time' => $time,
-            'clock_in_latitude' => $request->lat,
-            'clock_in_longitude' => $request->lng,
+            'clock_in_lat' => $request->lat,
+            'clock_in_long' => $request->lng,
             'clock_in_distance' => $distance,
             'status' => $status
         ]);
@@ -103,8 +103,8 @@ Route::post('/absensi/store', function(Request $request) {
         }
         $attendance->update([
             'clock_out_time' => $time,
-            'clock_out_latitude' => $request->lat,
-            'clock_out_longitude' => $request->lng,
+            'clock_out_lat' => $request->lat,
+            'clock_out_long' => $request->lng,
             'clock_out_distance' => $distance
         ]);
         return response()->json(['success' => true, 'message' => 'Data pulang berhasil dicatat.']);
@@ -143,5 +143,4 @@ Route::post('/pengaturan', function (Request $request) {
     return redirect()->back()->with('success', 'Pengaturan berhasil disimpan ke Database!');
 })->middleware('auth')->name('pengaturan.store');
 
-use App\Http\Controllers\HelpController;
 Route::get('/bantuan', [HelpController::class, 'index'])->name('bantuan.index')->middleware('auth');
