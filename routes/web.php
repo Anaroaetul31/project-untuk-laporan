@@ -18,7 +18,15 @@ Route::post('/login', [LoginController::class, 'authenticate']);
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 Route::get('/dashboard', function () {
-    return view('dashboard.index');
+    $employee = \App\Models\Employee::where('email', auth()->user()->email)->first();
+    $todayAttendance = null;
+    if ($employee) {
+        $todayAttendance = \App\Models\Attendance::where('employee_id', $employee->id)
+                            ->where('date', date('Y-m-d'))
+                            ->first();
+    }
+    $setting = \App\Models\Setting::first();
+    return view('dashboard.index', compact('todayAttendance', 'setting'));
 })->middleware('auth')->name('dashboard');
 
 Route::get('/pegawai', [EmployeeController::class, 'index'])->name('pegawai.index')->middleware('auth');

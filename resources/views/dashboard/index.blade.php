@@ -145,7 +145,7 @@
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span>Status Shift Kerja</span>
                     </div>
-                    <h2 class="text-base font-bold text-slate-800">Shift Reguler Pagi (Kantor Pusat Astra)</h2>
+                    <h2 class="text-base font-bold text-slate-800">Shift Reguler Pagi ({{ $setting->nama_kantor ?? 'Kantor Pusat Astra' }})</h2>
                 </div>
                 <div class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg flex items-center space-x-2 text-[11px] font-medium text-slate-600">
                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -185,8 +185,8 @@
                         </div>
                         <span>Jam Masuk (Check-In)</span>
                     </div>
-                    <div class="flex items-baseline space-x-1.5 mb-1.5">
-                        <span class="text-2xl font-bold text-slate-800">08:35</span>
+                    <div class="flex items-baseline space-x-1.5 mb-1.5 {{ $todayAttendance && $todayAttendance->clock_in_time ? '' : 'opacity-40' }}">
+                        <span class="text-2xl font-bold text-slate-800">{{ $todayAttendance && $todayAttendance->clock_in_time ? substr($todayAttendance->clock_in_time, 0, 5) : '--:--' }}</span>
                         <span class="text-xs font-semibold text-slate-400">WIB</span>
                     </div>
                     <div class="flex items-center text-[10px] font-medium text-emerald-600">
@@ -203,8 +203,8 @@
                         </div>
                         <span>Jam Pulang (Check-Out)</span>
                     </div>
-                    <div class="flex items-baseline space-x-1.5 mb-1.5 opacity-40">
-                        <span class="text-2xl font-bold text-slate-800 font-mono tracking-widest">-- : --</span>
+                    <div class="flex items-baseline space-x-1.5 mb-1.5 {{ $todayAttendance && $todayAttendance->clock_out_time ? '' : 'opacity-40' }}">
+                        <span class="text-2xl font-bold text-slate-800 font-mono tracking-widest">{{ $todayAttendance && $todayAttendance->clock_out_time ? substr($todayAttendance->clock_out_time, 0, 5) : '--:--' }}</span>
                         <span class="text-xs font-semibold text-slate-400">WIB</span>
                     </div>
                     <div class="flex items-center text-[10px] font-medium text-amber-600 leading-tight">
@@ -216,14 +216,14 @@
 
             <!-- Actions -->
             <div class="flex items-center space-x-3">
-                <button class="flex-1 bg-[#0e5c2b] hover:bg-[#0a4520] text-white font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-colors shadow-lg shadow-green-900/10">
+                <a href="{{ route('absensi') }}" class="flex-1 bg-[#0e5c2b] hover:bg-[#0a4520] text-white font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-colors shadow-lg shadow-green-900/10">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                     <span>Catat Jam Pulang</span>
-                </button>
-                <button class="px-6 py-3.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold rounded-xl text-xs flex items-center justify-center space-x-2 transition-colors">
+                </a>
+                <a href="{{ route('absensi') }}" class="px-6 py-3.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold rounded-xl text-xs flex items-center justify-center space-x-2 transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path></svg>
                     <span>Verifikasi Wajah Ulang</span>
-                </button>
+                </a>
                 <button class="p-3.5 bg-white border border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-xl transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </button>
@@ -243,9 +243,9 @@
                             <p class="text-[10px] text-slate-400">Verifikasi Geofence</p>
                         </div>
                     </div>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
-                        Dalam Radius
+                    <span id="status-radius-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-50 text-slate-500 border border-slate-200">
+                        <span id="status-radius-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400 mr-1.5"></span>
+                        <span id="status-radius-text">Mencari Lokasi...</span>
                     </span>
                 </div>
 
@@ -256,14 +256,14 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                         </div>
                         <div class="flex-1">
-                            <h4 class="text-xs font-bold text-slate-800 mb-0.5">Kantor Pusat (Menara Astra)</h4>
-                            <p class="text-[11px] text-slate-500 leading-snug">Jl. Jend. Sudirman Kav. 5-6, Jakarta Pusat</p>
+                            <h4 class="text-xs font-bold text-slate-800 mb-0.5">{{ $setting->nama_kantor ?? 'Kantor Pusat Astra' }}</h4>
+                            <p class="text-[11px] text-slate-500 leading-snug">Sesuai Koordinat GPS: {{ $setting->kantor_lat ?? '-' }}, {{ $setting->kantor_lng ?? '-' }}</p>
                         </div>
                     </div>
 
                     <div class="mt-3 pt-3 border-t border-slate-200/60 flex items-center justify-between text-[11px]">
                         <span class="text-slate-500">Jarak saat ini:</span>
-                        <span class="font-bold text-slate-800">14 meter <span class="text-slate-400 font-normal">/ batas 50m</span></span>
+                        <span class="font-bold text-slate-800"><span id="jarak-saat-ini">Mendeteksi...</span> <span class="text-slate-400 font-normal">/ batas {{ $setting->radius_toleransi ?? 50 }}m</span></span>
                     </div>
                 </div>
 
@@ -275,14 +275,13 @@
                     </div>
                     <div class="flex justify-between items-center py-1 border-b border-slate-100">
                         <span class="text-slate-500">Status Sinyal GPS</span>
-                        <span class="font-semibold text-emerald-600 flex items-center">
-                            <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                            Akurat
+                        <span id="status-sinyal-gps" class="font-semibold text-slate-400 flex items-center">
+                            Mencari...
                         </span>
                     </div>
                     <div class="flex justify-between items-center py-1">
                         <span class="text-slate-500">Kesesuaian Lokasi</span>
-                        <span class="font-semibold text-emerald-600">Sesuai Kebijakan WFO</span>
+                        <span id="kesesuaian-lokasi" class="font-semibold text-slate-400">Mengevaluasi...</span>
                     </div>
                 </div>
             </div>
@@ -290,10 +289,10 @@
             <!-- Petunjuk Ringkas -->
             <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
                 <span>Pastikan GPS aktif saat absen</span>
-                <span class="font-medium text-emerald-600 hover:text-emerald-700 cursor-pointer flex items-center">
+                <a href="https://maps.google.com/?q={{ $setting->kantor_lat ?? -6.7103751 }},{{ $setting->kantor_lng ?? 108.5429418 }}" target="_blank" class="font-medium text-emerald-600 hover:text-emerald-700 cursor-pointer flex items-center">
                     Cek Titik
                     <svg class="w-3 h-3 ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                </span>
+                </a>
             </div>
         </div>
     </div>
@@ -455,5 +454,69 @@
             this.classList.add('active');
         });
     });
+
+    // Geolocation Calculation
+    const kantorLat = {{ $setting->kantor_lat ?? -6.7103751 }};
+    const kantorLng = {{ $setting->kantor_lng ?? 108.5429418 }};
+    const radiusToleransi = {{ $setting->radius_toleransi ?? 500 }};
+    
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+        const R = 6371e3; // metres
+        const φ1 = lat1 * Math.PI/180;
+        const φ2 = lat2 * Math.PI/180;
+        const Δφ = (lat2-lat1) * Math.PI/180;
+        const Δλ = (lon2-lon1) * Math.PI/180;
+
+        const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                Math.cos(φ1) * Math.cos(φ2) *
+                Math.sin(Δλ/2) * Math.sin(Δλ/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+        return R * c;
+    }
+
+    if ("geolocation" in navigator) {
+        navigator.geolocation.watchPosition((position) => {
+            const distance = Math.round(calculateDistance(
+                position.coords.latitude, position.coords.longitude,
+                kantorLat, kantorLng
+            ));
+            
+            document.getElementById('jarak-saat-ini').textContent = distance + ' meter';
+            
+            const badge = document.getElementById('status-radius-badge');
+            const dot = document.getElementById('status-radius-dot');
+            const text = document.getElementById('status-radius-text');
+            const statusLokasi = document.getElementById('kesesuaian-lokasi');
+            const statusSinyal = document.getElementById('status-sinyal-gps');
+
+            statusSinyal.className = "font-semibold text-emerald-600 flex items-center";
+            statusSinyal.innerHTML = '<svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Akurat';
+            
+            if (distance <= radiusToleransi) {
+                badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+                dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5";
+                text.textContent = "Dalam Radius";
+                statusLokasi.className = "font-semibold text-emerald-600";
+                statusLokasi.textContent = "Sesuai Kebijakan WFO";
+            } else {
+                badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200";
+                dot.className = "w-1.5 h-1.5 rounded-full bg-rose-500 mr-1.5";
+                text.textContent = "Di Luar Radius";
+                statusLokasi.className = "font-semibold text-rose-600";
+                statusLokasi.textContent = "Di Luar Zona WFO";
+            }
+        }, (error) => {
+            document.getElementById('jarak-saat-ini').textContent = 'GPS Error';
+            document.getElementById('status-radius-text').textContent = 'Gagal Melacak Lokasi';
+            
+            const statusLokasi = document.getElementById('kesesuaian-lokasi');
+            const statusSinyal = document.getElementById('status-sinyal-gps');
+            statusSinyal.className = "font-semibold text-rose-600 flex items-center";
+            statusSinyal.innerHTML = '<svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> Tidak Tersedia';
+            statusLokasi.className = "font-semibold text-rose-600";
+            statusLokasi.textContent = "Tidak Memenuhi Syarat";
+        }, { enableHighAccuracy: true });
+    }
 </script>
 @endsection
