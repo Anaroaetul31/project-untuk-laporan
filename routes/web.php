@@ -28,6 +28,7 @@ Route::delete('/pegawai/{id}', [EmployeeController::class, 'destroy'])->name('pe
 
 Route::middleware('auth')->controller(LeaveRequestController::class)->group(function () {
     Route::get('/cuti', 'index')->name('cuti.index');
+    Route::get('/cuti/kelola', 'kelola')->name('cuti.kelola');
     Route::post('/cuti', 'store')->name('cuti.store');
     Route::patch('/cuti/{leave}/setujui', 'approve')->name('cuti.approve');
     Route::patch('/cuti/{leave}/tolak', 'reject')->name('cuti.reject');
@@ -142,5 +143,6 @@ Route::post('/pengaturan', function (Request $request) {
 
     return redirect()->back()->with('success', 'Pengaturan berhasil disimpan ke Database!');
 })->middleware('auth')->name('pengaturan.store');
+
 
 Route::get('/bantuan', [HelpController::class, 'index'])->name('bantuan.index')->middleware('auth');

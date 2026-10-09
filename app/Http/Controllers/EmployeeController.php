@@ -30,14 +30,31 @@ class EmployeeController extends Controller
             'role' => 'pegawai',
         ]);
 
-        return redirect('/pegawai')->with('success', 'Pegawai berhasil ditambahkan');
+        // Otomatis buat akun di tabel pengguna
+        \App\Models\User::updateOrCreate(
+            ['email' => $validated['email']],
+            [
+                'nama' => $validated['full_name'],
+                'kata_sandi' => Hash::make('password123'),
+            ]
+        );
+
+        return redirect('/pegawai')->with('success', 'Pegawai berhasil ditambahkan dan Akun Pengguna dibuat (Sandi: password123)');
     }
 
     public function update(Request $request, $id)
     {
         $employee = Employee::findOrFail($id);
+        $oldEmail = $employee->email;
+        
+        $validated = $this->validateEmployee($request, $employee->id);
+        $employee->update($validated);
 
-        $employee->update($this->validateEmployee($request, $employee->id));
+        // Sinkronisasi pembaruan ke tabel pengguna
+        \App\Models\User::where('email', $oldEmail)->update([
+            'nama' => $validated['full_name'],
+            'email' => $validated['email'],
+        ]);
 
         return redirect('/pegawai')->with('success', 'Data pegawai berhasil diperbarui');
     }
@@ -45,6 +62,10 @@ class EmployeeController extends Controller
     public function destroy($id)
     {
         $employee = Employee::findOrFail($id);
+        
+        // Hapus juga akun penggunanya
+        \App\Models\User::where('email', $employee->email)->delete();
+        
         $employee->delete();
 
         return redirect('/pegawai')->with('success', 'Pegawai berhasil dihapus');

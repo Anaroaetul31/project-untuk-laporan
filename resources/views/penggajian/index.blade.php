@@ -34,18 +34,14 @@
                 
                 <div class="flex items-end text-white space-x-1.5 mb-4">
                     <span class="text-2xl font-bold mb-1">Rp</span>
-                    <span class="text-5xl font-black tracking-tight leading-none">16.450.000</span>
+                    <span class="text-5xl font-black tracking-tight leading-none">0</span>
                     <span class="text-xl font-bold mb-0.5 text-emerald-400">,00</span>
                 </div>
                 
                 <div class="flex flex-wrap items-center gap-4 text-[12px] text-emerald-100 font-medium">
                     <div class="flex items-center space-x-1.5">
-                        <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
-                        <span>BCA **** 8129</span>
-                    </div>
-                    <div class="flex items-center space-x-1.5">
-                        <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        <span>Ref: PAY-202503-774902</span>
+                        <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Belum Ada Data Penggajian</span>
                     </div>
                 </div>
             </div>
@@ -54,23 +50,12 @@
             <div class="shrink-0 flex flex-col space-y-4 w-full lg:w-[320px]">
                 <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 flex items-center space-x-4 shadow-sm">
                     <div class="bg-emerald-400/20 text-emerald-300 p-3 rounded-xl">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
                     <div>
                         <div class="text-[10px] font-bold text-emerald-100/90 uppercase tracking-widest mb-1">Status Pembayaran</div>
-                        <div class="text-[22px] font-extrabold text-white leading-none tracking-tight">Sukses Ditransfer</div>
+                        <div class="text-[22px] font-extrabold text-white leading-none tracking-tight">Belum Tersedia</div>
                     </div>
-                </div>
-                
-                <div class="flex space-x-3">
-                    <button class="flex-1 flex justify-center items-center space-x-2 bg-white text-emerald-900 hover:bg-emerald-50 px-4 py-3 rounded-xl text-[13px] font-bold transition-all shadow-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        <span>Unduh PDF</span>
-                    </button>
-                    <button class="flex-1 flex justify-center items-center space-x-2 bg-black/20 text-white hover:bg-black/30 border border-white/20 px-4 py-3 rounded-xl text-[13px] font-bold transition-all">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                        <span>Pratinjau</span>
-                    </button>
                 </div>
             </div>
         </div>
@@ -87,13 +72,6 @@
                 <div class="text-[9px] font-medium text-slate-500">Siklus: 26 Feb - 25 Mar 2025</div>
             </div>
             <button class="p-2 text-slate-400 hover:text-slate-700 hover:bg-white rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
-        </div>
-        
-        <div class="flex-1 flex justify-center w-full md:w-auto">
-            <div class="flex items-center space-x-2 text-emerald-600 bg-emerald-50/50 px-4 py-2 rounded-full border border-emerald-100/50">
-                <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span class="text-[11px] font-bold">Buku Kas Ditutup & Terbayar 100%</span>
-            </div>
         </div>
         
         <div class="flex items-center space-x-2 shrink-0 w-full md:w-auto justify-end">
@@ -122,9 +100,9 @@
                 </div>
                 <p class="text-[11px] text-slate-500 md:ml-6">Data biometrik GPS tervalidasi Menara Astra Lt. 28 &bull; Periode cut-off 26 Feb - 25 Mar 2025</p>
             </div>
-            <div class="bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center space-x-1.5 border border-emerald-100/50 mt-4 md:mt-0">
-                <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                <span>Insentif Presensi 100% Tercapai (Grade A+)</span>
+            <div class="bg-slate-50 text-slate-500 px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center space-x-1.5 border border-slate-200 mt-4 md:mt-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span>Belum Ada Perhitungan Insentif</span>
             </div>
         </div>
 
@@ -137,16 +115,16 @@
                         <path class="text-emerald-500" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center pt-0.5">
-                        <span class="text-base font-black leading-none text-slate-800 group-active:text-white transition-colors">100%</span>
+                        <span class="text-base font-black leading-none text-slate-800 group-active:text-white transition-colors">0%</span>
                     </div>
                 </div>
                 <div class="text-left flex-1 min-w-0">
                     <div class="text-[8px] font-bold text-slate-400 group-active:text-emerald-100 uppercase tracking-widest mb-0.5 truncate transition-colors">Skor Kehadiran</div>
-                    <div class="text-[11px] font-bold text-slate-800 group-active:text-white leading-tight mb-1 truncate transition-colors">21 Hari Masuk</div>
-                    <p class="text-[9px] text-slate-500 group-active:text-emerald-50 leading-snug mb-1.5 truncate transition-colors">Tanpa bolos & telat.</p>
+                    <div class="text-[11px] font-bold text-slate-800 group-active:text-white leading-tight mb-1 truncate transition-colors">0 Hari Masuk</div>
+                    <p class="text-[9px] text-slate-500 group-active:text-emerald-50 leading-snug mb-1.5 truncate transition-colors">Belum ada data kehadiran.</p>
                     <div class="inline-flex items-center space-x-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded text-[8px] font-bold border border-emerald-100/50 whitespace-nowrap">
                         <svg class="w-2 h-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Bonus: +Rp 0 cair</span>
+                        <span>Belum ada bonus</span>
                     </div>
                 </div>
             </div>
@@ -158,10 +136,10 @@
                     <svg class="w-4 h-4 text-slate-400 group-active:text-emerald-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
                 <div class="flex items-baseline space-x-1.5 mb-2 mt-auto">
-                    <span class="text-3xl font-black text-slate-800 group-active:text-white leading-none transition-colors">21</span>
+                    <span class="text-3xl font-black text-slate-800 group-active:text-white leading-none transition-colors">0</span>
                     <span class="text-[11px] font-bold text-slate-400 group-active:text-emerald-100 transition-colors">Hari</span>
                 </div>
-                <div class="text-[10px] font-medium text-slate-400 group-active:text-emerald-50 transition-colors">Sesuai Kalender Kerja</div>
+                <div class="text-[10px] font-medium text-slate-400 group-active:text-emerald-50 transition-colors">Belum ditentukan</div>
             </div>
 
             <!-- Tepat Waktu -->
@@ -171,10 +149,10 @@
                     <svg class="w-4 h-4 text-emerald-600 group-active:text-emerald-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
                 <div class="flex items-baseline space-x-1.5 mb-2 mt-auto">
-                    <span class="text-3xl font-black text-emerald-700 group-active:text-white leading-none transition-colors">21</span>
-                    <span class="text-[11px] font-bold text-emerald-600/70 group-active:text-emerald-100 transition-colors">/ 21 Hari</span>
+                    <span class="text-3xl font-black text-emerald-700 group-active:text-white leading-none transition-colors">0</span>
+                    <span class="text-[11px] font-bold text-emerald-600/70 group-active:text-emerald-100 transition-colors">/ 0 Hari</span>
                 </div>
-                <div class="text-[10px] font-bold text-emerald-700 group-active:text-emerald-50 transition-colors">Absen selalu di lokasi kantor</div>
+                <div class="text-[10px] font-bold text-emerald-700 group-active:text-emerald-50 transition-colors">Belum ada data</div>
             </div>
 
             <!-- Izin & Cuti -->

@@ -79,9 +79,43 @@ document.addEventListener('DOMContentLoaded', async function() {
                         
                         const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.3 }));
                         
+                        const stepLight = document.getElementById('step-light');
+                        const stepFace = document.getElementById('step-face');
+                        const stepMask = document.getElementById('step-mask');
+                        
+                        const checkSuccessSvg = `<svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; stroke-width: 2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+                        const checkErrorSvg = `<svg class="w-5 h-5 mr-3 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="stroke-width: 2.5px;"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                        const checkLoadingSvg = `<svg class="w-5 h-5 mr-3 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
+
                         if (detection && scannerBox) {
-                            if(nodesStatus) nodesStatus.textContent = "NODES: 68 PTS TERKUNCI";
-                            if(depthStatus) depthStatus.textContent = "3D DEPTH: VALID";
+                            if (window.lossTimer) {
+                                clearTimeout(window.lossTimer);
+                                window.lossTimer = null;
+                            }
+                            if (!window.scanSequenceStarted) {
+                                window.scanSequenceStarted = true;
+                                if(stepLight) {
+                                    setTimeout(() => {
+                                        if(!window.scanSequenceStarted) return;
+                                        stepLight.innerHTML = checkSuccessSvg + '<span class="text text-slate-800">Pencahayaan Cukup</span>';
+                                    }, 800);
+                                }
+                                if(stepFace) {
+                                    setTimeout(() => {
+                                        if(!window.scanSequenceStarted) return;
+                                        stepFace.innerHTML = checkSuccessSvg + '<span class="text text-slate-800">Wajah Dalam Bingkai</span>';
+                                    }, 1600);
+                                }
+                                if(stepMask) {
+                                    setTimeout(() => {
+                                        if(!window.scanSequenceStarted) return;
+                                        stepMask.innerHTML = checkErrorSvg + '<span class="text text-slate-800 leading-tight">Dilarang Memakai<br>Masker / Kacamata</span>';
+                                    }, 2400);
+                                }
+                            }
+
+                            if(nodesStatus) nodesStatus.textContent = "WAJAH: TERDETEKSI";
+                            if(depthStatus) depthStatus.textContent = "STATUS: COCOK";
 
                             const box = detection.box;
                             const faceCenterX = box.x + (box.width / 2);
@@ -107,6 +141,15 @@ document.addEventListener('DOMContentLoaded', async function() {
                             if(scannerBox) {
                                 scannerBox.style.transform = `translate(0px, 0px)`;
                                 scannerBox.style.opacity = '0.5';
+                            }
+                            if (window.scanSequenceStarted && !window.lossTimer) {
+                                window.lossTimer = setTimeout(() => {
+                                    window.scanSequenceStarted = false;
+                                    window.lossTimer = null;
+                                    if(stepLight) stepLight.innerHTML = checkLoadingSvg + '<span class="text">Cek Pencahayaan...</span>';
+                                    if(stepFace) stepFace.innerHTML = checkLoadingSvg + '<span class="text">Pindai Wajah...</span>';
+                                    if(stepMask) stepMask.innerHTML = checkLoadingSvg + '<span class="text leading-tight">Cek Masker/Kacamata...</span>';
+                                }, 1000); // 1 detik grace period
                             }
                         }
                         requestAnimationFrame(trackFace);

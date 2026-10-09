@@ -18,10 +18,25 @@
                         <svg class="w-4 h-4 {{ Request::is('absensi') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                         <span>Absensi & Deteksi Wajah</span>
                     </a>
-                    <a href="{{ route('cuti.index') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('cuti') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
-                        <svg class="w-4 h-4 {{ Request::is('cuti') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <a href="{{ route('cuti.index') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('cuti') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : (Request::is('cuti/kelola') ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent') }} rounded-lg font-medium text-[13px] transition-colors group">
+                        <svg class="w-4 h-4 {{ Request::is('cuti') ? 'text-white' : (Request::is('cuti/kelola') ? 'text-emerald-600' : 'text-slate-400 group-hover:text-slate-600') }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         <span>Pengajuan Cuti & Izin</span>
                     </a>
+                    
+                    @php
+                        $sidebarUser = Auth::user();
+                        $sidebarEmployee = \App\Models\Employee::where('email', $sidebarUser?->email)->first();
+                        $isSidebarAdmin = $sidebarEmployee && in_array($sidebarEmployee->role, ['admin', 'super_admin']);
+                    @endphp
+
+                    {{--
+                    @if($isSidebarAdmin && (Request::is('cuti') || Request::is('cuti/kelola')))
+                    <a href="{{ route('cuti.kelola') }}" class="flex items-center space-x-3 px-3 py-2.5 ml-4 {{ Request::is('cuti/kelola') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700' }} rounded-lg text-[12px] transition-colors group">
+                        <svg class="w-3.5 h-3.5 {{ Request::is('cuti/kelola') ? 'text-white' : 'text-slate-400 group-hover:text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        <span>Kelola Persetujuan</span>
+                    </a>
+                    @endif
+                    --}}
                     <a href="{{ route('pegawai.index') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('pegawai') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
                         <svg class="w-4 h-4 {{ Request::is('pegawai') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
                         <span>Data Pegawai</span>
@@ -63,14 +78,20 @@
 
         
         <div class="flex items-center justify-between px-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors group">
+            @php
+                $user = Auth::user();
+                $employee = \App\Models\Employee::where('email', $user->email)->first();
+                $name = $employee ? $employee->full_name : ($user->nama ?? 'User');
+                $id = $employee ? $employee->employee_code : 'Admin';
+            @endphp
             <div class="flex items-center space-x-3">
                 <div class="relative">
-                    <img src="https://ui-avatars.com/api/?name=Dimas+Prasetyo&background=E2E8F0&color=475569" alt="Dimas" class="w-9 h-9 rounded-full border border-slate-200">
+                    <img src="https://ui-avatars.com/api/?name={{ urlencode($name) }}&background=E2E8F0&color=475569" alt="{{ $name }}" class="w-9 h-9 rounded-full border border-slate-200">
                     <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full"></div>
                 </div>
                 <div>
-                    <h4 class="text-[13px] font-semibold text-slate-800 leading-none mb-1">Dimas Prasetyo</h4>
-                    <p class="text-[11px] text-slate-500 leading-none">ID: AD-88421</p>
+                    <h4 class="text-[13px] font-semibold text-slate-800 leading-none mb-1">{{ $name }}</h4>
+                    <p class="text-[11px] text-slate-500 leading-none">ID: {{ $id }}</p>
                 </div>
             </div>
             <form method="POST" action="{{ route('logout') }}">

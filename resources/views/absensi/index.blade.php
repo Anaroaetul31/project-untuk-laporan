@@ -2,87 +2,49 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Breadcrumb & Top Actions -->
-    <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
-        <div>
-            <div class="flex items-center text-xs font-bold text-slate-400 tracking-wider mb-2 uppercase" style="font-size: 10px;">
-                <span>Perusahaan</span>
-                <svg class="w-3 h-3 mx-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                <span>Presensi SDM</span>
-                <svg class="w-3 h-3 mx-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                <span class="text-emerald-600">Deteksi Biometrik AI & GPS</span>
-            </div>
-            <div class="flex items-center space-x-3 mb-2">
-                <h2 class="text-2xl font-bold text-slate-800">Absensi Wajah & Verifikasi Biometrik</h2>
-                <span class="bg-slate-900 text-emerald-400 font-bold px-2 py-1 rounded tracking-wider border border-slate-700" style="font-size: 10px;">ENTERPRISE BIOMETRIC</span>
-            </div>
-            <div class="flex items-center text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100 inline-flex">
-                <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-                Enkripsi Liveness AI SHA-256 Terverifikasi
-            </div>
-        </div>
-        <div class="flex items-center space-x-3">
-            <button class="bg-white border border-slate-200 text-slate-600 text-xs font-bold px-4 py-2 rounded-full flex items-center shadow-sm hover:bg-slate-50 transition-colors">
-                <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse mr-2"></div>
-                Sistem Realtime 100% Aktif
-            </button>
-            <button class="bg-white border border-slate-200 text-slate-600 text-xs font-bold px-4 py-2 rounded-full flex items-center shadow-sm hover:bg-slate-50 transition-colors">
-                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                Bantuan Presensi
-            </button>
-        </div>
-    </div>
-
-    <!-- Dark Green Banner -->
-    <div class="rounded-2xl p-6 relative overflow-hidden shadow-xl text-white" style="background-color: #0f3d2e;">
-        <!-- Background Decorative Pattern (Simulated map/grid) -->
-        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 24px 24px;"></div>
+    <!-- Banner -->
+    <div class="rounded-2xl p-8 relative overflow-hidden shadow-xl text-white bg-[#11763e] mb-6">
+        <!-- Animated Decorative Squares -->
+        <div class="banner-sq-1 absolute top-6 right-[340px] w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-2 absolute top-14 right-[240px] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-3 absolute bottom-6 right-[420px] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-4 absolute bottom-10 right-[180px] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <!-- Animated Geometric Circles -->
+        <div class="banner-circle-pulse absolute -top-40 -right-24 w-[600px] h-[600px] rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none"></div>
+        <div class="banner-circle-pulse absolute -bottom-56 left-1/4 w-[560px] h-[560px] rounded-full bg-black/5 pointer-events-none" style="animation-delay:3.5s"></div>
         
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-                <!-- Top Badges -->
-                <div class="flex items-center space-x-4 mb-4">
-                    <span class="text-emerald-300 text-[13px] font-bold px-3 py-1 rounded-full flex items-center border" style="background-color: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3);">
-                        <div class="w-1.5 h-1.5 bg-emerald-400 rounded-full mr-2"></div>
-                        Liveness AI v4.2 &bull; Verified
-                    </span>
-                    <span class="font-mono font-medium" style="color: #94a3b8; font-size: 11px;">SHA256: 9f8a...3e41</span>
-                </div>
+        <!-- Main Banner Content -->
+        <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-8 w-full">
+            <div class="flex-1 w-full md:w-auto pr-0 md:pr-8">
+                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-6 tracking-tight leading-tight">Presensi Pengenalan Wajah</h1>
                 
                 <!-- Time, Date, Shift -->
                 <div class="flex items-center space-x-6">
                     <!-- Time -->
                     <div class="flex items-center space-x-4">
                         <h1 class="font-extrabold tracking-tight text-white leading-none" id="live-clock" style="font-size: 80px; font-feature-settings: 'tnum';">08:48:43</h1>
-                        <span class="font-bold px-4 py-2 rounded-xl border" style="background-color: #0b2e22; color: #34d399; border-color: #115e41; font-size: 20px;">WIB</span>
+                        <span class="font-bold px-4 py-2 rounded-xl border bg-black/20 text-emerald-100 border-white/10" style="font-size: 20px;">WIB</span>
                     </div>
 
                     <!-- Date & Shift -->
-                    <div class="flex items-start space-x-6 pl-2">
+                    <div class="flex flex-col justify-center space-y-3 pl-6 ml-2 border-l border-white/20">
                         <!-- Date -->
-                        <div class="flex items-start">
-                            <svg class="w-6 h-6 mr-3 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; stroke-width: 1.5px;"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                            <div class="text-[15px] font-bold text-white leading-snug">
-                                Kamis,<br>
-                                24 Oktober<br>
-                                2024
-                            </div>
+                        <div class="flex items-center text-white">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; stroke-width: 2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <span class="text-[15px] font-bold tracking-wide">{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span>
                         </div>
                         
                         <!-- Shift -->
-                        <div class="flex flex-col text-[15px] font-bold leading-snug">
-                            <div style="color: #34d399;">Shift</div>
-                            <div class="flex items-center text-white">
-                                <div class="w-1.5 h-1.5 rounded-full mr-2" style="background-color: #34d399;"></div>
-                                Reguler
-                            </div>
-                            <div class="text-white ml-3.5">Pagi</div>
+                        <div class="flex items-center text-white">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; stroke-width: 2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span class="text-[15px] font-bold tracking-wide">Shift <span style="color: #34d399;" class="mx-1.5">&bull;</span> Reguler Pagi</span>
                         </div>
                     </div>
                 </div>
                 
                 <p class="mt-6 max-w-2xl font-medium" style="color: #cbd5e1; font-size: 13px; line-height: 1.6;">
-                    Verifikasi presensi berbasis AI Neural Face Recognition dengan sertifikasi anti-spoofing<br>biometrik 3D dan geolokasi terenkripsi.
+                    Kehadiran Anda dicatat dengan aman menggunakan pengenalan wajah pintar dan<br>deteksi lokasi GPS secara otomatis.
                 </p>
             </div>
             
@@ -90,23 +52,23 @@
                 <!-- Sensor Cahaya -->
                 <div class="p-3 rounded-lg text-center border border-white/5" style="background-color: rgba(255,255,255,0.1); min-width: 100px;">
                     <svg class="w-5 h-5 text-yellow-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                    <div class="font-bold text-emerald-200 tracking-wider mb-1 uppercase" style="font-size: 9px;">Sensor Cahaya</div>
+                    <div class="font-bold text-emerald-200 tracking-wider mb-1 uppercase" style="font-size: 9px;">Pencahayaan</div>
                     <div class="text-lg font-bold text-white leading-none">428 <span class="text-xs text-yellow-400">Lux</span></div>
-                    <div class="text-emerald-400 mt-1" style="font-size: 9px;">optimal</div>
+                    <div class="text-emerald-400 mt-1" style="font-size: 9px;">baik</div>
                 </div>
                 <!-- FPS -->
                 <div class="p-3 rounded-lg text-center border border-white/5" style="background-color: rgba(255,255,255,0.1); min-width: 100px;">
                     <svg class="w-5 h-5 text-blue-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                    <div class="font-bold text-emerald-200 tracking-wider mb-1 uppercase" style="font-size: 9px;">FPS Pemindai</div>
+                    <div class="font-bold text-emerald-200 tracking-wider mb-1 uppercase" style="font-size: 9px;">Kinerja Kamera</div>
                     <div class="text-lg font-bold text-white leading-none">60 <span class="text-xs text-blue-400">FPS</span></div>
-                    <div class="text-emerald-400 mt-1" style="font-size: 9px;">real-time</div>
+                    <div class="text-emerald-400 mt-1" style="font-size: 9px;">lancar</div>
                 </div>
                 <!-- Akurasi -->
                 <div class="p-3 rounded-lg text-center border border-white/5" style="background-color: rgba(255,255,255,0.1); min-width: 100px;">
                     <svg class="w-5 h-5 text-emerald-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                    <div class="font-bold text-emerald-200 tracking-wider mb-1 uppercase" style="font-size: 9px;">Akurasi AI</div>
+                    <div class="font-bold text-emerald-200 tracking-wider mb-1 uppercase" style="font-size: 9px;">Kecocokan Wajah</div>
                     <div class="text-lg font-bold text-white leading-none">99.6<span class="text-xs text-emerald-400">%</span></div>
-                    <div class="text-emerald-400 mt-1" style="font-size: 9px;">Presisi Valid</div>
+                    <div class="text-emerald-400 mt-1" style="font-size: 9px;">Sangat Pas</div>
                 </div>
             </div>
         </div>
@@ -125,7 +87,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-7m5-7H3m8-4l4 4l-4 4"></path>
                     </svg>
                     Presensi Masuk
-                    <span style="background-color: #10b981; color: white; padding: 4px 10px; border-radius: 9999px; font-size: 10px; font-weight: 800; letter-spacing: 0.05em; margin-left: 12px; text-transform: uppercase;">Shift Pagi</span>
                 </button>
                 <button id="tab-pulang" style="flex: 1; display: flex; align-items: center; justify-content: center; background-color: transparent; color: #475569; padding: 10px 24px; border-radius: 9999px; font-weight: bold; font-size: 14.5px; transition: all 0.3s; cursor: pointer;">
                     <!-- Logout icon -->
@@ -133,7 +94,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 5h-7a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h7m-1-7h10m-4-4l4 4l-4 4"></path>
                     </svg>
                     Presensi Pulang
-                    <span style="background-color: #e2e8f0; color: #475569; padding: 4px 10px; border-radius: 9999px; font-size: 10px; font-weight: 800; letter-spacing: 0.05em; margin-left: 12px; text-transform: uppercase;">Shift Sore</span>
                 </button>
             </div>
 
@@ -142,21 +102,21 @@
                 <video id="webcam" autoplay muted playsinline class="w-full h-full object-cover transform scale-x-[-1] bg-slate-900"></video>
                 <div id="camera-overlay" class="absolute inset-0 bg-slate-900 flex flex-col items-center justify-center text-white z-50 transition-opacity duration-500">
                     <svg class="animate-spin h-10 w-10 mb-4 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                    <p class="font-bold tracking-widest text-sm text-emerald-400">MEMUAT KAMERA BIOMETRIK...</p>
+                    <p class="font-bold tracking-widest text-sm text-emerald-400">MEMYIAPKAN KAMERA...</p>
                 </div>
                 
                 <!-- HUD Overlays -->
                 <div class="absolute top-5 left-5 flex space-x-2">
                     <div class="backdrop-blur-md border font-bold px-3 py-1.5 rounded-full flex items-center" style="background-color: rgba(0, 0, 0, 0.6); border-color: rgba(255, 255, 255, 0.1); color: #34d399; font-size: 11px;">
                         <div class="w-2 h-2 bg-emerald-400 rounded-full mr-2"></div>
-                        AI BIOMETRIK AKTIF <span class="mx-2" style="color: #64748b;">|</span> <span style="color: #94a3b8;">60 FPS</span>
+                        KAMERA SIAP <span class="mx-2" style="color: #64748b;">|</span> <span style="color: #94a3b8;">LANCAR</span>
                     </div>
                 </div>
                 
                 <div class="absolute top-5 right-5">
                     <div class="text-white font-bold px-4 py-1.5 rounded-full flex items-center" style="background-color: #10b981; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3); font-size: 12px;">
                         <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="stroke-width: 2.5px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        99.6% Terverifikasi
+                        Tingkat Kecocokan 99.6%
                     </div>
                 </div>
 
@@ -212,18 +172,18 @@
             </div>
 
             <!-- Checks -->
-            <div class="bg-white rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-                <div class="flex items-center text-sm font-semibold" style="color: #1e293b;">
-                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; stroke-width: 2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Pencahayaan Cukup
+            <div class="bg-white rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm" id="scanning-steps">
+                <div id="step-light" class="flex items-center text-sm font-semibold text-slate-400 transition-colors duration-300">
+                    <svg class="w-5 h-5 mr-3 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <span class="text">Cek Pencahayaan...</span>
                 </div>
-                <div class="flex items-center text-sm font-semibold" style="color: #1e293b;">
-                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; stroke-width: 2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Wajah Dalam Bingkai
+                <div id="step-face" class="flex items-center text-sm font-semibold text-slate-400 transition-colors duration-300">
+                    <svg class="w-5 h-5 mr-3 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <span class="text">Pindai Wajah...</span>
                 </div>
-                <div class="flex items-center text-sm font-semibold" style="color: #1e293b;">
-                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; stroke-width: 2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span class="leading-tight">Tanpa Masker /<br>Kacamata Hitam</span>
+                <div id="step-mask" class="flex items-center text-sm font-semibold text-slate-400 transition-colors duration-300">
+                    <svg class="w-5 h-5 mr-3 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <span class="text leading-tight">Cek Masker/Kacamata...</span>
                 </div>
             </div>
 

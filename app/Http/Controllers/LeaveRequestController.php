@@ -39,10 +39,32 @@ class LeaveRequestController extends Controller
         // Sisa cuti pegawai yang emailnya sama dengan akun yang login (jika ada)
         $currentEmployee = Employee::where('email', Auth::user()->email)->first();
         $remainingLeave = $currentEmployee?->remainingAnnualLeave();
+        
+        $quota = $currentEmployee ? (int) $currentEmployee->annual_leave_quota : 12;
+        $usedLeave = $currentEmployee ? $currentEmployee->leaveRequests()->where('jenis_cuti', 'tahunan')->whereIn('status', ['menunggu', 'disetujui'])->whereYear('tanggal_mulai', now()->year)->sum('jumlah_hari') : 0;
+        $sickLeave = $currentEmployee ? $currentEmployee->leaveRequests()->where('jenis_cuti', 'sakit')->whereIn('status', ['menunggu', 'disetujui'])->whereYear('tanggal_mulai', now()->year)->sum('jumlah_hari') : 0;
+        $isAdmin = $currentEmployee && in_array($currentEmployee->role, ['admin', 'super_admin']);
+
+        // Jika admin, berikan semua pengajuan yang sedang menunggu
+        $allRequests = $isAdmin ? LeaveRequest::with('employee')->latest()->get() : collect();
 
         return view('cuti.index', compact(
-            'employees', 'requests', 'activeRequest', 'counts', 'upcomingLeaves', 'currentEmployee', 'remainingLeave'
+            'employees', 'requests', 'activeRequest', 'counts', 'upcomingLeaves', 'currentEmployee', 'remainingLeave', 'quota', 'usedLeave', 'sickLeave', 'isAdmin', 'allRequests'
         ));
+    }
+
+    public function kelola()
+    {
+        $currentEmployee = Employee::where('email', Auth::user()->email)->first();
+        $isAdmin = $currentEmployee && in_array($currentEmployee->role, ['admin', 'super_admin']);
+
+        if (!$isAdmin) {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        }
+
+        $allRequests = LeaveRequest::with('employee')->latest()->get();
+
+        return view('cuti.kelola', compact('allRequests', 'isAdmin', 'currentEmployee'));
     }
 
     public function store(Request $request)
@@ -100,10 +122,13 @@ class LeaveRequestController extends Controller
             'jumlah_hari' => $days,
             'alasan' => $validated['alasan'],
             'lampiran' => $path,
-            'status' => 'menunggu',
+            'status' => in_array($employee->role, ['admin', 'super_admin']) ? 'disetujui' : 'menunggu',
+            'diproses_oleh' => in_array($employee->role, ['admin', 'super_admin']) ? Auth::id() : null,
+            'diproses_pada' => in_array($employee->role, ['admin', 'super_admin']) ? now() : null,
+            'catatan_persetujuan' => in_array($employee->role, ['admin', 'super_admin']) ? 'Otomatis disetujui sistem (Hak Akses Super Admin)' : null,
         ]);
 
-        return redirect()->route('cuti.index')->with('success', 'Pengajuan cuti berhasil dikirim dan sedang menunggu persetujuan.');
+        return redirect()->route('cuti.index')->with('success', 'Pengajuan cuti berhasil diproses.');
     }
 
     public function approve(Request $request, LeaveRequest $leave)
