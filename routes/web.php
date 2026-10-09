@@ -1,9 +1,13 @@
 <?php
 
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\HelpController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\SettingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -11,6 +15,7 @@ Route::get('/', function () {
 })->name('login');
 
 Route::post('/login', [LoginController::class, 'authenticate']);
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 Route::get('/dashboard', function () {
     return view('dashboard.index');
@@ -48,8 +53,64 @@ Route::get('/absensi', function () {
         'radius_toleransi' => $setting ? $setting->radius_toleransi : 500
     ];
 
-    return view('absensi.index', compact('pengaturan_absensi'));
+    $employee = \App\Models\Employee::where('email', auth()->user()->email)->first();
+    $attendances = collect();
+    if($employee) {
+        $attendances = \App\Models\Attendance::where('employee_id', $employee->id)
+                            ->orderBy('date', 'desc')
+                            ->take(3)
+                            ->get();
+    }
+
+    return view('absensi.index', compact('pengaturan_absensi', 'employee', 'attendances'));
 })->middleware('auth')->name('absensi');
+
+Route::post('/absensi/store', function(Request $request) {
+    $employee = \App\Models\Employee::where('email', auth()->user()->email)->first();
+    if(!$employee) {
+        return response()->json(['success' => false, 'message' => 'Karyawan tidak ditemukan.']);
+    }
+
+    $today = date('Y-m-d');
+    $mode = $request->mode; // 'masuk' atau 'pulang'
+    $time = date('H:i:s');
+    $distance = $request->distance;
+
+    $attendance = \App\Models\Attendance::where('employee_id', $employee->id)
+                        ->where('date', $today)->first();
+
+    if ($mode === 'masuk') {
+        if ($attendance) {
+            return response()->json(['success' => false, 'message' => 'Anda sudah presensi masuk hari ini.']);
+        }
+        $status = 'hadir'; // default, bisa dikasih logika keterlambatan
+        \App\Models\Attendance::create([
+            'employee_id' => $employee->id,
+            'date' => $today,
+            'clock_in_time' => $time,
+            'clock_in_latitude' => $request->lat,
+            'clock_in_longitude' => $request->lng,
+            'clock_in_distance' => $distance,
+            'status' => $status
+        ]);
+        return response()->json(['success' => true, 'message' => 'Data masuk berhasil dicatat.']);
+    } else {
+        if (!$attendance) {
+            return response()->json(['success' => false, 'message' => 'Anda belum presensi masuk hari ini.']);
+        }
+        if ($attendance->clock_out_time) {
+            return response()->json(['success' => false, 'message' => 'Anda sudah presensi pulang hari ini.']);
+        }
+        $attendance->update([
+            'clock_out_time' => $time,
+            'clock_out_latitude' => $request->lat,
+            'clock_out_longitude' => $request->lng,
+            'clock_out_distance' => $distance
+        ]);
+        return response()->json(['success' => true, 'message' => 'Data pulang berhasil dicatat.']);
+    }
+
+})->middleware('auth');
 
 Route::get('/pengaturan', function () {
     $setting = Setting::first();
@@ -81,3 +142,6 @@ Route::post('/pengaturan', function (Request $request) {
 
     return redirect()->back()->with('success', 'Pengaturan berhasil disimpan ke Database!');
 })->middleware('auth')->name('pengaturan.store');
+
+use App\Http\Controllers\HelpController;
+Route::get('/bantuan', [HelpController::class, 'index'])->name('bantuan.index')->middleware('auth');

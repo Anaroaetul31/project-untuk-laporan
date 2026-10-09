@@ -18,11 +18,11 @@
                         <svg class="w-4 h-4 {{ Request::is('absensi') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                         <span>Absensi & Deteksi Wajah</span>
                     </a>
-                    <a href="{{ url('/cuti') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('cuti') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
+                    <a href="{{ route('cuti.index') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('cuti') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
                         <svg class="w-4 h-4 {{ Request::is('cuti') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         <span>Pengajuan Cuti & Izin</span>
                     </a>
-                    <a href="{{ url('/pegawai') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('pegawai') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
+                    <a href="{{ route('pegawai.index') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('pegawai') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
                         <svg class="w-4 h-4 {{ Request::is('pegawai') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
                         <span>Data Pegawai</span>
                     </a>
@@ -49,8 +49,8 @@
                         <svg class="w-4 h-4 {{ Request::is('pengaturan-akun') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
                         <span>Pengaturan & Preferensi</span>
                     </a>
-                    <a href="#" class="flex items-center space-x-3 px-3 py-2.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-lg font-medium text-[13px] transition-colors group border border-transparent">
-                        <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <a href="{{ route('bantuan.index') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('bantuan') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
+                        <svg class="w-4 h-4 {{ Request::is('bantuan') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span>Pusat Bantuan & Panduan</span>
                     </a>
                 </nav>
@@ -73,9 +73,12 @@
                     <p class="text-[11px] text-slate-500 leading-none">ID: AD-88421</p>
                 </div>
             </div>
-            <a href="/" class="text-slate-400 hover:text-red-500 transition-colors p-1.5 rounded-md hover:bg-red-50">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-            </a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="text-slate-400 hover:text-red-500 transition-colors p-1.5 rounded-md hover:bg-red-50 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                </button>
+            </form>
         </div>
     </div>
 </aside>

@@ -26,6 +26,40 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+
+        /* ── Banner decorative animations ── */
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50%       { transform: translateY(-12px) rotate(4deg); }
+        }
+        @keyframes floatX {
+            0%, 100% { transform: translateX(0px) rotate(0deg); }
+            50%       { transform: translateX(10px) rotate(-5deg); }
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+        @keyframes pulseFade {
+            0%, 100% { opacity: 0.06; transform: scale(1); }
+            50%       { opacity: 0.12; transform: scale(1.05); }
+        }
+
+        .banner-sq-1 {
+            animation: floatY 6s ease-in-out infinite;
+        }
+        .banner-sq-2 {
+            animation: floatX 8s ease-in-out infinite;
+        }
+        .banner-sq-3 {
+            animation: spinSlow 18s linear infinite;
+        }
+        .banner-sq-4 {
+            animation: floatY 10s ease-in-out infinite reverse;
+        }
+        .banner-circle-pulse {
+            animation: pulseFade 7s ease-in-out infinite;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased flex h-screen overflow-hidden">

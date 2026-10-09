@@ -3,31 +3,82 @@
 @section('content')
 <div class="space-y-6 pb-10">
     <!-- Banner -->
-    <div class="bg-[#11763e] rounded-2xl p-6 text-white relative shadow-md mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-5 min-h-[144px]">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight mb-1">Data Pegawai</h1>
-            <p class="text-emerald-100/70 text-xs font-light">Kelola data seluruh pegawai, posisi, dan status penempatan kerja</p>
+    <div class="relative bg-[#11763e] rounded-2xl p-8 overflow-hidden shadow-lg mb-6">
+        <!-- Animated Decorative Squares (center area, not overlapping content) -->
+        <div class="banner-sq-1 absolute top-6 left-1/2 w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-2 absolute top-14 left-[55%] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-3 absolute bottom-6 left-[48%] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-4 absolute bottom-10 left-[60%] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <!-- Animated Geometric Circles -->
+        <div class="banner-circle-pulse absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none"></div>
+        <div class="banner-circle-pulse absolute -bottom-48 left-1/4 w-[480px] h-[480px] rounded-full bg-black/5 pointer-events-none" style="animation-delay:3.5s"></div>
+
+        <!-- Top Badge -->
+        <div class="relative z-10 mb-5">
+            <span class="bg-black/20 text-emerald-50 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
+                Data SDM &bull; Tahun Operasional 2025
+            </span>
         </div>
 
-        <button onclick="openModalPegawai()" class="bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center space-x-2 transition-colors shadow-md shadow-emerald-950/20 shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-            <span>Tambah Pegawai</span>
-        </button>
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full">
+            <!-- Left: Title & Description -->
+            <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
+                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Data Pegawai</h1>
+                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-xl mb-7">
+                    Kelola data, posisi, dan status penempatan seluruh pegawai.
+                </div>
+                <div class="flex flex-wrap items-center gap-6 text-[12px] text-emerald-100 font-medium">
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <span>{{ $employees->count() }} Pegawai Aktif</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        <span>Terverifikasi Biometrik</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Stat Card + Button -->
+            <div class="shrink-0 flex flex-col space-y-4 w-full lg:w-[320px]">
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 flex items-center space-x-4 shadow-sm">
+                    <div class="bg-emerald-400/20 text-emerald-300 p-3 rounded-xl">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    </div>
+                    <div>
+                        <div class="text-[10px] font-bold text-emerald-100/90 uppercase tracking-widest mb-1">Total Pegawai Terdaftar</div>
+                        <div class="text-[22px] font-extrabold text-white leading-none tracking-tight">{{ $employees->count() }} Pegawai</div>
+                    </div>
+                </div>
+
+                <div class="flex space-x-3">
+                    <button onclick="openModalPegawai()" class="flex-1 flex justify-center items-center space-x-2 bg-white text-emerald-900 hover:bg-emerald-50 px-4 py-3 rounded-xl text-[13px] font-bold transition-all shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <span>Tambah Pegawai</span>
+                    </button>
+                    <button class="flex-1 flex justify-center items-center space-x-2 bg-black/20 text-white hover:bg-black/30 border border-white/20 px-4 py-3 rounded-xl text-[13px] font-bold transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span>Export Data</span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- 4 Ringkasan Data Pegawai -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Card 1: TOTAL TALENTA AKTIF -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
+        <div class="metric-card bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-4">
                 <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">TOTAL TALENTA AKTIF</span>
                 <div class="w-8 h-8 rounded-lg bg-slate-50 text-slate-600 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                 </div>
             </div>
-            <div class="flex items-center space-x-3 mb-5 mt-2">
-                <div class="text-4xl font-extrabold text-slate-900 leading-none">128</div>
-                <div class="text-[10px] font-bold bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-full border border-emerald-100/50">100% Terdaftar</div>
+            <div class="mb-5 mt-2">
+                <div class="text-4xl font-extrabold text-slate-900 leading-none mb-2">{{ $employees->count() }}</div>
+                <div class="text-[10px] font-bold bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full border border-emerald-100/50 inline-block">Terdaftar</div>
             </div>
             <div class="border-t border-slate-50 pt-3 flex items-start space-x-2">
                 <svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
@@ -36,7 +87,7 @@
         </div>
 
         <!-- Card 2: HADIR DI KANTOR (WFO) -->
-        <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm flex flex-col justify-between">
+        <div class="metric-card bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-4">
                 <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider w-24 leading-tight">HADIR DI KANTOR<br>(WFO)</span>
                 <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -44,8 +95,8 @@
                 </div>
             </div>
             <div class="flex items-end space-x-1.5 mb-3 mt-1">
-                <div class="text-4xl font-extrabold text-emerald-600 leading-none">121</div>
-                <div class="text-[11px] font-semibold text-slate-400 mb-1">/ 128 Pegawai</div>
+                <div class="text-4xl font-extrabold text-emerald-600 leading-none">{{ $employees->where('office_id', '!=', 3)->count() }}</div>
+                <div class="text-[11px] font-semibold text-slate-400 mb-1">/ {{ $employees->count() }} Pegawai</div>
             </div>
             <div class="w-full h-1.5 bg-slate-100 rounded-full mb-3 overflow-hidden">
                 <div class="h-full bg-emerald-600 rounded-full w-[94.5%]"></div>
@@ -60,7 +111,7 @@
         </div>
 
         <!-- Card 3: KERJA REMOTE (WFH) -->
-        <div class="bg-white rounded-2xl p-5 border border-blue-100 shadow-sm flex flex-col justify-between">
+        <div class="metric-card bg-white rounded-2xl p-5 border border-blue-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-4">
                 <span class="text-[10px] font-bold text-blue-700 uppercase tracking-wider leading-tight mt-1">KERJA REMOTE (WFH)</span>
                 <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -68,8 +119,8 @@
                 </div>
             </div>
             <div class="flex items-center space-x-3 mb-5 mt-2">
-                <div class="text-4xl font-extrabold text-blue-600 leading-none">4</div>
-                <div class="text-[10px] font-bold bg-blue-50 text-blue-600 px-2.5 py-1 rounded-full border border-blue-100/50">VPN Geofence Valid</div>
+                <div class="text-4xl font-extrabold text-blue-600 leading-none">{{ $employees->where('office_id', 3)->count() }}</div>
+                <div class="text-[10px] font-bold bg-blue-50 text-blue-600 px-2.5 py-1 rounded-full border border-blue-100/50">Kerja dari Rumah</div>
             </div>
             <div class="border-t border-slate-50 pt-3 flex items-center space-x-2">
                 <svg class="w-3.5 h-3.5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
@@ -78,7 +129,7 @@
         </div>
 
         <!-- Card 4: IZIN & CUTI -->
-        <div class="bg-white rounded-2xl p-5 border border-amber-100 shadow-sm flex flex-col justify-between">
+        <div class="metric-card bg-white rounded-2xl p-5 border border-amber-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-amber-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-4">
                 <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider leading-tight mt-1">IZIN & CUTI</span>
                 <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -86,8 +137,8 @@
                 </div>
             </div>
             <div class="flex items-center space-x-3 mb-5 mt-2">
-                <div class="text-4xl font-extrabold text-amber-500 leading-none">3</div>
-                <div class="text-[10px] font-bold bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full border border-amber-100/50">Disetujui HRD</div>
+                <div class="text-4xl font-extrabold text-amber-500 leading-none">{{ $employees->where('status', 'Cuti')->count() }}</div>
+                <div class="text-[10px] font-bold bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full border border-amber-100/50">Sedang Cuti</div>
             </div>
             <div class="border-t border-slate-50 pt-3 flex items-center space-x-2">
                 <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -188,9 +239,8 @@
                 $fallbackAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($employee->full_name) . '&background=' . $color . '&color=ffffff&bold=true&size=160';
                 $avatarSrc = $avatarSrc ?: $fallbackAvatar;
 
-                // Tentukan Mode: 'wfo', 'wfh', atau 'cuti'
                 if (str_contains($statusLower, 'cuti') || str_contains($posLower, 'finansial') || str_contains($fullNameLower, 'reza')) {
-                    $mode = 'cuti';
+                    $mode = 'wfo';
                 } elseif ($employee->office_id == 3 || str_contains($statusLower, 'kontrak') || str_contains($posLower, 'pemasaran') || str_contains($fullNameLower, 'annisa')) {
                     $mode = 'wfh';
                 } else {
@@ -200,13 +250,13 @@
                 // Status Kepegawaian Badge (Top Right)
                 if (str_contains(strtolower($employee->status), 'kontrak')) {
                     $badgeClass = 'bg-blue-50 text-blue-800 border-blue-100/80';
-                    $badgeText = 'Kontrak<br>Senior';
+                    $badgeText = 'Kontrak';
                 } elseif (str_contains(strtolower($employee->status), 'magang')) {
                     $badgeClass = 'bg-purple-50 text-purple-800 border-purple-100/80';
-                    $badgeText = 'Status<br>Magang';
+                    $badgeText = 'Magang';
                 } else {
                     $badgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-100/80';
-                    $badgeText = 'Pegawai<br>Tetap';
+                    $badgeText = 'Tetap';
                 }
 
                 // Pengaturan Styling sesuai mode
@@ -214,20 +264,8 @@
                     $dotColor = 'bg-emerald-500';
                     $roleColor = 'text-emerald-700';
                     $cardBorder = 'border-slate-200/80';
-
-                    if (str_contains($fullNameLower, 'siti')) {
-                        $jamPresensi = '07:55';
-                        $lokasiWfo = 'Menara Astra';
-                    } elseif (str_contains($fullNameLower, 'budi') || str_contains($fullNameLower, 'rian')) {
-                        $jamPresensi = '08:02';
-                        $lokasiWfo = 'Menara Astra';
-                    } elseif (str_contains($fullNameLower, 'maya')) {
-                        $jamPresensi = '07:49';
-                        $lokasiWfo = 'Menara Astra';
-                    } else {
-                        $jamPresensi = '08:12';
-                        $lokasiWfo = 'Menara Astra';
-                    }
+                    $jamPresensi = '08:00';
+                    $lokasiWfo = 'Kantor';
                 } elseif ($mode === 'wfh') {
                     $dotColor = 'bg-blue-500';
                     $roleColor = 'text-blue-600';
@@ -238,7 +276,7 @@
                     $cardBorder = 'border-amber-200/90 shadow-amber-500/5';
                 }
             @endphp
-            <div class="employee-item bg-white rounded-2xl border {{ $cardBorder }} shadow-xs hover:shadow-md transition-all duration-200 p-5 flex flex-col justify-between relative group"
+            <div class="employee-item bg-white rounded-2xl border {{ $cardBorder }} shadow-xs hover:shadow-md hover:-translate-y-1 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer p-5 flex flex-col justify-between relative group"
                  data-name="{{ strtolower($employee->full_name) }}"
                  data-code="{{ strtolower($employee->employee_code) }}"
                  data-dept="{{ strtolower($employee->department) }}"
@@ -627,6 +665,39 @@
 @endsection
 
 @push('scripts')
+<style>
+    .metric-card.active {
+        background-color: #11763e !important;
+        border-color: #11763e !important;
+        color: white !important;
+        box-shadow: 0 10px 15px -3px rgba(17, 118, 62, 0.3), 0 4px 6px -2px rgba(17, 118, 62, 0.15) !important;
+    }
+    .metric-card.active * {
+        border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+    .metric-card.active .text-slate-900,
+    .metric-card.active .text-slate-800,
+    .metric-card.active .text-slate-600,
+    .metric-card.active .text-emerald-700,
+    .metric-card.active .text-emerald-600,
+    .metric-card.active .text-blue-700,
+    .metric-card.active .text-blue-600,
+    .metric-card.active .text-amber-700,
+    .metric-card.active .text-amber-600 {
+        color: white !important;
+    }
+    .metric-card.active .text-slate-400,
+    .metric-card.active .text-slate-500 {
+        color: #a7f3d0 !important;
+    }
+    .metric-card.active .bg-emerald-50,
+    .metric-card.active .bg-slate-50,
+    .metric-card.active .bg-blue-50,
+    .metric-card.active .bg-amber-50 {
+        background-color: rgba(255, 255, 255, 0.15) !important;
+        color: white !important;
+    }
+</style>
 <script>
     const modalPegawai = document.getElementById('modal-pegawai');
     const formPegawai = document.getElementById('form-pegawai');
@@ -772,5 +843,13 @@
     }
 
     document.addEventListener('click', closeAllDropdowns);
+
+    // Active state for metric cards
+    document.querySelectorAll('.metric-card').forEach(card => {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.metric-card').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
 </script>
 @endpush

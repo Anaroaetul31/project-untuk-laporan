@@ -4,26 +4,43 @@
 <div class="space-y-6 pb-10">
     
     <!-- Welcome Banner / Dashboard Header -->
-    <div class="bg-[#11763e] rounded-2xl p-6 text-white relative shadow-md">
-        <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-5">
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight mb-1">
-                    Selamat Pagi, Dimas Prasetyo!
-                </h1>
-                <p class="text-emerald-100/70 text-xs font-light">Desainer Produk Senior <span class="mx-2 opacity-50">•</span> Divisi Teknologi & Inovasi Digital <span class="mx-2 opacity-50">•</span> PT Akses Digital Nusantara</p>
+    <div class="relative bg-[#11763e] rounded-2xl p-8 overflow-hidden shadow-lg mb-6">
+        <!-- Animated Decorative Squares -->
+        <div class="banner-sq-1 absolute top-6 right-[340px] w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-2 absolute top-14 right-[240px] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-3 absolute bottom-6 right-[420px] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-4 absolute bottom-10 right-[180px] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <!-- Animated Geometric Circles -->
+        <div class="banner-circle-pulse absolute -top-40 -right-24 w-[600px] h-[600px] rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none"></div>
+        <div class="banner-circle-pulse absolute -bottom-56 left-1/4 w-[560px] h-[560px] rounded-full bg-black/5 pointer-events-none" style="animation-delay:3.5s"></div>
+
+        <!-- Top Badge -->
+        <div class="relative z-10 mb-5">
+            <span class="bg-black/20 text-emerald-50 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
+                Tahun Operasional 2025 &bull; Periode Semester 1
+            </span>
+        </div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full">
+            <!-- Left Side -->
+            <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
+                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Selamat Pagi, Dimas Prasetyo!</h1>
+                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-xl mb-1">
+                    Desainer Produk Senior &bull; Divisi Teknologi & Inovasi &bull; PT Akses Digital Nusantara
+                </div>
             </div>
 
-            <!-- Stats in Banner -->
-            <div class="flex flex-col space-y-3 shrink-0">
-                <div class="bg-black/20 backdrop-blur-md border border-white/10 rounded-xl p-4 w-[280px]">
-                    <div class="flex justify-between items-center mb-1">
-                        <span class="text-[10px] text-slate-300 font-medium">Tingkat Kehadiran Bulan Ini</span>
-                        <span class="text-[9px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded font-bold">100% Hadir</span>
+            <!-- Right Side (Single Clean Card) -->
+            <div class="shrink-0 flex flex-col space-y-4 w-full lg:w-[320px]">
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 shadow-sm">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-[10px] font-bold text-emerald-100/90 uppercase tracking-widest">Tingkat Kehadiran Bulan Ini</span>
+                        <span class="text-[10px] bg-emerald-500/30 text-emerald-200 px-2 py-0.5 rounded-full font-bold border border-emerald-500/40">100% Hadir</span>
                     </div>
-                    <div class="text-xl font-bold mb-1">21 <span class="text-sm font-medium text-slate-300">/ 21 Hari Masuk</span></div>
-                    <div class="text-[10px] text-slate-400">Tidak ada keterlambatan</div>
+                    <div class="text-[32px] font-extrabold text-white mb-1 leading-none tracking-tight">21 <span class="text-[16px] font-semibold text-emerald-100">/ 21 Hari Masuk</span></div>
+                    <div class="text-[11px] text-emerald-100/80 font-medium">Tidak ada keterlambatan</div>
                 </div>
-
             </div>
         </div>
     </div>
@@ -31,16 +48,16 @@
     <!-- 4 Key Metrics Cards -->
     <div class="grid grid-cols-4 gap-4">
         <!-- Card 1 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 transition-all duration-300 group cursor-default relative overflow-hidden">
+        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative">
                 <div class="flex justify-between items-start mb-4">
-                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 transition-colors">Kehadiran Bulan Ini</h3>
+                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Kehadiran Bulan Ini</h3>
                     <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
                 </div>
                 <div class="flex items-end mb-2">
-                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 transition-colors">100%</span>
+                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">100%</span>
                     <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full mb-1 border border-emerald-100">21/21 Hari</span>
                 </div>
                 <div class="w-full bg-slate-100 rounded-full h-1.5 mb-3 overflow-hidden">
@@ -54,16 +71,16 @@
         </div>
 
         <!-- Card 2 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 transition-all duration-300 group cursor-default relative overflow-hidden">
+        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative">
                 <div class="flex justify-between items-start mb-4">
-                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 transition-colors">Sisa Hak Cuti Tahunan</h3>
+                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Sisa Hak Cuti Tahunan</h3>
                     <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
                     </div>
                 </div>
                 <div class="flex items-end mb-2">
-                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 transition-colors">9</span>
+                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">9</span>
                     <span class="text-xs font-bold text-slate-400 mb-1">/ 12 Hari Kerja</span>
                 </div>
                 <div class="w-full bg-slate-100 rounded-full h-1.5 mb-3 overflow-hidden">
@@ -77,16 +94,16 @@
         </div>
 
         <!-- Card 3 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 transition-all duration-300 group cursor-default relative overflow-hidden">
+        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative flex flex-col h-full">
                 <div class="flex justify-between items-start mb-4">
-                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 transition-colors">Akumulasi Jam Kerja</h3>
+                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Akumulasi Jam Kerja</h3>
                     <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
                 </div>
                 <div class="flex items-end mb-4">
-                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 transition-colors">168</span>
+                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">168</span>
                     <span class="text-[10px] font-bold text-slate-400 leading-tight mb-0.5">Jam (Target 160<br>Jam)</span>
                 </div>
                 <div class="flex items-center text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-lg mt-auto border border-emerald-100/50 group-hover:bg-emerald-100 transition-colors">
@@ -97,16 +114,16 @@
         </div>
 
         <!-- Card 4 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 transition-all duration-300 group cursor-default relative overflow-hidden">
+        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative flex flex-col h-full">
                 <div class="flex justify-between items-start mb-3">
-                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 transition-colors">Take Home Pay Bersih</h3>
+                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Take Home Pay Bersih</h3>
                     <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                     </div>
                 </div>
                 <div class="mb-4 mt-1">
-                    <span class="text-2xl font-bold text-slate-800 font-mono tracking-tight group-hover:text-emerald-700 transition-colors">Rp 16.450.000</span>
+                    <span class="text-2xl font-bold text-slate-800 font-mono tracking-tight group-hover:text-emerald-700 group-active:text-white transition-colors">Rp 16.450.000</span>
                 </div>
                 <div class="flex items-center justify-between text-[10px] font-bold mt-auto border-t border-slate-100 pt-3">
                     <div class="flex items-center text-emerald-600 bg-emerald-50 px-2 py-1 rounded">
@@ -140,7 +157,7 @@
                 <div>
                     <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide mb-1 flex items-center">
                         <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Waktu Indonesia Barat (WIB) • Real-Time
+                        Waktu Indonesia Barat (WIB)
                     </div>
                     <div class="flex items-baseline space-x-2">
                         <span id="realtime-clock" class="text-5xl font-bold font-mono text-slate-800 tracking-tight">18:54:04</span>
@@ -292,45 +309,45 @@
         </div>
 
         <div class="grid grid-cols-5 gap-4">
-            <!-- Modul 1 -->
-            <a href="{{ url('/cuti') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+            <!-- Modul 1: Absensi -->
+            <a href="{{ route('absensi.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
                 <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                 </div>
-                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Ajukan Cuti & Izin</h4>
-                <p class="text-[9px] text-slate-400">Sisa Kuota 9 Hari</p>
-            </a>
-            <!-- Modul 2 -->
-            <a href="#" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
-                <div class="w-10 h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                </div>
-                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Slip Gaji & Finansial</h4>
-                <p class="text-[9px] text-slate-400">Unduh PDF Resmi</p>
-            </a>
-            <!-- Modul 3 -->
-            <a href="#" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
-                <div class="w-10 h-10 rounded-full bg-green-50 text-green-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                </div>
-                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Absensi Wajah AI</h4>
+                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Absensi & Deteksi Wajah</h4>
                 <p class="text-[9px] text-slate-400">Liveness Biometrik</p>
             </a>
-            <!-- Modul 4 -->
-            <a href="{{ url('/pegawai') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
-                <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            <!-- Modul 2: Cuti -->
+            <a href="{{ route('cuti.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+                <div class="w-10 h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
-                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Direktori Pegawai</h4>
+                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Pengajuan Cuti & Izin</h4>
+                <p class="text-[9px] text-slate-400">Sisa Kuota 9 Hari</p>
+            </a>
+            <!-- Modul 3: Pegawai -->
+            <a href="{{ route('pegawai.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+                <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                </div>
+                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Data Pegawai</h4>
                 <p class="text-[9px] text-slate-400">128 Rekan Terdaftar</p>
             </a>
-            <!-- Modul 5 -->
-            <a href="#" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+            <!-- Modul 4: Penggajian -->
+            <a href="{{ route('penggajian.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
                 <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                 </div>
-                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Klaim Reimbursement</h4>
-                <p class="text-[9px] text-slate-400">Plafon Kesehatan</p>
+                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Penggajian & Slip Gaji</h4>
+                <p class="text-[9px] text-slate-400">Unduh PDF Resmi</p>
+            </a>
+            <!-- Modul 5: Kalender -->
+            <a href="{{ route('kalender.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+                <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                </div>
+                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Kalender & Jadwal Kerja</h4>
+                <p class="text-[9px] text-slate-400">Shift & Penugasan</p>
             </a>
         </div>
     </div>
@@ -370,7 +387,7 @@
                     </div>
                     <h3 class="text-sm font-bold text-slate-800">Aktivitas Terkini</h3>
                 </div>
-                <span class="text-[9px] font-mono text-slate-400 bg-slate-50 px-2 py-0.5 rounded border border-slate-100">Real-Time Log</span>
+
             </div>
 
             <!-- Empty State Aktivitas -->
@@ -384,6 +401,35 @@
         </div>
     </div>
 </div>
+
+<style>
+    .metric-card.active {
+        background-color: #11763e !important;
+        border-color: #11763e !important;
+        color: white !important;
+        box-shadow: 0 10px 15px -3px rgba(17, 118, 62, 0.3), 0 4px 6px -2px rgba(17, 118, 62, 0.15) !important;
+    }
+    .metric-card.active * {
+        border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+    .metric-card.active .text-slate-800,
+    .metric-card.active .text-slate-600,
+    .metric-card.active .text-emerald-700 {
+        color: white !important;
+    }
+    .metric-card.active .text-slate-400,
+    .metric-card.active .text-emerald-600 {
+        color: #a7f3d0 !important;
+    }
+    .metric-card.active .bg-emerald-50,
+    .metric-card.active .bg-slate-100 {
+        background-color: rgba(255, 255, 255, 0.15) !important;
+        color: white !important;
+    }
+    .metric-card.active .bg-emerald-500 {
+        background-color: white !important;
+    }
+</style>
 
 <script>
     function updateClock() {
@@ -401,5 +447,13 @@
     // Update clock immediately and then every second
     updateClock();
     setInterval(updateClock, 1000);
+
+    // Active state for metric cards
+    document.querySelectorAll('.metric-card').forEach(card => {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.metric-card').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
 </script>
 @endsection
