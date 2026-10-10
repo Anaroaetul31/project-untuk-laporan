@@ -49,8 +49,8 @@
                 </div>
             </div>
             <div class="flex items-center justify-between text-[11px] font-medium">
-                <span class="text-slate-500">3 Cuti Tahunan, 2 Izin Sakit</span>
-                <span class="text-emerald-600 font-bold">96.4% Hadir</span>
+                <span class="text-slate-500">{{ $totalCutiIzin > 0 ? $cutiTahunanCount . ' Cuti Tahunan, ' . $izinSakitCount . ' Izin Sakit' : 'Semua hadir bekerja' }}</span>
+                <span class="text-emerald-600 font-bold">{{ $totalCutiIzin > 0 ? 'Sedang Cuti' : 'Aman' }}</span>
             </div>
         </div>
 
@@ -69,8 +69,8 @@
                 </div>
             </div>
             <div class="flex items-center justify-between text-[11px] font-medium">
-                <span class="text-slate-500">Nyepi & Idul Fitri 1446 H</span>
-                <span class="text-rose-600 font-bold">Bulan ini</span>
+                <span class="text-slate-500">{{ $upcomingHolidays->first()->title ?? 'Tidak ada hari libur bulan ini' }}</span>
+                <span class="text-rose-600 font-bold">{{ $upcomingHolidays->count() > 0 ? 'Mendatang' : '-' }}</span>
             </div>
         </div>
 
@@ -89,8 +89,8 @@
                 </div>
             </div>
             <div class="flex items-center justify-between text-[11px] font-medium">
-                <span class="text-slate-500">12 WFH, 4 On-Call DevOps</span>
-                <span class="text-blue-600 font-bold">Terverifikasi</span>
+                <span class="text-slate-500">{{ $shiftCount > 0 ? 'Terdapat jadwal khusus' : 'Tidak ada jadwal khusus' }}</span>
+                <span class="text-blue-600 font-bold">{{ $shiftCount > 0 ? 'Terverifikasi' : '-' }}</span>
             </div>
         </div>
 
@@ -113,8 +113,8 @@
                 </div>
             </div>
             <div class="flex items-center justify-between text-[11px] font-medium">
-                <span class="text-slate-500">Hangus per 31 Des 2025</span>
-                <a href="#" class="text-emerald-600 font-bold hover:underline">Ajukan &rarr;</a>
+                <span class="text-slate-500">Hangus pada akhir tahun {{ date('Y') }}</span>
+                <a href="{{ route('cuti.index') }}" class="text-emerald-600 font-bold hover:underline">Ajukan &rarr;</a>
             </div>
         </div>
     </div>
