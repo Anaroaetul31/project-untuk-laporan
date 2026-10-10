@@ -42,15 +42,6 @@
 
             <!-- Right: Stat Card + Button -->
             <div class="shrink-0 flex flex-col space-y-4 w-full lg:w-[320px]">
-                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 flex items-center space-x-4 shadow-sm">
-                    <div class="bg-emerald-400/20 text-emerald-300 p-3 rounded-xl">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                    </div>
-                    <div>
-                        <div class="text-[10px] font-bold text-emerald-100/90 uppercase tracking-widest mb-1">TOTAL JABATAN</div>
-                        <div class="text-[22px] font-extrabold text-white leading-none tracking-tight">2 Posisi</div>
-                    </div>
-                </div>
 
                 <div class="flex space-x-3">
                     <button class="flex-1 flex justify-center items-center space-x-2 bg-white text-emerald-900 hover:bg-emerald-50 px-4 py-3 rounded-xl text-[13px] font-bold transition-all shadow-sm">
