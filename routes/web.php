@@ -253,24 +253,26 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
         return view('hrd.rekap-absensi', compact('attendances', 'date'));
     })->name('hrd.rekap-absensi');
 
-    Route::get('/rekap-absensi/export', function (\Illuminate\Http\Request $request) {
-        $date = $request->input('date', date('Y-m-d'));
-        $query = \App\Models\Attendance::with('employee')->whereDate('date', $date);
-
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->whereHas('employee', function($q) use ($search) {
-                $q->where('full_name', 'like', "%{$search}%");
-            });
-        }
+    Route::get('/rekap-absensi/export-karyawan', function (\Illuminate\Http\Request $request) {
+        $employeeId = $request->input('employee_id');
+        $month = $request->input('month'); // format YYYY-MM
         
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
+        if (!$employeeId || !$month) {
+            return redirect()->back()->with('error', 'Data tidak lengkap untuk export.');
         }
 
-        $attendances = $query->get();
+        $employee = \App\Models\Employee::find($employeeId);
+        if (!$employee) {
+            return redirect()->back()->with('error', 'Karyawan tidak ditemukan.');
+        }
 
-        $csvFileName = 'rekap_absensi_' . $date . '.csv';
+        $attendances = \App\Models\Attendance::where('employee_id', $employeeId)
+            ->whereYear('date', substr($month, 0, 4))
+            ->whereMonth('date', substr($month, 5, 2))
+            ->orderBy('date', 'asc')
+            ->get();
+
+        $csvFileName = 'rekap_absensi_' . str_replace(' ', '_', $employee->full_name) . '_' . $month . '.csv';
         $headers = [
             "Content-type"        => "text/csv",
             "Content-Disposition" => "attachment; filename=$csvFileName",
@@ -279,16 +281,22 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
             "Expires"             => "0"
         ];
 
-        return response()->stream(function() use ($attendances) {
+        return response()->stream(function() use ($attendances, $employee, $month) {
             $handle = fopen('php://output', 'w');
             
+            // Info Karyawan
+            fputcsv($handle, ['NAMA KARYAWAN', $employee->full_name], ';');
+            fputcsv($handle, ['JABATAN', $employee->position ?? '-'], ';');
+            fputcsv($handle, ['PERIODE', date('F Y', strtotime($month . '-01'))], ';');
+            fputcsv($handle, [], ';'); // Empty row for spacing
+
             // CSV Headers
-            fputcsv($handle, ['Nama Karyawan', 'Jabatan', 'Jam Masuk', 'Jam Pulang', 'Status'], ';');
+            fputcsv($handle, ['Tanggal', 'Hari', 'Jam Masuk', 'Jam Pulang', 'Status'], ';');
 
             foreach ($attendances as $absen) {
                 fputcsv($handle, [
-                    $absen->employee->full_name ?? '-',
-                    $absen->employee->position ?? '-',
+                    $absen->date,
+                    date('l', strtotime($absen->date)),
                     $absen->clock_in_time ? date('H:i', strtotime($absen->clock_in_time)) : '-',
                     $absen->clock_out_time ? date('H:i', strtotime($absen->clock_out_time)) : '-',
                     ucfirst($absen->status)
@@ -296,7 +304,7 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
             }
             fclose($handle);
         }, 200, $headers);
-    })->name('hrd.rekap-absensi.export');
+    })->name('hrd.rekap-absensi.export-karyawan');
 
     Route::get('/payroll', function () {
         return view('hrd.payroll');

@@ -112,7 +112,7 @@
                                     <span class="bg-rose-100 text-rose-700 text-[10px] font-bold px-2.5 py-1 rounded-md">{{ ucfirst($absen->status) }}</span>
                                 @endif
                             </td>
-                            <td class="px-6 py-4 text-right">
+                            <td class="px-6 py-4 text-right flex justify-end gap-3 items-center">
                                 <button type="button" 
                                     class="text-emerald-600 hover:text-emerald-800 font-semibold text-xs transition-colors btn-detail"
                                     data-name="{{ $absen->employee->full_name ?? '-' }}"
@@ -131,6 +131,12 @@
                                 >
                                     Detail
                                 </button>
+                                <a href="{{ route('hrd.rekap-absensi.export-karyawan', ['employee_id' => $absen->employee_id, 'month' => substr($date, 0, 7)]) }}" 
+                                   class="text-blue-600 hover:text-blue-800 font-semibold text-xs transition-colors flex items-center gap-1"
+                                   title="Export Excel (Bulan Ini)">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                    Export
+                                </a>
                             </td>
                         </tr>
                     @empty
