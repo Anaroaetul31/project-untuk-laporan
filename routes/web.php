@@ -226,6 +226,10 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
         return view('hrd.approval-cuti');
     })->name('hrd.approval-cuti');
     
+    Route::get('/jabatan/create', function () {
+        return view('hrd.jabatan-create');
+    })->name('hrd.jabatan.create');
+
     Route::get('/jabatan', function () {
         return view('hrd.jabatan');
     })->name('hrd.jabatan');
