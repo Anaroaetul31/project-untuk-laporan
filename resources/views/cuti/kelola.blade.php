@@ -54,12 +54,12 @@
                 
                 <div class="flex items-center space-x-3 w-full md:w-auto">
                     <div class="relative flex-1 md:w-64">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                         </div>
-                        <input type="text" id="search-cuti" placeholder="Cari nama karyawan..." class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 block pl-9 pr-3 py-2.5 transition-colors">
+                        <input type="text" id="search-cuti" placeholder="Cari nama karyawan..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] outline-none block pl-9 pr-4 py-2.5 transition-colors">
                     </div>
-                    <select id="filter-status-cuti" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 block px-3 py-2.5 cursor-pointer">
+                    <select id="filter-status-cuti" class="bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] outline-none block px-4 py-2.5 cursor-pointer transition-colors">
                         <option value="">Semua Status</option>
                         <option value="menunggu">Menunggu</option>
                         <option value="disetujui">Disetujui</option>
