@@ -1,12 +1,11 @@
-<aside class="w-[260px] bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 z-20">
-    <div>
-        <!-- Logo -->
-        <div class="h-[72px] px-6 flex items-center border-b border-slate-100">
-            <img src="{{ asset('logo.jpeg') }}" alt="Akses Digital" class="h-14 w-auto mix-blend-multiply object-contain">
-        </div>
+<aside class="w-[260px] bg-white border-r border-slate-200 flex flex-col h-full shrink-0 z-20">
+    <!-- Logo -->
+    <div class="h-[72px] px-6 flex items-center border-b border-slate-100 shrink-0">
+        <img src="{{ asset('logo.jpeg') }}" alt="Akses Digital" class="h-14 w-auto mix-blend-multiply object-contain">
+    </div>
 
-        <div class="px-4 py-6 overflow-y-auto">
-            <!-- Menu Utama -->
+    <div class="flex-1 px-4 py-6 overflow-y-auto">
+        <!-- Menu Utama -->
             <div class="mb-6">
                 <h3 class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">NAVIGASI UTAMA</h3>
                 <nav class="space-y-1">
@@ -22,17 +21,40 @@
                         <svg class="w-4 h-4 {{ Request::is('cuti') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         <span>Pengajuan Cuti & Izin</span>
                     </a>
-                    <a href="{{ route('pegawai.index') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('pegawai') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
-                        <svg class="w-4 h-4 {{ Request::is('pegawai') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-                        <span>Data Pegawai</span>
-                    </a>
                     <a href="{{ route('penggajian.index') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('penggajian') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
                         <svg class="w-4 h-4 {{ Request::is('penggajian') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                         <span>Penggajian & Slip Gaji</span>
                     </a>
+                </nav>
+            </div>
+            <!-- Administrasi HRD (Contoh Menu Khusus HRD) -->
+            <div class="mb-6">
+                <h3 class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">ADMINISTRASI HRD</h3>
+                <nav class="space-y-1">
+                    <!-- Gunakan if(auth()->user()->role == 'hrd') atau @role('hrd') nanti di sini -->
+                    <a href="{{ route('hrd.jabatan') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('hrd/jabatan') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
+                        <svg class="w-4 h-4 {{ Request::is('hrd/jabatan') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        <span>Data Jabatan</span>
+                    </a>
+                    <a href="{{ route('pegawai.index') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('pegawai') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
+                        <svg class="w-4 h-4 {{ Request::is('pegawai') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        <span>Data Pegawai</span>
+                    </a>
                     <a href="{{ route('kalender') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('kalender') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
                         <svg class="w-4 h-4 {{ Request::is('kalender') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         <span>Kalender & Jadwal Kerja</span>
+                    </a>
+                    <a href="{{ route('hrd.approval-cuti') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('hrd/approval-cuti') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
+                        <svg class="w-4 h-4 {{ Request::is('hrd/approval-cuti') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Persetujuan Cuti & Izin</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent rounded-lg font-medium text-[13px] transition-colors group">
+                        <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                        <span>Rekap & Validasi Absensi</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent rounded-lg font-medium text-[13px] transition-colors group">
+                        <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Proses Penggajian (Payroll)</span>
                     </a>
                 </nav>
             </div>
@@ -56,10 +78,9 @@
                 </nav>
             </div>
         </div>
-    </div>
 
     <!-- User Profile & System Status -->
-    <div class="p-4 border-t border-slate-100 bg-white">
+    <div class="p-4 border-t border-slate-100 bg-white shrink-0">
 
         
         <div class="flex items-center justify-between px-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors group">
