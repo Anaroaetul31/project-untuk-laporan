@@ -78,23 +78,31 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     }
 
+    const lightCanvas = document.createElement('canvas');
+    const lightCtx = lightCanvas.getContext('2d', { willReadFrequently: true });
+
     function checkLighting(videoEl) {
-        const canvas = document.createElement('canvas');
-        canvas.width = videoEl.videoWidth / 4;
-        canvas.height = videoEl.videoHeight / 4;
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+        if (!lightCanvas.width || lightCanvas.width !== Math.floor(videoEl.videoWidth / 4)) {
+            lightCanvas.width = Math.floor(videoEl.videoWidth / 4);
+            lightCanvas.height = Math.floor(videoEl.videoHeight / 4);
+        }
+        
+        if (lightCanvas.width === 0 || lightCanvas.height === 0) return true;
+
+        lightCtx.drawImage(videoEl, 0, 0, lightCanvas.width, lightCanvas.height);
         try {
-            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            const data = lightCtx.getImageData(0, 0, lightCanvas.width, lightCanvas.height).data;
             let colorSum = 0;
-            for (let i = 0; i < data.length; i += 4) {
+            // Iterate over fewer pixels to reduce CPU load (e.g. step by 8 instead of 4)
+            for (let i = 0; i < data.length; i += 16) {
                 const r = data[i];
                 const g = data[i+1];
                 const b = data[i+2];
                 colorSum += (r + g + b) / 3;
             }
-            const brightness = Math.floor(colorSum / (canvas.width * canvas.height));
-            return brightness > 50 && brightness < 240;
+            const pixelCount = data.length / 16;
+            const brightness = Math.floor(colorSum / pixelCount);
+            return brightness > 30 && brightness < 240;
         } catch (e) {
             return true;
         }
@@ -105,71 +113,86 @@ document.addEventListener('DOMContentLoaded', async function() {
         if (video) {
             video.srcObject = stream;
             
-            // Segera hilangkan loading setelah kamera berhasil menyala
-            video.onloadedmetadata = () => {
+            const hideOverlay = () => {
                 if (overlay) {
                     overlay.style.opacity = '0';
                     setTimeout(() => overlay.style.display = 'none', 500);
                 }
             };
+            
+            if (video.readyState >= 3) {
+                hideOverlay();
+            } else {
+                video.addEventListener('playing', hideOverlay);
+                video.addEventListener('loadeddata', hideOverlay);
+            }
 
             // Load Face API model weights
             if(typeof faceapi !== 'undefined') {
                 faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights')
                 .then(() => {
                     async function trackFace() {
-                        if (video.paused || video.ended) return;
+                        if (video.paused || video.ended || video.readyState !== 4) {
+                            requestAnimationFrame(trackFace);
+                            return;
+                        }
                         
-                        const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.3 }));
-                        
-                        if (detection && scannerBox) {
-                            if(nodesStatus) nodesStatus.textContent = "NODES: 68 PTS TERKUNCI";
-                            if(depthStatus) depthStatus.textContent = "3D DEPTH: VALID";
+                        try {
+                            const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.3 }));
+                            
+                            if (detection && scannerBox) {
+                                if(nodesStatus) nodesStatus.textContent = "WAJAH: TERDETEKSI";
+                                if(depthStatus) depthStatus.textContent = "STATUS: COCOK";
 
-                            const box = detection.box;
-                            const faceCenterX = box.x + (box.width / 2);
-                            const faceCenterY = box.y + (box.height / 2);
-                            
-                            const scaleX = video.clientWidth / video.videoWidth;
-                            const scaleY = video.clientHeight / video.videoHeight;
-                            
-                            let mappedX = faceCenterX * scaleX;
-                            let mappedY = faceCenterY * scaleY;
-                            
-                            mappedX = video.clientWidth - mappedX; // Mirror X
-                            
-                            const deltaX = mappedX - (video.clientWidth / 2);
-                            const deltaY = mappedY - (video.clientHeight / 2);
-                            
-                            scannerBox.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
-                            scannerBox.style.opacity = '1';
-                            
-                            isFaceInFrame = true;
-                            isNoMask = detection.score > 0.65;
-                        } else {
-                            if(nodesStatus) nodesStatus.textContent = "MENCARI WAJAH...";
-                            if(depthStatus) depthStatus.textContent = "--";
-                            
-                            if(scannerBox) {
-                                scannerBox.style.transform = `translate(0px, 0px)`;
-                                scannerBox.style.opacity = '0.5';
+                                const box = detection.box;
+                                const faceCenterX = box.x + (box.width / 2);
+                                const faceCenterY = box.y + (box.height / 2);
+                                
+                                const scaleX = video.clientWidth / video.videoWidth;
+                                const scaleY = video.clientHeight / video.videoHeight;
+                                
+                                let mappedX = faceCenterX * scaleX;
+                                let mappedY = faceCenterY * scaleY;
+                                
+                                mappedX = video.clientWidth - mappedX; // Mirror X
+                                
+                                const deltaX = mappedX - (video.clientWidth / 2);
+                                const deltaY = mappedY - (video.clientHeight / 2);
+                                
+                                scannerBox.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+                                scannerBox.style.opacity = '1';
+                                
+                                isFaceInFrame = true;
+                                isNoMask = detection.score > 0.65;
+                            } else {
+                                if(nodesStatus) nodesStatus.textContent = "MENCARI WAJAH...";
+                                if(depthStatus) depthStatus.textContent = "--";
+                                
+                                if(scannerBox) {
+                                    scannerBox.style.transform = `translate(0px, 0px)`;
+                                    scannerBox.style.opacity = '0.5';
+                                }
+                                isFaceInFrame = false;
+                                isNoMask = false;
                             }
                             
-                            isFaceInFrame = false;
-                            isNoMask = false;
-                        }
-                        
-                        if (video.videoWidth > 0) {
-                            isLightingSufficient = checkLighting(video);
-                        } else {
-                            isLightingSufficient = false;
+                            if (video.videoWidth > 0) {
+                                isLightingSufficient = checkLighting(video);
+                            } else {
+                                isLightingSufficient = false;
+                            }
+
+                            updateCheckUI('check-light', isLightingSufficient);
+                            updateCheckUI('check-face', isFaceInFrame);
+                            updateCheckUI('check-mask', isNoMask);
+                        } catch (err) {
+                            console.error("Error in face tracking:", err);
                         }
 
-                        updateCheckUI('check-light', isLightingSufficient);
-                        updateCheckUI('check-face', isFaceInFrame);
-                        updateCheckUI('check-mask', isNoMask);
-
-                        requestAnimationFrame(trackFace);
+                        // Throttle face tracking to ~5 FPS to prevent UI/Scroll lag
+                        setTimeout(() => {
+                            requestAnimationFrame(trackFace);
+                        }, 200);
                     }
                     trackFace();
                 })

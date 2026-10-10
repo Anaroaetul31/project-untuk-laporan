@@ -2,116 +2,64 @@
 
 @section('content')
 <div class="space-y-6 pb-10">
-    <!-- Breadcrumb & Header -->
-    <div class="flex justify-between items-start">
-        <div>
-            <div class="flex items-center space-x-2 text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-2">
-                <span>PERUSAHAAN</span>
-                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                <span>PENGATURAN & PROFIL</span>
-                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                <span class="text-emerald-600">KEAMANAN & AKUN PEGAWAI</span>
-            </div>
-            
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight mb-2">Pengaturan & Keamanan Akun</h1>
-            
-            <div class="flex items-center space-x-2 text-[10px] font-bold text-slate-600 mb-3">
-                <div class="flex items-center space-x-1.5 bg-emerald-50 text-emerald-700 px-2 py-1 rounded-md border border-emerald-100">
-                    <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
-                    <span>Akun Terverifikasi Enterprise</span>
-                </div>
-                <span>• NIK: AD-2020-004 • Level Akses: Senior Lead</span>
-            </div>
-            
-            <p class="text-[12px] text-slate-500 max-w-3xl">Kelola profil kredensial, proteksi kata sandi korporat, biometrik scan wajah presensi, serta preferensi notifikasi sistem kerja cloud.</p>
-        </div>
-        
-        <div class="flex items-center space-x-3 mt-4">
-            <button class="px-5 py-2.5 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-[12px] font-bold rounded-xl shadow-sm transition-colors">
-                Batal
-            </button>
-            <button class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-bold rounded-xl shadow-md shadow-emerald-900/20 flex items-center space-x-2 transition-all">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
-                <span>Simpan Perubahan</span>
-            </button>
-        </div>
-    </div>
+    <!-- Banner -->
+    <div class="relative bg-[#11763e] rounded-2xl p-8 overflow-hidden shadow-lg mb-6">
+        <!-- Animated Decorative Squares -->
+        <div class="banner-sq-1 absolute top-6 left-1/2 w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-2 absolute top-14 left-[55%] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-3 absolute bottom-6 left-[48%] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-4 absolute bottom-10 left-[60%] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <!-- Animated Geometric Circles -->
+        <div class="banner-circle-pulse absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none"></div>
+        <div class="banner-circle-pulse absolute -bottom-48 left-1/4 w-[480px] h-[480px] rounded-full bg-black/5 pointer-events-none" style="animation-delay:3.5s"></div>
 
-    <!-- Hero Banner -->
-    <div class="bg-slate-800 rounded-2xl p-6 md:p-8 relative overflow-hidden shadow-lg border border-slate-700">
-        <!-- Abstract Background -->
-        <div class="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
-        <div class="absolute bottom-0 right-1/4 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl translate-y-1/2 pointer-events-none"></div>
-        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9yZWN0Pgo8Y2lyY2xlIGN4PSI0IiBjeT0iNCIgcj0iMC41IiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDUpIj48L2NpcmNsZT4KPC9zdmc+')] opacity-50"></div>
-        
-        <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center">
-            <div class="mb-6 md:mb-0">
-                <div class="flex items-center space-x-2 text-emerald-400 text-[10px] font-bold tracking-widest uppercase mb-3">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                    <span>Status Keamanan Perimeter Korporat</span>
-                </div>
-                <div class="flex items-baseline space-x-4 mb-2">
-                    <h2 class="text-4xl font-bold text-white tracking-tight">Skor Keamanan Akun: 92%</h2>
-                    <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold px-2.5 py-1 rounded-full">Sangat Baik</span>
-                </div>
-                <p class="text-[12px] text-slate-400 font-medium">Autentikasi dua faktor (2FA) aktif • Biometrik wajah terverifikasi • Terakhir diperbarui 12 hari lalu.</p>
-            </div>
-            
-            <div class="flex flex-col space-y-3 shrink-0">
-                <button class="bg-emerald-600 hover:bg-emerald-500 text-white text-[12px] font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-emerald-900/40 flex items-center justify-center space-x-2 transition-colors">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                    <span>Perbarui Biometrik Wajah</span>
-                </button>
-                <button class="bg-white/5 hover:bg-white/10 border border-white/10 text-white text-[12px] font-bold px-5 py-2.5 rounded-xl flex items-center justify-center space-x-2 transition-colors">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span>Audit Log Sesi</span>
-                </button>
-            </div>
+        <!-- Top Badge -->
+        <div class="relative z-10 mb-5">
+            <span class="bg-black/20 text-emerald-50 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
+                Halaman Khusus Administrator
+            </span>
         </div>
 
-        <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 pt-6 border-t border-slate-700/50">
-            <div class="flex items-start space-x-3">
-                <div class="p-2 bg-slate-700/50 rounded-lg text-slate-400 border border-slate-600">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                </div>
-                <div>
-                    <div class="text-[10px] font-bold text-slate-400 mb-0.5">Biometrik Wajah</div>
-                    <div class="text-[12px] font-bold text-white mb-0.5">Terdaftar (99.4%)</div>
-                    <div class="text-[10px] text-slate-500 font-mono">ID: FR-AD-9921</div>
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full">
+            <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
+                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Pengaturan</h1>
+                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-xl">
+                    Kelola profil kredensial, proteksi kata sandi, dan preferensi notifikasi sistem.
                 </div>
             </div>
             
-            <div class="flex items-start space-x-3">
-                <div class="p-2 bg-slate-700/50 rounded-lg text-slate-400 border border-slate-600">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
-                </div>
-                <div>
-                    <div class="text-[10px] font-bold text-slate-400 mb-0.5">Kata Sandi</div>
-                    <div class="text-[12px] font-bold text-white mb-0.5">Status Sangat Kuat</div>
-                    <div class="text-[10px] text-slate-500 font-mono">Update: 14 Jan 2025</div>
-                </div>
-            </div>
-            
-            <div class="flex items-start space-x-3">
-                <div class="p-2 bg-slate-700/50 rounded-lg text-slate-400 border border-slate-600">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
-                </div>
-                <div>
-                    <div class="text-[10px] font-bold text-slate-400 mb-0.5">Perangkat Aktif</div>
-                    <div class="text-[12px] font-bold text-white mb-0.5">2 Sesi Otorisasi</div>
-                    <div class="text-[10px] text-slate-500">MacBook • Mobile App</div>
-                </div>
+            <div class="shrink-0 flex items-center space-x-3 w-full lg:w-auto mt-4 lg:mt-0">
+                <button class="px-5 py-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[13px] font-bold rounded-xl shadow-sm transition-colors">
+                    Batal
+                </button>
+                <button class="px-5 py-3 bg-white text-[#11763e] hover:bg-emerald-50 text-[13px] font-bold rounded-xl shadow-md flex items-center space-x-2 transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                    <span>Simpan Perubahan</span>
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- Tabs -->
-    <div class="flex space-x-2 border-b border-slate-200 pb-1 overflow-x-auto no-scrollbar">
-        <button class="bg-emerald-600 text-white text-[12px] font-bold px-4 py-2 rounded-lg shadow-sm">Keamanan & Kata Sandi</button>
-        <button class="text-slate-500 hover:text-slate-800 hover:bg-slate-50 text-[12px] font-bold px-4 py-2 rounded-lg transition-colors whitespace-nowrap">Biometrik & Scan Wajah</button>
-        <button class="text-slate-500 hover:text-slate-800 hover:bg-slate-50 text-[12px] font-bold px-4 py-2 rounded-lg transition-colors whitespace-nowrap">Profil Pegawai</button>
-        <button class="text-slate-500 hover:text-slate-800 hover:bg-slate-50 text-[12px] font-bold px-4 py-2 rounded-lg transition-colors whitespace-nowrap">Notifikasi & Reminder</button>
-        <button class="text-slate-500 hover:text-slate-800 hover:bg-slate-50 text-[12px] font-bold px-4 py-2 rounded-lg transition-colors whitespace-nowrap">Sesi & Perangkat Terhubung</button>
+    <!-- Skor Keamanan Card -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row justify-between items-start md:items-center">
+        <div class="mb-4 md:mb-0">
+            <h2 class="text-xl font-bold text-slate-800 flex items-center mb-1">
+                <svg class="w-5 h-5 text-emerald-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                Keamanan Akun: 92%
+                <span class="ml-3 bg-emerald-50 text-emerald-600 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">Sangat Baik</span>
+            </h2>
+            <p class="text-sm text-slate-500">Login aman aktif &bull; Wajah terdaftar &bull; Diperbarui 12 hari lalu</p>
+        </div>
+        
+        <div class="flex items-center space-x-3 shrink-0">
+            <button class="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-xl transition-colors">
+                Cek Aktivitas
+            </button>
+            <button class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition-colors">
+                Perbarui Wajah
+            </button>
+        </div>
     </div>
 
     <!-- Main Content Layout -->
@@ -120,24 +68,59 @@
         <!-- Left Column -->
         <div class="flex-1 space-y-6 min-w-0">
             
-            <!-- Ubah Kata Sandi -->
-            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm relative overflow-hidden">
+            <!-- Profil Pegawai -->
+            <div id="section-profil" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm scroll-mt-24">
                 <div class="flex justify-between items-start mb-6">
-                    <div class="flex items-start space-x-3">
-                        <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 border border-emerald-100 shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                        </div>
+                    <div class="flex items-start">
                         <div>
-                            <h3 class="text-[14px] font-bold text-slate-800">Ubah Kata Sandi Korporat</h3>
-                            <p class="text-[11px] text-slate-500">Proteksi akses Single Sign-On (SSO) dan portal internal.</p>
+                            <h3 class="text-[14px] font-bold text-slate-800">Profil Pegawai</h3>
+                            <p class="text-[11px] text-slate-500">Informasi dasar dan data diri.</p>
                         </div>
                     </div>
-                    <span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2.5 py-1 rounded-md border border-slate-200">Siklus: 90 Hari</span>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Nama Lengkap</label>
+                            <input type="text" value="Dimas Pratama" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1.5">ID Karyawan</label>
+                            <input type="text" value="AD-2021-0881" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Email Perusahaan</label>
+                        <input type="email" value="dimas.pratama@aksesdigital.co.id" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Nomor Handphone</label>
+                        <input type="text" value="+62 812 3456 8890" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-5">
+                    <button type="button" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[12px] px-6 py-2.5 rounded-xl transition-colors shadow-sm">
+                        Simpan Profil
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Ubah Kata Sandi -->
+            <div id="section-keamanan" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm relative overflow-hidden scroll-mt-24">
+                <div class="flex justify-between items-start mb-6">
+                    <div class="flex items-start">
+                        <div>
+                            <h3 class="text-[14px] font-bold text-slate-800">Ubah Kata Sandi</h3>
+                            <p class="text-[11px] text-slate-500">Proteksi akses ke dalam sistem internal perusahaan.</p>
+                        </div>
+                    </div>
                 </div>
 
                 <form class="space-y-4">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Kata Sandi Saat Ini</label>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Sandi Lama</label>
                         <div class="relative">
                             <input id="current-password" type="password" value="••••••••••••" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all pr-10" readonly>
                             <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 toggle-password-btn" data-target="current-password">
@@ -146,16 +129,16 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Kata Sandi Baru</label>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Sandi Baru</label>
                         <div class="relative">
-                            <input id="new-password" type="password" placeholder="Masukkan sandi kuat baru" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all pr-10">
+                            <input id="new-password" type="password" placeholder="Masukkan sandi baru" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all pr-10">
                             <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 toggle-password-btn" data-target="new-password">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                             </button>
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Konfirmasi Kata Sandi Baru</label>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Ulangi Sandi Baru</label>
                         <div class="relative">
                             <input id="confirm-password" type="password" placeholder="Ulangi sandi baru" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all pr-10">
                             <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 toggle-password-btn" data-target="confirm-password">
@@ -164,46 +147,7 @@
                         </div>
                     </div>
 
-                    <!-- Password Strength -->
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mt-2">
-                        <div class="flex justify-between items-end mb-2">
-                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Kekuatan Kata Sandi:</span>
-                            <span id="password-strength-text" class="text-[11px] font-bold text-slate-400">Menunggu Input...</span>
-                        </div>
-                        <div class="flex space-x-1 mb-4">
-                            <div id="strength-bar-1" class="h-1.5 flex-1 bg-slate-200 rounded-full transition-colors"></div>
-                            <div id="strength-bar-2" class="h-1.5 flex-1 bg-slate-200 rounded-full transition-colors"></div>
-                            <div id="strength-bar-3" class="h-1.5 flex-1 bg-slate-200 rounded-full transition-colors"></div>
-                            <div id="strength-bar-4" class="h-1.5 flex-1 bg-slate-200 rounded-full transition-colors"></div>
-                        </div>
-                        
-                        <div class="grid grid-cols-2 gap-2 text-[10px] font-medium text-slate-600">
-                            <div id="criteria-length" class="flex items-center space-x-1.5 text-slate-400">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                                <span>Minimal 8 Karakter</span>
-                            </div>
-                            <div id="criteria-case" class="flex items-center space-x-1.5 text-slate-400">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                                <span>Huruf Besar & Kecil</span>
-                            </div>
-                            <div id="criteria-number" class="flex items-center space-x-1.5 text-slate-400">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                                <span>Kombinasi Angka</span>
-                            </div>
-                            <div id="criteria-symbol" class="flex items-center space-x-1.5 text-slate-400">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                                <span>Simbol Khusus (@!#$)</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Info Alert -->
-                    <div class="flex items-start space-x-2 bg-emerald-50/50 border border-emerald-100 p-3 rounded-lg text-emerald-700">
-                        <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <p class="text-[10px] leading-snug font-medium">Sandi harus diperbarui berkala setiap 90 hari sesuai kebijakan IT Security Akses Digital.</p>
-                    </div>
-
-                    <div class="flex justify-end pt-2">
+                    <div class="flex justify-end pt-4">
                         <button id="btn-update-password" type="button" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[12px] px-6 py-2.5 rounded-xl transition-colors shadow-sm">
                             Perbarui Kata Sandi
                         </button>
@@ -211,58 +155,8 @@
                 </form>
             </div>
 
-            <!-- Autentikasi Dua Faktor -->
-            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                <div class="flex justify-between items-start mb-6">
-                    <div class="flex items-start space-x-3">
-                        <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 border border-emerald-100 shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                        </div>
-                        <div>
-                            <h3 class="text-[14px] font-bold text-slate-800">Autentikasi Dua Faktor (2FA)</h3>
-                            <p class="text-[11px] text-slate-500">Lapisan keamanan wajib untuk login lintas perangkat kerja.</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center space-x-1.5 bg-white border border-slate-200 text-emerald-600 text-[10px] font-bold px-2.5 py-1 rounded-md shadow-sm">
-                        <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
-                        <span>Aktif</span>
-                    </div>
-                </div>
 
-                <div class="space-y-3">
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between">
-                        <div class="flex items-center space-x-4">
-                            <div class="w-10 h-10 bg-slate-800 rounded-lg flex items-center justify-center text-white shrink-0">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                            </div>
-                            <div>
-                                <h4 class="text-[12px] font-bold text-slate-800">Aplikasi Authenticator (TOTP)</h4>
-                                <p class="text-[10px] text-slate-500">Google Authenticator / Microsoft Authenticator</p>
-                            </div>
-                        </div>
-                        <div class="flex space-x-2 shrink-0">
-                            <button id="btn-2fa-reset" type="button" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 text-[10px] font-bold rounded-lg hover:bg-slate-50 transition-colors shadow-sm">Konfigurasi Ulang</button>
-                            <button id="btn-2fa-backup" type="button" class="px-4 py-2 bg-white border border-emerald-200 text-emerald-700 text-[10px] font-bold rounded-lg hover:bg-emerald-50 transition-colors shadow-sm flex items-center space-x-1.5">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
-                                <span>Kode Cadangan</span>
-                            </button>
-                        </div>
-                    </div>
 
-                    <div class="bg-white border border-slate-100 rounded-xl p-4 flex items-center justify-between">
-                        <div class="flex items-center space-x-4">
-                            <div class="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 shrink-0">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-                            </div>
-                            <div>
-                                <h4 class="text-[12px] font-bold text-slate-800">Nomor WhatsApp Darurat</h4>
-                                <p id="wa-number-text" class="text-[10px] text-slate-500">+62 812-****-8890 (Telah Terverifikasi)</p>
-                            </div>
-                        </div>
-                        <button id="btn-wa-change" type="button" class="text-emerald-600 hover:text-emerald-700 text-[11px] font-bold pr-2 transition-colors">Ubah</button>
-                    </div>
-                </div>
-            </div>
 
         </div>
 
@@ -270,12 +164,9 @@
         <div class="w-full lg:w-[380px] shrink-0 space-y-6">
             
             <!-- Biometrik Scan Wajah -->
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <div id="section-biometrik" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm scroll-mt-24">
                 <div class="flex justify-between items-start mb-4">
-                    <div class="flex items-start space-x-3">
-                        <div class="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 border border-emerald-100 shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                        </div>
+                    <div class="flex items-start">
                         <div>
                             <h3 class="text-[13px] font-bold text-slate-800">Biometrik Scan Wajah</h3>
                             <p class="text-[10px] text-slate-500">Presensi AI & Otentikasi Liveness</p>
@@ -284,40 +175,8 @@
                     <div class="bg-emerald-50 text-emerald-700 text-[9px] font-bold px-2 py-1 rounded-md border border-emerald-100 whitespace-nowrap">Aktif • 98%</div>
                 </div>
 
-                <div class="relative w-full h-40 bg-slate-900 rounded-xl overflow-hidden mb-4 border border-slate-200" id="camera-container">
-                    <!-- Placeholder dummy image from unsplash -->
-                    <img id="face-scan-img" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=400&auto=format&fit=crop" class="w-full h-full object-cover opacity-60 mix-blend-luminosity" alt="Face Scan">
-                    <video id="face-scan-video" class="w-full h-full object-cover hidden transform scale-x-[-1]" autoplay muted playsinline></video>
-                    
-                    <!-- HUD Overlay -->
-                    <div class="absolute inset-0 bg-emerald-900/20"></div>
-                    
-                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-32">
-                        <div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-emerald-400 rounded-tl"></div>
-                        <div class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-emerald-400 rounded-tr"></div>
-                        <div class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-emerald-400 rounded-bl"></div>
-                        <div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-emerald-400 rounded-br"></div>
-                        
-                        <div class="absolute inset-0 flex items-center justify-center">
-                            <span class="bg-black/60 text-emerald-400 text-[9px] font-bold px-2 py-0.5 rounded backdrop-blur-sm border border-emerald-500/50">3D Liveness OK</span>
-                        </div>
-                    </div>
-                    
-                    <div class="absolute bottom-2 left-2 right-2 flex justify-between">
-                        <span class="bg-black/70 text-white text-[9px] font-mono px-2 py-1 rounded backdrop-blur-sm border border-white/10">Face ID: FT-8841-IDN</span>
-                        <span class="bg-emerald-600/90 text-white text-[9px] font-bold px-2 py-1 rounded backdrop-blur-sm border border-emerald-500">Kualitas: 98% (Jelas)</span>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-4 text-[10px] mb-4">
-                    <div>
-                        <div class="text-slate-400 mb-0.5 font-medium">Terdaftar Sejak:</div>
-                        <div class="font-bold text-slate-800">10 Jan 2025 (Webcam HD)</div>
-                    </div>
-                    <div class="text-right">
-                        <div class="text-slate-400 mb-0.5 font-medium">Algoritma Pengenalan:</div>
-                        <div class="font-bold text-slate-800">Akses AI Biometrics v4.2</div>
-                    </div>
+                <div class="mb-4">
+                    <p class="text-[11px] text-slate-600 mb-2">Wajah Anda telah terdaftar pada sistem. Anda dapat memperbarui data wajah jika diperlukan.</p>
                 </div>
 
                 <button id="btn-scan-wajah" type="button" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[11px] py-2.5 rounded-xl border border-emerald-200 transition-colors flex items-center justify-center space-x-1.5 mb-5">
@@ -350,11 +209,8 @@
             </div>
 
             <!-- Riwayat Sesi Perangkat -->
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                <div class="flex items-start space-x-3 mb-5">
-                    <div class="w-9 h-9 bg-slate-50 rounded-xl flex items-center justify-center text-slate-600 border border-slate-200 shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                    </div>
+            <div id="section-sesi" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm scroll-mt-24">
+                <div class="flex items-start mb-5">
                     <div>
                         <h3 class="text-[13px] font-bold text-slate-800">Riwayat Sesi Perangkat</h3>
                         <p class="text-[10px] text-slate-500">Pemantauan lokasi & browser login aktif.</p>
@@ -376,45 +232,62 @@
                         <div class="w-2 h-2 rounded-full bg-emerald-500 mt-1"></div>
                     </div>
 
-                    <div class="flex justify-between items-start transition-all duration-500" id="session-2">
+                    <div class="flex justify-between items-start transition-all duration-500" id="session-empty">
                         <div class="flex space-x-3">
-                            <svg class="w-4 h-4 text-slate-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                            <div class="w-4 h-4 shrink-0"></div>
                             <div>
-                                <h4 class="text-[11px] font-bold text-slate-800">iPhone 15 Pro</h4>
-                                <p class="text-[10px] text-slate-500">App Presensi Mobile • Aktif 15m lalu</p>
+                                <p class="text-[10px] text-slate-400 italic">Tidak ada perangkat lain yang terhubung saat ini.</p>
                             </div>
                         </div>
-                        <button type="button" class="text-[10px] font-bold text-red-500 hover:text-red-600 transition-colors mt-0.5 btn-logout-session" data-target="session-2">Keluar</button>
                     </div>
+                </div>
+            </div>
 
-                    <div class="flex justify-between items-start transition-all duration-500" id="session-3">
-                        <div class="flex space-x-3">
-                            <svg class="w-4 h-4 text-slate-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                            <div>
-                                <h4 class="text-[11px] font-bold text-slate-800">Windows Workstation</h4>
-                                <p class="text-[10px] text-slate-500">Firefox • Kantor Menara Astra (2h lalu)</p>
-                            </div>
+
+            <!-- Autentikasi Dua Faktor -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                <div class="flex justify-between items-start mb-6">
+                    <div class="flex items-start">
+                        <div>
+                            <h3 class="text-[14px] font-bold text-slate-800">Autentikasi Dua Faktor (2FA)</h3>
+                            <p class="text-[11px] text-slate-500">Lapisan keamanan wajib untuk login lintas perangkat kerja.</p>
                         </div>
-                        <button type="button" class="text-[10px] font-bold text-red-500 hover:text-red-600 transition-colors mt-0.5 btn-logout-session" data-target="session-3">Keluar</button>
+                    </div>
+                    <div class="flex items-center space-x-1.5 bg-white border border-slate-200 text-emerald-600 text-[10px] font-bold px-2.5 py-1 rounded-md shadow-sm">
+                        <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
+                        <span>Aktif</span>
                     </div>
                 </div>
 
-                <button type="button" id="btn-logout-all" class="w-full mt-5 bg-white border border-red-200 hover:bg-red-50 text-red-600 font-bold text-[11px] py-2.5 rounded-xl transition-colors flex items-center justify-center space-x-1.5 shadow-sm">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                    <span>Keluarkan dari Semua Perangkat Lain</span>
-                </button>
+                <div class="space-y-4 pt-2">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                        <div>
+                            <h4 class="text-[12px] font-bold text-slate-800">Aplikasi Authenticator</h4>
+                            <p class="text-[10px] text-slate-500">Google/Microsoft Authenticator</p>
+                        </div>
+                        <div class="flex space-x-2 shrink-0">
+                            <button id="btn-2fa-reset" type="button" class="px-3 py-1.5 bg-white border border-slate-200 text-slate-700 text-[10px] font-bold rounded-lg hover:bg-slate-50 transition-colors">Reset</button>
+                            <button id="btn-2fa-backup" type="button" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-lg hover:bg-emerald-100 transition-colors">Cadangan</button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="text-[12px] font-bold text-slate-800">Nomor WhatsApp Darurat</h4>
+                            <p id="wa-number-text" class="text-[10px] text-slate-500">+62 812-****-8890</p>
+                        </div>
+                        <button id="btn-wa-change" type="button" class="text-emerald-600 hover:text-emerald-700 text-[11px] font-bold transition-colors">Ubah</button>
+                    </div>
+                </div>
             </div>
             
         </div>
     </div>
 
     <!-- Preferensi Notifikasi & Presensi -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+    <div id="section-notifikasi" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm scroll-mt-24">
         <div class="flex justify-between items-center mb-5">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 border border-emerald-100 shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
-                </div>
+            <div class="flex items-center">
                 <div>
                     <h3 class="text-[14px] font-bold text-slate-800">Preferensi Notifikasi & Presensi</h3>
                     <p class="text-[11px] text-slate-500">Atur jadwal pengingat absensi dan transmisi laporan HR otomatis.</p>
@@ -960,6 +833,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+
 
 });
 </script>

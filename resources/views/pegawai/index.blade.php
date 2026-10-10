@@ -141,8 +141,8 @@
                 <div class="text-[10px] font-bold bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full border border-amber-100/50">Sedang Cuti</div>
             </div>
             <div class="border-t border-slate-50 pt-3 flex items-center space-x-2">
-                <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span class="text-[11px] text-slate-500 leading-tight">2 Sakit, 1 Cuti Tahunan</span>
+                <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-14 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-[11px] text-slate-500 leading-tight">Terdata dari sistem</span>
             </div>
         </div>
     </div>
@@ -153,7 +153,7 @@
             <!-- Pencarian -->
             <div class="relative flex-1 max-w-md">
                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-18 0 7 7 0 0114 0z"></path></svg>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </div>
                 <input type="text" id="input-search" oninput="applyFilters()" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block pl-10 pr-4 py-2.5 placeholder-slate-400 transition-colors" placeholder="Cari nama, NIK, jabatan, atau divisi...">
             </div>
@@ -216,32 +216,13 @@
                 $statusLower = strtolower($employee->status);
                 $posLower = strtolower($employee->position);
 
-                // Foto spesifik yang sesuai dengan referensi
-                $photoMap = [
-                    'dimas'  => 'https://images.unsplash.com/photo-1556157382-97eda2d62296?w=160&h=160&fit=crop&crop=face&q=80',
-                    'siti'   => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=160&h=160&fit=crop&crop=face&q=80',
-                    'budi'   => 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&h=160&fit=crop&crop=face&q=80',
-                    'rian'   => 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=160&h=160&fit=crop&crop=face&q=80',
-                    'annisa' => 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=160&h=160&fit=crop&crop=face&q=80',
-                    'reza'   => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&h=160&fit=crop&crop=face&q=80',
-                    'maya'   => 'https://images.unsplash.com/photo-1573496799652-408c2ac9fe98?w=160&h=160&fit=crop&crop=face&q=80',
-                ];
-
-                $avatarSrc = null;
-                foreach ($photoMap as $key => $url) {
-                    if (str_contains($fullNameLower, $key)) {
-                        $avatarSrc = $url;
-                        break;
-                    }
-                }
                 $colors = ['0e5c2b', '0369a1', '6d28d9', 'b45309', '0f766e'];
                 $color = $colors[$employee->id % count($colors)];
-                $fallbackAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($employee->full_name) . '&background=' . $color . '&color=ffffff&bold=true&size=160';
-                $avatarSrc = $avatarSrc ?: $fallbackAvatar;
+                $avatarSrc = 'https://ui-avatars.com/api/?name=' . urlencode($employee->full_name) . '&background=' . $color . '&color=ffffff&bold=true&size=160';
 
-                if (str_contains($statusLower, 'cuti') || str_contains($posLower, 'finansial') || str_contains($fullNameLower, 'reza')) {
-                    $mode = 'wfo';
-                } elseif ($employee->office_id == 3 || str_contains($statusLower, 'kontrak') || str_contains($posLower, 'pemasaran') || str_contains($fullNameLower, 'annisa')) {
+                if ($employee->status === 'Cuti') {
+                    $mode = 'cuti';
+                } elseif ($employee->office_id == 3) {
                     $mode = 'wfh';
                 } else {
                     $mode = 'wfo';
@@ -289,7 +270,7 @@
                         <div class="flex items-start space-x-3.5 min-w-0 flex-1">
                             <!-- Avatar & Indicator Dot -->
                             <div class="relative shrink-0">
-                                <img src="{{ $avatarSrc }}" onerror="this.onerror=null; this.src='{{ $fallbackAvatar }}';" class="w-12 h-12 rounded-full object-cover border border-slate-100 shadow-2xs" style="width: 48px; height: 48px; min-width: 48px; min-height: 48px; object-fit: cover;" alt="{{ $employee->full_name }}">
+                                <img src="{{ $avatarSrc }}" class="w-12 h-12 rounded-full object-cover border border-slate-100 shadow-2xs" style="width: 48px; height: 48px; min-width: 48px; min-height: 48px; object-fit: cover;" alt="{{ $employee->full_name }}">
                                 <span class="absolute bottom-0 right-0 w-3 h-3 {{ $dotColor }} border-2 border-white rounded-full"></span>
                             </div>
 
@@ -327,7 +308,7 @@
                         </div>
                         <div class="flex items-center justify-between text-[11px] text-slate-500">
                             <div class="flex items-center space-x-1.5">
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-14 0 9 9 0 0118 0z"></path></svg>
                                 <span>Hadir (Face ID)</span>
                             </div>
                             <span>08:00 - 17:00</span>
@@ -437,27 +418,9 @@
                         $statusLower = strtolower($employee->status);
                         $posLower = strtolower($employee->position);
 
-                        $photoMap = [
-                            'dimas'  => 'https://images.unsplash.com/photo-1556157382-97eda2d62296?w=160&h=160&fit=crop&crop=face&q=80',
-                            'siti'   => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=160&h=160&fit=crop&crop=face&q=80',
-                            'budi'   => 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&h=160&fit=crop&crop=face&q=80',
-                            'rian'   => 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=160&h=160&fit=crop&crop=face&q=80',
-                            'annisa' => 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=160&h=160&fit=crop&crop=face&q=80',
-                            'reza'   => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&h=160&fit=crop&crop=face&q=80',
-                            'maya'   => 'https://images.unsplash.com/photo-1573496799652-408c2ac9fe98?w=160&h=160&fit=crop&crop=face&q=80',
-                        ];
-
-                        $avatarSrc = null;
-                        foreach ($photoMap as $key => $url) {
-                            if (str_contains($fullNameLower, $key)) {
-                                $avatarSrc = $url;
-                                break;
-                            }
-                        }
                         $colors = ['0e5c2b', '0369a1', '6d28d9', 'b45309', '0f766e'];
                         $color = $colors[$employee->id % count($colors)];
-                        $fallbackAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($employee->full_name) . '&background=' . $color . '&color=ffffff&bold=true&size=160';
-                        $avatarSrc = $avatarSrc ?: $fallbackAvatar;
+                        $avatarSrc = 'https://ui-avatars.com/api/?name=' . urlencode($employee->full_name) . '&background=' . $color . '&color=ffffff&bold=true&size=160';
 
                         if (str_contains(strtolower($employee->status), 'kontrak')) {
                             $badgeClass = 'bg-blue-50 text-blue-800 border-blue-100/80';
@@ -467,14 +430,14 @@
                             $badgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-100/80';
                         }
 
-                        if (str_contains($statusLower, 'cuti') || str_contains($posLower, 'finansial') || str_contains($fullNameLower, 'reza')) {
+                        if ($employee->status === 'Cuti') {
                             $mode = 'cuti';
                             $dotColor = 'bg-amber-500';
                             $roleColor = 'text-amber-700';
                             $pillBg = 'bg-slate-100 text-slate-700 border-slate-200';
-                            $pillText = 'Tidak Bertugas';
+                            $pillText = 'Sedang Cuti';
                             $pillDot = 'bg-amber-500';
-                        } elseif ($employee->office_id == 3 || str_contains($statusLower, 'kontrak') || str_contains($posLower, 'pemasaran') || str_contains($fullNameLower, 'annisa')) {
+                        } elseif ($employee->office_id == 3) {
                             $mode = 'wfh';
                             $dotColor = 'bg-blue-500';
                             $roleColor = 'text-blue-600';
@@ -499,7 +462,7 @@
                         <td class="px-5 py-3.5">
                             <div class="flex items-center space-x-3.5">
                                 <div class="relative shrink-0">
-                                    <img src="{{ $avatarSrc }}" onerror="this.onerror=null; this.src='{{ $fallbackAvatar }}';" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0 shadow-2xs" style="width: 40px; height: 40px; object-fit: cover;" alt="{{ $employee->full_name }}">
+                                    <img src="{{ $avatarSrc }}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0 shadow-2xs" style="width: 40px; height: 40px; object-fit: cover;" alt="{{ $employee->full_name }}">
                                     <span class="absolute bottom-0 right-0 w-2.5 h-2.5 {{ $dotColor }} border-2 border-white rounded-full"></span>
                                 </div>
                                 <div>
@@ -658,10 +621,37 @@
 
 @if (session('success'))
     <div id="toast-pegawai" class="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center space-x-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-14 0 9 9 0 0118 0z"></path></svg>
         <span>{{ session('success') }}</span>
     </div>
 @endif
+<!-- Modal Konfirmasi Hapus -->
+<div id="modal-delete" class="fixed inset-0 z-[100] hidden items-center justify-center">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity opacity-0" id="modal-delete-backdrop" onclick="closeDeleteModal()"></div>
+    
+    <div class="relative bg-white rounded-2xl w-full max-w-sm mx-4 shadow-2xl scale-95 opacity-0 transition-all duration-300 transform p-6 sm:p-8" id="modal-delete-content">
+        <!-- Close Button -->
+        <button onclick="closeDeleteModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 bg-transparent hover:bg-slate-50 p-2 rounded-full transition-colors z-10">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+
+        <div class="text-center pt-2">
+            <!-- Subtle Alert Icon -->
+            <div class="w-16 h-16 mx-auto bg-rose-50 rounded-full flex items-center justify-center mb-5">
+                <svg class="w-8 h-8 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            
+            <h3 class="text-xl font-bold text-slate-800 mb-2">Hapus Pegawai?</h3>
+            <p class="text-slate-500 text-[13px] leading-relaxed mb-8">Anda akan menghapus data <span id="delete-employee-name" class="font-bold text-slate-700"></span>. Tindakan ini permanen dan tidak dapat dibatalkan.</p>
+            
+            <div class="flex gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 font-bold text-[13px] hover:bg-slate-50 transition-colors">Batal</button>
+                <button type="button" id="btn-confirm-delete" class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-[13px] transition-colors shadow-sm">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @push('scripts')
@@ -703,6 +693,53 @@
     const formPegawai = document.getElementById('form-pegawai');
     const urlStore = @json(route('pegawai.store'));
     const urlUpdate = @json(url('/pegawai')) + '/';
+
+    // Delete Modal Logic
+    let formToSubmit = null;
+    const modalDelete = document.getElementById('modal-delete');
+    const modalDeleteBackdrop = document.getElementById('modal-delete-backdrop');
+    const modalDeleteContent = document.getElementById('modal-delete-content');
+
+    function openDeleteModal(form, name) {
+        formToSubmit = form;
+        document.getElementById('delete-employee-name').textContent = name;
+        
+        modalDelete.classList.remove('hidden');
+        modalDelete.classList.add('flex');
+        
+        // Trigger animation
+        setTimeout(() => {
+            modalDeleteBackdrop.classList.remove('opacity-0');
+            modalDeleteContent.classList.remove('opacity-0', 'scale-95');
+            modalDeleteContent.classList.add('opacity-100', 'scale-100');
+        }, 10);
+    }
+
+    function closeDeleteModal() {
+        modalDeleteBackdrop.classList.add('opacity-0');
+        modalDeleteContent.classList.remove('opacity-100', 'scale-100');
+        modalDeleteContent.classList.add('opacity-0', 'scale-95');
+        
+        setTimeout(() => {
+            modalDelete.classList.add('hidden');
+            modalDelete.classList.remove('flex');
+            formToSubmit = null;
+        }, 300);
+    }
+
+    document.getElementById('btn-confirm-delete').addEventListener('click', function() {
+        if (formToSubmit) {
+            formToSubmit.submit();
+        }
+    });
+
+    document.querySelectorAll('.delete-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = this.dataset.name || 'pegawai ini';
+            openDeleteModal(this, name);
+        });
+    });
 
     function openModalPegawai(data = null) {
         const isEdit = data && data.id;

@@ -9,11 +9,24 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f4f6f9;
+            background-color: #f8fafc;
+        }
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background-image: 
+                linear-gradient(to right, #0000000a 1px, transparent 1px),
+                linear-gradient(to bottom, #0000000a 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
         }
     </style>
 </head>
-<body class="h-screen overflow-hidden flex flex-col items-center justify-between">
+<body class="h-screen overflow-hidden flex flex-col items-center justify-between relative">
+    <div class="bg-grid"></div>
+    
     <!-- Header Component -->
     @include('login.header')
 

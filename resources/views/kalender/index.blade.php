@@ -2,103 +2,31 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Top Header Banner -->
-    <div class="bg-[#0b2b1e] rounded-[24px] p-8 text-white relative overflow-hidden shadow-lg border border-emerald-800/50">
-        <!-- Background Pattern (Subtle) -->
-        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 24px 24px;"></div>
-        
-        <div class="relative z-10 flex flex-col xl:flex-row xl:items-start justify-between gap-8">
-            <div class="xl:w-2/3">
-                <div class="flex items-center space-x-3 mb-6">
-                    <div class="flex items-center space-x-2 text-[10px] font-bold tracking-widest text-emerald-400 bg-emerald-900/30 px-3 py-1.5 rounded-full border border-emerald-700/50">
-                        <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
-                        <span>KALENDER OPERASIONAL & PENJADWALAN SDM TERPADU</span>
-                    </div>
-                    <div class="flex items-center space-x-2 text-[10px] font-bold tracking-widest text-emerald-300 bg-emerald-900/30 px-3 py-1.5 rounded-full border border-emerald-700/50">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-                        <span>SHA256: 141B...9E21</span>
-                    </div>
-                    <div class="text-[10px] font-bold tracking-widest text-emerald-200 border border-emerald-700/50 px-3 py-1.5 rounded-full">
-                        Sinkronisasi Realtime HRIS
-                    </div>
-                </div>
+    <!-- Welcome Banner (Matched with Dashboard) -->
+    <div class="relative bg-[#11763e] rounded-2xl p-8 overflow-hidden shadow-lg mb-6">
+        <!-- Animated Decorative Squares -->
+        <div class="banner-sq-1 absolute top-6 right-[340px] w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-2 absolute top-14 right-[240px] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-3 absolute bottom-6 right-[420px] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-4 absolute bottom-10 right-[180px] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <!-- Animated Geometric Circles -->
+        <div class="banner-circle-pulse absolute -top-40 -right-24 w-[600px] h-[600px] rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none"></div>
+        <div class="banner-circle-pulse absolute -bottom-56 left-1/4 w-[560px] h-[560px] rounded-full bg-black/5 pointer-events-none" style="animation-delay:3.5s"></div>
 
-                <div class="flex items-center gap-4 mb-3">
-                    <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-white leading-tight">96.4% Kesiapan Tim <br> Operasional</h1>
-                    <div class="bg-emerald-500/20 text-emerald-300 text-xs font-bold px-3 py-2 rounded-lg border border-emerald-500/30 flex flex-col justify-center items-center mt-2">
-                        <span>Normal</span>
-                        <span>Peak</span>
-                    </div>
-                </div>
-                
-                <p class="text-emerald-100/70 text-sm mb-8 font-medium max-w-2xl leading-relaxed">
-                    <strong class="text-white">138 dari 143 Karyawan Aktif Bertugas</strong> • Maret 2025 (Periode Kerja Aktif Semester I). Semua data presensi diverifikasi biometrik geofence terenkripsi.
-                </p>
+        <!-- Top Badge -->
+        <div class="relative z-10 mb-5">
+            <span class="bg-black/20 text-emerald-50 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
+                Tahun Operasional {{ now()->year }} &bull; Periode Semester {{ now()->month <= 6 ? 1 : 2 }}
+            </span>
+        </div>
 
-                <div class="flex flex-wrap items-center gap-3">
-                    <button class="bg-emerald-500 hover:bg-emerald-400 text-[#0b2b1e] text-sm font-bold px-5 py-2.5 rounded-full transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)] flex items-center">
-                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
-                        Ajukan Cuti & Izin
-                    </button>
-                    <button class="bg-emerald-900/40 hover:bg-emerald-800/60 border border-emerald-700/50 text-emerald-100 text-sm font-semibold px-5 py-2.5 rounded-full transition-all flex items-center backdrop-blur-md">
-                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        Ekspor Jadwal (CSV/Excel)
-                    </button>
-                    <button class="bg-emerald-900/40 hover:bg-emerald-800/60 border border-emerald-700/50 text-emerald-100 text-sm font-semibold px-5 py-2.5 rounded-full transition-all flex items-center backdrop-blur-md">
-                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                        Sinkron Kalender
-                    </button>
-                </div>
-            </div>
-
-            <!-- Stats Right Box -->
-            <div class="xl:w-1/3 bg-black/20 backdrop-blur-md border border-white/5 rounded-[20px] p-5">
-                <div class="flex items-center justify-between mb-5">
-                    <div class="flex items-center space-x-2 text-emerald-300">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span class="text-xs font-bold tracking-wider">Distribusi Personel Hari Ini</span>
-                    </div>
-                    <span class="text-[10px] text-emerald-500 font-mono">13 Mar 2025</span>
-                </div>
-
-                <div class="space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b border-white/5">
-                        <div class="flex items-center space-x-3 text-sm">
-                            <div class="w-2 h-2 rounded-full bg-blue-400"></div>
-                            <span class="text-slate-300">WFH / Remote Terdaftar</span>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-lg font-bold">12</div>
-                            <div class="text-[9px] text-slate-400">Karyawan</div>
-                        </div>
-                    </div>
-                    
-                    <div class="flex items-center justify-between pb-3 border-b border-white/5">
-                        <div class="flex items-center space-x-3 text-sm">
-                            <div class="w-2 h-2 rounded-full bg-amber-400"></div>
-                            <span class="text-slate-300">Sedang Cuti / Izin Sakit</span>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-lg font-bold text-amber-400">5</div>
-                            <div class="text-[9px] text-slate-400">Orang (3 Cuti, 2 Sakit)</div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center space-x-3 text-sm">
-                            <div class="w-2 h-2 rounded-full bg-purple-400"></div>
-                            <span class="text-slate-300">Lembur & Piket On-Call</span>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-lg font-bold text-purple-400">4</div>
-                            <div class="text-[9px] text-slate-400">DevOps & SecOps</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-5 pt-4 border-t border-white/5 flex items-center justify-between text-xs">
-                    <span class="text-emerald-400/80">Tingkat Kepatuhan SLA: 99.8%</span>
-                    <a href="#" class="text-emerald-300 hover:text-white underline decoration-emerald-500/50 underline-offset-4 transition-colors">Periksa Detail &rarr;</a>
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full min-h-[119px]">
+            <!-- Left Side -->
+            <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
+                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Kalender & Jadwal Kerja</h1>
+                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-xl mb-1">
+                    Periode Kerja Aktif Semester I - Maret 2025
                 </div>
             </div>
         </div>
@@ -112,7 +40,7 @@
                 <div>
                     <h3 class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Sedang Cuti & Izin</h3>
                     <div class="flex items-end space-x-2">
-                        <span class="text-3xl font-extrabold text-slate-800 leading-none">5</span>
+                        <span class="text-3xl font-extrabold text-slate-800 leading-none">{{ $totalCutiIzin }}</span>
                         <span class="text-sm font-semibold text-slate-500 mb-0.5">Orang</span>
                     </div>
                 </div>
@@ -132,7 +60,7 @@
                 <div>
                     <h3 class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Libur & Cuti Bersama</h3>
                     <div class="flex items-end space-x-2">
-                        <span class="text-3xl font-extrabold text-slate-800 leading-none">4</span>
+                        <span class="text-3xl font-extrabold text-slate-800 leading-none">{{ $liburCount }}</span>
                         <span class="text-sm font-semibold text-slate-500 mb-0.5">Hari</span>
                     </div>
                 </div>
@@ -152,7 +80,7 @@
                 <div>
                     <h3 class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Shift & Tugas Khusus</h3>
                     <div class="flex items-end space-x-2">
-                        <span class="text-3xl font-extrabold text-slate-800 leading-none">16</span>
+                        <span class="text-3xl font-extrabold text-slate-800 leading-none">{{ $shiftCount }}</span>
                         <span class="text-sm font-semibold text-slate-500 mb-0.5">Staf</span>
                     </div>
                 </div>
@@ -172,16 +100,16 @@
                 <div>
                     <h3 class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Sisa Kuota Cuti Pribadi</h3>
                     <div class="flex items-end space-x-2">
-                        <span class="text-3xl font-extrabold text-slate-800 leading-none">9</span>
-                        <span class="text-sm font-semibold text-slate-500 mb-0.5">/ 12 Hari</span>
+                        <span class="text-3xl font-extrabold text-slate-800 leading-none">{{ $sisaCuti }}</span>
+                        <span class="text-sm font-semibold text-slate-500 mb-0.5">/ {{ $totalCuti }} Hari</span>
                     </div>
                 </div>
                 <div class="relative w-10 h-10 flex items-center justify-center">
                     <svg class="w-10 h-10 transform -rotate-90" viewBox="0 0 36 36">
                         <path class="text-slate-100" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                        <path class="text-emerald-500" stroke-width="3" stroke-dasharray="75, 100" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="text-emerald-500" stroke-width="3" stroke-dasharray="{{ $persenCuti }}, 100" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                     </svg>
-                    <span class="absolute text-[9px] font-bold text-slate-700">75%</span>
+                    <span class="absolute text-[9px] font-bold text-slate-700">{{ $persenCuti }}%</span>
                 </div>
             </div>
             <div class="flex items-center justify-between text-[11px] font-medium">
@@ -215,10 +143,10 @@
                 </div>
 
                 <div class="flex bg-slate-100 p-1 rounded-lg text-sm font-semibold">
-                    <button class="px-4 py-1.5 bg-white text-emerald-700 rounded shadow-sm">Bulan</button>
-                    <button class="px-4 py-1.5 text-slate-500 hover:text-slate-700">Minggu</button>
-                    <button class="px-4 py-1.5 text-slate-500 hover:text-slate-700">Agenda</button>
-                    <button class="px-4 py-1.5 ml-2 border border-slate-200 text-slate-700 bg-white rounded">Hari Ini</button>
+                    <button id="tab-bulan" onclick="switchTab('bulan')" class="tab-btn px-4 py-1.5 bg-white text-emerald-700 rounded shadow-sm">Bulan</button>
+                    <button id="tab-minggu" onclick="switchTab('minggu')" class="tab-btn px-4 py-1.5 text-slate-500 hover:text-slate-700">Minggu</button>
+                    <button id="tab-agenda" onclick="switchTab('agenda')" class="tab-btn px-4 py-1.5 text-slate-500 hover:text-slate-700">Agenda</button>
+                    <button id="tab-hari-ini" onclick="switchTab('hari-ini')" class="tab-btn px-4 py-1.5 ml-2 border border-slate-200 text-slate-700 bg-white rounded">Hari Ini</button>
                 </div>
             </div>
 
@@ -239,7 +167,7 @@
             </div>
 
             <!-- Calendar Grid -->
-            <div class="flex-1 flex flex-col border border-slate-200 rounded-xl overflow-hidden text-sm">
+            <div id="view-bulan" class="cal-view flex-1 flex flex-col border border-slate-200 rounded-xl overflow-hidden text-sm">
                 <!-- Days Header -->
                 <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-[10px] tracking-widest uppercase py-3 text-slate-500">
                     <div class="text-rose-500">MIN</div>
@@ -253,140 +181,193 @@
 
                 <!-- Grid Cells -->
                 <div class="grid grid-cols-7 flex-1 bg-slate-200 gap-px">
-                    
-                    <!-- Week 1 -->
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-300 font-medium m-1">23</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-300 font-medium m-1">24</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-300 font-medium m-1">25</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-300 font-medium m-1">26</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-300 font-medium m-1">27</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-300 font-medium m-1">28</span></div>
-                    <div class="bg-rose-50/30 min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-rose-500 font-bold m-1 flex justify-between">1 <span class="text-[8px] bg-rose-100 text-rose-600 px-1 rounded uppercase tracking-wider">Libur</span></span>
-                        <div class="bg-rose-100 text-rose-700 text-[9px] font-bold p-1 rounded mt-1 leading-tight text-center">Tahun Baru Hijriah</div>
+                    @foreach($calendar as $day)
+                    @php
+                        $isToday = $day['is_today'];
+                        $isCurrentMonth = $day['is_current_month'];
+                        $bgColor = $isCurrentMonth ? 'bg-white' : 'bg-slate-50';
+                        $textColor = $isCurrentMonth ? 'text-slate-700' : 'text-slate-400';
+                        if ($day['date']->isSunday()) {
+                            $textColor = $isCurrentMonth ? 'text-rose-500' : 'text-rose-300';
+                        }
+                        if ($day['holidays']->count() > 0) {
+                            $bgColor = 'bg-rose-50/30';
+                        }
+                        if ($isToday) {
+                            $bgColor = 'bg-emerald-50/30 border-2 border-emerald-400 relative z-10 shadow-sm';
+                        }
+                    @endphp
+                    <div class="{{ $bgColor }} min-h-[90px] p-1.5 flex flex-col">
+                        <span class="{{ $textColor }} font-medium m-1 flex justify-between">
+                            {{ $day['date']->format('j') }}
+                            @if($isToday)
+                                <span class="text-[8px] bg-emerald-600 text-white px-1.5 py-0.5 rounded uppercase tracking-wider">HARI INI</span>
+                            @endif
+                        </span>
+                        
+                        @foreach($day['holidays'] as $holiday)
+                        <div class="bg-rose-100 text-rose-700 text-[9px] font-bold p-1 rounded mt-1 leading-tight text-center truncate" title="{{ $holiday->shift_name ?? 'Libur' }}">
+                            {{ $holiday->shift_name ?? 'Libur' }}
+                        </div>
+                        @endforeach
+                        
+                        @foreach($day['leaves'] as $leave)
+                        <div class="bg-amber-50 text-amber-700 border border-amber-100 text-[9px] font-semibold p-1 rounded truncate mb-1" title="{{ $leave->employee->full_name ?? 'Karyawan' }} ({{ $leave->jenis_label }})">
+                            • {{ substr($leave->employee->full_name ?? 'Karyawan', 0, 10) }}... ({{ $leave->jenis_label }})
+                        </div>
+                        @endforeach
                     </div>
+                    @endforeach
+                </div>
+            </div>
 
-                    <!-- Week 2 -->
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-rose-500 font-medium m-1">2</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-slate-700 font-medium m-1">3</span>
-                        <div class="bg-emerald-50 text-emerald-700 border border-emerald-100 text-[9px] font-semibold p-1 rounded truncate mb-1">
-                            • Dimas (Cuti)
-                        </div>
+            <!-- View Minggu -->
+            <div id="view-minggu" class="cal-view hidden flex-1 flex flex-col border border-slate-200 rounded-xl overflow-hidden text-sm">
+                <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-[10px] tracking-widest uppercase py-3 text-slate-500">
+                    <div class="text-rose-500">MIN</div><div>SEN</div><div>SEL</div><div>RAB</div><div>KAM</div><div>JUM</div><div class="text-rose-500">SAB</div>
+                </div>
+                <div class="grid grid-cols-7 flex-1 bg-slate-200 gap-px min-h-[300px]">
+                    @php 
+                        $todayIndex = collect($calendar)->search(fn($day) => $day['is_today']);
+                        if($todayIndex === false) { $todayIndex = 0; }
+                        $startIndex = $todayIndex - ($todayIndex % 7);
+                        $weekDays = array_slice($calendar, $startIndex, 7); 
+                    @endphp
+                    @foreach($weekDays as $day)
+                    @php
+                        $isToday = $day['is_today'];
+                        $bgColor = $isToday ? 'bg-emerald-50/30 border-2 border-emerald-400 relative z-10 shadow-sm' : 'bg-white';
+                    @endphp
+                    <div class="{{ $bgColor }} p-2 flex flex-col">
+                        <span class="text-slate-700 font-bold mb-2 flex justify-between items-center">
+                            {{ $day['date']->format('j') }}
+                            @if($isToday)
+                                <span class="text-[8px] bg-emerald-600 text-white px-1.5 py-0.5 rounded uppercase tracking-wider">HARI INI</span>
+                            @endif
+                        </span>
+                        @foreach($day['holidays'] as $holiday)
+                        <div class="bg-rose-100 text-rose-700 text-[10px] font-bold p-1 rounded mb-1 truncate" title="{{ $holiday->shift_name ?? 'Libur' }}">{{ $holiday->shift_name ?? 'Libur' }}</div>
+                        @endforeach
+                        @foreach($day['leaves'] as $leave)
+                        <div class="bg-amber-50 text-amber-700 border border-amber-100 text-[9px] font-semibold p-1 rounded mb-1 truncate" title="{{ $leave->employee->full_name }} ({{ $leave->jenis_label }})">• {{ substr($leave->employee->full_name, 0, 10) }}... ({{ $leave->jenis_label }})</div>
+                        @endforeach
                     </div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-slate-700 font-medium m-1">4</span>
-                        <div class="bg-blue-50 text-blue-700 border border-blue-100 text-[9px] font-semibold p-1 rounded truncate mb-1">
-                            • QA WFH S...
-                        </div>
-                    </div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-slate-700 font-medium m-1">5</span>
-                    </div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-slate-700 font-medium m-1">6</span>
-                        <div class="bg-amber-50 text-amber-700 border border-amber-100 text-[9px] font-semibold p-1 rounded truncate mb-1">
-                            • Shifa (Sakit)
-                        </div>
-                    </div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-slate-700 font-medium m-1">7</span>
-                        <div class="bg-purple-50 text-purple-700 border border-purple-100 text-[9px] font-semibold p-1 rounded truncate mb-1">
-                            • Piket Infra ...
-                        </div>
-                    </div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-rose-500 font-medium m-1">8</span></div>
+                    @endforeach
+                </div>
+            </div>
 
-                    <!-- Week 3 -->
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-rose-500 font-medium m-1">9</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-slate-700 font-medium m-1">10</span>
-                        <div class="bg-emerald-50 text-emerald-700 border border-emerald-100 text-[9px] font-semibold p-1 rounded truncate mb-1">
-                            • Bayu Prat...
-                        </div>
+            <!-- View Agenda -->
+            <div id="view-agenda" class="cal-view hidden flex-1 flex flex-col bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <!-- Header -->
+                <div class="bg-gradient-to-r from-slate-900 to-slate-800 p-6 text-white flex justify-between items-center relative overflow-hidden">
+                    <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 20px 20px;"></div>
+                    <div class="relative z-10">
+                        <h3 class="font-bold text-lg mb-1">Agenda Mendatang</h3>
+                        <p class="text-slate-300 text-sm flex items-center">
+                            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            Jadwal Hari Libur Nasional & Acara
+                        </p>
                     </div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-slate-700 font-medium m-1">11</span>
-                        <div class="bg-emerald-50 text-emerald-700 border border-emerald-100 text-[9px] font-semibold p-1 rounded truncate mb-1">
-                            • Bayu Prat...
+                </div>
+                
+                <div class="p-6 overflow-y-auto">
+                    <div class="space-y-4">
+                        @forelse($upcomingHolidays as $holiday)
+                        <div class="group flex items-center p-4 bg-white border border-slate-200 hover:border-slate-300 rounded-2xl transition-all hover:shadow-lg hover:shadow-slate-200/50 relative overflow-hidden">
+                            <div class="absolute left-0 top-0 bottom-0 w-1 bg-rose-500 rounded-l-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                            
+                            <div class="bg-rose-50 border border-rose-100 rounded-xl p-3 text-center min-w-[70px] mr-5 shadow-sm">
+                                <div class="text-xs text-rose-500 font-bold uppercase">{{ \Carbon\Carbon::parse($holiday->date)->translatedFormat('M') }}</div>
+                                <div class="text-2xl font-black text-rose-700 leading-none mt-1">{{ \Carbon\Carbon::parse($holiday->date)->format('d') }}</div>
+                            </div>
+                            
+                            <div class="flex-1">
+                                <h4 class="font-bold text-slate-800 text-base">{{ $holiday->shift_name }}</h4>
+                                <p class="text-xs text-slate-500 mt-1 flex items-center">
+                                    <svg class="w-3.5 h-3.5 mr-1 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    Libur Nasional
+                                </p>
+                            </div>
+                            
+                            <div>
+                                <span class="bg-rose-100 text-rose-600 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Libur</span>
+                            </div>
                         </div>
+                        @empty
+                        <div class="text-center py-12 px-4">
+                            <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100">
+                                <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            </div>
+                            <h4 class="font-bold text-slate-700 mb-1">Belum Ada Agenda</h4>
+                            <p class="text-slate-500 text-sm">Tidak ada jadwal libur atau acara mendatang.</p>
+                        </div>
+                        @endforelse
                     </div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-slate-700 font-medium m-1">12</span>
-                        <div class="bg-blue-50 text-blue-700 border border-blue-100 text-[9px] font-semibold p-1 rounded truncate mb-1">
-                            • S/W Eng W...
-                        </div>
-                    </div>
-                    <div class="bg-emerald-50/30 border-2 border-emerald-400 min-h-[90px] p-1.5 flex flex-col relative z-10 shadow-sm">
-                        <span class="text-emerald-700 font-bold m-1 flex justify-between">13 <span class="text-[8px] bg-emerald-600 text-white px-1.5 py-0.5 rounded uppercase tracking-wider">HARI INI</span></span>
-                        <div class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-semibold p-1 rounded truncate mb-1">
-                            • Andi P. (Cuti)
-                        </div>
-                        <div class="bg-amber-50 text-amber-700 border border-amber-200 text-[9px] font-semibold p-1 rounded truncate mb-1">
-                            • 2 Sakit (May...
-                        </div>
-                        <div class="bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-semibold p-1 rounded truncate mb-1">
-                            • 12 WFH Terv...
-                        </div>
-                    </div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-slate-700 font-medium m-1">14</span>
-                        <div class="bg-purple-50 text-purple-700 border border-purple-100 text-[9px] font-semibold p-1 rounded truncate mb-1">
-                            • Standby R...
-                        </div>
-                    </div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-rose-500 font-medium m-1">15</span></div>
+                </div>
+            </div>
 
-                    <!-- Week 4 -->
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-rose-500 font-medium m-1">16</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-slate-700 font-medium m-1">17</span>
-                        <div class="bg-emerald-50 text-emerald-700 border border-emerald-100 text-[9px] font-semibold p-1 rounded truncate mb-1">
-                            • Kevin (Cuti...
-                        </div>
+            <!-- View Hari Ini -->
+            <div id="view-hari-ini" class="cal-view hidden flex-1 flex flex-col bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <!-- Header -->
+                <div class="bg-gradient-to-r from-emerald-900 to-emerald-800 p-6 text-white flex justify-between items-center relative overflow-hidden">
+                    <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 20px 20px;"></div>
+                    <div class="relative z-10">
+                        <h3 class="font-bold text-lg mb-1">Agenda Hari Ini</h3>
+                        <p class="text-emerald-100/80 text-sm flex items-center">
+                            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            {{ now()->translatedFormat('l, d F Y') }}
+                        </p>
                     </div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-slate-700 font-medium m-1">18</span>
-                        <div class="bg-emerald-50 text-emerald-700 border border-emerald-100 text-[9px] font-semibold p-1 rounded truncate mb-1">
-                            • Kevin (Cuti...
-                        </div>
-                    </div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-700 font-medium m-1">19</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-700 font-medium m-1">20</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-slate-700 font-medium m-1">21</span>
-                        <div class="bg-blue-50 text-blue-700 border border-blue-100 text-[9px] font-semibold p-1 rounded truncate mb-1">
-                            • Townhall Q...
-                        </div>
-                    </div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-rose-500 font-medium m-1">22</span></div>
+                </div>
 
-                    <!-- Week 5 -->
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-rose-500 font-medium m-1">23</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-700 font-medium m-1">24</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-700 font-medium m-1">25</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-700 font-medium m-1">26</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-700 font-medium m-1">27</span></div>
-                    <div class="bg-rose-50/30 min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-rose-500 font-bold m-1 flex justify-between">28 <span class="text-[8px] bg-rose-100 text-rose-600 px-1 rounded uppercase tracking-wider">Cuti Bersama</span></span>
-                        <div class="bg-rose-100 text-rose-700 text-[9px] font-bold p-1 rounded mt-1 leading-tight text-center">Cuti Bersama Nyepi</div>
+                <div class="p-6 overflow-y-auto">
+                    <div class="space-y-4">
+                        @forelse($cutiHariIni as $cuti)
+                        <div class="group flex items-center justify-between p-4 bg-white border border-slate-200 hover:border-emerald-300 rounded-2xl transition-all hover:shadow-lg hover:shadow-emerald-500/10 relative overflow-hidden">
+                            <div class="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500 rounded-l-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                            
+                            <div class="flex items-center space-x-4">
+                                @php
+                                    $initials = collect(explode(' ', $cuti->employee->full_name))->map(fn($w) => substr($w,0,1))->take(2)->join('');
+                                @endphp
+                                <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm border border-emerald-100 shadow-sm uppercase tracking-wider">
+                                    {{ $initials }}
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-base">{{ $cuti->employee->full_name }}</h4>
+                                    <p class="text-xs text-slate-500 mt-1 flex items-center">
+                                        <svg class="w-3.5 h-3.5 mr-1 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                        {{ $cuti->employee->department ?? 'Staf Internal' }}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="text-right">
+                                @if($cuti->jenis_cuti == 'tahunan')
+                                <span class="inline-flex items-center bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[10px] font-bold px-3 py-1.5 rounded-full shadow-sm">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-2"></div> {{ $cuti->jenis_label }}
+                                </span>
+                                @elseif($cuti->jenis_cuti == 'sakit')
+                                <span class="inline-flex items-center bg-amber-50 text-amber-700 border border-amber-200/60 text-[10px] font-bold px-3 py-1.5 rounded-full shadow-sm">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-2"></div> {{ $cuti->jenis_label }}
+                                </span>
+                                @else
+                                <span class="inline-flex items-center bg-purple-50 text-purple-700 border border-purple-200/60 text-[10px] font-bold px-3 py-1.5 rounded-full shadow-sm">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-purple-500 mr-2"></div> {{ $cuti->jenis_label }}
+                                </span>
+                                @endif
+                            </div>
+                        </div>
+                        @empty
+                        <div class="text-center py-12 px-4">
+                            <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100">
+                                <svg class="w-8 h-8 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                            <h4 class="font-bold text-slate-700 mb-1">Semua Hadir!</h4>
+                            <p class="text-slate-500 text-sm">Tidak ada staf yang sedang mengambil cuti atau izin hari ini.</p>
+                        </div>
+                        @endforelse
                     </div>
-                    <div class="bg-rose-50/30 min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-rose-500 font-bold m-1 flex justify-between">29 <span class="text-[8px] bg-rose-100 text-rose-600 px-1 rounded uppercase tracking-wider">Libur Nasional</span></span>
-                        <div class="bg-rose-100 text-rose-700 text-[9px] font-bold p-1 rounded mt-1 leading-tight text-center">Hari Suci Nyepi (Tahun Baru Saka 1947)</div>
-                    </div>
-
-                    <!-- Week 6 (Spillover) -->
-                    <div class="bg-rose-50/30 min-h-[90px] p-1.5 flex flex-col">
-                        <span class="text-rose-500 font-bold m-1 flex justify-between">30 <span class="text-[8px] bg-rose-100 text-rose-600 px-1 rounded uppercase tracking-wider">31 LIBUR NASIONAL</span></span>
-                        <div class="bg-rose-100 text-rose-700 text-[9px] font-bold p-1 rounded mt-1 leading-tight text-center">Hari Raya Idul Fitri 1446 H</div>
-                    </div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-300 font-medium m-1">1 Apr</span><div class="bg-rose-100 text-rose-700 text-[9px] font-bold p-1 rounded mt-1 leading-tight text-center">Idul Fitri Hari K...</div></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-300 font-medium m-1">2 Apr</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-300 font-medium m-1">3 Apr</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-300 font-medium m-1">4 Apr</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-300 font-medium m-1">5 Apr</span></div>
-                    <div class="bg-white min-h-[90px] p-1.5 flex flex-col"><span class="text-slate-300 font-medium m-1">6 Apr</span></div>
                 </div>
             </div>
 
@@ -414,62 +395,35 @@
                         <svg class="w-4 h-4 mr-1.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                         Karyawan Cuti Hari Ini
                     </h3>
-                    <span class="bg-amber-100 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-full">5 Personel</span>
+                    <span class="bg-amber-100 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-full">{{ $cutiHariIni->count() }} Personel</span>
                 </div>
 
                 <div class="space-y-4 relative z-10">
-                    <!-- Item 1 -->
+                    @forelse($cutiHariIni->take(3) as $cuti)
                     <div class="flex items-start">
-                        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0 mr-3 mt-0.5 border border-emerald-200">AP</div>
+                        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0 mr-3 mt-0.5 border border-emerald-200">
+                            {{ substr($cuti->employee->full_name ?? 'U', 0, 1) }}
+                        </div>
                         <div class="flex-1">
                             <div class="flex items-start justify-between">
-                                <h4 class="text-sm font-bold text-slate-800 leading-tight">Andi Pratama, S.Kom</h4>
-                                <span class="bg-emerald-50 text-emerald-600 border border-emerald-100 text-[9px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ml-2">Cuti Tahunan</span>
+                                <h4 class="text-sm font-bold text-slate-800 leading-tight">{{ $cuti->employee->full_name ?? 'Karyawan' }}</h4>
+                                <span class="bg-emerald-50 text-emerald-600 border border-emerald-100 text-[9px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ml-2">{{ $cuti->jenis_label }}</span>
                             </div>
-                            <p class="text-[11px] text-slate-500 mb-1">Lead Fullstack Eng • Div. Core Tech</p>
-                            <p class="text-[10px] text-slate-400 flex items-center bg-slate-50 inline-flex px-1.5 py-0.5 rounded border border-slate-100">
-                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
-                                Delegasi: <span class="font-semibold text-slate-600 ml-1">Reza F. (DevOps)</span>
-                            </p>
+                            <p class="text-[11px] text-slate-500 mb-1">{{ $cuti->employee->position ?? 'Staff' }} • {{ $cuti->employee->department ?? '-' }}</p>
                         </div>
                     </div>
-
-                    <!-- Item 2 -->
-                    <div class="flex items-start">
-                        <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs shrink-0 mr-3 mt-0.5 border border-amber-200">MS</div>
-                        <div class="flex-1">
-                            <div class="flex items-start justify-between">
-                                <h4 class="text-sm font-bold text-slate-800 leading-tight">Maya Safitri, M.M</h4>
-                                <span class="bg-amber-50 text-amber-600 border border-amber-100 text-[9px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ml-2">Izin Sakit</span>
-                            </div>
-                            <p class="text-[11px] text-slate-500 mb-1">Product Manager • Digital Banking</p>
-                            <p class="text-[10px] text-slate-400 flex items-center bg-slate-50 inline-flex px-1.5 py-0.5 rounded border border-slate-100">
-                                <svg class="w-3 h-3 mr-1 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                Surat Dokter Terlampir • Rawat Jalan
-                            </p>
-                        </div>
+                    @empty
+                    <div class="text-center py-4 border border-dashed border-slate-200 rounded-lg">
+                        <p class="text-xs text-slate-500">Tidak ada karyawan cuti hari ini.</p>
                     </div>
-
-                    <!-- Item 3 -->
-                    <div class="flex items-start">
-                        <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs shrink-0 mr-3 mt-0.5 border border-amber-200">RH</div>
-                        <div class="flex-1">
-                            <div class="flex items-start justify-between">
-                                <h4 class="text-sm font-bold text-slate-800 leading-tight">Budi Haryanto</h4>
-                                <span class="bg-amber-50 text-amber-600 border border-amber-100 text-[9px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ml-2">Izin Sakit</span>
-                            </div>
-                            <p class="text-[11px] text-slate-500 mb-1">QA Automation Engineer</p>
-                            <p class="text-[10px] text-slate-400 flex items-center bg-slate-50 inline-flex px-1.5 py-0.5 rounded border border-slate-100">
-                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
-                                Delegasi: <span class="font-semibold text-slate-600 ml-1">Nadya K.</span>
-                            </p>
-                        </div>
-                    </div>
+                    @endforelse
                 </div>
 
-                <button class="w-full mt-5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">
-                    Lihat 2 Personel Lainnya &rarr;
+                @if($cutiHariIni->count() > 3)
+                <button onclick="switchTab('hari-ini')" class="w-full mt-5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">
+                    Lihat {{ $cutiHariIni->count() - 3 }} Personel Lainnya &rarr;
                 </button>
+                @endif
             </div>
 
             <!-- Libur & Agenda Mendatang -->
@@ -479,48 +433,27 @@
                         <svg class="w-4 h-4 mr-1.5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         Libur & Agenda Mendatang
                     </h3>
-                    <div class="text-[10px] text-slate-400 text-right leading-tight">SKB 3<br>Menteri</div>
                 </div>
 
                 <div class="space-y-4">
-                    <!-- Item 1 -->
+                    @forelse($upcomingHolidays as $libur)
+                    @php $liburDate = \Carbon\Carbon::parse($libur->date); @endphp
                     <div class="flex items-center gap-3">
                         <div class="flex flex-col items-center justify-center w-12 h-12 bg-rose-50 rounded-xl border border-rose-100 shrink-0">
-                            <span class="text-[9px] font-bold text-rose-400 uppercase">Mar</span>
-                            <span class="text-lg font-extrabold text-rose-600 leading-none">28</span>
+                            <span class="text-[9px] font-bold text-rose-400 uppercase">{{ $liburDate->translatedFormat('M') }}</span>
+                            <span class="text-lg font-extrabold text-rose-600 leading-none">{{ $liburDate->format('d') }}</span>
                         </div>
                         <div class="flex-1">
-                            <h4 class="text-xs font-bold text-slate-800">Cuti Bersama Hari Suci Nyepi</h4>
-                            <p class="text-[10px] text-slate-500">Jumat • 15 Hari Lagi</p>
+                            <h4 class="text-xs font-bold text-slate-800">{{ $libur->shift_name ?? 'Libur Nasional' }}</h4>
+                            <p class="text-[10px] text-slate-500">{{ $liburDate->translatedFormat('l') }} • {{ $now->diffInDays($liburDate, false) > 0 ? $now->diffInDays($liburDate).' Hari Lagi' : 'Hari Ini' }}</p>
                         </div>
-                        <span class="bg-rose-100 text-rose-700 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">Off</span>
+                        <span class="bg-rose-100 text-rose-700 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">Libur</span>
                     </div>
-
-                    <!-- Item 2 -->
-                    <div class="flex items-center gap-3">
-                        <div class="flex flex-col items-center justify-center w-12 h-12 bg-rose-50 rounded-xl border border-rose-100 shrink-0">
-                            <span class="text-[9px] font-bold text-rose-400 uppercase">Mar</span>
-                            <span class="text-lg font-extrabold text-rose-600 leading-none">29</span>
-                        </div>
-                        <div class="flex-1">
-                            <h4 class="text-xs font-bold text-slate-800">Hari Suci Nyepi (Saka 1947)</h4>
-                            <p class="text-[10px] text-slate-500">Sabtu • Libur Nasional</p>
-                        </div>
-                        <span class="bg-rose-100 text-rose-700 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">Nasional</span>
+                    @empty
+                    <div class="text-center py-4 border border-dashed border-slate-200 rounded-lg">
+                        <p class="text-xs text-slate-500">Belum ada jadwal libur mendatang.</p>
                     </div>
-
-                    <!-- Item 3 -->
-                    <div class="flex items-center gap-3">
-                        <div class="flex flex-col items-center justify-center w-12 h-12 bg-emerald-50 rounded-xl border border-emerald-100 shrink-0">
-                            <span class="text-[9px] font-bold text-emerald-600 uppercase">Mar</span>
-                            <span class="text-lg font-extrabold text-emerald-700 leading-none">31</span>
-                        </div>
-                        <div class="flex-1">
-                            <h4 class="text-xs font-bold text-slate-800">Hari Raya Idul Fitri 1446 H</h4>
-                            <p class="text-[10px] text-slate-500">Senin • Libur Nasional Keagamaan</p>
-                        </div>
-                        <span class="bg-emerald-100 text-emerald-700 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">Nasional</span>
-                    </div>
+                    @endforelse
                 </div>
             </div>
 
@@ -563,7 +496,6 @@
             <h3 class="font-bold text-slate-800 text-sm flex items-center">
                 <div class="w-2 h-2 bg-emerald-500 rounded-full mr-2"></div>
                 Rekapitulasi Izin, Cuti & Penugasan Staf (Maret 2025)
-                <span class="ml-2 font-normal text-slate-500 text-xs hidden md:inline-block">Daftar permohonan aktif yang telah diverifikasi berjenjang oleh Departemen SDM & Atasan Divisi</span>
             </h3>
             <div class="flex items-center space-x-3">
                 <div class="relative">
@@ -597,189 +529,145 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-600">
-                    
-                    <!-- Row 1 -->
+                    @forelse($rekapPengajuan as $pengajuan)
                     <tr class="hover:bg-slate-50/50 transition-colors">
                         <td class="py-4 px-4">
                             <div class="flex items-center space-x-3">
-                                <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0 border border-emerald-200">AP</div>
+                                @php
+                                    $initials = collect(explode(' ', $pengajuan->employee->full_name))->map(fn($w) => substr($w,0,1))->take(2)->join('');
+                                @endphp
+                                <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs shrink-0 border border-slate-200 uppercase">{{ $initials }}</div>
                                 <div>
-                                    <div class="font-bold text-slate-800 text-xs">Andi Pratama, S.Kom</div>
-                                    <div class="text-[10px] text-slate-400">NIP: 2021-ADN-039 • Core Tech</div>
+                                    <div class="font-bold text-slate-800 text-xs">{{ $pengajuan->employee->full_name }}</div>
+                                    <div class="text-[10px] text-slate-400">NIP: {{ $pengajuan->employee->nip ?? '-' }} &bull; {{ $pengajuan->employee->department ?? '-' }}</div>
                                 </div>
                             </div>
                         </td>
                         <td class="py-4 px-4">
+                            @if($pengajuan->jenis_cuti == 'tahunan')
                             <span class="inline-flex items-center bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-bold px-2 py-1 rounded-full">
                                 <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></div> Cuti Tahunan
                             </span>
-                        </td>
-                        <td class="py-4 px-4">
-                            <div class="text-xs font-bold text-slate-800">13 Mar - 14 Mar 2025</div>
-                            <div class="text-[10px] text-slate-400">Kamis - Jumat</div>
-                        </td>
-                        <td class="py-4 px-4 text-center font-bold text-slate-800 text-xs">2 Hari</td>
-                        <td class="py-4 px-4">
-                            <div class="text-xs text-slate-700">Acara Keluarga di Luar Kota</div>
-                            <div class="text-[10px] text-slate-400">Delegasi: Reza F. (DevOps)</div>
-                        </td>
-                        <td class="py-4 px-4 text-slate-300 text-xs text-center">-</td>
-                        <td class="py-4 px-4 text-center">
-                            <span class="inline-flex items-center text-emerald-600 bg-emerald-50 border border-emerald-100 text-[10px] font-bold px-2.5 py-1 rounded-md">
-                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                Disetujui HRD
-                            </span>
-                        </td>
-                        <td class="py-4 px-4 text-center">
-                            <button class="text-slate-400 hover:text-emerald-600 transition-colors p-1.5 rounded-lg hover:bg-emerald-50">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                            </button>
-                        </td>
-                    </tr>
-
-                    <!-- Row 2 -->
-                    <tr class="hover:bg-slate-50/50 transition-colors">
-                        <td class="py-4 px-4">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs shrink-0 border border-amber-200">MS</div>
-                                <div>
-                                    <div class="font-bold text-slate-800 text-xs">Maya Safitri, M.M</div>
-                                    <div class="text-[10px] text-slate-400">NIP: 2019-ADN-014 • Digital Banking</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="py-4 px-4">
+                            @elseif($pengajuan->jenis_cuti == 'sakit')
                             <span class="inline-flex items-center bg-amber-50 text-amber-700 border border-amber-100 text-[10px] font-bold px-2 py-1 rounded-full">
                                 <div class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></div> Izin Sakit
                             </span>
-                        </td>
-                        <td class="py-4 px-4">
-                            <div class="text-xs font-bold text-slate-800">12 Mar - 13 Mar 2025</div>
-                            <div class="text-[10px] text-slate-400">Rabu - Kamis</div>
-                        </td>
-                        <td class="py-4 px-4 text-center font-bold text-slate-800 text-xs">2 Hari</td>
-                        <td class="py-4 px-4">
-                            <div class="text-xs text-slate-700">Demam & Observasi Klinik</div>
-                            <div class="text-[10px] text-slate-400">RS Pondok Indah Puri</div>
-                        </td>
-                        <td class="py-4 px-4">
-                            <a href="#" class="inline-flex items-center text-blue-600 hover:text-blue-800 hover:underline text-[11px] font-bold">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
-                                SKD.pdf
-                            </a>
-                        </td>
-                        <td class="py-4 px-4 text-center">
-                            <span class="inline-flex items-center text-emerald-600 bg-emerald-50 border border-emerald-100 text-[10px] font-bold px-2.5 py-1 rounded-md">
-                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                Disetujui HRD
-                            </span>
-                        </td>
-                        <td class="py-4 px-4 text-center">
-                            <button class="text-slate-400 hover:text-emerald-600 transition-colors p-1.5 rounded-lg hover:bg-emerald-50">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                            </button>
-                        </td>
-                    </tr>
-
-                    <!-- Row 3 -->
-                    <tr class="hover:bg-slate-50/50 transition-colors">
-                        <td class="py-4 px-4">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-9 h-9 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-xs shrink-0 border border-purple-200">KW</div>
-                                <div>
-                                    <div class="font-bold text-slate-800 text-xs">Kevin Wicaksono</div>
-                                    <div class="text-[10px] text-slate-400">NIP: 2022-ADN-112 • Growth Marketing</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="py-4 px-4">
+                            @else
                             <span class="inline-flex items-center bg-purple-50 text-purple-700 border border-purple-100 text-[10px] font-bold px-2 py-1 rounded-full">
-                                <div class="w-1.5 h-1.5 rounded-full bg-purple-500 mr-1.5"></div> Cuti Menikah
+                                <div class="w-1.5 h-1.5 rounded-full bg-purple-500 mr-1.5"></div> {{ ucfirst($pengajuan->jenis_cuti) }}
                             </span>
+                            @endif
                         </td>
                         <td class="py-4 px-4">
-                            <div class="text-xs font-bold text-slate-800">17 Mar - 19 Mar 2025</div>
-                            <div class="text-[10px] text-slate-400">Senin - Rabu</div>
+                            <div class="text-xs font-bold text-slate-800">{{ \Carbon\Carbon::parse($pengajuan->tanggal_mulai)->format('d M Y') }} - {{ \Carbon\Carbon::parse($pengajuan->tanggal_selesai)->format('d M Y') }}</div>
+                            <div class="text-[10px] text-slate-400">{{ \Carbon\Carbon::parse($pengajuan->tanggal_mulai)->translatedFormat('l') }} - {{ \Carbon\Carbon::parse($pengajuan->tanggal_selesai)->translatedFormat('l') }}</div>
                         </td>
-                        <td class="py-4 px-4 text-center font-bold text-slate-800 text-xs">3 Hari</td>
-                        <td class="py-4 px-4">
-                            <div class="text-xs text-slate-700">Akad & Resepsi Pernikahan</div>
-                            <div class="text-[10px] text-slate-400">Kuota Khusus Ketenagakerjaan</div>
+                        <td class="py-4 px-4 text-center font-bold text-slate-800 text-xs">
+                            {{ \Carbon\Carbon::parse($pengajuan->tanggal_mulai)->diffInDays(\Carbon\Carbon::parse($pengajuan->tanggal_selesai)) + 1 }} Hari
                         </td>
                         <td class="py-4 px-4">
-                            <a href="#" class="inline-flex items-center text-blue-600 hover:text-blue-800 hover:underline text-[11px] font-bold">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
-                                Undangan.pdf
-                            </a>
+                            <div class="text-xs text-slate-700">{{ $pengajuan->alasan }}</div>
+                            <div class="text-[10px] text-slate-400">Delegasi: {{ $pengajuan->delegation ?? '-' }}</div>
                         </td>
                         <td class="py-4 px-4 text-center">
+                            @if($pengajuan->lampiran)
+                            <a href="#" class="inline-flex items-center text-blue-600 hover:text-blue-800 hover:underline text-[11px] font-bold">
+                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                                Lampiran
+                            </a>
+                            @else
+                            <span class="text-slate-300 text-xs">-</span>
+                            @endif
+                        </td>
+                        <td class="py-4 px-4 text-center">
+                            @if($pengajuan->status == 'menunggu')
                             <span class="inline-flex items-center text-amber-600 bg-amber-50 border border-amber-200/60 text-[10px] font-bold px-2.5 py-1 rounded-md">
                                 <svg class="w-3 h-3 mr-1 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                                 Menunggu Atasan
                             </span>
-                        </td>
-                        <td class="py-4 px-4 text-center">
-                            <button class="text-slate-400 hover:text-emerald-600 transition-colors p-1.5 rounded-lg hover:bg-emerald-50">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                            </button>
-                        </td>
-                    </tr>
-
-                    <!-- Row 4 -->
-                    <tr class="hover:bg-slate-50/50 transition-colors">
-                        <td class="py-4 px-4">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs shrink-0 border border-slate-200">BP</div>
-                                <div>
-                                    <div class="font-bold text-slate-800 text-xs">Bayu Pratama</div>
-                                    <div class="text-[10px] text-slate-400">NIP: 2020-ADN-052 • Security Ops</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="py-4 px-4">
-                            <span class="inline-flex items-center bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-bold px-2 py-1 rounded-full">
-                                <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></div> Cuti Tahunan
+                            @elseif($pengajuan->status == 'disetujui')
+                            <span class="inline-flex items-center text-emerald-600 bg-emerald-50 border border-emerald-100 text-[10px] font-bold px-2.5 py-1 rounded-md">
+                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Disetujui
                             </span>
-                        </td>
-                        <td class="py-4 px-4">
-                            <div class="text-xs font-bold text-slate-800">10 Mar - 11 Mar 2025</div>
-                            <div class="text-[10px] text-slate-400">Senin - Selasa</div>
-                        </td>
-                        <td class="py-4 px-4 text-center font-bold text-slate-800 text-xs">2 Hari</td>
-                        <td class="py-4 px-4">
-                            <div class="text-xs text-slate-700">Urusan Domisili Kependudukan</div>
-                            <div class="text-[10px] text-slate-400">Delegasi: Satrio (SecOps)</div>
-                        </td>
-                        <td class="py-4 px-4 text-slate-300 text-xs text-center">-</td>
-                        <td class="py-4 px-4 text-center">
+                            @elseif($pengajuan->status == 'ditolak')
+                            <span class="inline-flex items-center text-rose-600 bg-rose-50 border border-rose-100 text-[10px] font-bold px-2.5 py-1 rounded-md">
+                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                Ditolak
+                            </span>
+                            @else
                             <span class="inline-flex items-center text-slate-500 bg-slate-100 border border-slate-200 text-[10px] font-bold px-2.5 py-1 rounded-md">
                                 <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                Selesai
+                                {{ ucfirst($pengajuan->status) }}
                             </span>
+                            @endif
                         </td>
                         <td class="py-4 px-4 text-center">
-                            <button class="text-slate-400 hover:text-emerald-600 transition-colors p-1.5 rounded-lg hover:bg-emerald-50">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                            </button>
+                            <div class="flex items-center justify-center space-x-2">
+                                @if($pengajuan->status == 'menunggu')
+                                <form action="{{ route('cuti.approve', $pengajuan->id) }}" method="POST" class="inline-block m-0">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="w-8 h-8 rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 flex items-center justify-center transition-all shadow-sm shadow-emerald-500/30" title="Setujui">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    </button>
+                                </form>
+                                @endif
+                                <button class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 flex items-center justify-center transition-all shadow-sm" title="Detail">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                </button>
+                            </div>
                         </td>
                     </tr>
-
+                    @empty
+                    <tr>
+                        <td colspan="8" class="py-8 text-center text-slate-500 text-sm">Tidak ada pengajuan aktif.</td>
+                    </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
 
         <!-- Pagination -->
         <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
-            <span class="text-[11px] text-slate-500">Menampilkan 4 dari <strong>27</strong> data pengajuan bulan Maret 2025</span>
+            <span class="text-[11px] text-slate-500">Menampilkan <strong>{{ $rekapPengajuan->count() }}</strong> dari <strong>{{ $rekapPengajuan->total() }}</strong> data pengajuan</span>
             <div class="flex items-center space-x-1">
-                <button class="px-3 py-1.5 border border-slate-200 rounded-lg text-slate-400 bg-slate-50 text-[11px] font-bold cursor-not-allowed">Sebelumnya</button>
-                <button class="px-3 py-1.5 border border-emerald-600 bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow-sm">1</button>
-                <button class="px-3 py-1.5 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-lg text-[11px] font-bold transition-colors">2</button>
-                <button class="px-3 py-1.5 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-lg text-[11px] font-bold transition-colors">3</button>
-                <button class="px-3 py-1.5 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-lg text-[11px] font-bold transition-colors">Berikutnya</button>
+                {{ $rekapPengajuan->links('pagination::tailwind') }}
             </div>
+        </div>
         </div>
 
     </div>
 </div>
+
+@push('scripts')
+<script>
+    function switchTab(tabId) {
+        // Hide all views
+        document.querySelectorAll('.cal-view').forEach(el => {
+            el.classList.add('hidden');
+        });
+        
+        // Reset all tabs
+        document.querySelectorAll('.tab-btn').forEach(el => {
+            el.className = 'tab-btn px-4 py-1.5 text-slate-500 hover:text-slate-700';
+            if(el.id === 'tab-hari-ini') {
+                el.className = 'tab-btn px-4 py-1.5 ml-2 border border-slate-200 text-slate-700 bg-white rounded hover:bg-slate-50';
+            }
+        });
+        
+        // Show selected view
+        document.getElementById('view-' + tabId).classList.remove('hidden');
+        
+        // Highlight selected tab
+        const activeTab = document.getElementById('tab-' + tabId);
+        if(tabId === 'hari-ini') {
+            activeTab.className = 'tab-btn px-4 py-1.5 ml-2 border-2 border-emerald-500 text-emerald-700 bg-emerald-50 rounded font-bold';
+        } else {
+            activeTab.className = 'tab-btn px-4 py-1.5 bg-white text-emerald-700 rounded shadow-sm font-bold';
+        }
+    }
+</script>
+@endpush
+
 @endsection

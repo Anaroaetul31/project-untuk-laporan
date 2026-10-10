@@ -8,9 +8,29 @@ use Illuminate\Support\Facades\Hash;
 
 class EmployeeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $employees = Employee::orderBy('created_at', 'desc')->get();
+        $query = Employee::query();
+        
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%")
+                  ->orWhere('employee_code', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('position', 'like', "%{$search}%");
+            });
+        }
+        
+        if ($request->filled('department')) {
+            $query->where('department', $request->department);
+        }
+        
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $employees = $query->orderBy('created_at', 'desc')->get();
 
         return view('pegawai.index', compact('employees'));
     }
@@ -43,7 +63,16 @@ class EmployeeController extends Controller
             'role' => 'pegawai',
         ]);
 
-        return redirect('/pegawai')->with('success', 'Pegawai berhasil ditambahkan');
+        // Otomatis buat akun di tabel pengguna
+        \App\Models\User::updateOrCreate(
+            ['email' => $validated['email']],
+            [
+                'nama' => $validated['full_name'],
+                'kata_sandi' => Hash::make('password123'),
+            ]
+        );
+
+        return redirect('/pegawai')->with('success', 'Pegawai berhasil ditambahkan dan Akun Pengguna dibuat (Sandi: password123)');
     }
 
     public function update(Request $request, $id)
@@ -64,6 +93,10 @@ class EmployeeController extends Controller
     public function destroy($id)
     {
         $employee = Employee::findOrFail($id);
+        
+        // Hapus juga akun penggunanya
+        \App\Models\User::where('email', $employee->email)->delete();
+        
         $employee->delete();
 
         return redirect('/pegawai')->with('success', 'Pegawai berhasil dihapus');

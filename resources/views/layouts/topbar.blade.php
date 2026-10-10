@@ -12,14 +12,7 @@
 
     <!-- Right Actions -->
     <div class="flex items-center space-x-5">
-        <!-- Location Tag -->
-        <div class="bg-emerald-50 border border-emerald-100 text-emerald-700 px-3 py-1.5 rounded-full flex items-center space-x-2 cursor-pointer hover:bg-emerald-100 transition-colors">
-            <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
-            <span class="text-xs font-semibold">WFO • Menara Astra Lt. 28</span>
-            <svg class="w-3.5 h-3.5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-        </div>
-
-        <div class="h-6 w-px bg-slate-200"></div>
+        <!-- Location Tag Removed -->
 
         <!-- Notification & Calendar Icons -->
         <div class="flex items-center space-x-3">
@@ -76,10 +69,16 @@
 
         <!-- User Profile -->
         <div class="flex items-center space-x-2 cursor-pointer group">
-            <img src="https://ui-avatars.com/api/?name=Dimas+Prasetyo&background=E2E8F0&color=475569" alt="User" class="w-8 h-8 rounded-full border border-slate-200 group-hover:border-emerald-300 transition-colors">
+            @php
+                $user = Auth::user();
+                $employee = \App\Models\Employee::where('email', $user->email)->first();
+                $name = $employee ? $employee->full_name : ($user->nama ?? 'User');
+                $position = $employee ? $employee->position : 'Admin';
+            @endphp
+            <img src="https://ui-avatars.com/api/?name={{ urlencode($name) }}&background=E2E8F0&color=475569" alt="User" class="w-8 h-8 rounded-full border border-slate-200 group-hover:border-emerald-300 transition-colors">
             <div class="hidden md:block">
-                <div class="text-[11px] font-bold text-slate-800 leading-none mb-0.5 group-hover:text-emerald-700 transition-colors">Dimas Prasetyo</div>
-                <div class="text-[9px] text-slate-500 leading-none">Desainer Produk Senior</div>
+                <div class="text-[11px] font-bold text-slate-800 leading-none mb-0.5 group-hover:text-emerald-700 transition-colors">{{ $name }}</div>
+                <div class="text-[9px] text-slate-500 leading-none">{{ $position }}</div>
             </div>
         </div>
     </div>
