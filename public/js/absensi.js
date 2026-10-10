@@ -57,6 +57,49 @@ document.addEventListener('DOMContentLoaded', async function() {
     const nodesStatus = document.getElementById('nodes-status');
     const depthStatus = document.getElementById('depth-status');
 
+    let isFaceInFrame = false;
+    let isLightingSufficient = false;
+    let isNoMask = false;
+
+    function updateCheckUI(elementId, isValid) {
+        const el = document.getElementById(elementId);
+        if(!el) return;
+        const svg = el.querySelector('svg');
+        if (isValid) {
+            el.style.color = '#1e293b';
+            if(svg) {
+                svg.outerHTML = '<svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; transition: color 0.3s;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+            }
+        } else {
+            el.style.color = '#ef4444';
+            if(svg) {
+                svg.outerHTML = '<svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #ef4444; transition: color 0.3s;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>';
+            }
+        }
+    }
+
+    function checkLighting(videoEl) {
+        const canvas = document.createElement('canvas');
+        canvas.width = videoEl.videoWidth / 4;
+        canvas.height = videoEl.videoHeight / 4;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+        try {
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            let colorSum = 0;
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i];
+                const g = data[i+1];
+                const b = data[i+2];
+                colorSum += (r + g + b) / 3;
+            }
+            const brightness = Math.floor(colorSum / (canvas.width * canvas.height));
+            return brightness > 50 && brightness < 240;
+        } catch (e) {
+            return true;
+        }
+    }
+
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
         if (video) {
@@ -134,6 +177,9 @@ document.addEventListener('DOMContentLoaded', async function() {
                             
                             scannerBox.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
                             scannerBox.style.opacity = '1';
+                            
+                            isFaceInFrame = true;
+                            isNoMask = detection.score > 0.65;
                         } else {
                             if(nodesStatus) nodesStatus.textContent = "MENCARI WAJAH...";
                             if(depthStatus) depthStatus.textContent = "--";
@@ -151,7 +197,20 @@ document.addEventListener('DOMContentLoaded', async function() {
                                     if(stepMask) stepMask.innerHTML = checkLoadingSvg + '<span class="text leading-tight">Cek Masker/Kacamata...</span>';
                                 }, 1000); // 1 detik grace period
                             }
+                            isFaceInFrame = false;
+                            isNoMask = false;
                         }
+                        
+                        if (video.videoWidth > 0) {
+                            isLightingSufficient = checkLighting(video);
+                        } else {
+                            isLightingSufficient = false;
+                        }
+
+                        updateCheckUI('check-light', isLightingSufficient);
+                        updateCheckUI('check-face', isFaceInFrame);
+                        updateCheckUI('check-mask', isNoMask);
+
                         requestAnimationFrame(trackFace);
                     }
                     trackFace();
@@ -173,6 +232,11 @@ document.addEventListener('DOMContentLoaded', async function() {
         btnSubmit.addEventListener('click', () => {
             if (!userMarker) {
                 Swal.fire({ title: 'Gagal', text: 'Lokasi Anda belum ditemukan!', icon: 'error' });
+                return;
+            }
+
+            if (!isFaceInFrame || !isLightingSufficient || !isNoMask) {
+                Swal.fire({ title: 'Verifikasi Gagal', text: 'Pastikan wajah terlihat jelas tanpa masker dengan pencahayaan yang cukup.', icon: 'warning' });
                 return;
             }
 
