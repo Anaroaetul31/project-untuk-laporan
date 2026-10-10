@@ -136,6 +136,22 @@ Route::get('/pengaturan-akun', function () {
     return view('pengaturan_akun.index');
 })->middleware('auth')->name('pengaturan-akun');
 
+Route::get('/notifikasi', function () {
+    return view('notifikasi.index');
+})->middleware('auth')->name('notifikasi');
+
+// HRD Routes
+Route::prefix('hrd')->middleware('auth')->group(function () {
+    Route::get('/approval-cuti', function () {
+        return view('hrd.approval-cuti');
+    })->name('hrd.approval-cuti');
+    
+    Route::get('/jabatan', function () {
+        return view('hrd.jabatan');
+    })->name('hrd.jabatan');
+});
+
+
 
 // Route untuk menangani proses simpan pengaturan
 Route::post('/pengaturan', function (Request $request) {
