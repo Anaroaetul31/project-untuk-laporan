@@ -283,7 +283,7 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
             $handle = fopen('php://output', 'w');
             
             // CSV Headers
-            fputcsv($handle, ['Nama Karyawan', 'Jabatan', 'Jam Masuk', 'Jam Pulang', 'Status']);
+            fputcsv($handle, ['Nama Karyawan', 'Jabatan', 'Jam Masuk', 'Jam Pulang', 'Status'], ';');
 
             foreach ($attendances as $absen) {
                 fputcsv($handle, [
@@ -292,7 +292,7 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
                     $absen->clock_in_time ? date('H:i', strtotime($absen->clock_in_time)) : '-',
                     $absen->clock_out_time ? date('H:i', strtotime($absen->clock_out_time)) : '-',
                     ucfirst($absen->status)
-                ]);
+                ], ';');
             }
             fclose($handle);
         }, 200, $headers);
