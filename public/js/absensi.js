@@ -142,8 +142,8 @@ document.addEventListener('DOMContentLoaded', async function() {
 
                     function animateBox() {
                         if (scannerBox) {
-                            currentBoxX += (targetBoxX - currentBoxX) * 0.06;
-                            currentBoxY += (targetBoxY - currentBoxY) * 0.06;
+                            currentBoxX += (targetBoxX - currentBoxX) * 0.15; // Dibuat lebih responsif (dari 0.06)
+                            currentBoxY += (targetBoxY - currentBoxY) * 0.15;
                             scannerBox.style.transform = `translate(${currentBoxX}px, ${currentBoxY}px)`;
                         }
                         requestAnimationFrame(animateBox);
@@ -229,7 +229,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
                     // Pemisahan loop: Menggunakan rAF dengan kontrol waktu (Throttle) agar lebih stabil dari setInterval
                     let lastTrackTime = 0;
-                    const TRACK_INTERVAL = 800; // ms
+                    const TRACK_INTERVAL = 250; // ms (Lebih responsif tapi tetap tidak lag)
 
                     async function trackingLoop(timestamp) {
                         if (!lastTrackTime) lastTrackTime = timestamp;
