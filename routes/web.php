@@ -287,16 +287,18 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
             // Info Karyawan
             fputcsv($handle, ['NAMA KARYAWAN', $employee->full_name], ';');
             fputcsv($handle, ['JABATAN', $employee->position ?? '-'], ';');
-            fputcsv($handle, ['PERIODE', date('F Y', strtotime($month . '-01'))], ';');
+            $periodeIndo = \Carbon\Carbon::parse($month . '-01')->locale('id')->translatedFormat('F Y');
+            fputcsv($handle, ['PERIODE', $periodeIndo], ';');
             fputcsv($handle, [], ';'); // Empty row for spacing
 
             // CSV Headers
             fputcsv($handle, ['Tanggal', 'Hari', 'Jam Masuk', 'Jam Pulang', 'Status'], ';');
 
             foreach ($attendances as $absen) {
+                $hariIndo = \Carbon\Carbon::parse($absen->date)->locale('id')->translatedFormat('l');
                 fputcsv($handle, [
                     $absen->date,
-                    date('l', strtotime($absen->date)),
+                    $hariIndo,
                     $absen->clock_in_time ? date('H:i', strtotime($absen->clock_in_time)) : '-',
                     $absen->clock_out_time ? date('H:i', strtotime($absen->clock_out_time)) : '-',
                     ucfirst($absen->status)
