@@ -37,7 +37,7 @@
                     <div>
                         <div class="text-[10px] font-bold text-emerald-100/90 uppercase tracking-widest mb-1">Total Karyawan Aktif</div>
                         <div class="text-[22px] font-extrabold text-white leading-none tracking-tight">
-                            {{ \App\Models\Employee::count() ?? 0 }} Personel
+                            {{ \App\Models\Employee::count() ?? 0 }} Karyawan
                         </div>
                     </div>
                 </div>
