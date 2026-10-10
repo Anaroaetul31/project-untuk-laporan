@@ -120,25 +120,52 @@ document.addEventListener('DOMContentLoaded', async function() {
                 }
             };
             
-            if (video.readyState >= 3) {
+            const initVideoDims = () => {
+                video.width = video.videoWidth;
+                video.height = video.videoHeight;
                 hideOverlay();
+            };
+
+            if (video.readyState >= 3) {
+                initVideoDims();
             } else {
-                video.addEventListener('playing', hideOverlay);
-                video.addEventListener('loadeddata', hideOverlay);
+                video.addEventListener('playing', initVideoDims);
+                video.addEventListener('loadeddata', initVideoDims);
             }
 
-            // Load Face API model weights
+            // Load Face API model weights locally
             if(typeof faceapi !== 'undefined') {
-                faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights')
+                faceapi.nets.tinyFaceDetector.loadFromUri('/models')
                 .then(() => {
+                    let targetBoxX = 0, targetBoxY = 0;
+                    let currentBoxX = 0, currentBoxY = 0;
+
+                    function animateBox() {
+                        if (scannerBox) {
+                            currentBoxX += (targetBoxX - currentBoxX) * 0.06;
+                            currentBoxY += (targetBoxY - currentBoxY) * 0.06;
+                            scannerBox.style.transform = `translate(${currentBoxX}px, ${currentBoxY}px)`;
+                        }
+                        requestAnimationFrame(animateBox);
+                    }
+                    animateBox();
+
                     async function trackFace() {
-                        if (video.paused || video.ended || video.readyState !== 4) {
-                            requestAnimationFrame(trackFace);
+                        if (video.paused || video.ended || video.readyState !== 4 || video.videoWidth === 0 || video.videoHeight === 0) {
+                            setTimeout(() => {
+                                requestAnimationFrame(trackFace);
+                            }, 200);
                             return;
+                        }
+
+                        // Ensure dimensions are set to prevent face-api from hanging
+                        if (video.width !== video.videoWidth) {
+                            video.width = video.videoWidth;
+                            video.height = video.videoHeight;
                         }
                         
                         try {
-                            const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.3 }));
+                            const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.2 }));
                             
                             if (detection && scannerBox) {
                                 if(nodesStatus) nodesStatus.textContent = "WAJAH: TERDETEKSI";
@@ -148,18 +175,28 @@ document.addEventListener('DOMContentLoaded', async function() {
                                 const faceCenterX = box.x + (box.width / 2);
                                 const faceCenterY = box.y + (box.height / 2);
                                 
-                                const scaleX = video.clientWidth / video.videoWidth;
-                                const scaleY = video.clientHeight / video.videoHeight;
+                                // Karena video di-mirror dengan CSS (scaleX(-1)), kita harus me-mirror koordinat X
+                                const mirroredFaceCenterX = video.videoWidth - faceCenterX;
+
+                                // Hitung skala karena video menggunakan object-cover
+                                const scale = Math.max(video.clientWidth / video.videoWidth, video.clientHeight / video.videoHeight);
                                 
-                                let mappedX = faceCenterX * scaleX;
-                                let mappedY = faceCenterY * scaleY;
+                                const displayWidth = video.videoWidth * scale;
+                                const displayHeight = video.videoHeight * scale;
                                 
-                                mappedX = video.clientWidth - mappedX; // Mirror X
+                                const offsetX = (displayWidth - video.clientWidth) / 2;
+                                const offsetY = (displayHeight - video.clientHeight) / 2;
+                                
+                                const mappedX = (mirroredFaceCenterX * scale) - offsetX;
+                                const mappedY = (faceCenterY * scale) - offsetY;
                                 
                                 const deltaX = mappedX - (video.clientWidth / 2);
                                 const deltaY = mappedY - (video.clientHeight / 2);
                                 
-                                scannerBox.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+                                targetBoxX = deltaX;
+                                targetBoxY = deltaY;
+                                
+                                scannerBox.style.transition = 'none'; // Matikan transisi CSS agar Lerp yang bekerja
                                 scannerBox.style.opacity = '1';
                                 
                                 isFaceInFrame = true;
@@ -169,7 +206,8 @@ document.addEventListener('DOMContentLoaded', async function() {
                                 if(depthStatus) depthStatus.textContent = "--";
                                 
                                 if(scannerBox) {
-                                    scannerBox.style.transform = `translate(0px, 0px)`;
+                                    targetBoxX = 0;
+                                    targetBoxY = 0;
                                     scannerBox.style.opacity = '0.5';
                                 }
                                 isFaceInFrame = false;
@@ -189,12 +227,25 @@ document.addEventListener('DOMContentLoaded', async function() {
                             console.error("Error in face tracking:", err);
                         }
 
-                        // Throttle face tracking to ~5 FPS to prevent UI/Scroll lag
-                        setTimeout(() => {
-                            requestAnimationFrame(trackFace);
-                        }, 200);
+                        // setTimeout(() => requestAnimationFrame(trackFace), 120) is removed in favor of trackingLoop
                     }
-                    trackFace();
+
+                    // Pemisahan loop: Menggunakan rAF dengan kontrol waktu (Throttle) agar lebih stabil dari setInterval
+                    let lastTrackTime = 0;
+                    const TRACK_INTERVAL = 100; // ms
+
+                    async function trackingLoop(timestamp) {
+                        if (!lastTrackTime) lastTrackTime = timestamp;
+                        
+                        const elapsed = timestamp - lastTrackTime;
+                        if (elapsed >= TRACK_INTERVAL) {
+                            lastTrackTime = timestamp;
+                            await trackFace(); // Jalankan deteksi
+                        }
+                        
+                        requestAnimationFrame(trackingLoop);
+                    }
+                    requestAnimationFrame(trackingLoop);
                 })
                 .catch(err => console.warn("AI Face Tracking failed to load.", err));
             }
