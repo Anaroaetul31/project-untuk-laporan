@@ -105,20 +105,7 @@
                     <p class="font-bold tracking-widest text-sm text-emerald-400">MEMYIAPKAN KAMERA...</p>
                 </div>
                 
-                <!-- HUD Overlays -->
-                <div class="absolute top-5 left-5 flex space-x-2">
-                    <div class="backdrop-blur-md border font-bold px-3 py-1.5 rounded-full flex items-center" style="background-color: rgba(0, 0, 0, 0.6); border-color: rgba(255, 255, 255, 0.1); color: #34d399; font-size: 11px;">
-                        <div class="w-2 h-2 bg-emerald-400 rounded-full mr-2"></div>
-                        KAMERA SIAP <span class="mx-2" style="color: #64748b;">|</span> <span style="color: #94a3b8;">LANCAR</span>
-                    </div>
-                </div>
-                
-                <div class="absolute top-5 right-5">
-                    <div class="text-white font-bold px-4 py-1.5 rounded-full flex items-center" style="background-color: #10b981; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3); font-size: 12px;">
-                        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="stroke-width: 2.5px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Tingkat Kecocokan 99.6%
-                    </div>
-                </div>
+
 
                 <!-- Face Scanner Box -->
                 <div id="face-scanner-box" class="absolute pointer-events-none" style="width: 320px; height: 320px; top: 50%; left: 50%; margin-top: -160px; margin-left: -160px; z-index: 40; will-change: transform;">
@@ -172,18 +159,18 @@
             </div>
 
             <!-- Checks -->
-            <div class="bg-white rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm" id="scanning-steps">
-                <div id="step-light" class="flex items-center text-sm font-semibold text-slate-400 transition-colors duration-300">
-                    <svg class="w-5 h-5 mr-3 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                    <span class="text">Cek Pencahayaan...</span>
+            <div class="bg-white rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                <div id="check-light" class="flex items-center text-sm font-semibold" style="color: #64748b; transition: color 0.3s;">
+                    <svg class="animate-spin w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #3b82f6; transition: color 0.3s;"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    Pencahayaan Cukup
                 </div>
-                <div id="step-face" class="flex items-center text-sm font-semibold text-slate-400 transition-colors duration-300">
-                    <svg class="w-5 h-5 mr-3 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                    <span class="text">Pindai Wajah...</span>
+                <div id="check-face" class="flex items-center text-sm font-semibold" style="color: #64748b; transition: color 0.3s;">
+                    <svg class="animate-spin w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #3b82f6; transition: color 0.3s;"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    Wajah Dalam Bingkai
                 </div>
-                <div id="step-mask" class="flex items-center text-sm font-semibold text-slate-400 transition-colors duration-300">
-                    <svg class="w-5 h-5 mr-3 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                    <span class="text leading-tight">Cek Masker/Kacamata...</span>
+                <div id="check-mask" class="flex items-center text-sm font-semibold" style="color: #64748b; transition: color 0.3s;">
+                    <svg class="animate-spin w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #3b82f6; transition: color 0.3s;"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <span class="leading-tight">Tanpa Masker /<br>Kacamata Hitam</span>
                 </div>
             </div>
 
@@ -463,6 +450,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
 
 <!-- Aplikasi Utama JS -->
-<script src="{{ asset('js/absensi.js') }}"></script>
+<script src="{{ asset('js/absensi.js?v=optimized_' . time()) }}"></script>
 
 @endsection

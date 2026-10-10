@@ -1,70 +1,63 @@
 @extends('login.layout')
 
 @section('content')
-<div class="flex w-[900px] h-[580px] bg-white rounded-[2rem] shadow-2xl overflow-hidden border border-gray-100/50">
+<div class="flex w-full h-full min-h-[600px] bg-white rounded-[2rem] shadow-2xl overflow-hidden border border-gray-100/50">
     <!-- Left Panel: Dark Green Area -->
-    <div class="bg-gradient-to-br from-[#0f5c2f] to-[#126b38] p-10 text-white w-[400px] flex flex-col justify-between relative shrink-0">
-        <!-- Decorative gradients -->
-        <div class="absolute -top-24 -left-24 w-64 h-64 bg-green-400/20 rounded-full blur-3xl"></div>
-        <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-black/20 rounded-full blur-3xl"></div>
+    <div class="bg-gradient-to-br from-[#0f5c2f] to-[#126b38] p-10 lg:p-14 text-white flex-1 min-w-0 flex flex-col justify-center relative overflow-hidden">
         
-        <div class="relative z-10">
-            <div class="flex items-center space-x-3 mb-6">
+        <div class="relative z-10 w-full max-w-lg mx-auto flex flex-col items-start">
+            <div class="flex items-center space-x-3 mb-8">
                 <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md border border-white/10 shadow-sm">HR & People</span>
                 <span class="bg-black/30 px-3 py-1 rounded-full text-xs font-semibold text-white/90 shadow-sm">v4.8</span>
             </div>
             
-            <h2 class="text-3xl font-extrabold leading-tight mb-4 tracking-tight drop-shadow-sm">Satu Portal untuk<br>Seluruh Kebutuhan<br>SDM Perusahaan</h2>
-            <p class="text-green-50 mb-8 text-sm leading-relaxed font-light opacity-95">
-                Kelola kehadiran, pengajuan cuti, kompensasi, dan administrasi kepegawaian dalam satu ekosistem terpadu.
+            <h2 class="text-3xl lg:text-4xl font-extrabold leading-tight mb-4 tracking-tight drop-shadow-sm">Satu Aplikasi untuk<br>Semua Urusan Kerja</h2>
+            <p class="text-green-50 mb-10 text-sm lg:text-base leading-relaxed font-light opacity-95">
+                Absen, ajukan cuti, dan cek jadwal jadi lebih gampang cukup dari satu tempat saja.
             </p>
 
-            <div class="space-y-4">
+            <div class="space-y-4 w-full">
                 <!-- Feature 1 -->
-                <div class="flex items-start space-x-3 bg-white/10 p-3.5 rounded-xl border border-white/5 backdrop-blur-sm">
-                    <div class="bg-white/20 p-2 rounded-lg shrink-0 shadow-sm">
-                        <svg class="w-5 h-5 text-green-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div class="flex items-start space-x-4 bg-white/10 p-5 rounded-2xl border border-white/5 backdrop-blur-sm transition-all hover:bg-white/15">
+                    <div class="bg-white/20 p-3 rounded-xl shrink-0 shadow-sm">
+                        <svg class="w-6 h-6 text-green-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
                     <div>
-                        <h3 class="font-bold text-white text-xs mb-1">Presensi Geofencing & Biometrik</h3>
-                        <p class="text-[11px] text-green-100/80 leading-snug">Validasi lokasi kerja kantor, remote, maupun dinas secara akurat.</p>
+                        <h3 class="font-bold text-white text-sm mb-1.5">Absen Mudah & Cepat</h3>
+                        <p class="text-xs text-green-100/90 leading-snug">Bisa absen langsung dari kantor, saat WFH, atau dinas luar kota.</p>
                     </div>
                 </div>
 
                 <!-- Feature 2 -->
-                <div class="flex items-start space-x-3 bg-white/10 p-3.5 rounded-xl border border-white/5 backdrop-blur-sm">
-                    <div class="bg-white/20 p-2 rounded-lg shrink-0 shadow-sm">
-                        <svg class="w-5 h-5 text-green-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <div class="flex items-start space-x-4 bg-white/10 p-5 rounded-2xl border border-white/5 backdrop-blur-sm transition-all hover:bg-white/15">
+                    <div class="bg-white/20 p-3 rounded-xl shrink-0 shadow-sm">
+                        <svg class="w-6 h-6 text-green-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                     </div>
                     <div>
-                        <h3 class="font-bold text-white text-xs mb-1">Manajemen Cuti & Jadwal Kerja</h3>
-                        <p class="text-[11px] text-green-100/80 leading-snug">Pengajuan izin, persetujuan atasan bertingkat, dan rotasi shift.</p>
+                        <h3 class="font-bold text-white text-sm mb-1.5">Atur Cuti & Jadwal</h3>
+                        <p class="text-xs text-green-100/90 leading-snug">Minta izin libur, sakit, atau lihat jadwal shift tanpa ribet.</p>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="relative z-10 mt-6">
-            <div class="flex items-center space-x-2.5 mb-2">
+            <div class="mt-16 flex items-center space-x-3 pt-6 border-t border-white/10 w-full">
                 <div class="flex -space-x-2">
-                    <div class="w-7 h-7 rounded-full border-2 border-[#126b38] bg-green-200 text-[10px] text-green-900 flex items-center justify-center font-bold z-10">8K</div>
-                    <div class="w-7 h-7 rounded-full border-2 border-[#126b38] bg-green-300 text-[10px] text-green-900 flex items-center justify-center font-bold z-0">+</div>
+                    <div class="w-8 h-8 rounded-full border-2 border-[#126b38] bg-green-200 text-xs text-green-900 flex items-center justify-center font-bold z-10">8K</div>
+                    <div class="w-8 h-8 rounded-full border-2 border-[#126b38] bg-green-300 text-xs text-green-900 flex items-center justify-center font-bold z-0">+</div>
                 </div>
-                <p class="text-xs text-green-50 font-medium leading-tight">Dipercaya oleh 10.000+ karyawan.</p>
+                <p class="text-sm text-green-50 font-medium leading-tight">Dipercaya oleh 10.000+ karyawan.</p>
             </div>
         </div>
     </div>
 
     <!-- Right Panel: Login Form -->
-    <div class="bg-white p-10 w-[500px] flex flex-col justify-center shrink-0">
-        <div>
-            <div class="flex justify-between items-center mb-6">
-                <img src="{{ asset('logo.jpeg') }}" alt="Akses Digital" class="h-6 mix-blend-multiply object-contain">
-                <span class="bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-xs font-bold tracking-wide">HRIS Enterprise</span>
+    <div class="bg-white p-10 lg:p-14 flex-1 min-w-0 flex flex-col justify-center">
+        <div class="w-full max-w-md mx-auto">
+            <div class="flex flex-col items-center text-center mb-8">
+                <img src="{{ asset('logo.jpeg') }}" alt="Akses Digital" class="h-8 mix-blend-multiply object-contain mb-6">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Selamat Datang</h2>
+                <p class="text-gray-500 text-sm">Silakan masuk menggunakan email dan kata sandi kantor.</p>
             </div>
-
-            <h2 class="text-2xl font-extrabold text-gray-900 mb-1.5">Masuk ke Portal HRIS</h2>
-            <p class="text-gray-500 text-sm mb-6">Gunakan akun kredensial korporat dari divisi HRD.</p>
 
             <form action="{{ url('/login') }}" method="POST" class="space-y-4">
                 @csrf
@@ -77,12 +70,12 @@
                 @enderror
 
                 <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-1.5">Email Korporat</label>
+                    <label class="block text-sm font-bold text-gray-700 mb-1.5">Email Kantor</label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                             <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                         </div>
-                        <input type="email" name="email" value="{{ old('email') }}" class="w-full bg-gray-50/50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-green-500 focus:border-green-500 block pl-10 p-3.5 transition-colors placeholder-gray-400 font-medium" placeholder="contoh: admin@example.com" required>
+                        <input type="email" name="email" value="{{ old('email') }}" class="w-full bg-gray-50/50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-green-500 focus:border-green-500 block pl-10 p-3.5 transition-colors placeholder-gray-400 font-medium" placeholder="contoh: budi@kantor.com" required>
                     </div>
                 </div>
 

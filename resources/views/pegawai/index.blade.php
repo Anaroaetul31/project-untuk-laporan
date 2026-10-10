@@ -373,7 +373,7 @@
                                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     <span>Ubah Data</span>
                                 </button>
-                                <form action="{{ route('pegawai.destroy', $employee->id) }}" method="POST" class="block w-full" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data {{ $employee->full_name }}?');">
+                                <form action="{{ route('pegawai.destroy', $employee->id) }}" method="POST" class="block w-full delete-form" data-name="{{ $employee->full_name }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="w-full text-left px-3 py-1.5 text-rose-600 hover:bg-rose-50 flex items-center space-x-2 font-medium">
@@ -498,7 +498,7 @@
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     <span>Ubah</span>
                                 </button>
-                                <form action="{{ route('pegawai.destroy', $employee->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data {{ $employee->full_name }}?');">
+                                <form action="{{ route('pegawai.destroy', $employee->id) }}" method="POST" class="inline delete-form" data-name="{{ $employee->full_name }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="w-8 h-8 text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 rounded-lg transition-colors flex items-center justify-center shadow-2xs" title="Hapus">
@@ -625,6 +625,33 @@
         <span>{{ session('success') }}</span>
     </div>
 @endif
+<!-- Modal Konfirmasi Hapus -->
+<div id="modal-delete" class="fixed inset-0 z-[100] hidden items-center justify-center">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity opacity-0" id="modal-delete-backdrop" onclick="closeDeleteModal()"></div>
+    
+    <div class="relative bg-white rounded-2xl w-full max-w-sm mx-4 shadow-2xl scale-95 opacity-0 transition-all duration-300 transform p-6 sm:p-8" id="modal-delete-content">
+        <!-- Close Button -->
+        <button onclick="closeDeleteModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 bg-transparent hover:bg-slate-50 p-2 rounded-full transition-colors z-10">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+
+        <div class="text-center pt-2">
+            <!-- Subtle Alert Icon -->
+            <div class="w-16 h-16 mx-auto bg-rose-50 rounded-full flex items-center justify-center mb-5">
+                <svg class="w-8 h-8 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            
+            <h3 class="text-xl font-bold text-slate-800 mb-2">Hapus Pegawai?</h3>
+            <p class="text-slate-500 text-[13px] leading-relaxed mb-8">Anda akan menghapus data <span id="delete-employee-name" class="font-bold text-slate-700"></span>. Tindakan ini permanen dan tidak dapat dibatalkan.</p>
+            
+            <div class="flex gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 font-bold text-[13px] hover:bg-slate-50 transition-colors">Batal</button>
+                <button type="button" id="btn-confirm-delete" class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-[13px] transition-colors shadow-sm">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @push('scripts')
@@ -666,6 +693,53 @@
     const formPegawai = document.getElementById('form-pegawai');
     const urlStore = @json(route('pegawai.store'));
     const urlUpdate = @json(url('/pegawai')) + '/';
+
+    // Delete Modal Logic
+    let formToSubmit = null;
+    const modalDelete = document.getElementById('modal-delete');
+    const modalDeleteBackdrop = document.getElementById('modal-delete-backdrop');
+    const modalDeleteContent = document.getElementById('modal-delete-content');
+
+    function openDeleteModal(form, name) {
+        formToSubmit = form;
+        document.getElementById('delete-employee-name').textContent = name;
+        
+        modalDelete.classList.remove('hidden');
+        modalDelete.classList.add('flex');
+        
+        // Trigger animation
+        setTimeout(() => {
+            modalDeleteBackdrop.classList.remove('opacity-0');
+            modalDeleteContent.classList.remove('opacity-0', 'scale-95');
+            modalDeleteContent.classList.add('opacity-100', 'scale-100');
+        }, 10);
+    }
+
+    function closeDeleteModal() {
+        modalDeleteBackdrop.classList.add('opacity-0');
+        modalDeleteContent.classList.remove('opacity-100', 'scale-100');
+        modalDeleteContent.classList.add('opacity-0', 'scale-95');
+        
+        setTimeout(() => {
+            modalDelete.classList.add('hidden');
+            modalDelete.classList.remove('flex');
+            formToSubmit = null;
+        }, 300);
+    }
+
+    document.getElementById('btn-confirm-delete').addEventListener('click', function() {
+        if (formToSubmit) {
+            formToSubmit.submit();
+        }
+    });
+
+    document.querySelectorAll('.delete-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = this.dataset.name || 'pegawai ini';
+            openDeleteModal(this, name);
+        });
+    });
 
     function openModalPegawai(data = null) {
         const isEdit = data && data.id;
