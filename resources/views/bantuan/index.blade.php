@@ -126,18 +126,13 @@
 
         <!-- Kanan: Side Widgets -->
         <div class="space-y-6">
-            <!-- Hubungi Dukungan -->
-            <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
-                <!-- Ornamen Garis Background -->
-                <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full border-[20px] border-white/5 pointer-events-none"></div>
-                <div class="absolute bottom-0 left-0 -ml-8 -mb-8 w-24 h-24 rounded-full border-[12px] border-white/5 pointer-events-none"></div>
-
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm relative overflow-hidden">
                 <div class="relative z-10">
-                    <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center mb-5 backdrop-blur-md border border-white/10">
-                        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center mb-5 border border-emerald-100">
+                        <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                     </div>
-                    <h3 class="text-base font-bold mb-2">Butuh Bantuan Lain?</h3>
-                    <p class="text-xs text-slate-300 leading-relaxed mb-6">
+                    <h3 class="text-base font-bold text-slate-800 mb-2">Butuh Bantuan Lain?</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed mb-6">
                         Jika Anda mengalami kendala teknis atau memiliki keluhan yang tidak ada di FAQ, tim dukungan kami siap membantu.
                     </p>
                     <a href="#" class="block text-center w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs py-2.5 rounded-xl transition-colors shadow-md shadow-emerald-500/20">
