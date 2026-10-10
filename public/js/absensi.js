@@ -152,10 +152,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
                     async function trackFace() {
                         if (video.paused || video.ended || video.readyState !== 4 || video.videoWidth === 0 || video.videoHeight === 0) {
-                            setTimeout(() => {
-                                requestAnimationFrame(trackFace);
-                            }, 200);
-                            return;
+                            return; // Cukup return saja, trackingLoop akan memanggilnya lagi nanti
                         }
 
                         // Ensure dimensions are set to prevent face-api from hanging
