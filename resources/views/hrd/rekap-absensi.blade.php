@@ -113,7 +113,24 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4 text-right">
-                                <button class="text-emerald-600 hover:text-emerald-800 font-semibold text-xs transition-colors">Detail</button>
+                                <button type="button" 
+                                    class="text-emerald-600 hover:text-emerald-800 font-semibold text-xs transition-colors btn-detail"
+                                    data-name="{{ $absen->employee->full_name ?? '-' }}"
+                                    data-pos="{{ $absen->employee->position ?? '-' }}"
+                                    data-status="{{ $absen->status }}"
+                                    data-in-time="{{ $absen->clock_in_time ? date('H:i', strtotime($absen->clock_in_time)) : '-' }}"
+                                    data-in-lat="{{ $absen->clock_in_lat ?? '-' }}"
+                                    data-in-lng="{{ $absen->clock_in_long ?? '-' }}"
+                                    data-in-dist="{{ $absen->clock_in_distance ? $absen->clock_in_distance . ' m' : '-' }}"
+                                    data-in-photo="{{ $absen->clock_in_photo_url ? asset('storage/' . $absen->clock_in_photo_url) : '' }}"
+                                    data-out-time="{{ $absen->clock_out_time ? date('H:i', strtotime($absen->clock_out_time)) : '-' }}"
+                                    data-out-lat="{{ $absen->clock_out_lat ?? '-' }}"
+                                    data-out-lng="{{ $absen->clock_out_long ?? '-' }}"
+                                    data-out-dist="{{ $absen->clock_out_distance ? $absen->clock_out_distance . ' m' : '-' }}"
+                                    data-out-photo="{{ $absen->clock_out_photo_url ? asset('storage/' . $absen->clock_out_photo_url) : '' }}"
+                                >
+                                    Detail
+                                </button>
                             </td>
                         </tr>
                     @empty
@@ -138,4 +155,189 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Detail Absensi -->
+<div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden animate-fade-in-up">
+        <!-- Header -->
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+            <h3 class="text-lg font-bold text-slate-800 flex items-center">
+                <svg class="w-5 h-5 mr-2 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                Detail Kehadiran
+            </h3>
+            <button type="button" id="closeModal" class="text-slate-400 hover:text-slate-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6">
+            <!-- Profil Singkat -->
+            <div class="flex items-center space-x-4 mb-6">
+                <div class="w-12 h-12 rounded-full bg-slate-200 overflow-hidden shrink-0 border border-slate-200">
+                    <img id="m-avatar" src="" class="w-full h-full object-cover">
+                </div>
+                <div>
+                    <h4 id="m-name" class="font-bold text-slate-800 text-base">Nama Karyawan</h4>
+                    <p id="m-pos" class="text-xs text-slate-500 mt-0.5">Posisi / Jabatan</p>
+                </div>
+                <div class="ml-auto">
+                    <span id="m-status" class="px-3 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-700 uppercase tracking-wider">Status</span>
+                </div>
+            </div>
+
+            <!-- Grid Data -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Check In Info -->
+                <div class="border border-slate-100 rounded-xl p-4 bg-slate-50/50">
+                    <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                        <span class="text-xs font-bold text-slate-600 uppercase">Jam Masuk</span>
+                        <span id="m-in-time" class="text-sm font-bold text-emerald-600">--:--</span>
+                    </div>
+                    <div class="space-y-2 mb-3">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">Koordinat (Lat)</span>
+                            <span id="m-in-lat" class="font-medium text-slate-700">-</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">Koordinat (Lng)</span>
+                            <span id="m-in-lng" class="font-medium text-slate-700">-</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">Jarak ke Kantor</span>
+                            <span id="m-in-dist" class="font-medium text-slate-700">-</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-32 rounded-lg bg-slate-200 overflow-hidden flex items-center justify-center border border-slate-100">
+                        <img id="m-in-photo" src="" class="w-full h-full object-cover hidden">
+                        <span id="m-in-no-photo" class="text-xs font-semibold text-slate-400">Tidak ada foto</span>
+                    </div>
+                </div>
+
+                <!-- Check Out Info -->
+                <div class="border border-slate-100 rounded-xl p-4 bg-slate-50/50">
+                    <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                        <span class="text-xs font-bold text-slate-600 uppercase">Jam Pulang</span>
+                        <span id="m-out-time" class="text-sm font-bold text-amber-600">--:--</span>
+                    </div>
+                    <div class="space-y-2 mb-3">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">Koordinat (Lat)</span>
+                            <span id="m-out-lat" class="font-medium text-slate-700">-</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">Koordinat (Lng)</span>
+                            <span id="m-out-lng" class="font-medium text-slate-700">-</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">Jarak ke Kantor</span>
+                            <span id="m-out-dist" class="font-medium text-slate-700">-</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-32 rounded-lg bg-slate-200 overflow-hidden flex items-center justify-center border border-slate-100">
+                        <img id="m-out-photo" src="" class="w-full h-full object-cover hidden">
+                        <span id="m-out-no-photo" class="text-xs font-semibold text-slate-400">Tidak ada foto</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('detailModal');
+        const closeModal = document.getElementById('closeModal');
+        const btns = document.querySelectorAll('.btn-detail');
+
+        // Modal Elements
+        const elAvatar = document.getElementById('m-avatar');
+        const elName = document.getElementById('m-name');
+        const elPos = document.getElementById('m-pos');
+        const elStatus = document.getElementById('m-status');
+        
+        const elInTime = document.getElementById('m-in-time');
+        const elInLat = document.getElementById('m-in-lat');
+        const elInLng = document.getElementById('m-in-lng');
+        const elInDist = document.getElementById('m-in-dist');
+        const elInPhoto = document.getElementById('m-in-photo');
+        const elInNoPhoto = document.getElementById('m-in-no-photo');
+
+        const elOutTime = document.getElementById('m-out-time');
+        const elOutLat = document.getElementById('m-out-lat');
+        const elOutLng = document.getElementById('m-out-lng');
+        const elOutDist = document.getElementById('m-out-dist');
+        const elOutPhoto = document.getElementById('m-out-photo');
+        const elOutNoPhoto = document.getElementById('m-out-no-photo');
+
+        btns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const name = this.getAttribute('data-name');
+                const pos = this.getAttribute('data-pos');
+                let status = this.getAttribute('data-status');
+                
+                elAvatar.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0d9488&color=fff`;
+                elName.textContent = name;
+                elPos.textContent = pos;
+                elStatus.textContent = status;
+
+                // Set status color
+                if (status === 'hadir') {
+                    elStatus.className = 'px-3 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-700 uppercase tracking-wider';
+                } else if (status === 'terlambat') {
+                    elStatus.className = 'px-3 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-700 uppercase tracking-wider';
+                } else {
+                    elStatus.className = 'px-3 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-700 uppercase tracking-wider';
+                }
+
+                // Check In
+                elInTime.textContent = this.getAttribute('data-in-time');
+                elInLat.textContent = this.getAttribute('data-in-lat');
+                elInLng.textContent = this.getAttribute('data-in-lng');
+                elInDist.textContent = this.getAttribute('data-in-dist');
+                const inPhoto = this.getAttribute('data-in-photo');
+                if (inPhoto) {
+                    elInPhoto.src = inPhoto;
+                    elInPhoto.classList.remove('hidden');
+                    elInNoPhoto.classList.add('hidden');
+                } else {
+                    elInPhoto.src = '';
+                    elInPhoto.classList.add('hidden');
+                    elInNoPhoto.classList.remove('hidden');
+                }
+
+                // Check Out
+                elOutTime.textContent = this.getAttribute('data-out-time');
+                elOutLat.textContent = this.getAttribute('data-out-lat');
+                elOutLng.textContent = this.getAttribute('data-out-lng');
+                elOutDist.textContent = this.getAttribute('data-out-dist');
+                const outPhoto = this.getAttribute('data-out-photo');
+                if (outPhoto) {
+                    elOutPhoto.src = outPhoto;
+                    elOutPhoto.classList.remove('hidden');
+                    elOutNoPhoto.classList.add('hidden');
+                } else {
+                    elOutPhoto.src = '';
+                    elOutPhoto.classList.add('hidden');
+                    elOutNoPhoto.classList.remove('hidden');
+                }
+
+                modal.classList.remove('hidden');
+            });
+        });
+
+        closeModal.addEventListener('click', function() {
+            modal.classList.add('hidden');
+        });
+        
+        // Close on backdrop click
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.classList.add('hidden');
+            }
+        });
+    });
+</script>
+@endpush
 @endsection
