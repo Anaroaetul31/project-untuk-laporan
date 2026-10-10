@@ -451,61 +451,7 @@
             </div>
         </div>
 
-        <!-- Tanya Jawab -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col">
-            <div class="flex items-start space-x-3 mb-6">
-                <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                </div>
-                <div>
-                    <h3 class="text-[15px] font-bold text-slate-800">Pusat Tanya Jawab Payroll</h3>
-                    <p class="text-[11px] text-slate-500">Bantuan regulasi dan klaim kompensasi</p>
-                </div>
-            </div>
 
-            <div class="space-y-3 mb-6 flex-1">
-                <!-- Accordion 1 (Open) -->
-                <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                    <button class="w-full px-4 py-3 bg-slate-50 flex justify-between items-center text-left">
-                        <span class="text-[11px] font-bold text-slate-800">Kapan siklus cut-off tanggal gaji?</span>
-                        <svg class="w-4 h-4 text-slate-400 transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    </button>
-                    <div class="px-4 pb-3 bg-slate-50 text-[11px] text-slate-500 leading-relaxed border-t border-slate-100/50 pt-2">
-                        Siklus cut-off Akses Digital berlangsung dari tanggal 26 bulan sebelumnya hingga tanggal 25 bulan berjalan. Seluruh data presensi dan nilai cuti diproses final pada tanggal 25 malam.
-                    </div>
-                </div>
-                <!-- Accordion 2 -->
-                <div class="border border-slate-100 rounded-xl overflow-hidden">
-                    <button class="w-full px-4 py-3 hover:bg-slate-50 flex justify-between items-center text-left transition-colors">
-                        <span class="text-[11px] font-semibold text-slate-700">Bagaimana mekanisme tarif PPh 21 TER?</span>
-                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    </button>
-                </div>
-                <!-- Accordion 3 -->
-                <div class="border border-slate-100 rounded-xl overflow-hidden">
-                    <button class="w-full px-4 py-3 hover:bg-slate-50 flex justify-between items-center text-left transition-colors">
-                        <span class="text-[11px] font-semibold text-slate-700">Terdapat selisih nominal tunjangan/lembur?</span>
-                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Hotline Card -->
-            <div class="bg-emerald-50 rounded-xl p-4 flex items-center justify-between border border-emerald-100">
-                <div class="flex items-center space-x-3">
-                    <div class="p-2 bg-emerald-500 text-white rounded-lg shadow-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-                    </div>
-                    <div>
-                        <div class="text-[11px] font-bold text-emerald-900 mb-0.5">Hotline Keuangan & HR Ops</div>
-                        <div class="text-[10px] text-emerald-700 font-mono">payroll-ops@aksesdigital.co.id</div>
-                    </div>
-                </div>
-                <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-[10px] font-bold transition-colors shadow-sm shadow-emerald-500/20">
-                    Hubungi
-                </button>
-            </div>
-        </div>
     </div>
 </div>
 
