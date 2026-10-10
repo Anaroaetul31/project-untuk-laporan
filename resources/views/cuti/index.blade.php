@@ -79,14 +79,7 @@
                         </div>
                     </div>
                 </div>
-                
-                <div class="flex space-x-3">
 
-                    <button class="flex-1 flex justify-center items-center space-x-2 bg-black/20 text-white hover:bg-black/30 border border-white/20 px-4 py-3 rounded-xl text-[13px] font-bold transition-all">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Riwayat Arsip</span>
-                    </button>
-                </div>
             </div>
         </div>
     </div>
