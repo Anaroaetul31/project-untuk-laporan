@@ -33,7 +33,9 @@ Route::get('/dashboard', function () {
 })->middleware('auth')->name('dashboard');
 
 Route::get('/pegawai', [EmployeeController::class, 'index'])->name('pegawai.index')->middleware('auth');
+Route::get('/pegawai/create', [EmployeeController::class, 'create'])->name('pegawai.create')->middleware('auth');
 Route::post('/pegawai', [EmployeeController::class, 'store'])->name('pegawai.store')->middleware('auth');
+Route::get('/pegawai/{id}/edit', [EmployeeController::class, 'edit'])->name('pegawai.edit')->middleware('auth');
 Route::put('/pegawai/{id}', [EmployeeController::class, 'update'])->name('pegawai.update')->middleware('auth');
 Route::delete('/pegawai/{id}', [EmployeeController::class, 'destroy'])->name('pegawai.destroy')->middleware('auth');
 
