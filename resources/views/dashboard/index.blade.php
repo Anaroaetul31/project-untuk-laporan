@@ -63,11 +63,8 @@
         <!-- Card 1 -->
         <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative">
-                <div class="flex justify-between items-start mb-4">
+                <div class="flex items-start mb-4">
                     <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Kehadiran Bulan Ini</h3>
-                    <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors shadow-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    </div>
                 </div>
                 <div class="flex items-end mb-2">
                     <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">0%</span>
@@ -86,11 +83,8 @@
         <!-- Card 2 -->
         <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative">
-                <div class="flex justify-between items-start mb-4">
+                <div class="flex items-start mb-4">
                     <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Sisa Hak Cuti Tahunan</h3>
-                    <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors shadow-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
-                    </div>
                 </div>
                 <div class="flex items-end mb-2">
                     <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">{{ $remainingLeave }}</span>
@@ -109,11 +103,8 @@
         <!-- Card 3 -->
         <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative flex flex-col h-full">
-                <div class="flex justify-between items-start mb-4">
+                <div class="flex items-start mb-4">
                     <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Akumulasi Jam Kerja</h3>
-                    <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors shadow-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    </div>
                 </div>
                 <div class="flex items-end mb-4">
                     <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">0</span>
@@ -129,11 +120,8 @@
         <!-- Card 4 -->
         <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
             <div class="relative flex flex-col h-full">
-                <div class="flex justify-between items-start mb-3">
+                <div class="flex items-start mb-3">
                     <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Take Home Pay Bersih</h3>
-                    <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-500 group-hover:text-white transition-colors shadow-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                    </div>
                 </div>
                 <div class="mb-4 mt-1">
                     <span class="text-2xl font-bold text-slate-800 font-mono tracking-tight group-hover:text-emerald-700 group-active:text-white transition-colors">Rp 0</span>
@@ -247,10 +235,7 @@
         <div class="w-[340px] shrink-0 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
                 <div class="flex justify-between items-center mb-4">
-                    <div class="flex items-center space-x-2.5">
-                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                        </div>
+                    <div class="flex items-center">
                         <div>
                             <h3 class="text-xs font-bold text-slate-800">Lokasi Presensi</h3>
                             <p class="text-[10px] text-slate-400">Verifikasi Geofence</p>

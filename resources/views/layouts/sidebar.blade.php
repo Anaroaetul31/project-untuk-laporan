@@ -47,15 +47,15 @@
                     </a>
                     <a href="{{ route('hrd.approval-cuti') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('hrd/approval-cuti') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
                         <svg class="w-4 h-4 {{ Request::is('hrd/approval-cuti') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Persetujuan Cuti & Izin</span>
+                        <span>Persetujuan Cuti</span>
                     </a>
-                    <a href="#" class="flex items-center space-x-3 px-3 py-2.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent rounded-lg font-medium text-[13px] transition-colors group">
-                        <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-                        <span>Rekap & Validasi Absensi</span>
+                    <a href="{{ route('hrd.rekap-absensi') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('hrd/rekap-absensi') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
+                        <svg class="w-4 h-4 {{ Request::is('hrd/rekap-absensi') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                        <span>Rekap Absensi</span>
                     </a>
-                    <a href="#" class="flex items-center space-x-3 px-3 py-2.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent rounded-lg font-medium text-[13px] transition-colors group">
-                        <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Proses Penggajian (Payroll)</span>
+                    <a href="{{ route('hrd.payroll') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('hrd/payroll') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
+                        <svg class="w-4 h-4 {{ Request::is('hrd/payroll') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Proses Penggajian</span>
                     </a>
                 </nav>
             </div>
@@ -70,7 +70,7 @@
                     </a>
                     <a href="{{ route('pengaturan-akun') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('pengaturan-akun') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
                         <svg class="w-4 h-4 {{ Request::is('pengaturan-akun') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
-                        <span>Pengaturan & Preferensi</span>
+                        <span>Pengaturan</span>
                     </a>
                     <a href="{{ route('bantuan.index') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('bantuan') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
                         <svg class="w-4 h-4 {{ Request::is('bantuan') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>

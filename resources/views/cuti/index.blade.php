@@ -365,7 +365,15 @@
                 <!-- Detail Cuti -->
                 <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/30">
                     <label for="keterangan_jenis" class="block text-[11px] text-slate-500 mb-2 font-medium">Rincian Jenis Cuti</label>
-                    <select id="keterangan_jenis" name="keterangan_jenis" data-old="{{ old('keterangan_jenis') }}" class="w-full bg-white border border-slate-200 text-slate-700 text-[13px] font-medium rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block p-3.5 cursor-pointer mb-3 shadow-sm"></select>
+                    <select id="keterangan_jenis" name="keterangan_jenis" data-old="{{ old('keterangan_jenis') }}" class="w-full bg-white border border-slate-200 text-slate-700 text-[13px] font-medium rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block p-3.5 cursor-pointer mb-3 shadow-sm">
+                        <option value="">— Pilih Rincian Cuti —</option>
+                        <option value="Tahunan" @selected(old('keterangan_jenis') == 'Tahunan')>Cuti Tahunan</option>
+                        <option value="Sakit" @selected(old('keterangan_jenis') == 'Sakit')>Izin Sakit</option>
+                        <option value="Menikah" @selected(old('keterangan_jenis') == 'Menikah')>Cuti Menikah</option>
+                        <option value="Melahirkan" @selected(old('keterangan_jenis') == 'Melahirkan')>Cuti Melahirkan</option>
+                        <option value="Urusan Keluarga" @selected(old('keterangan_jenis') == 'Urusan Keluarga')>Urusan Keluarga (Penting/Mendesak)</option>
+                        <option value="Lainnya" @selected(old('keterangan_jenis') == 'Lainnya')>Lainnya (Tuliskan di alasan)</option>
+                    </select>
                     <div class="flex items-center text-[11px] text-slate-500 font-medium">
                         <div class="w-4 h-4 rounded-full border border-emerald-500 flex items-center justify-center mr-2 text-emerald-500 shrink-0">
                             <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>

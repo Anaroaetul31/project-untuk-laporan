@@ -2,18 +2,68 @@
 
 @section('content')
 <div class="space-y-6 pb-10">
+    <!-- Banner -->
+    <div class="relative bg-[#11763e] rounded-2xl p-8 overflow-hidden shadow-lg mb-6">
+        <!-- Animated Decorative Squares (center area, not overlapping content) -->
+        <div class="banner-sq-1 absolute top-6 left-1/2 w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-2 absolute top-14 left-[55%] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-3 absolute bottom-6 left-[48%] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-4 absolute bottom-10 left-[60%] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <!-- Animated Geometric Circles -->
+        <div class="banner-circle-pulse absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none"></div>
+        <div class="banner-circle-pulse absolute -bottom-48 left-1/4 w-[480px] h-[480px] rounded-full bg-black/5 pointer-events-none" style="animation-delay:3.5s"></div>
+
+        <!-- Top Badge -->
+        <div class="relative z-10 mb-5">
+            <span class="bg-black/20 text-emerald-50 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
+                Halaman Khusus Administrator
+            </span>
+        </div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full">
+            <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
+                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Persetujuan Cuti</h1>
+                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-xl mb-7">
+                    Daftar semua pengajuan cuti dan dispensasi karyawan yang membutuhkan persetujuan Anda.
+                </div>
+            </div>
+
+            <div class="shrink-0 flex flex-col space-y-4 w-full lg:w-[320px]">
+                <div class="flex space-x-3">
+                    <button class="flex-1 flex justify-center items-center space-x-2 bg-white text-emerald-900 hover:bg-emerald-50 px-4 py-3 rounded-xl text-[13px] font-bold transition-all shadow-sm">
+                        <span>Filter Status</span>
+                    </button>
+                    <button class="flex-1 flex justify-center items-center space-x-2 bg-black/20 text-white hover:bg-black/30 border border-white/20 px-4 py-3 rounded-xl text-[13px] font-bold transition-all">
+                        <span>Export Data</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-        <div class="flex justify-between items-start mb-6">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
             <h2 class="text-xl font-bold text-slate-800 flex items-center">
-                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mr-3">
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mr-3 shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
-                Persetujuan Cuti & Izin
+                Daftar Pengajuan
             </h2>
-            <div class="flex space-x-2">
-                <button class="bg-white border border-slate-200 text-slate-600 px-4 py-2 rounded-lg text-xs font-semibold hover:bg-slate-50 transition-colors">
-                    Filter Status
-                </button>
+
+            <div class="flex items-center space-x-3 w-full md:w-auto">
+                <div class="relative flex-1 md:w-64">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+                    <input type="text" id="search-approval" placeholder="Cari nama pegawai..." class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 block pl-9 pr-3 py-2.5 transition-colors">
+                </div>
+                <select id="filter-status-approval" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 block px-3 py-2.5 cursor-pointer">
+                    <option value="">Semua Status</option>
+                    <option value="menunggu">Menunggu</option>
+                    <option value="disetujui">Disetujui</option>
+                    <option value="ditolak">Ditolak</option>
+                </select>
             </div>
         </div>
         
@@ -31,86 +81,15 @@
                     </tr>
                 </thead>
                 <tbody class="text-sm">
-                    <!-- Row 1 -->
-                    <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                        <td class="py-4 px-4">
-                            <div class="flex items-center space-x-3">
-                                <img src="https://ui-avatars.com/api/?name=Budi+Santoso&background=E2E8F0&color=475569" class="w-8 h-8 rounded-full border border-slate-200">
-                                <div>
-                                    <div class="font-bold text-slate-800 text-xs">Budi Santoso</div>
-                                    <div class="text-[10px] text-slate-500">ID: AD-88425</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="py-4 px-4">
-                            <span class="bg-blue-50 text-blue-600 px-2.5 py-1 rounded-md text-[10px] font-bold border border-blue-100">Cuti Tahunan</span>
-                        </td>
-                        <td class="py-4 px-4 text-xs text-slate-600">
-                            12 Okt 2026 - 15 Okt 2026<br>
-                            <span class="text-[10px] text-slate-400">Total: 4 Hari</span>
-                        </td>
-                        <td class="py-4 px-4 text-xs text-slate-500 max-w-[200px] truncate">
-                            Acara keluarga di kampung halaman
-                        </td>
-                        <td class="py-4 px-4 text-center">
-                            <span class="bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full text-[10px] font-bold border border-amber-200 flex items-center justify-center w-fit mx-auto">
-                                <div class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></div> Menunggu
-                            </span>
-                        </td>
-                        <td class="py-4 px-4 text-right">
-                            <div class="flex items-center justify-end space-x-2">
-                                <button class="p-1.5 bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white rounded-md transition-colors shadow-sm" title="Setujui">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                </button>
-                                <button class="p-1.5 bg-rose-50 text-rose-600 hover:bg-rose-500 hover:text-white rounded-md transition-colors shadow-sm" title="Tolak">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                    <!-- Row 2 -->
-                    <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                        <td class="py-4 px-4">
-                            <div class="flex items-center space-x-3">
-                                <img src="https://ui-avatars.com/api/?name=Siti+Aminah&background=E2E8F0&color=475569" class="w-8 h-8 rounded-full border border-slate-200">
-                                <div>
-                                    <div class="font-bold text-slate-800 text-xs">Siti Aminah</div>
-                                    <div class="text-[10px] text-slate-500">ID: AD-88430</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="py-4 px-4">
-                            <span class="bg-purple-50 text-purple-600 px-2.5 py-1 rounded-md text-[10px] font-bold border border-purple-100">Izin Sakit</span>
-                        </td>
-                        <td class="py-4 px-4 text-xs text-slate-600">
-                            10 Okt 2026<br>
-                            <span class="text-[10px] text-slate-400">Total: 1 Hari</span>
-                        </td>
-                        <td class="py-4 px-4 text-xs text-slate-500 max-w-[200px] truncate">
-                            Demam dan flu (Surat dokter terlampir)
-                        </td>
-                        <td class="py-4 px-4 text-center">
-                            <span class="bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full text-[10px] font-bold border border-amber-200 flex items-center justify-center w-fit mx-auto">
-                                <div class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></div> Menunggu
-                            </span>
-                        </td>
-                        <td class="py-4 px-4 text-right">
-                            <div class="flex items-center justify-end space-x-2">
-                                <button class="p-1.5 bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white rounded-md transition-colors shadow-sm" title="Setujui">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                </button>
-                                <button class="p-1.5 bg-rose-50 text-rose-600 hover:bg-rose-500 hover:text-white rounded-md transition-colors shadow-sm" title="Tolak">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                </button>
-                            </div>
-                        </td>
+                    <tr>
+                        <td colspan="6" class="py-12 text-center text-slate-500 font-medium">Belum ada pengajuan cuti yang perlu disetujui.</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
         <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
-            <span class="text-[11px] text-slate-500">Menampilkan 2 pengajuan menunggu persetujuan.</span>
+            <span class="text-[11px] text-slate-500">Menampilkan 0 pengajuan menunggu persetujuan.</span>
             <div class="flex space-x-1">
                 <button class="px-2 py-1 border border-slate-200 rounded text-slate-400 hover:bg-slate-50 text-xs disabled:opacity-50" disabled>&laquo; Prev</button>
                 <button class="px-2 py-1 border border-slate-200 bg-emerald-50 text-emerald-600 font-bold rounded text-xs">1</button>
@@ -119,4 +98,36 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('search-approval');
+        const filterSelect = document.getElementById('filter-status-approval');
+        const rows = document.querySelectorAll('.approval-row');
+
+        function applyFilters() {
+            const query = searchInput.value.toLowerCase().trim();
+            const status = filterSelect.value.toLowerCase().trim();
+
+            rows.forEach(row => {
+                const name = (row.dataset.name || '').toLowerCase();
+                const rowStatus = (row.dataset.status || '').toLowerCase();
+
+                const matchQuery = !query || name.includes(query);
+                const matchStatus = !status || rowStatus === status;
+
+                if (matchQuery && matchStatus) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        if (searchInput) searchInput.addEventListener('input', applyFilters);
+        if (filterSelect) filterSelect.addEventListener('change', applyFilters);
+    });
+</script>
+@endpush
 @endsection
