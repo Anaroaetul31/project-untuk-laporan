@@ -68,27 +68,9 @@
                     </select>
                     <input type="date" name="date" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 block px-3 py-2.5 shrink-0" value="{{ $date }}">
                     <button type="submit" class="bg-[#11763e] hover:bg-[#0a4520] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-colors shrink-0">Filter</button>
-                    <button type="button" onclick="exportExcel()" class="bg-black/20 text-slate-700 hover:bg-black/10 border border-slate-200 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm shrink-0 flex items-center space-x-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        <span>Export Excel</span>
-                    </button>
                 </form>
             </div>
         </div>
-        
-        <script>
-            function exportExcel() {
-                const form = document.getElementById('filter-form');
-                const originalAction = form.action;
-                form.action = "{{ route('hrd.rekap-absensi.export') }}";
-                form.submit();
-                
-                // Kembalikan ke URL semula agar filter biasa tetap berfungsi jika di-submit lagi
-                setTimeout(() => {
-                    form.action = originalAction;
-                }, 100);
-            }
-        </script>
         
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-slate-600">
