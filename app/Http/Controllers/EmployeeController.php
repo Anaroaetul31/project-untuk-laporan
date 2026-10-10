@@ -15,6 +15,17 @@ class EmployeeController extends Controller
         return view('pegawai.index', compact('employees'));
     }
 
+    public function create()
+    {
+        return view('pegawai.create');
+    }
+
+    public function edit($id)
+    {
+        $employee = Employee::findOrFail($id);
+        return view('pegawai.edit', compact('employee'));
+    }
+
     public function store(Request $request)
     {
         $validated = $this->validateEmployee($request);
@@ -24,9 +35,11 @@ class EmployeeController extends Controller
         $next = $last ? ((int) substr($last, -4)) + 1 : 1;
         $employeeCode = "AD-{$year}-".str_pad((string) $next, 4, '0', STR_PAD_LEFT);
 
+        $password = $request->input('password', 'password123');
+
         Employee::create($validated + [
             'employee_code' => $employeeCode,
-            'password' => Hash::make('password123'), // Kata sandi awal
+            'password' => Hash::make($password),
             'role' => 'pegawai',
         ]);
 
@@ -36,8 +49,14 @@ class EmployeeController extends Controller
     public function update(Request $request, $id)
     {
         $employee = Employee::findOrFail($id);
+        
+        $dataToUpdate = $this->validateEmployee($request, $employee->id);
+        
+        if ($request->filled('password')) {
+            $dataToUpdate['password'] = Hash::make($request->password);
+        }
 
-        $employee->update($this->validateEmployee($request, $employee->id));
+        $employee->update($dataToUpdate);
 
         return redirect('/pegawai')->with('success', 'Data pegawai berhasil diperbarui');
     }

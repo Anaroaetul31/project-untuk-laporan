@@ -53,10 +53,10 @@
                 </div>
 
                 <div class="flex space-x-3">
-                    <button onclick="openModalPegawai()" class="flex-1 flex justify-center items-center space-x-2 bg-white text-emerald-900 hover:bg-emerald-50 px-4 py-3 rounded-xl text-[13px] font-bold transition-all shadow-sm">
+                    <a href="{{ route('pegawai.create') }}" class="flex-1 flex justify-center items-center space-x-2 bg-white text-emerald-900 hover:bg-emerald-50 px-4 py-3 rounded-xl text-[13px] font-bold transition-all shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         <span>Tambah Pegawai</span>
-                    </button>
+                    </a>
                     <button class="flex-1 flex justify-center items-center space-x-2 bg-black/20 text-white hover:bg-black/30 border border-white/20 px-4 py-3 rounded-xl text-[13px] font-bold transition-all">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                         <span>Export Data</span>
@@ -388,10 +388,10 @@
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path></svg>
                             </button>
                             <div class="dropdown-menu hidden absolute right-0 bottom-full mb-2 w-36 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-30 text-xs">
-                                <button type="button" onclick="closeAllDropdowns(); openModalPegawai({{ \Illuminate\Support\Js::from($employee->only(['id', 'full_name', 'email', 'phone_number', 'position', 'department', 'status', 'office_id', 'annual_leave_quota']) + ['join_date' => optional($employee->join_date)->format('Y-m-d')]) }})" class="w-full text-left px-3 py-1.5 text-slate-700 hover:bg-slate-50 flex items-center space-x-2 font-medium">
+                                <a href="{{ route('pegawai.edit', $employee->id) }}" class="block w-full text-left px-3 py-1.5 text-slate-700 hover:bg-slate-50 flex items-center space-x-2 font-medium">
                                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     <span>Ubah Data</span>
-                                </button>
+                                </a>
                                 <form action="{{ route('pegawai.destroy', $employee->id) }}" method="POST" class="block w-full" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data {{ $employee->full_name }}?');">
                                     @csrf
                                     @method('DELETE')
@@ -531,10 +531,10 @@
                         </td>
                         <td class="px-5 py-3.5 align-middle text-center">
                             <div class="flex items-center justify-center space-x-1.5">
-                                <button type="button" onclick="openModalPegawai({{ \Illuminate\Support\Js::from($employee->only(['id', 'full_name', 'email', 'phone_number', 'position', 'department', 'status', 'office_id', 'annual_leave_quota']) + ['join_date' => optional($employee->join_date)->format('Y-m-d')]) }})" class="h-8 px-3 text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 border border-slate-200 rounded-lg transition-colors flex items-center space-x-1 shadow-2xs" title="Ubah">
+                                <a href="{{ route('pegawai.edit', $employee->id) }}" class="h-8 px-3 text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 border border-slate-200 rounded-lg transition-colors flex items-center space-x-1 shadow-2xs" title="Ubah">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     <span>Ubah</span>
-                                </button>
+                                </a>
                                 <form action="{{ route('pegawai.destroy', $employee->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data {{ $employee->full_name }}?');">
                                     @csrf
                                     @method('DELETE')
