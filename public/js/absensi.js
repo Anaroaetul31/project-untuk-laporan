@@ -189,10 +189,8 @@ document.addEventListener('DOMContentLoaded', async function() {
                             console.error("Error in face tracking:", err);
                         }
 
-                        // Throttle face tracking to ~5 FPS to prevent UI/Scroll lag
-                        setTimeout(() => {
-                            requestAnimationFrame(trackFace);
-                        }, 200);
+                        // Request next frame without arbitrary timeout for smooth tracking
+                        requestAnimationFrame(trackFace);
                     }
                     trackFace();
                 })
