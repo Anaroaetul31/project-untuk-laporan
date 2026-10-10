@@ -229,7 +229,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
                     // Pemisahan loop: Menggunakan rAF dengan kontrol waktu (Throttle) agar lebih stabil dari setInterval
                     let lastTrackTime = 0;
-                    const TRACK_INTERVAL = 100; // ms
+                    const TRACK_INTERVAL = 800; // ms
 
                     async function trackingLoop(timestamp) {
                         if (!lastTrackTime) lastTrackTime = timestamp;
