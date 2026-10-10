@@ -114,7 +114,7 @@
                             </td>
                             <td class="px-6 py-4 text-right flex justify-end gap-3 items-center">
                                 <button type="button" 
-                                    class="text-emerald-600 hover:text-emerald-800 font-semibold text-xs transition-colors btn-detail"
+                                    class="text-emerald-600 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 p-1.5 rounded-lg transition-colors flex items-center justify-center btn-detail"
                                     data-name="{{ $absen->employee->full_name ?? '-' }}"
                                     data-pos="{{ $absen->employee->position ?? '-' }}"
                                     data-status="{{ $absen->status }}"
@@ -128,8 +128,9 @@
                                     data-out-lng="{{ $absen->clock_out_long ?? '-' }}"
                                     data-out-dist="{{ $absen->clock_out_distance ? $absen->clock_out_distance . ' m' : '-' }}"
                                     data-out-photo="{{ $absen->clock_out_photo_url ? asset('storage/' . $absen->clock_out_photo_url) : '' }}"
+                                    title="Detail Kehadiran"
                                 >
-                                    Detail
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                                 </button>
                                 <a href="{{ route('hrd.rekap-absensi.export-karyawan', ['employee_id' => $absen->employee_id, 'month' => substr($date, 0, 7)]) }}" 
                                    class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 p-1.5 rounded-lg transition-colors flex items-center justify-center"
