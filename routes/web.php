@@ -253,6 +253,51 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
         return view('hrd.rekap-absensi', compact('attendances', 'date'));
     })->name('hrd.rekap-absensi');
 
+    Route::get('/rekap-absensi/export', function (\Illuminate\Http\Request $request) {
+        $date = $request->input('date', date('Y-m-d'));
+        $query = \App\Models\Attendance::with('employee')->whereDate('date', $date);
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->whereHas('employee', function($q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%");
+            });
+        }
+        
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        $attendances = $query->get();
+
+        $csvFileName = 'rekap_absensi_' . $date . '.csv';
+        $headers = [
+            "Content-type"        => "text/csv",
+            "Content-Disposition" => "attachment; filename=$csvFileName",
+            "Pragma"              => "no-cache",
+            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
+            "Expires"             => "0"
+        ];
+
+        return response()->stream(function() use ($attendances) {
+            $handle = fopen('php://output', 'w');
+            
+            // CSV Headers
+            fputcsv($handle, ['Nama Karyawan', 'Jabatan', 'Jam Masuk', 'Jam Pulang', 'Status']);
+
+            foreach ($attendances as $absen) {
+                fputcsv($handle, [
+                    $absen->employee->full_name ?? '-',
+                    $absen->employee->position ?? '-',
+                    $absen->clock_in_time ? date('H:i', strtotime($absen->clock_in_time)) : '-',
+                    $absen->clock_out_time ? date('H:i', strtotime($absen->clock_out_time)) : '-',
+                    ucfirst($absen->status)
+                ]);
+            }
+            fclose($handle);
+        }, 200, $headers);
+    })->name('hrd.rekap-absensi.export');
+
     Route::get('/payroll', function () {
         return view('hrd.payroll');
     })->name('hrd.payroll');

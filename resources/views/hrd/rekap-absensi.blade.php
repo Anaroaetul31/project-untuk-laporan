@@ -54,7 +54,7 @@
                     <p class="text-xs text-slate-500 mt-1">Data absensi karyawan untuk hari ini.</p>
                 </div>
                 
-                <form action="{{ route('hrd.rekap-absensi') }}" method="GET" class="flex items-center space-x-3 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+                <form id="filter-form" action="{{ route('hrd.rekap-absensi') }}" method="GET" class="flex items-center space-x-3 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
                     <div class="relative flex-1 md:w-48 shrink-0">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -68,9 +68,27 @@
                     </select>
                     <input type="date" name="date" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 block px-3 py-2.5 shrink-0" value="{{ $date }}">
                     <button type="submit" class="bg-[#11763e] hover:bg-[#0a4520] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-colors shrink-0">Filter</button>
+                    <button type="button" onclick="exportExcel()" class="bg-black/20 text-slate-700 hover:bg-black/10 border border-slate-200 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm shrink-0 flex items-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span>Export Excel</span>
+                    </button>
                 </form>
             </div>
         </div>
+        
+        <script>
+            function exportExcel() {
+                const form = document.getElementById('filter-form');
+                const originalAction = form.action;
+                form.action = "{{ route('hrd.rekap-absensi.export') }}";
+                form.submit();
+                
+                // Kembalikan ke URL semula agar filter biasa tetap berfungsi jika di-submit lagi
+                setTimeout(() => {
+                    form.action = originalAction;
+                }, 100);
+            }
+        </script>
         
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-slate-600">
