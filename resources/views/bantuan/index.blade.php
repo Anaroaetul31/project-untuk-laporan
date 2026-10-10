@@ -3,7 +3,7 @@
 @section('content')
 <div class="space-y-6">
     <!-- Beautiful Header Banner -->
-    <div class="relative bg-emerald-600 rounded-3xl p-8 overflow-hidden shadow-sm">
+    <div class="relative bg-[#11763e] rounded-3xl p-8 overflow-hidden shadow-sm">
         <!-- Decorative Elements -->
         <div class="banner-sq-1 absolute top-6 left-1/2 w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none"></div>
         <div class="banner-sq-2 absolute top-14 left-[55%] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none"></div>
@@ -135,7 +135,7 @@
                     <p class="text-xs text-slate-500 leading-relaxed mb-6">
                         Jika Anda mengalami kendala teknis atau memiliki keluhan yang tidak ada di FAQ, tim dukungan kami siap membantu.
                     </p>
-                    <a href="#" class="block text-center w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs py-2.5 rounded-xl transition-colors shadow-md shadow-emerald-500/20">
+                    <a href="#" class="block text-center w-full bg-[#11763e] hover:bg-[#0a4520] text-white font-bold text-xs py-2.5 rounded-xl transition-colors shadow-md shadow-emerald-900/20">
                         Hubungi Dukungan IT
                     </a>
                 </div>
