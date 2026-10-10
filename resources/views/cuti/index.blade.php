@@ -67,20 +67,7 @@
                 </div>
             </div>
 
-            <div class="shrink-0 flex flex-col space-y-4 w-full lg:w-[320px]">
-                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 flex items-center space-x-4 shadow-sm">
-                    <div class="bg-emerald-400/20 text-emerald-300 p-3 rounded-xl">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    </div>
-                    <div>
-                        <div class="text-[10px] font-bold text-emerald-100/90 uppercase tracking-widest mb-1" id="sisa-cuti-label">Status Hak Cuti Dimas</div>
-                        <div class="text-[22px] font-extrabold text-white leading-none tracking-tight" id="sisa-cuti-value">
-                            {{ $remainingLeave !== null ? $remainingLeave . ' Hari Tersedia' : 'Pilih Pegawai' }}
-                        </div>
-                    </div>
-                </div>
 
-            </div>
         </div>
     </div>
     <style>
