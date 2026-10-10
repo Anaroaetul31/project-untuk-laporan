@@ -347,7 +347,7 @@
     </div>
 
     <!-- Bottom Grids -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+    <div class="grid grid-cols-1 gap-6 mt-6">
         <!-- Arsip & Tren -->
         <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
             <div class="flex justify-between items-start mb-6">
