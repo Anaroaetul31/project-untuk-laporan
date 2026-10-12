@@ -38,14 +38,16 @@ class EmployeeController extends Controller
 
     public function create()
     {
-        return view('pegawai.create');
+        $jabatans = \App\Models\Jabatan::where('status', 'aktif')->orderBy('nama_jabatan')->get();
+        return view('pegawai.create', compact('jabatans'));
     }
 
     public function edit($id)
     {
         $employee = Employee::findOrFail($id);
+        $jabatans = \App\Models\Jabatan::where('status', 'aktif')->orderBy('nama_jabatan')->get();
 
-        return view('pegawai.edit', compact('employee'));
+        return view('pegawai.edit', compact('employee', 'jabatans'));
     }
 
     public function store(Request $request)

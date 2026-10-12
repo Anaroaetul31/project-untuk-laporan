@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Agenda;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\Schedule;
@@ -66,7 +67,7 @@ class ScheduleController extends Controller
         $startCalendar = $startOfMonth->copy()->startOfWeek(Carbon::SUNDAY);
         $endCalendar = $endOfMonth->copy()->endOfWeek(Carbon::SATURDAY);
 
-        // Ambil data cuti & libur di rentang kalender ini
+        // Ambil data cuti, libur, & agenda perusahaan di rentang kalender ini
         $leaves = LeaveRequest::with('employee')
             ->where('status', 'disetujui')
             ->where(function ($q) use ($startCalendar, $endCalendar) {
@@ -80,6 +81,11 @@ class ScheduleController extends Controller
 
         $holidays = Schedule::where('is_holiday', true)
             ->whereBetween('date', [$startCalendar, $endCalendar])
+            ->get();
+
+        $companyAgendas = Agenda::whereBetween('tanggal', [$startCalendar->toDateString(), $endCalendar->toDateString()])
+            ->orderBy('tanggal', 'asc')
+            ->orderBy('waktu_mulai', 'asc')
             ->get();
 
         $calendar = [];
@@ -98,12 +104,18 @@ class ScheduleController extends Controller
                 return $currentDate->betweenIncluded($l->tanggal_mulai, $l->tanggal_selesai);
             });
 
+            // Filter agenda manajer di hari ini
+            $dayAgendas = $companyAgendas->filter(function ($a) use ($dateString) {
+                return $a->tanggal && $a->tanggal->format('Y-m-d') === $dateString;
+            });
+
             $calendar[] = [
                 'date' => $currentDate->copy(),
                 'is_current_month' => $currentDate->month === $now->month,
                 'is_today' => $currentDate->isToday(),
                 'holidays' => $dayHolidays,
                 'leaves' => $dayLeaves,
+                'agendas' => $dayAgendas,
             ];
 
             $currentDate->addDay();
@@ -123,6 +135,12 @@ class ScheduleController extends Controller
             ->take(3)
             ->get();
 
+        $upcomingAgendas = Agenda::whereDate('tanggal', '>=', $now->toDateString())
+            ->orderBy('tanggal', 'asc')
+            ->orderBy('waktu_mulai', 'asc')
+            ->take(5)
+            ->get();
+
         // 5. Rekapitulasi Pengajuan Cuti/Izin bulan ini
         $rekapPengajuan = LeaveRequest::with('employee')
             ->whereYear('tanggal_mulai', $now->year)
@@ -140,7 +158,7 @@ class ScheduleController extends Controller
         return view('kalender.index', compact(
             'totalCutiIzin', 'cutiTahunanCount', 'izinSakitCount',
             'liburCount', 'shiftCount', 'sisaCuti', 'totalCuti', 'persenCuti',
-            'calendar', 'cutiHariIni', 'upcomingHolidays', 'now', 'rekapPengajuan',
+            'calendar', 'cutiHariIni', 'upcomingHolidays', 'upcomingAgendas', 'now', 'rekapPengajuan',
             'filterSemua', 'filterCutiTahunan', 'filterIzinSakit', 'filterCutiLainnya', 'filterLibur'
         ));
     }
