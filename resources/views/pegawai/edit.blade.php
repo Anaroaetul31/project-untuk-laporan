@@ -28,7 +28,20 @@
                     <!-- Jabatan -->
                     <div>
                         <label class="block text-[13px] font-bold text-slate-700 mb-2">Jabatan <span class="text-rose-500">*</span></label>
-                        <input type="text" name="position" value="{{ $employee->position }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none" required>
+                        @if(isset($jabatans) && $jabatans->count() > 0)
+                            <select name="position" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
+                                @foreach($jabatans as $jb)
+                                    <option value="{{ $jb->nama_jabatan }}" {{ $employee->position == $jb->nama_jabatan ? 'selected' : '' }}>
+                                        {{ $jb->nama_jabatan }} ({{ $jb->kode_jabatan }})
+                                    </option>
+                                @endforeach
+                                @if(!$jabatans->pluck('nama_jabatan')->contains($employee->position))
+                                    <option value="{{ $employee->position }}" selected>{{ $employee->position }}</option>
+                                @endif
+                            </select>
+                        @else
+                            <input type="text" name="position" value="{{ $employee->position }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none" required>
+                        @endif
                     </div>
 
                     <!-- Divisi -->

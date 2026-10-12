@@ -60,9 +60,93 @@
                     </div>
                 </div>
             </div>
-            <button class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-full transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-            </button>
+            <!-- Calendar Icon with Dropdown Widget -->
+            <div class="relative">
+                <button id="calendarTopBtn" class="relative p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-full transition-colors focus:outline-none" title="Kalender & Agenda Perusahaan">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <span id="calendarDotBadge" class="hidden absolute top-[7px] right-[7px] w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white"></span>
+                </button>
+
+                <!-- Calendar Dropdown Popup -->
+                <div id="calendarTopDropdown" style="width: 360px; min-width: 360px;" class="hidden absolute right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 z-50 overflow-hidden transform origin-top-right transition-all duration-200">
+                    
+                    <!-- Header Dropdown (Mode Lihat Agenda Karyawan) -->
+                    <div class="p-3.5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            </span>
+                            <div>
+                                <h3 class="text-xs font-bold text-slate-800 leading-tight">Kalender & Agenda</h3>
+                                <p class="text-[10px] text-slate-400">Jadwal resmi dari manajer</p>
+                            </div>
+                        </div>
+
+                        <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+                            Agenda Kantor
+                        </span>
+                    </div>
+
+                    <!-- Mini Calendar Section -->
+                    <div class="p-3.5 border-b border-slate-100 bg-white">
+                        <!-- Month Navigation -->
+                        <div class="flex items-center justify-between mb-3 px-1">
+                            <h4 id="miniCalTitle" class="text-xs font-extrabold text-slate-800 tracking-tight">Memuat...</h4>
+                            <div class="flex items-center space-x-1">
+                                <button type="button" id="miniCalPrevBtn" class="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                                </button>
+                                <button type="button" id="miniCalTodayBtn" class="text-[9px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded transition-colors">
+                                    Hari Ini
+                                </button>
+                                <button type="button" id="miniCalNextBtn" class="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Days of Week -->
+                        <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400 mb-1">
+                            <span class="text-rose-500">Min</span>
+                            <span>Sen</span>
+                            <span>Sel</span>
+                            <span>Rab</span>
+                            <span>Kam</span>
+                            <span>Jum</span>
+                            <span class="text-rose-500">Sab</span>
+                        </div>
+
+                        <!-- Days Grid -->
+                        <div id="miniCalGrid" class="grid grid-cols-7 gap-1 text-center text-xs">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Agenda List for Selected Date or Current Month -->
+                    <div class="p-3 bg-slate-50/50">
+                        <div class="flex items-center justify-between mb-2 px-1">
+                            <span id="agendaListFilterLabel" class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Agenda Bulan Ini</span>
+                            <span id="agendaCountBadge" class="text-[9px] font-bold bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-full">0 Agenda</span>
+                        </div>
+
+                        <!-- Agenda Items Container -->
+                        <div id="miniAgendaItems" class="max-h-[180px] overflow-y-auto space-y-2 pr-1">
+                            <div class="text-center py-6 text-slate-400 text-xs">
+                                <svg class="w-6 h-6 mx-auto mb-1 text-slate-300 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                Memuat agenda...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Link -->
+                    <div class="p-2.5 text-center border-t border-slate-100 bg-white">
+                        <a href="{{ route('kalender') }}" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 flex items-center justify-center space-x-1 transition-colors">
+                            <span>Buka Kalender Kerja Lengkap</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="h-6 w-px bg-slate-200"></div>
@@ -84,24 +168,251 @@
     </div>
 </header>
 
+
+
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        // Notification dropdown handler
         const notifBtn = document.getElementById('notificationBtn');
         const notifDropdown = document.getElementById('notificationDropdown');
         
+        // Calendar dropdown handler
+        const calBtn = document.getElementById('calendarTopBtn');
+        const calDropdown = document.getElementById('calendarTopDropdown');
+
         if (notifBtn && notifDropdown) {
             notifBtn.addEventListener('click', function(e) {
                 e.stopPropagation();
+                if (calDropdown) calDropdown.classList.add('hidden');
                 notifDropdown.classList.toggle('hidden');
             });
-            
-            document.addEventListener('click', function(e) {
-                if (!notifBtn.contains(e.target) && !notifDropdown.contains(e.target)) {
-                    notifDropdown.classList.add('hidden');
+        }
+
+        if (calBtn && calDropdown) {
+            calBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (notifDropdown) notifDropdown.classList.add('hidden');
+                const isOpening = calDropdown.classList.contains('hidden');
+                calDropdown.classList.toggle('hidden');
+                if (isOpening) {
+                    initMiniCalendar();
                 }
             });
         }
+
+        document.addEventListener('click', function(e) {
+            if (notifBtn && notifDropdown && !notifBtn.contains(e.target) && !notifDropdown.contains(e.target)) {
+                notifDropdown.classList.add('hidden');
+            }
+            if (calBtn && calDropdown && !calBtn.contains(e.target) && !calDropdown.contains(e.target)) {
+                calDropdown.classList.add('hidden');
+            }
+        });
+
+        // Setup Mini Calendar Navigation
+        document.getElementById('miniCalPrevBtn')?.addEventListener('click', function(e) {
+            e.stopPropagation();
+            changeMiniCalMonth(-1);
+        });
+        document.getElementById('miniCalNextBtn')?.addEventListener('click', function(e) {
+            e.stopPropagation();
+            changeMiniCalMonth(1);
+        });
+        document.getElementById('miniCalTodayBtn')?.addEventListener('click', function(e) {
+            e.stopPropagation();
+            currentCalDate = new Date();
+            selectedFilterDate = null;
+            renderMiniCalendar();
+        });
     });
+
+    // MINI CALENDAR STATE & RENDERING
+    let currentCalDate = new Date();
+    let selectedFilterDate = null;
+    let cachedAgendas = [];
+    let cachedActiveDates = [];
+
+    const monthNamesId = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    function initMiniCalendar() {
+        renderMiniCalendar();
+    }
+
+    function changeMiniCalMonth(offset) {
+        currentCalDate.setMonth(currentCalDate.getMonth() + offset);
+        selectedFilterDate = null;
+        renderMiniCalendar();
+    }
+
+    function renderMiniCalendar() {
+        const year = currentCalDate.getFullYear();
+        const month = currentCalDate.getMonth(); // 0 - 11
+
+        // Update title
+        const titleEl = document.getElementById('miniCalTitle');
+        if (titleEl) {
+            titleEl.textContent = `${monthNamesId[month]} ${year}`;
+        }
+
+        // Fetch data from backend for this month
+        fetch(`/agenda/monthly?year=${year}&month=${month + 1}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    cachedAgendas = data.agendas || [];
+                    cachedActiveDates = data.active_dates || [];
+                    buildCalendarGrid(year, month);
+                    renderAgendaList();
+                }
+            })
+            .catch(err => {
+                console.error("Gagal memuat agenda:", err);
+                buildCalendarGrid(year, month);
+                renderAgendaList();
+            });
+    }
+
+    function buildCalendarGrid(year, month) {
+        const grid = document.getElementById('miniCalGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        const today = new Date();
+        const isCurrentMonthToday = today.getFullYear() === year && today.getMonth() === month;
+        const todayDate = today.getDate();
+
+        const firstDayIndex = new Date(year, month, 1).getDay(); // 0 (Sun) - 6 (Sat)
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+        // 1. Prev month trailing days
+        for (let x = firstDayIndex; x > 0; x--) {
+            const dayNum = daysInPrevMonth - x + 1;
+            const cell = document.createElement('div');
+            cell.className = 'py-1 text-slate-300 font-medium text-[11px] cursor-not-allowed select-none';
+            cell.textContent = dayNum;
+            grid.appendChild(cell);
+        }
+
+        // 2. Current month days
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const isToday = isCurrentMonthToday && d === todayDate;
+            const isSelected = selectedFilterDate === dateStr;
+            const hasEvent = cachedActiveDates.includes(dateStr);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `py-1 rounded-lg text-[11px] font-semibold transition-all relative flex flex-col items-center justify-center h-8 hover:bg-slate-100`;
+
+            if (isSelected) {
+                btn.className += ' bg-emerald-600 text-white font-bold shadow-sm';
+            } else if (isToday) {
+                btn.className += ' text-emerald-700 bg-emerald-50 border border-emerald-300 font-black';
+            } else {
+                btn.className += ' text-slate-700';
+            }
+
+            btn.innerHTML = `<span>${d}</span>`;
+
+            // Indicator dot if has agenda
+            if (hasEvent) {
+                const dot = document.createElement('span');
+                dot.className = `w-1.5 h-1.5 rounded-full mt-0.5 ${isSelected ? 'bg-white' : 'bg-emerald-500'}`;
+                btn.appendChild(dot);
+            }
+
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (selectedFilterDate === dateStr) {
+                    selectedFilterDate = null; // Toggle off to view all
+                } else {
+                    selectedFilterDate = dateStr;
+                }
+                buildCalendarGrid(year, month);
+                renderAgendaList();
+            });
+
+            grid.appendChild(btn);
+        }
+
+        // Update badge icon if any event exists this month
+        const badge = document.getElementById('calendarDotBadge');
+        if (badge) {
+            if (cachedActiveDates.length > 0) {
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+    }
+
+    function renderAgendaList() {
+        const container = document.getElementById('miniAgendaItems');
+        const labelEl = document.getElementById('agendaListFilterLabel');
+        const countEl = document.getElementById('agendaCountBadge');
+        if (!container) return;
+
+        let filtered = cachedAgendas;
+
+        if (selectedFilterDate) {
+            filtered = cachedAgendas.filter(a => a.tanggal === selectedFilterDate);
+            const dateObj = new Date(selectedFilterDate);
+            labelEl.textContent = `Agenda: ${dateObj.getDate()} ${monthNamesId[dateObj.getMonth()]}`;
+        } else {
+            labelEl.textContent = `Agenda Bulan Ini`;
+        }
+
+        countEl.textContent = `${filtered.length} Agenda`;
+
+        if (filtered.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-6 px-3 bg-white rounded-xl border border-dashed border-slate-200">
+                    <div class="w-8 h-8 rounded-full bg-slate-50 text-slate-400 flex items-center justify-center mx-auto mb-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <p class="text-[11px] font-bold text-slate-600">Tidak Ada Agenda</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">Tidak ada rapat atau agenda resmi pada tanggal ini.</p>
+                </div>
+            `;
+            return;
+        }
+
+        let html = '';
+        filtered.forEach(item => {
+            let badgeBg = 'bg-blue-100 text-blue-700';
+            if (item.kategori === 'kegiatan') badgeBg = 'bg-emerald-100 text-emerald-700';
+            if (item.kategori === 'deadline') badgeBg = 'bg-amber-100 text-amber-700';
+            if (item.kategori === 'libur') badgeBg = 'bg-rose-100 text-rose-700';
+
+            html += `
+                <div class="p-2.5 bg-white rounded-xl border border-slate-200 shadow-sm hover:border-emerald-300 transition-colors">
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                        <h5 class="text-xs font-bold text-slate-800 leading-snug">${item.judul}</h5>
+                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider whitespace-nowrap ${badgeBg}">
+                            ${item.kategori}
+                        </span>
+                    </div>
+                    <div class="flex items-center text-[10px] text-slate-500 space-x-2">
+                        <span class="flex items-center text-slate-600 font-semibold">
+                            <svg class="w-3 h-3 mr-1 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            ${item.tanggal_formatted.split(',')[0]}, ${item.tanggal.split('-')[2]} ${monthNamesId[parseInt(item.tanggal.split('-')[1])-1]}
+                        </span>
+                        <span>&bull;</span>
+                        <span class="text-slate-500 font-mono">${item.waktu}</span>
+                    </div>
+                    ${item.deskripsi ? `<p class="text-[10px] text-slate-400 mt-1 line-clamp-1">${item.deskripsi}</p>` : ''}
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+
 </script>
 @endpush

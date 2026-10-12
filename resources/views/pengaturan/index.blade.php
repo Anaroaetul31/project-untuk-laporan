@@ -184,11 +184,31 @@ document.addEventListener('DOMContentLoaded', function() {
                     btnGetLocation.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg><span>Deteksi Lokasi Saya Saat Ini</span>';
                 }, 3000);
             }, function(error) {
-                alert("Gagal mendapatkan lokasi. Pastikan izin lokasi di browser Anda telah diaktifkan.");
+                Swal.fire({
+                    title: 'Gagal Mendapatkan Lokasi',
+                    text: 'Pastikan izin lokasi (GPS) di browser Anda telah diaktifkan.',
+                    icon: 'warning',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Tutup',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                    }
+                });
                 btnGetLocation.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg><span>Deteksi Lokasi Saya Saat Ini</span>';
             });
         } else {
-            alert("Browser Anda tidak mendukung Geolocation.");
+            Swal.fire({
+                title: 'Tidak Didukung',
+                text: 'Browser Anda tidak mendukung fitur Geolocation.',
+                icon: 'warning',
+                confirmButtonColor: '#11763e',
+                confirmButtonText: 'Tutup',
+                customClass: {
+                    popup: 'rounded-2xl',
+                    confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                }
+            });
         }
     });
 });

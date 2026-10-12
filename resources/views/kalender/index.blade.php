@@ -26,8 +26,16 @@
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
                 <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Kalender & Jadwal Kerja</h1>
                 <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-xl mb-1">
-                    Periode Kerja Aktif Semester I - Maret 2025
+                    Panel Kelola Agenda & Kalender Kerja Manajer &bull; {{ now()->translatedFormat('F Y') }}
                 </div>
+            </div>
+
+            <!-- Right Side: Button Tambah Agenda -->
+            <div class="shrink-0">
+                <button type="button" onclick="openManagerAgendaModal()" class="px-5 py-3 bg-white text-[#11763e] hover:bg-emerald-50 font-bold text-xs md:text-sm rounded-xl flex items-center space-x-2 transition-all shadow-md group border border-white/20">
+                    <svg class="w-4 h-4 text-[#11763e]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    <span>Tambah Agenda</span>
+                </button>
             </div>
         </div>
     </div>
@@ -205,6 +213,14 @@
                             @endif
                         </span>
                         
+                        @if(!empty($day['agendas']))
+                            @foreach($day['agendas'] as $agenda)
+                            <div class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[9px] font-bold p-1 rounded mt-1 leading-tight text-center truncate" title="{{ $agenda->judul }} ({{ $agenda->kategori }})">
+                                📅 {{ $agenda->judul }}
+                            </div>
+                            @endforeach
+                        @endif
+
                         @foreach($day['holidays'] as $holiday)
                         <div class="bg-rose-100 text-rose-700 text-[9px] font-bold p-1 rounded mt-1 leading-tight text-center truncate" title="{{ $holiday->shift_name ?? 'Libur' }}">
                             {{ $holiday->shift_name ?? 'Libur' }}
@@ -245,6 +261,11 @@
                                 <span class="text-[8px] bg-emerald-600 text-white px-1.5 py-0.5 rounded uppercase tracking-wider">HARI INI</span>
                             @endif
                         </span>
+                        @if(!empty($day['agendas']))
+                            @foreach($day['agendas'] as $agenda)
+                            <div class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold p-1 rounded mb-1 truncate" title="{{ $agenda->judul }} ({{ $agenda->kategori }})">📅 {{ $agenda->judul }}</div>
+                            @endforeach
+                        @endif
                         @foreach($day['holidays'] as $holiday)
                         <div class="bg-rose-100 text-rose-700 text-[10px] font-bold p-1 rounded mb-1 truncate" title="{{ $holiday->shift_name ?? 'Libur' }}">{{ $holiday->shift_name ?? 'Libur' }}</div>
                         @endforeach
@@ -272,6 +293,34 @@
                 
                 <div class="p-6 overflow-y-auto">
                     <div class="space-y-4">
+                        @if(isset($upcomingAgendas) && $upcomingAgendas->count() > 0)
+                            @foreach($upcomingAgendas as $agenda)
+                            <div class="group flex items-center p-4 bg-white border border-emerald-100 hover:border-emerald-300 rounded-2xl transition-all hover:shadow-lg hover:shadow-emerald-500/10 relative overflow-hidden">
+                                <div class="absolute left-0 top-0 bottom-0 w-1 bg-emerald-600 rounded-l-2xl"></div>
+                                
+                                <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3 text-center min-w-[70px] mr-5 shadow-sm">
+                                    <div class="text-xs text-emerald-600 font-bold uppercase">{{ $agenda->tanggal ? $agenda->tanggal->translatedFormat('M') : 'AGENDA' }}</div>
+                                    <div class="text-2xl font-black text-emerald-800 leading-none mt-1">{{ $agenda->tanggal ? $agenda->tanggal->format('d') : '--' }}</div>
+                                </div>
+                                
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-slate-800 text-base">{{ $agenda->judul }}</h4>
+                                    <p class="text-xs text-slate-500 mt-1 flex items-center">
+                                        <svg class="w-3.5 h-3.5 mr-1 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        {{ $agenda->waktu_mulai ? substr($agenda->waktu_mulai, 0, 5) . ($agenda->waktu_selesai ? ' - ' . substr($agenda->waktu_selesai, 0, 5) : '') . ' WIB' : 'Sepanjang Hari' }} &bull; Oleh: {{ $agenda->created_by ?? 'Manajer' }}
+                                    </p>
+                                    @if($agenda->deskripsi)
+                                        <p class="text-xs text-slate-400 mt-1 line-clamp-1">{{ $agenda->deskripsi }}</p>
+                                    @endif
+                                </div>
+                                
+                                <div>
+                                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">{{ $agenda->kategori }}</span>
+                                </div>
+                            </div>
+                            @endforeach
+                        @endif
+
                         @forelse($upcomingHolidays as $holiday)
                         <div class="group flex items-center p-4 bg-white border border-slate-200 hover:border-slate-300 rounded-2xl transition-all hover:shadow-lg hover:shadow-slate-200/50 relative overflow-hidden">
                             <div class="absolute left-0 top-0 bottom-0 w-1 bg-rose-500 rounded-l-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
@@ -640,6 +689,72 @@
     </div>
 </div>
 
+<!-- MODAL TAMBAH AGENDA -->
+<div id="managerAgendaModal" style="display: none; position: fixed; inset: 0; z-index: 99999;" class="fixed inset-0 z-[99999] flex items-center justify-center p-4">
+    <!-- Standalone Backdrop Overlay -->
+    <div class="fixed inset-0" style="position: fixed; inset: 0; background-color: rgba(15, 23, 42, 0.75); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 99999;" onclick="closeManagerAgendaModal()"></div>
+
+    <!-- Modal Card Box (Solid White, Isolated Stacking Context) -->
+    <div class="relative bg-white rounded-2xl p-6 shadow-2xl border border-slate-100 w-full max-w-md mx-auto my-auto" style="background-color: #ffffff !important; position: relative; z-index: 100000; isolation: isolate;">
+        <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100 bg-white">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center bg-white">
+                <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mr-2 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                </span>
+                <span class="text-slate-800 font-bold leading-none">Tambah Agenda</span>
+            </h3>
+            <button type="button" onclick="closeManagerAgendaModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <form id="managerAgendaForm" onsubmit="submitManagerAgenda(event)" class="space-y-3.5">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Judul Agenda <span class="text-rose-500">*</span></label>
+                <input type="text" id="m_judul" required placeholder="Contoh: Rapat Koordinasi Akhir Kuartal" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 px-3.5 py-2.5 outline-none transition-colors">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal <span class="text-rose-500">*</span></label>
+                    <input type="date" id="m_tanggal" required value="{{ date('Y-m-d') }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 px-3 py-2.5 outline-none transition-colors">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kategori <span class="text-rose-500">*</span></label>
+                    <select id="m_kategori" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 px-3 py-2.5 outline-none transition-colors cursor-pointer">
+                        <option value="rapat">Rapat Divisi / Manajemen</option>
+                        <option value="kegiatan">Kegiatan Kantor</option>
+                        <option value="deadline">Batas Waktu (Deadline)</option>
+                        <option value="libur">Libur / Cuti Bersama</option>
+                        <option value="lainnya">Lainnya</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Jam Mulai</label>
+                    <input type="time" id="m_waktu_mulai" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 px-3 py-2.5 outline-none transition-colors">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Jam Selesai</label>
+                    <input type="time" id="m_waktu_selesai" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 px-3 py-2.5 outline-none transition-colors">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Tambahan</label>
+                <textarea id="m_deskripsi" rows="2" placeholder="Catatan singkat agenda..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 p-3 outline-none transition-colors resize-none"></textarea>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-end space-x-2">
+                <button type="button" onclick="closeManagerAgendaModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-colors">Batal</button>
+                <button type="submit" id="m_submit_btn" class="px-5 py-2 bg-[#11763e] hover:bg-emerald-800 text-white font-bold text-xs rounded-xl transition-colors shadow-sm">Simpan Agenda</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 @push('scripts')
 <script>
     function switchTab(tabId) {
@@ -667,6 +782,114 @@
             activeTab.className = 'tab-btn px-4 py-1.5 bg-white text-emerald-700 rounded shadow-sm font-bold';
         }
     }
+
+    // MANAGER AGENDA MODAL
+    function openManagerAgendaModal() {
+        const modal = document.getElementById('managerAgendaModal');
+        if (modal) {
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+            modal.style.display = 'flex';
+        }
+    }
+
+    function closeManagerAgendaModal() {
+        const modal = document.getElementById('managerAgendaModal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('managerAgendaModal');
+        if (modal && modal.parentElement !== document.body) {
+            document.body.appendChild(modal);
+        }
+    });
+
+    function submitManagerAgenda(e) {
+        e.preventDefault();
+        const submitBtn = document.getElementById('m_submit_btn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Menyimpan...';
+
+        const payload = {
+            _token: '{{ csrf_token() }}',
+            judul: document.getElementById('m_judul').value,
+            tanggal: document.getElementById('m_tanggal').value,
+            kategori: document.getElementById('m_kategori').value,
+            waktu_mulai: document.getElementById('m_waktu_mulai').value,
+            waktu_selesai: document.getElementById('m_waktu_selesai').value,
+            deskripsi: document.getElementById('m_deskripsi').value,
+        };
+
+        fetch('{{ route("agenda.store") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Simpan Agenda';
+            if (data.success) {
+                closeManagerAgendaModal();
+                Swal.fire({
+                    title: 'Berhasil!',
+                    text: data.message || 'Agenda berhasil ditambahkan.',
+                    icon: 'success',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Tutup',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                    }
+                }).then(() => {
+                    window.location.reload();
+                });
+            } else {
+                Swal.fire({
+                    title: 'Gagal!',
+                    text: data.message || 'Gagal menyimpan agenda.',
+                    icon: 'error',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Tutup',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                    }
+                });
+            }
+        })
+        .catch(err => {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Simpan Agenda';
+            console.error(err);
+            Swal.fire({
+                title: 'Error!',
+                text: 'Terjadi kesalahan saat menyimpan agenda.',
+                icon: 'error',
+                confirmButtonColor: '#11763e',
+                confirmButtonText: 'Tutup',
+                customClass: {
+                    popup: 'rounded-2xl',
+                    confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                }
+            });
+        });
+    }
+
+    window.addEventListener('click', function(e) {
+        const modal = document.getElementById('managerAgendaModal');
+        if (modal && e.target === modal) {
+            closeManagerAgendaModal();
+        }
+    });
 </script>
 @endpush
 

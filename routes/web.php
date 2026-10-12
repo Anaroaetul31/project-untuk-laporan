@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\HelpController;
+use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\RekapAbsensiController;
 use App\Http\Controllers\ScheduleController;
 use App\Models\Attendance;
 use App\Models\Employee;
@@ -51,6 +54,13 @@ Route::middleware('auth')->controller(LeaveRequestController::class)->group(func
 Route::get('/penggajian', [PayrollController::class, 'index'])->name('penggajian.index')->middleware('auth');
 
 Route::get('/kalender', [ScheduleController::class, 'index'])->middleware('auth')->name('kalender');
+
+// Agenda Kalender (Popup Topbar & Manajemen)
+Route::middleware('auth')->group(function () {
+    Route::get('/agenda/monthly', [AgendaController::class, 'getMonthly'])->name('agenda.monthly');
+    Route::post('/agenda/store', [AgendaController::class, 'store'])->name('agenda.store');
+    Route::delete('/agenda/{id}', [AgendaController::class, 'destroy'])->name('agenda.destroy');
+});
 
 
 
@@ -226,28 +236,17 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
         return view('hrd.approval-cuti');
     })->name('hrd.approval-cuti');
     
-    Route::get('/jabatan', function () {
-        return view('hrd.jabatan');
-    })->name('hrd.jabatan');
+    // Jabatan CRUD & Export
+    Route::get('/jabatan', [JabatanController::class, 'index'])->name('hrd.jabatan');
+    Route::post('/jabatan', [JabatanController::class, 'store'])->name('hrd.jabatan.store');
+    Route::put('/jabatan/{id}', [JabatanController::class, 'update'])->name('hrd.jabatan.update');
+    Route::delete('/jabatan/{id}', [JabatanController::class, 'destroy'])->name('hrd.jabatan.destroy');
+    Route::get('/jabatan/export', [JabatanController::class, 'export'])->name('hrd.jabatan.export');
 
-    Route::get('/rekap-absensi', function (\Illuminate\Http\Request $request) {
-        $date = $request->input('date', date('Y-m-d'));
-        $query = \App\Models\Attendance::with('employee')->whereDate('date', $date);
-
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->whereHas('employee', function($q) use ($search) {
-                $q->where('full_name', 'like', "%{$search}%");
-            });
-        }
-        
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
-        }
-
-        $attendances = $query->get();
-        return view('hrd.rekap-absensi', compact('attendances', 'date'));
-    })->name('hrd.rekap-absensi');
+    // Rekap Absensi & Export Excel/PDF
+    Route::get('/rekap-absensi', [RekapAbsensiController::class, 'index'])->name('hrd.rekap-absensi');
+    Route::get('/rekap-absensi/export-excel', [RekapAbsensiController::class, 'exportExcel'])->name('hrd.rekap-absensi.export-excel');
+    Route::get('/rekap-absensi/export-pdf', [RekapAbsensiController::class, 'exportPdf'])->name('hrd.rekap-absensi.export-pdf');
 
     Route::get('/payroll', function () {
         return view('hrd.payroll');

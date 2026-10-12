@@ -80,6 +80,68 @@
         </main>
     </div>
 
+    <!-- SweetAlert2 Popup Notifications -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            @if(session('success'))
+                Swal.fire({
+                    title: 'Berhasil!',
+                    text: "{!! addslashes(session('success')) !!}",
+                    icon: 'success',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Tutup',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                    }
+                });
+            @endif
+
+            @if(session('error'))
+                Swal.fire({
+                    title: 'Gagal!',
+                    text: "{!! addslashes(session('error')) !!}",
+                    icon: 'error',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Tutup',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                    }
+                });
+            @endif
+
+            @if(session('warning'))
+                Swal.fire({
+                    title: 'Peringatan!',
+                    text: "{!! addslashes(session('warning')) !!}",
+                    icon: 'warning',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Tutup',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                    }
+                });
+            @endif
+
+            @if(session('status'))
+                Swal.fire({
+                    title: 'Informasi',
+                    text: "{!! addslashes(session('status')) !!}",
+                    icon: 'info',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Tutup',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                    }
+                });
+            @endif
+        });
+    </script>
+
     @stack('scripts')
 </body>
 </html>
