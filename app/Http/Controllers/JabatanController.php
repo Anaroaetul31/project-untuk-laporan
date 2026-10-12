@@ -19,7 +19,7 @@ class JabatanController extends Controller
      */
     private function ensureTableExists()
     {
-        if (!Schema::hasTable('jabatan')) {
+        if (! Schema::hasTable('jabatan')) {
             Schema::create('jabatan', function ($table) {
                 $table->id();
                 $table->string('nama_jabatan', 100);
@@ -91,8 +91,8 @@ class JabatanController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('nama_jabatan', 'like', "%{$search}%")
-                  ->orWhere('kode_jabatan', 'like', "%{$search}%")
-                  ->orWhere('deskripsi', 'like', "%{$search}%");
+                    ->orWhere('kode_jabatan', 'like', "%{$search}%")
+                    ->orWhere('deskripsi', 'like', "%{$search}%");
             });
         }
 
@@ -153,7 +153,7 @@ class JabatanController extends Controller
 
         $validated = $request->validate([
             'nama_jabatan' => 'required|string|max:100',
-            'kode_jabatan' => 'required|string|max:50|unique:jabatan,kode_jabatan,' . $jabatan->id,
+            'kode_jabatan' => 'required|string|max:50|unique:jabatan,kode_jabatan,'.$jabatan->id,
             'gaji_pokok' => 'nullable|numeric|min:0',
             'status' => 'required|in:aktif,nonaktif',
             'deskripsi' => 'nullable|string|max:500',
@@ -206,7 +206,7 @@ class JabatanController extends Controller
             ->pluck('count', 'position')
             ->toArray();
 
-        $filename = 'data_jabatan_' . date('Y-m-d_His') . '.csv';
+        $filename = 'data_jabatan_'.date('Y-m-d_His').'.csv';
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
@@ -217,7 +217,7 @@ class JabatanController extends Controller
 
         $callback = function () use ($jabatans, $employeeCounts) {
             $file = fopen('php://output', 'w');
-            
+
             // UTF-8 BOM untuk Microsoft Excel agar terbaca rapi
             fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
 

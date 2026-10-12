@@ -31,7 +31,7 @@ class Agenda extends Model
      */
     public static function ensureTableExists()
     {
-        if (!Schema::hasTable('agendas')) {
+        if (! Schema::hasTable('agendas')) {
             Schema::create('agendas', function ($table) {
                 $table->id();
                 $table->string('judul', 150);

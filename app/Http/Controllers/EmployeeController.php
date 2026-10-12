@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Employee;
+use App\Models\Jabatan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -38,14 +39,15 @@ class EmployeeController extends Controller
 
     public function create()
     {
-        $jabatans = \App\Models\Jabatan::where('status', 'aktif')->orderBy('nama_jabatan')->get();
+        $jabatans = Jabatan::where('status', 'aktif')->orderBy('nama_jabatan')->get();
+
         return view('pegawai.create', compact('jabatans'));
     }
 
     public function edit($id)
     {
         $employee = Employee::findOrFail($id);
-        $jabatans = \App\Models\Jabatan::where('status', 'aktif')->orderBy('nama_jabatan')->get();
+        $jabatans = Jabatan::where('status', 'aktif')->orderBy('nama_jabatan')->get();
 
         return view('pegawai.edit', compact('employee', 'jabatans'));
     }

@@ -24,8 +24,8 @@ class RekapAbsensiController extends Controller
             $search = $request->search;
             $query->whereHas('employee', function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%")
-                  ->orWhere('employee_code', 'like', "%{$search}%")
-                  ->orWhere('position', 'like', "%{$search}%");
+                    ->orWhere('employee_code', 'like', "%{$search}%")
+                    ->orWhere('position', 'like', "%{$search}%");
             });
         }
 
@@ -80,7 +80,7 @@ class RekapAbsensiController extends Controller
             $search = $request->search;
             $query->whereHas('employee', function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%")
-                  ->orWhere('employee_code', 'like', "%{$search}%");
+                    ->orWhere('employee_code', 'like', "%{$search}%");
             });
         }
 
@@ -99,7 +99,7 @@ class RekapAbsensiController extends Controller
             ->orderBy('clock_in_time', 'asc')
             ->get();
 
-        $filename = 'rekap_absensi_' . $startDate . '_sd_' . $endDate . '.csv';
+        $filename = 'rekap_absensi_'.$startDate.'_sd_'.$endDate.'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -118,7 +118,7 @@ class RekapAbsensiController extends Controller
             // Judul Dokumen
             fputcsv($file, ['REKAPITULASI PRESENSI KARYAWAN']);
             fputcsv($file, ['PT AKSES DIGITAL NUSANTARA']);
-            fputcsv($file, ['Periode:', $startDate . ' s/d ' . $endDate]);
+            fputcsv($file, ['Periode:', $startDate.' s/d '.$endDate]);
             fputcsv($file, ['Tanggal Unduh:', date('d-m-Y H:i:s')]);
             fputcsv($file, []); // Baris kosong
 
@@ -148,9 +148,9 @@ class RekapAbsensiController extends Controller
                     $emp ? $emp->department : '-',
                     Carbon::parse($row->date)->format('d/m/Y'),
                     $row->clock_in_time ? substr($row->clock_in_time, 0, 5) : '-',
-                    $row->clock_in_distance ? $row->clock_in_distance . ' m' : '-',
+                    $row->clock_in_distance ? $row->clock_in_distance.' m' : '-',
                     $row->clock_out_time ? substr($row->clock_out_time, 0, 5) : '-',
-                    $row->clock_out_distance ? $row->clock_out_distance . ' m' : '-',
+                    $row->clock_out_distance ? $row->clock_out_distance.' m' : '-',
                     ucfirst($row->status),
                 ]);
             }
@@ -176,7 +176,7 @@ class RekapAbsensiController extends Controller
             $search = $request->search;
             $query->whereHas('employee', function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%")
-                  ->orWhere('employee_code', 'like', "%{$search}%");
+                    ->orWhere('employee_code', 'like', "%{$search}%");
             });
         }
 

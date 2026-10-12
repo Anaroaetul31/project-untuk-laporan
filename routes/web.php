@@ -358,7 +358,7 @@ Route::get('/notifikasi', function () {
 // HRD Routes
 Route::prefix('hrd')->middleware('auth')->group(function () {
     Route::get('/approval-cuti', [LeaveRequestController::class, 'kelola'])->name('hrd.approval-cuti');
-    
+
     // Jabatan CRUD & Export
     Route::get('/jabatan', [JabatanController::class, 'index'])->name('hrd.jabatan');
     Route::post('/jabatan', [JabatanController::class, 'store'])->name('hrd.jabatan.store');
