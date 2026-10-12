@@ -85,7 +85,7 @@
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-3">
                                     <div class="w-8 h-8 rounded-full bg-slate-200 overflow-hidden shrink-0">
-                                        <img src="https://ui-avatars.com/api/?name={{ urlencode($req->employee->full_name ?? '-') }}&background=0d9488&color=fff" class="w-full h-full object-cover">
+                                        <img src="{{ ($req->employee && $req->employee->photo) ? Storage::url($req->employee->photo) : ('https://ui-avatars.com/api/?name=' . urlencode($req->employee->full_name ?? '-') . '&background=0d9488&color=fff') }}" class="w-full h-full object-cover">
                                     </div>
                                     <div>
                                         <div class="font-bold text-slate-800">{{ $req->employee->full_name ?? '-' }}</div>

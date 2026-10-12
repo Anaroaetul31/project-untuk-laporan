@@ -493,7 +493,7 @@
                             <div class="flex-1 bg-white border border-slate-100 rounded-xl p-4 shadow-sm relative z-10">
                                 <div class="flex justify-between items-center mb-2">
                                     <div class="flex items-center space-x-2">
-                                        <div class="w-5 h-5 rounded-full overflow-hidden shrink-0"><img src="https://ui-avatars.com/api/?name={{ urlencode(explode(' ', $activeRequest->employee->full_name ?? '-')[0]) }}&background=1e293b&color=fff" class="w-full h-full object-cover"></div>
+                                        <div class="w-5 h-5 rounded-full overflow-hidden shrink-0"><img src="{{ ($activeRequest->employee && $activeRequest->employee->photo) ? Storage::url($activeRequest->employee->photo) : ('https://ui-avatars.com/api/?name=' . urlencode(explode(' ', $activeRequest->employee->full_name ?? '-')[0]) . '&background=1e293b&color=fff') }}" class="w-full h-full object-cover"></div>
                                         <h5 class="text-xs font-bold text-slate-800">Pengajuan Dibuat</h5>
                                     </div>
                                     <span class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Selesai</span>

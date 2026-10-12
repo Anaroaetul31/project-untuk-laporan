@@ -87,18 +87,21 @@
         <div class="flex items-center justify-between px-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors group">
             @php
                 $user = Auth::user();
-                $employee = \App\Models\Employee::where('email', $user->email)->first();
+                $employee = $user ? \App\Models\Employee::where('email', $user->email)->first() : null;
                 $name = $employee ? $employee->full_name : ($user->nama ?? 'User');
                 $id = $employee ? $employee->employee_code : 'Admin';
+                $avatarUrl = ($employee && $employee->photo)
+                    ? Storage::url($employee->photo)
+                    : ('https://ui-avatars.com/api/?name=' . urlencode($name) . '&background=E2E8F0&color=475569');
             @endphp
             <div class="flex items-center space-x-3">
-                <div class="relative">
-                    <img src="https://ui-avatars.com/api/?name={{ urlencode($name) }}&background=E2E8F0&color=475569" alt="{{ $name }}" class="w-9 h-9 rounded-full border border-slate-200">
+                <div class="relative shrink-0">
+                    <img src="{{ $avatarUrl }}" alt="{{ $name }}" class="w-9 h-9 rounded-full object-cover border border-slate-200">
                     <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full"></div>
                 </div>
-                <div>
-                    <h4 class="text-[13px] font-semibold text-slate-800 leading-none mb-1">{{ $name }}</h4>
-                    <p class="text-[11px] text-slate-500 leading-none">ID: {{ $id }}</p>
+                <div class="min-w-0">
+                    <h4 class="text-[13px] font-semibold text-slate-800 leading-none mb-1 truncate">{{ $name }}</h4>
+                    <p class="text-[11px] text-slate-500 leading-none truncate">ID: {{ $id }}</p>
                 </div>
             </div>
             <form method="POST" action="{{ route('logout') }}">
