@@ -45,9 +45,50 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     }
 
+    function checkJamPulangStatus() {
+        const mapContainer = document.getElementById('mini-map');
+        const jamPulangRaw = mapContainer?.dataset?.jamPulang || '16:00:00';
+        const jamPulangClean = jamPulangRaw.length === 5 ? jamPulangRaw + ':00' : jamPulangRaw;
+        
+        const now = new Date();
+        const currentTime = [
+            String(now.getHours()).padStart(2, '0'),
+            String(now.getMinutes()).padStart(2, '0'),
+            String(now.getSeconds()).padStart(2, '0')
+        ].join(':');
+
+        return {
+            isEarly: currentTime < jamPulangClean,
+            jamPulangFormatted: jamPulangClean.substring(0, 5)
+        };
+    }
+
     if (tabMasuk && tabPulang) {
         tabMasuk.addEventListener('click', () => setTabState(true));
-        tabPulang.addEventListener('click', () => setTabState(false));
+        tabPulang.addEventListener('click', () => {
+            const status = checkJamPulangStatus();
+            if (status.isEarly) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: 'Belum Waktunya Pulang!',
+                        html: `<div class="p-2 text-center">
+                            <p class="text-slate-600 text-sm mb-3">Presensi pulang baru dapat dilakukan mulai pukul:</p>
+                            <div class="inline-block bg-slate-100 border border-slate-200 rounded-xl px-4 py-2 font-mono text-xl font-bold text-slate-800 tracking-wider mb-2">
+                                ${status.jamPulangFormatted} WIB
+                            </div>
+                            <p class="text-xs text-slate-400">Sesuai dengan pengaturan kantor.</p>
+                        </div>`,
+                        icon: 'warning',
+                        confirmButtonColor: '#0c6a46',
+                        confirmButtonText: 'Mengerti'
+                    });
+                } else {
+                    alert(`Belum waktunya pulang! Presensi pulang baru bisa dilakukan mulai jam ${status.jamPulangFormatted} WIB.`);
+                }
+                return;
+            }
+            setTabState(false);
+        });
     }
 
     // 3. Webcam Initialization & Real-Time Face Tracking
@@ -262,6 +303,26 @@ document.addEventListener('DOMContentLoaded', async function() {
             if (!userMarker) {
                 Swal.fire({ title: 'Gagal', text: 'Lokasi Anda belum ditemukan!', icon: 'error' });
                 return;
+            }
+
+            if (currentMode === 'pulang') {
+                const status = checkJamPulangStatus();
+                if (status.isEarly) {
+                    Swal.fire({
+                        title: 'Belum Waktunya Pulang!',
+                        html: `<div class="p-2 text-center">
+                            <p class="text-slate-600 text-sm mb-3">Presensi pulang baru dapat dilakukan mulai pukul:</p>
+                            <div class="inline-block bg-slate-100 border border-slate-200 rounded-xl px-4 py-2 font-mono text-xl font-bold text-slate-800 tracking-wider mb-2">
+                                ${status.jamPulangFormatted} WIB
+                            </div>
+                            <p class="text-xs text-slate-400">Sesuai dengan pengaturan kantor.</p>
+                        </div>`,
+                        icon: 'warning',
+                        confirmButtonColor: '#0c6a46',
+                        confirmButtonText: 'Mengerti'
+                    });
+                    return;
+                }
             }
 
             if (!isFaceInFrame || !isLightingSufficient || !isNoMask) {

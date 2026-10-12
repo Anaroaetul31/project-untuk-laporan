@@ -24,8 +24,8 @@ class RekapAbsensiController extends Controller
             $search = $request->search;
             $query->whereHas('employee', function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%")
-                  ->orWhere('employee_code', 'like', "%{$search}%")
-                  ->orWhere('position', 'like', "%{$search}%");
+                    ->orWhere('employee_code', 'like', "%{$search}%")
+                    ->orWhere('position', 'like', "%{$search}%");
             });
         }
 
@@ -76,11 +76,17 @@ class RekapAbsensiController extends Controller
         $query = Attendance::with('employee')
             ->whereBetween('date', [$startDate, $endDate]);
 
+        $employee = null;
+        if ($request->filled('employee_id')) {
+            $query->where('employee_id', $request->employee_id);
+            $employee = Employee::find($request->employee_id);
+        }
+
         if ($request->filled('search')) {
             $search = $request->search;
             $query->whereHas('employee', function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%")
-                  ->orWhere('employee_code', 'like', "%{$search}%");
+                    ->orWhere('employee_code', 'like', "%{$search}%");
             });
         }
 
@@ -99,7 +105,12 @@ class RekapAbsensiController extends Controller
             ->orderBy('clock_in_time', 'asc')
             ->get();
 
-        $filename = 'rekap_absensi_' . $startDate . '_sd_' . $endDate . '.csv';
+        if ($employee) {
+            $safeName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $employee->full_name);
+            $filename = 'rekap_presensi_'.$safeName.'_'.$startDate.'_sd_'.$endDate.'.csv';
+        } else {
+            $filename = 'rekap_absensi_'.$startDate.'_sd_'.$endDate.'.csv';
+        }
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -109,50 +120,101 @@ class RekapAbsensiController extends Controller
             'Expires' => '0',
         ];
 
-        $callback = function () use ($attendances, $startDate, $endDate) {
+        $callback = function () use ($attendances, $startDate, $endDate, $employee) {
             $file = fopen('php://output', 'w');
 
             // UTF-8 BOM untuk Microsoft Excel
-            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+            fwrite($file, chr(0xEF).chr(0xBB).chr(0xBF));
+            // Instruksi delimiter khusus Microsoft Excel agar otomatis terbagi rapi ke kolom A, B, C, D, ...
+            fwrite($file, "sep=;\r\n");
 
-            // Judul Dokumen
-            fputcsv($file, ['REKAPITULASI PRESENSI KARYAWAN']);
-            fputcsv($file, ['PT AKSES DIGITAL NUSANTARA']);
-            fputcsv($file, ['Periode:', $startDate . ' s/d ' . $endDate]);
-            fputcsv($file, ['Tanggal Unduh:', date('d-m-Y H:i:s')]);
-            fputcsv($file, []); // Baris kosong
+            if ($employee) {
+                // Header Profil Karyawan (Sederhana & Mudah Dibaca)
+                fputcsv($file, ['REKAPITULASI PRESENSI KARYAWAN'], ';');
+                fputcsv($file, ['PT AKSES DIGITAL NUSANTARA'], ';');
+                fputcsv($file, [], ';');
+                fputcsv($file, ['Nama Karyawan', $employee->full_name], ';');
+                fputcsv($file, ['ID Pegawai', $employee->employee_code ?? '-'], ';');
+                fputcsv($file, ['Jabatan', $employee->position ?? '-'], ';');
+                fputcsv($file, ['Divisi', $employee->department ?? '-'], ';');
+                $periodeText = Carbon::parse($startDate)->format('d/m/Y').' s/d '.Carbon::parse($endDate)->format('d/m/Y');
+                fputcsv($file, ['Periode', $periodeText], ';');
+                fputcsv($file, ['Tanggal Unduh', date('d/m/Y H:i').' WIB'], ';');
+                fputcsv($file, [], ';');
 
-            // Header Tabel
-            fputcsv($file, [
-                'No',
-                'ID Pegawai',
-                'Nama Karyawan',
-                'Jabatan',
-                'Divisi',
-                'Tanggal',
-                'Jam Masuk (WIB)',
-                'Jarak Masuk (meter)',
-                'Jam Pulang (WIB)',
-                'Jarak Pulang (meter)',
-                'Status Kehadiran',
-            ]);
-
-            $no = 1;
-            foreach ($attendances as $row) {
-                $emp = $row->employee;
+                // Header Kolom Tabel yang Simpel & Jelas
                 fputcsv($file, [
-                    $no++,
-                    $emp ? $emp->employee_code : '-',
-                    $emp ? $emp->full_name : '-',
-                    $emp ? $emp->position : '-',
-                    $emp ? $emp->department : '-',
-                    Carbon::parse($row->date)->format('d/m/Y'),
-                    $row->clock_in_time ? substr($row->clock_in_time, 0, 5) : '-',
-                    $row->clock_in_distance ? $row->clock_in_distance . ' m' : '-',
-                    $row->clock_out_time ? substr($row->clock_out_time, 0, 5) : '-',
-                    $row->clock_out_distance ? $row->clock_out_distance . ' m' : '-',
-                    ucfirst($row->status),
-                ]);
+                    'No',
+                    'Tanggal',
+                    'Hari',
+                    'Jam Masuk',
+                    'Jam Pulang',
+                    'Status',
+                ], ';');
+
+                $no = 1;
+                foreach ($attendances as $row) {
+                    $hari = Carbon::parse($row->date)->locale('id')->translatedFormat('l');
+                    $statusText = match ($row->status) {
+                        'hadir' => 'Tepat Waktu',
+                        'terlambat' => 'Terlambat',
+                        default => ucfirst($row->status),
+                    };
+
+                    fputcsv($file, [
+                        $no++,
+                        Carbon::parse($row->date)->format('d/m/Y'),
+                        $hari,
+                        $row->clock_in_time ? substr($row->clock_in_time, 0, 5).' WIB' : '-',
+                        $row->clock_out_time ? substr($row->clock_out_time, 0, 5).' WIB' : 'Belum Checkout',
+                        $statusText,
+                    ], ';');
+                }
+            } else {
+                fputcsv($file, ['REKAPITULASI PRESENSI SELURUH KARYAWAN'], ';');
+                fputcsv($file, ['PT AKSES DIGITAL NUSANTARA'], ';');
+                fputcsv($file, [], ';');
+                fputcsv($file, ['Periode', Carbon::parse($startDate)->format('d/m/Y').' s/d '.Carbon::parse($endDate)->format('d/m/Y')], ';');
+                fputcsv($file, ['Tanggal Unduh', date('d/m/Y H:i').' WIB'], ';');
+                fputcsv($file, [], ';');
+
+                // Header Tabel Umum
+                fputcsv($file, [
+                    'No',
+                    'ID Pegawai',
+                    'Nama Karyawan',
+                    'Jabatan',
+                    'Divisi',
+                    'Tanggal',
+                    'Hari',
+                    'Jam Masuk',
+                    'Jam Pulang',
+                    'Status',
+                ], ';');
+
+                $no = 1;
+                foreach ($attendances as $row) {
+                    $emp = $row->employee;
+                    $hari = Carbon::parse($row->date)->locale('id')->translatedFormat('l');
+                    $statusText = match ($row->status) {
+                        'hadir' => 'Tepat Waktu',
+                        'terlambat' => 'Terlambat',
+                        default => ucfirst($row->status),
+                    };
+
+                    fputcsv($file, [
+                        $no++,
+                        $emp ? $emp->employee_code : '-',
+                        $emp ? $emp->full_name : '-',
+                        $emp ? $emp->position : '-',
+                        $emp ? $emp->department : '-',
+                        Carbon::parse($row->date)->format('d/m/Y'),
+                        $hari,
+                        $row->clock_in_time ? substr($row->clock_in_time, 0, 5).' WIB' : '-',
+                        $row->clock_out_time ? substr($row->clock_out_time, 0, 5).' WIB' : 'Belum Checkout',
+                        $statusText,
+                    ], ';');
+                }
             }
 
             fclose($file);
@@ -176,7 +238,7 @@ class RekapAbsensiController extends Controller
             $search = $request->search;
             $query->whereHas('employee', function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%")
-                  ->orWhere('employee_code', 'like', "%{$search}%");
+                    ->orWhere('employee_code', 'like', "%{$search}%");
             });
         }
 

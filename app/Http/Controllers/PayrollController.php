@@ -2,10 +2,185 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Attendance;
+use App\Models\Employee;
+use App\Models\Payroll;
+use App\Models\Setting;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
 class PayrollController extends Controller
 {
+    /**
+     * Tampilan Slip Gaji Karyawan (Pengguna yang login)
+     */
     public function index()
     {
-        return view('penggajian.index');
+        $employee = Employee::where('email', Auth::user()->email)->first();
+
+        $currentPayroll = null;
+        $payrollHistory = collect();
+        $daysPresent = 0;
+        $lateCount = 0;
+        $totalWorkDays = 22;
+        $attendanceScore = 0;
+        $usedLeave = 0;
+        $remainingLeave = 12;
+
+        if ($employee) {
+            $currentPayroll = Payroll::where('employee_id', $employee->id)
+                ->orderBy('period_end', 'desc')
+                ->first();
+
+            $payrollHistory = Payroll::where('employee_id', $employee->id)
+                ->orderBy('period_end', 'desc')
+                ->get();
+
+            $startOfMonth = Carbon::now()->startOfMonth()->toDateString();
+            $endOfMonth = Carbon::now()->endOfMonth()->toDateString();
+
+            $monthlyAttendances = Attendance::where('employee_id', $employee->id)
+                ->whereBetween('date', [$startOfMonth, $endOfMonth])
+                ->get();
+
+            $daysPresent = $monthlyAttendances->count();
+            $lateCount = $monthlyAttendances->where('status', 'terlambat')->count();
+            $ontimeCount = $monthlyAttendances->where('status', 'hadir')->count();
+
+            $totalWorkDays = Carbon::now()->startOfMonth()->diffInDaysFiltered(function (Carbon $date) {
+                return ! $date->isWeekend();
+            }, Carbon::now()->endOfMonth()) ?: 22;
+
+            $attendanceScore = $totalWorkDays > 0 ? round(($daysPresent / $totalWorkDays) * 100) : 0;
+
+            $quota = (int) ($employee->annual_leave_quota ?? 12);
+            $usedLeave = (int) $employee->leaveRequests()
+                ->where('jenis_cuti', 'tahunan')
+                ->where('status', 'disetujui')
+                ->sum('jumlah_hari');
+            $remainingLeave = max(0, $quota - $usedLeave);
+        }
+
+        $setting = Setting::first();
+
+        return view('penggajian.index', compact(
+            'employee',
+            'currentPayroll',
+            'payrollHistory',
+            'daysPresent',
+            'lateCount',
+            'totalWorkDays',
+            'attendanceScore',
+            'usedLeave',
+            'remainingLeave',
+            'setting'
+        ));
+    }
+
+    /**
+     * Tampilan Administrasi Payroll HRD
+     */
+    public function hrdIndex(Request $request)
+    {
+        $query = Payroll::with('employee');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->whereHas('employee', function ($q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('department')) {
+            $query->whereHas('employee', function ($q) use ($request) {
+                $q->where('department', $request->department);
+            });
+        }
+
+        $payrolls = $query->orderBy('period_end', 'desc')->get();
+        $employees = Employee::orderBy('full_name')->get();
+
+        return view('hrd.payroll', compact('payrolls', 'employees'));
+    }
+
+    /**
+     * Proses Generate Payroll Karyawan untuk Periode Tertentu
+     */
+    public function generateMonthlyPayroll(Request $request)
+    {
+        $validated = $request->validate([
+            'employee_id' => 'required', // ID pegawai atau 'all'
+            'period_start' => 'required|date',
+            'period_end' => 'required|date|after_or_equal:period_start',
+            'basic_salary' => 'nullable|numeric|min:0',
+            'allowances' => 'nullable|numeric|min:0',
+            'deductions' => 'nullable|numeric|min:0',
+            'status' => 'nullable|string|in:draft,processed,paid',
+        ]);
+
+        $periodStart = $validated['period_start'];
+        $periodEnd = $validated['period_end'];
+        $status = $validated['status'] ?? 'paid';
+
+        if ($validated['employee_id'] === 'all') {
+            $employees = Employee::where('status', '!=', 'Nonaktif')->get();
+            if ($employees->isEmpty()) {
+                $employees = Employee::all();
+            }
+
+            $count = 0;
+            foreach ($employees as $emp) {
+                $baseSalary = $request->filled('basic_salary') && $request->basic_salary > 0
+                    ? $request->basic_salary
+                    : ($emp->base_salary ?: 5000000);
+                $allowances = $request->filled('allowances') ? $request->allowances : 1000000;
+                $deductions = $request->filled('deductions') ? $request->deductions : 250000;
+                $netSalary = max(0, $baseSalary + $allowances - $deductions);
+
+                Payroll::updateOrCreate(
+                    [
+                        'employee_id' => $emp->id,
+                        'period_start' => $periodStart,
+                        'period_end' => $periodEnd,
+                    ],
+                    [
+                        'basic_salary' => $baseSalary,
+                        'allowances' => $allowances,
+                        'deductions' => $deductions,
+                        'net_salary' => $netSalary,
+                        'status' => $status,
+                    ]
+                );
+                $count++;
+            }
+
+            return redirect()->route('hrd.payroll')->with('success', "Proses payroll berhasil diterbitkan untuk seluruh ({$count}) karyawan.");
+        }
+
+        $employee = Employee::findOrFail($validated['employee_id']);
+        $baseSalary = $request->filled('basic_salary')
+            ? $request->basic_salary
+            : ($employee->base_salary ?: 5000000);
+        $allowances = $request->input('allowances', 0);
+        $deductions = $request->input('deductions', 0);
+        $netSalary = max(0, $baseSalary + $allowances - $deductions);
+
+        Payroll::updateOrCreate(
+            [
+                'employee_id' => $employee->id,
+                'period_start' => $periodStart,
+                'period_end' => $periodEnd,
+            ],
+            [
+                'basic_salary' => $baseSalary,
+                'allowances' => $allowances,
+                'deductions' => $deductions,
+                'net_salary' => $netSalary,
+                'status' => $status,
+            ]
+        );
+
+        return redirect()->route('hrd.payroll')->with('success', "Proses payroll untuk {$employee->full_name} berhasil dibuat.");
     }
 }

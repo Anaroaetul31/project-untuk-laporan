@@ -20,7 +20,11 @@
         <!-- Top Badge -->
         <div class="relative z-10 mb-5">
             <span class="bg-black/20 text-emerald-50 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
-                Siklus Penggajian &bull; 26 Feb - 25 Mar 2025
+                @if($currentPayroll)
+                    Siklus Penggajian &bull; {{ \Carbon\Carbon::parse($currentPayroll->period_start)->format('d M') }} - {{ \Carbon\Carbon::parse($currentPayroll->period_end)->format('d M Y') }}
+                @else
+                    Siklus Penggajian &bull; {{ now()->startOfMonth()->format('d M') }} - {{ now()->endOfMonth()->format('d M Y') }}
+                @endif
             </span>
         </div>
 
@@ -29,19 +33,27 @@
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
                 <h1 class="text-3xl font-extrabold text-white mb-1.5 tracking-tight leading-tight">Gaji Bersih Diterima</h1>
                 <div class="text-emerald-50/70 text-[13px] font-normal mb-4">
-                    Rincian penerimaan gaji Anda secara transparan.
+                    Rincian penerimaan gaji Anda secara transparan &bull; {{ $setting->nama_kantor ?? 'CV Akses Digital' }}
                 </div>
                 
                 <div class="flex items-end text-white space-x-1.5 mb-4">
                     <span class="text-2xl font-bold mb-1">Rp</span>
-                    <span class="text-5xl font-black tracking-tight leading-none">0</span>
+                    <span class="text-5xl font-black tracking-tight leading-none">
+                        {{ $currentPayroll ? number_format($currentPayroll->net_salary, 0, ',', '.') : '0' }}
+                    </span>
                     <span class="text-xl font-bold mb-0.5 text-emerald-400">,00</span>
                 </div>
                 
                 <div class="flex flex-wrap items-center gap-4 text-[12px] text-emerald-100 font-medium">
                     <div class="flex items-center space-x-1.5">
                         <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Belum Ada Data Penggajian</span>
+                        <span>
+                            @if($currentPayroll)
+                                Periode: {{ \Carbon\Carbon::parse($currentPayroll->period_start)->format('d M') }} - {{ \Carbon\Carbon::parse($currentPayroll->period_end)->format('d M Y') }} &bull; Status: {{ ucfirst($currentPayroll->status) }}
+                            @else
+                                Belum Ada Data Penggajian Bulan Ini ({{ now()->translatedFormat('F Y') }})
+                            @endif
+                        </span>
                     </div>
                 </div>
             </div>
@@ -53,26 +65,26 @@
 
 
     <!-- Control Bar -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-2 flex flex-col md:flex-row justify-between items-center shadow-sm gap-4 mt-6">
+    <div class="bg-white border border-slate-200 rounded-2xl p-2 flex flex-col md:flex-row justify-between items-center shadow-sm gap-4 mt-6 print:hidden">
         <div class="flex items-center bg-slate-50 rounded-xl p-1 w-full md:w-auto justify-between md:justify-start">
-            <button class="p-2 text-slate-400 hover:text-slate-700 hover:bg-white rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
+            <button type="button" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-white rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
             <div class="px-6 text-center">
-                <div class="text-[13px] font-extrabold text-slate-800 leading-tight">Maret 2025</div>
-                <div class="text-[9px] font-medium text-slate-500">Siklus: 26 Feb - 25 Mar 2025</div>
+                <div class="text-[13px] font-extrabold text-slate-800 leading-tight">{{ now()->translatedFormat('F Y') }}</div>
+                <div class="text-[9px] font-medium text-slate-500">Siklus: {{ now()->startOfMonth()->format('d M') }} - {{ now()->endOfMonth()->format('d M Y') }}</div>
             </div>
-            <button class="p-2 text-slate-400 hover:text-slate-700 hover:bg-white rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
+            <button type="button" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-white rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
         </div>
         
         <div class="flex items-center space-x-2 shrink-0 w-full md:w-auto justify-end">
-            <button class="flex items-center space-x-2 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-800 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm">
+            <button type="button" onclick="showReceiptModal()" class="flex items-center space-x-2 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-800 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm cursor-pointer">
                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                 <span>Pratinjau Resi</span>
             </button>
-            <button class="flex items-center space-x-2 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-800 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm">
+            <button type="button" onclick="printSlipGaji()" class="flex items-center space-x-2 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-800 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm cursor-pointer">
                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                 <span>Cetak Dokumen</span>
             </button>
-            <button class="flex items-center space-x-2 bg-[#11763e] hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-colors shadow-md shadow-emerald-900/20">
+            <button type="button" onclick="downloadPdfOfficial()" class="flex items-center space-x-2 bg-[#11763e] hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-colors shadow-md shadow-emerald-900/20 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                 <span>Unduh Slip PDF Resmi</span>
             </button>
@@ -87,11 +99,11 @@
                     <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
                     <h3 class="text-[15px] font-bold text-slate-800">Ringkasan Presensi & Rekapitulasi Kerja Karyawan</h3>
                 </div>
-                <p class="text-[11px] text-slate-500 md:ml-6">Data biometrik GPS tervalidasi Menara Astra Lt. 28 &bull; Periode cut-off 26 Feb - 25 Mar 2025</p>
+                <p class="text-[11px] text-slate-500 md:ml-6">Data kehadiran tervalidasi &bull; Periode {{ now()->startOfMonth()->format('d M') }} - {{ now()->endOfMonth()->format('d M Y') }}</p>
             </div>
             <div class="bg-slate-50 text-slate-500 px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center space-x-1.5 border border-slate-200 mt-4 md:mt-0">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span>Belum Ada Perhitungan Insentif</span>
+                <span>{{ $currentPayroll ? 'Gaji Selesai Dihitung' : 'Menunggu Proses Penggajian' }}</span>
             </div>
         </div>
 
@@ -101,19 +113,19 @@
                 <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
                     <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                         <path class="text-slate-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4"/>
-                        <path class="text-emerald-500" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                        <path class="text-emerald-500" stroke-dasharray="{{ $attendanceScore ?? 0 }}, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center pt-0.5">
-                        <span class="text-base font-black leading-none text-slate-800 group-active:text-white transition-colors">0%</span>
+                        <span class="text-base font-black leading-none text-slate-800 group-active:text-white transition-colors">{{ $attendanceScore ?? 0 }}%</span>
                     </div>
                 </div>
                 <div class="text-left flex-1 min-w-0">
                     <div class="text-[8px] font-bold text-slate-400 group-active:text-emerald-100 uppercase tracking-widest mb-0.5 truncate transition-colors">Skor Kehadiran</div>
-                    <div class="text-[11px] font-bold text-slate-800 group-active:text-white leading-tight mb-1 truncate transition-colors">0 Hari Masuk</div>
-                    <p class="text-[9px] text-slate-500 group-active:text-emerald-50 leading-snug mb-1.5 truncate transition-colors">Belum ada data kehadiran.</p>
+                    <div class="text-[11px] font-bold text-slate-800 group-active:text-white leading-tight mb-1 truncate transition-colors">{{ $daysPresent ?? 0 }} Hari Masuk</div>
+                    <p class="text-[9px] text-slate-500 group-active:text-emerald-50 leading-snug mb-1.5 truncate transition-colors">{{ ($daysPresent ?? 0) > 0 ? 'Tercatat ' . $daysPresent . ' hari hadir' : 'Belum ada data kehadiran.' }}</p>
                     <div class="inline-flex items-center space-x-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded text-[8px] font-bold border border-emerald-100/50 whitespace-nowrap">
                         <svg class="w-2 h-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Belum ada bonus</span>
+                        <span>{{ ($daysPresent ?? 0) > 0 ? 'Aktif Bekerja' : 'Belum ada presensi' }}</span>
                     </div>
                 </div>
             </div>
@@ -125,10 +137,10 @@
                     <svg class="w-4 h-4 text-slate-400 group-active:text-emerald-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
                 <div class="flex items-baseline space-x-1.5 mb-2 mt-auto">
-                    <span class="text-3xl font-black text-slate-800 group-active:text-white leading-none transition-colors">0</span>
+                    <span class="text-3xl font-black text-slate-800 group-active:text-white leading-none transition-colors">{{ $totalWorkDays ?? 22 }}</span>
                     <span class="text-[11px] font-bold text-slate-400 group-active:text-emerald-100 transition-colors">Hari</span>
                 </div>
-                <div class="text-[10px] font-medium text-slate-400 group-active:text-emerald-50 transition-colors">Belum ditentukan</div>
+                <div class="text-[10px] font-medium text-slate-400 group-active:text-emerald-50 transition-colors">Bulan {{ now()->translatedFormat('F Y') }}</div>
             </div>
 
             <!-- Tepat Waktu -->
@@ -138,23 +150,23 @@
                     <svg class="w-4 h-4 text-emerald-600 group-active:text-emerald-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
                 <div class="flex items-baseline space-x-1.5 mb-2 mt-auto">
-                    <span class="text-3xl font-black text-emerald-700 group-active:text-white leading-none transition-colors">0</span>
-                    <span class="text-[11px] font-bold text-emerald-600/70 group-active:text-emerald-100 transition-colors">/ 0 Hari</span>
+                    <span class="text-3xl font-black text-emerald-700 group-active:text-white leading-none transition-colors">{{ max(0, ($daysPresent ?? 0) - ($lateCount ?? 0)) }}</span>
+                    <span class="text-[11px] font-bold text-emerald-600/70 group-active:text-emerald-100 transition-colors">/ {{ $daysPresent ?? 0 }} Hari</span>
                 </div>
-                <div class="text-[10px] font-bold text-emerald-700 group-active:text-emerald-50 transition-colors">Belum ada data</div>
+                <div class="text-[10px] font-bold text-emerald-700 group-active:text-emerald-50 transition-colors">{{ ($lateCount ?? 0) > 0 ? $lateCount . ' hari terlambat' : 'Tidak ada keterlambatan' }}</div>
             </div>
 
             <!-- Izin & Cuti -->
             <div class="metric-card p-5 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer group">
                 <div class="flex justify-between items-start mb-2">
-                    <span class="text-[10px] font-bold text-slate-400 group-active:text-emerald-100 uppercase tracking-wider transition-colors">Izin & Cuti</span>
+                    <span class="text-[10px] font-bold text-slate-400 group-active:text-emerald-100 uppercase tracking-wider transition-colors">Cuti Terpakai</span>
                     <svg class="w-4 h-4 text-slate-400 group-active:text-emerald-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
                 <div class="flex items-baseline space-x-1.5 mb-2 mt-auto">
-                    <span class="text-3xl font-black text-slate-800 group-active:text-white leading-none transition-colors">0</span>
+                    <span class="text-3xl font-black text-slate-800 group-active:text-white leading-none transition-colors">{{ $usedLeave ?? 0 }}</span>
                     <span class="text-[11px] font-bold text-slate-400 group-active:text-emerald-100 transition-colors">Hari</span>
                 </div>
-                <div class="text-[10px] font-medium text-emerald-600 group-active:text-emerald-50 transition-colors">Sisa Cuti: 10 Hari</div>
+                <div class="text-[10px] font-medium text-emerald-600 group-active:text-emerald-50 transition-colors">Sisa Kuota: {{ $remainingLeave ?? 12 }} Hari</div>
             </div>
 
             <!-- Potongan Denda -->
@@ -165,9 +177,9 @@
                 </div>
                 <div class="flex items-baseline space-x-1 mb-2 mt-auto text-emerald-700 group-active:text-white transition-colors">
                     <span class="text-[13px] font-bold">Rp</span>
-                    <span class="text-3xl font-black leading-none">0</span>
+                    <span class="text-3xl font-black leading-none">{{ $currentPayroll ? number_format($currentPayroll->deductions, 0, ',', '.') : '0' }}</span>
                 </div>
-                <div class="text-[10px] font-bold text-emerald-700 group-active:text-emerald-50 transition-colors">Tidak ada denda bulan ini</div>
+                <div class="text-[10px] font-bold text-emerald-700 group-active:text-emerald-50 transition-colors">{{ $currentPayroll && $currentPayroll->deductions > 0 ? 'Potongan resmi BPJS/PPh' : 'Tidak ada denda bulan ini' }}</div>
             </div>
         </div>
     </div>
@@ -207,41 +219,23 @@
                                 <span class="text-xs font-bold text-slate-800">Gaji Pokok</span>
                             </div>
                         </div>
-                        <div class="text-[13px] font-bold text-slate-800 font-mono">Rp 0</div>
+                        <div class="text-[13px] font-bold text-slate-800 font-mono">Rp {{ $currentPayroll ? number_format($currentPayroll->basic_salary, 0, ',', '.') : '0' }}</div>
                     </div>
                     <!-- Item -->
                     <div class="flex justify-between items-center py-2.5 border-b border-emerald-100/50 border-dashed">
                         <div>
                             <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-slate-800">Tunjangan Jabatan</span>
+                                <span class="text-xs font-bold text-slate-800">Tunjangan & Fasilitas</span>
                             </div>
                         </div>
-                        <div class="text-[13px] font-bold text-slate-800 font-mono">Rp 0</div>
-                    </div>
-                    <!-- Item -->
-                    <div class="flex justify-between items-center py-2.5 border-b border-emerald-100/50 border-dashed">
-                        <div>
-                            <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-slate-800">Uang Makan & Transport</span>
-                            </div>
-                        </div>
-                        <div class="text-[13px] font-bold text-slate-800 font-mono">Rp 0</div>
-                    </div>
-                    <!-- Item -->
-                    <div class="flex justify-between items-center py-2.5 border-b border-emerald-100/50 border-dashed bg-emerald-50/50 -mx-2 px-2 rounded-lg">
-                        <div>
-                            <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-emerald-800">Bonus Disiplin</span>
-                            </div>
-                        </div>
-                        <div class="text-[13px] font-bold text-emerald-700 font-mono">Rp 0</div>
+                        <div class="text-[13px] font-bold text-slate-800 font-mono">Rp {{ $currentPayroll ? number_format($currentPayroll->allowances, 0, ',', '.') : '0' }}</div>
                     </div>
                 </div>
 
                 <div class="mt-6 pt-4 border-t border-emerald-200 flex justify-between items-center">
                     <div>
                         <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">TOTAL PEMASUKAN</div>
-                        <div class="text-lg font-black text-slate-800 font-mono">Rp 0</div>
+                        <div class="text-lg font-black text-slate-800 font-mono">Rp {{ $currentPayroll ? number_format($currentPayroll->basic_salary + $currentPayroll->allowances, 0, ',', '.') : '0' }}</div>
                     </div>
                 </div>
             </div>
@@ -267,44 +261,17 @@
                     <div class="flex justify-between items-center py-2.5 border-b border-rose-100/50 border-dashed">
                         <div>
                             <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-slate-800">BPJS Ketenagakerjaan</span>
+                                <span class="text-xs font-bold text-slate-800">Potongan Wajib & Denda</span>
                             </div>
                         </div>
-                        <div class="text-[13px] font-bold text-rose-600 font-mono">Rp 0</div>
-                    </div>
-                    <!-- Item -->
-                    <div class="flex justify-between items-center py-2.5 border-b border-rose-100/50 border-dashed">
-                        <div>
-                            <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-slate-800">BPJS Kesehatan</span>
-                            </div>
-                        </div>
-                        <div class="text-[13px] font-bold text-rose-600 font-mono">Rp 0</div>
-                    </div>
-                    <!-- Item -->
-                    <div class="flex justify-between items-center py-2.5 border-b border-rose-100/50 border-dashed bg-rose-50/50 -mx-2 px-2 rounded-lg">
-                        <div>
-                            <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-rose-900">Pajak Penghasilan (PPh 21)</span>
-                            </div>
-                        </div>
-                        <div class="text-[13px] font-bold text-rose-600 font-mono">Rp 0</div>
-                    </div>
-                    <!-- Item -->
-                    <div class="flex justify-between items-center py-2.5 border-b border-rose-100/50 border-dashed opacity-60">
-                        <div>
-                            <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-slate-400">Denda Terlambat</span>
-                            </div>
-                        </div>
-                        <div class="text-[13px] font-bold text-slate-400 font-mono">Rp 0</div>
+                        <div class="text-[13px] font-bold text-rose-600 font-mono">Rp {{ $currentPayroll ? number_format($currentPayroll->deductions, 0, ',', '.') : '0' }}</div>
                     </div>
                 </div>
 
                 <div class="mt-6 pt-4 border-t border-rose-200 flex justify-between items-center">
                     <div>
                         <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">TOTAL POTONGAN</div>
-                        <div class="text-lg font-black text-rose-600 font-mono">Rp 0</div>
+                        <div class="text-lg font-black text-rose-600 font-mono">Rp {{ $currentPayroll ? number_format($currentPayroll->deductions, 0, ',', '.') : '0' }}</div>
                     </div>
                 </div>
             </div>
@@ -326,17 +293,17 @@
             <div class="flex flex-wrap items-center gap-4 text-sm font-mono mb-4">
                 <div class="flex flex-col">
                     <span class="text-[10px] font-sans text-slate-400 mb-0.5">Total Pemasukan</span>
-                    <span class="text-lg font-bold">Rp 0</span>
+                    <span class="text-lg font-bold">Rp {{ $currentPayroll ? number_format($currentPayroll->basic_salary + $currentPayroll->allowances, 0, ',', '.') : '0' }}</span>
                 </div>
                 <div class="text-rose-400 text-xl font-bold mt-3">-</div>
                 <div class="flex flex-col">
                     <span class="text-[10px] font-sans text-rose-400/80 mb-0.5">Total Potongan</span>
-                    <span class="text-lg font-bold text-rose-400">Rp 0</span>
+                    <span class="text-lg font-bold text-rose-400">Rp {{ $currentPayroll ? number_format($currentPayroll->deductions, 0, ',', '.') : '0' }}</span>
                 </div>
                 <div class="text-emerald-400 text-xl font-bold mt-3">=</div>
                 <div class="flex flex-col bg-emerald-900/40 border border-emerald-500/30 px-4 py-2 rounded-xl">
                     <span class="text-[10px] font-sans text-emerald-300 mb-0.5">GAJI BERSIH</span>
-                    <span class="text-xl font-black text-emerald-400">Rp 0</span>
+                    <span class="text-xl font-black text-emerald-400">Rp {{ $currentPayroll ? number_format($currentPayroll->net_salary, 0, ',', '.') : '0' }}</span>
                 </div>
             </div>
             
@@ -362,81 +329,32 @@
             </div>
 
             <div class="space-y-3">
-                <!-- Item 1 -->
-                <div class="border border-slate-100 rounded-xl p-3 flex justify-between items-center hover:bg-slate-50 transition-colors cursor-pointer group">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        </div>
-                        <div>
-                            <div class="text-xs font-bold text-slate-800">Februari 2025</div>
-                            <div class="text-[10px] text-slate-500">Ditransfer 25 Feb 2025 &bull; BCA **** 8129</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center space-x-4">
-                        <div class="text-right">
-                            <div class="text-sm font-bold text-slate-800 font-mono">Rp 0</div>
-                            <div class="flex items-center justify-end space-x-1 mt-0.5 text-emerald-600">
-                                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
-                                <span class="text-[9px] font-bold">Lunas</span>
+                @forelse($payrollHistory as $hist)
+                    <div class="border border-slate-100 rounded-xl p-3 flex justify-between items-center hover:bg-slate-50 transition-colors cursor-pointer group">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-slate-800">{{ \Carbon\Carbon::parse($hist->period_end)->locale('id')->translatedFormat('F Y') }}</div>
+                                <div class="text-[10px] text-slate-500">Periode: {{ \Carbon\Carbon::parse($hist->period_start)->format('d/m/Y') }} - {{ \Carbon\Carbon::parse($hist->period_end)->format('d/m/Y') }}</div>
                             </div>
                         </div>
-                        <button class="w-8 h-8 flex items-center justify-center text-slate-400 group-hover:text-emerald-600 bg-white border border-slate-200 rounded-lg shadow-sm">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        </button>
-                    </div>
-                </div>
-                <!-- Item 2 -->
-                <div class="border border-slate-100 rounded-xl p-3 flex justify-between items-center hover:bg-slate-50 transition-colors cursor-pointer group">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        </div>
-                        <div>
-                            <div class="text-xs font-bold text-slate-800">Januari 2025</div>
-                            <div class="text-[10px] text-slate-500">Ditransfer 25 Jan 2025 &bull; BCA **** 8129</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center space-x-4">
-                        <div class="text-right">
-                            <div class="text-sm font-bold text-slate-800 font-mono">Rp 0</div>
-                            <div class="flex items-center justify-end space-x-1 mt-0.5 text-emerald-600">
-                                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
-                                <span class="text-[9px] font-bold">Lunas</span>
+                        <div class="flex items-center space-x-4">
+                            <div class="text-right">
+                                <div class="text-sm font-bold text-slate-800 font-mono">Rp {{ number_format($hist->net_salary, 0, ',', '.') }}</div>
+                                <div class="flex items-center justify-end space-x-1 mt-0.5 text-emerald-600">
+                                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+                                    <span class="text-[9px] font-bold uppercase">{{ $hist->status }}</span>
+                                </div>
                             </div>
                         </div>
-                        <button class="w-8 h-8 flex items-center justify-center text-slate-400 group-hover:text-emerald-600 bg-white border border-slate-200 rounded-lg shadow-sm">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        </button>
                     </div>
-                </div>
-                <!-- Item 3 -->
-                <div class="border border-amber-200 rounded-xl p-3 flex justify-between items-center hover:bg-amber-50/50 transition-colors cursor-pointer group bg-amber-50/30">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        </div>
-                        <div>
-                            <div class="flex items-center space-x-2">
-                                <div class="text-xs font-bold text-slate-800">Desember 2024</div>
-                                <span class="bg-amber-100 text-amber-700 text-[8px] font-bold px-1.5 py-0.5 rounded border border-amber-200">Bonus Tahunan</span>
-                            </div>
-                            <div class="text-[10px] text-slate-500">Ditransfer 23 Des 2024 &bull; BCA **** 8129</div>
-                        </div>
+                @empty
+                    <div class="py-8 text-center text-slate-400 text-xs">
+                        Belum ada riwayat slip gaji untuk akun Anda.
                     </div>
-                    <div class="flex items-center space-x-4">
-                        <div class="text-right">
-                            <div class="text-sm font-bold text-slate-800 font-mono">Rp 0</div>
-                            <div class="flex items-center justify-end space-x-1 mt-0.5 text-emerald-600">
-                                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
-                                <span class="text-[9px] font-bold">Lunas</span>
-                            </div>
-                        </div>
-                        <button class="w-8 h-8 flex items-center justify-center text-slate-400 group-hover:text-emerald-600 bg-white border border-slate-200 rounded-lg shadow-sm">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        </button>
-                    </div>
-                </div>
+                @endforelse
             </div>
 
             <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center text-[10px]">
@@ -498,5 +416,91 @@
             this.classList.add('active');
         });
     });
+
+    const payrollData = {
+        employeeName: "{{ $employee->full_name ?? 'Karyawan' }}",
+        employeeCode: "{{ $employee->employee_code ?? '-' }}",
+        position: "{{ $employee->position ?? '-' }}",
+        department: "{{ $employee->department ?? '-' }}",
+        company: "{{ $setting->nama_kantor ?? 'CV Akses Digital' }}",
+        period: "{{ $currentPayroll ? \Carbon\Carbon::parse($currentPayroll->period_start)->format('d M') . ' - ' . \Carbon\Carbon::parse($currentPayroll->period_end)->format('d M Y') : now()->startOfMonth()->format('d M') . ' - ' . now()->endOfMonth()->format('d M Y') }}",
+        basicSalary: "{{ $currentPayroll ? number_format($currentPayroll->basic_salary, 0, ',', '.') : '0' }}",
+        allowances: "{{ $currentPayroll ? number_format($currentPayroll->allowances, 0, ',', '.') : '0' }}",
+        deductions: "{{ $currentPayroll ? number_format($currentPayroll->deductions, 0, ',', '.') : '0' }}",
+        netSalary: "{{ $currentPayroll ? number_format($currentPayroll->net_salary, 0, ',', '.') : '0' }}",
+        status: "{{ $currentPayroll ? ucfirst($currentPayroll->status) : 'Menunggu Proses' }}",
+        hasData: {{ $currentPayroll ? 'true' : 'false' }}
+    };
+
+    function showReceiptModal() {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Pratinjau Resi Slip Gaji',
+                html: `
+                    <div class="text-left p-2 space-y-3 font-sans text-xs text-slate-700">
+                        <div class="border-b border-slate-200 pb-3 text-center">
+                            <h4 class="font-bold text-sm text-slate-800">${payrollData.company}</h4>
+                            <p class="text-[10px] text-slate-500">Bukti Penerimaan Gaji Karyawan</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[11px] bg-slate-50 p-3 rounded-xl border border-slate-200/60">
+                            <div><span class="text-slate-400">Nama:</span> <strong class="text-slate-800">${payrollData.employeeName}</strong></div>
+                            <div><span class="text-slate-400">NIP/ID:</span> <strong class="text-slate-800">${payrollData.employeeCode}</strong></div>
+                            <div><span class="text-slate-400">Jabatan:</span> <strong class="text-slate-800">${payrollData.position}</strong></div>
+                            <div><span class="text-slate-400">Periode:</span> <strong class="text-slate-800">${payrollData.period}</strong></div>
+                        </div>
+                        <div class="space-y-1.5 border-t border-b border-slate-100 py-3">
+                            <div class="flex justify-between"><span>Gaji Pokok:</span> <strong class="font-mono">Rp ${payrollData.basicSalary}</strong></div>
+                            <div class="flex justify-between text-emerald-600"><span>Tunjangan:</span> <strong class="font-mono">+Rp ${payrollData.allowances}</strong></div>
+                            <div class="flex justify-between text-rose-500"><span>Potongan:</span> <strong class="font-mono">-Rp ${payrollData.deductions}</strong></div>
+                        </div>
+                        <div class="flex justify-between items-center bg-emerald-50 text-emerald-900 p-3 rounded-xl border border-emerald-200 font-bold">
+                            <span class="text-xs">TOTAL GAJI BERSIH:</span>
+                            <span class="text-base font-mono font-black text-emerald-700">Rp ${payrollData.netSalary}</span>
+                        </div>
+                        <div class="text-center text-[10px] text-slate-400 pt-1">
+                            Status Penggajian: <span class="font-bold uppercase text-emerald-600">${payrollData.status}</span>
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonColor: '#11763e',
+                confirmButtonText: 'Cetak Sekarang',
+                cancelButtonText: 'Tutup',
+                cancelButtonColor: '#94a3b8',
+                customClass: {
+                    popup: 'rounded-2xl shadow-2xl border border-slate-100 max-w-md'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    printSlipGaji();
+                }
+            });
+        } else {
+            alert(`Resi Gaji:\nNama: ${payrollData.employeeName}\nPeriode: ${payrollData.period}\nTotal Bersih: Rp ${payrollData.netSalary}`);
+        }
+    }
+
+    function printSlipGaji() {
+        window.print();
+    }
+
+    function downloadPdfOfficial() {
+        if (!payrollData.hasData) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Belum Ada Slip Gaji',
+                    text: 'Data slip gaji untuk periode bulan ini belum diterbitkan oleh bagian HRD.',
+                    confirmButtonColor: '#11763e'
+                });
+            } else {
+                alert('Data slip gaji bulan ini belum diterbitkan oleh bagian HRD.');
+            }
+            return;
+        }
+
+        // Buka cetak/simpan PDF browser dengan layout resmi
+        window.print();
+    }
 </script>
 @endsection

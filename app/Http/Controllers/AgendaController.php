@@ -49,7 +49,7 @@ class AgendaController extends Controller
                 'judul' => $a->judul,
                 'tanggal' => $dateStr,
                 'tanggal_formatted' => $a->tanggal->isoFormat('dddd, D MMMM Y'),
-                'waktu' => $a->waktu_mulai ? substr($a->waktu_mulai, 0, 5) . ($a->waktu_selesai ? ' - ' . substr($a->waktu_selesai, 0, 5) . ' WIB' : ' WIB') : 'Sepanjang Hari',
+                'waktu' => $a->waktu_mulai ? substr($a->waktu_mulai, 0, 5).($a->waktu_selesai ? ' - '.substr($a->waktu_selesai, 0, 5).' WIB' : ' WIB') : 'Sepanjang Hari',
                 'kategori' => $a->kategori,
                 'deskripsi' => $a->deskripsi,
                 'created_by' => $a->created_by ?? 'Manajer',
@@ -60,7 +60,7 @@ class AgendaController extends Controller
             $hDate = Carbon::parse($h->date)->format('Y-m-d');
             $activeDates[] = $hDate;
             $items[] = [
-                'id' => 'h-' . $h->id,
+                'id' => 'h-'.$h->id,
                 'type' => 'libur',
                 'judul' => $h->shift_name ?? 'Libur Resmi',
                 'tanggal' => $hDate,

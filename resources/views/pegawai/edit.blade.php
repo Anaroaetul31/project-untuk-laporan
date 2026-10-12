@@ -124,25 +124,94 @@
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
                     <h2 class="text-[14px] font-bold text-slate-800 mb-4 border-b border-slate-100 pb-3">Foto Pegawai <span class="text-rose-500">*</span></h2>
                     
-                    <div id="photo-preview-container" class="bg-slate-200/70 rounded-2xl aspect-square w-full max-w-[240px] mx-auto flex items-center justify-center mb-5 overflow-hidden">
-                        @if(isset($employee->photo))
-                            <img src="{{ Storage::url($employee->photo) }}" class="w-full h-full object-cover" alt="Foto Pegawai">
-                        @else
-                            <span class="text-5xl font-bold text-slate-400">Foto</span>
-                        @endif
-                    </div>
-                    
-                    <div class="relative w-full max-w-[240px] mx-auto">
-                        <input type="file" name="photo" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" title="Upload Foto">
-                        <div class="border-2 border-dashed border-slate-300 rounded-xl py-3 text-center text-[12px] font-bold text-slate-800 bg-white hover:bg-slate-50 hover:border-slate-400 transition-colors pointer-events-none">
-                            Ganti Foto Pegawai
+                    <div id="photo-cropper-wrapper" class="space-y-4">
+                        <!-- Viewport Box (Interactive Frame) -->
+                        <div id="photo-preview-container" class="relative bg-slate-100 rounded-2xl aspect-square w-full max-w-[240px] mx-auto overflow-hidden border-2 border-dashed border-slate-300 flex items-center justify-center select-none cursor-grab active:cursor-grabbing group shadow-inner">
+                            <!-- Placeholder -->
+                            <div id="photo-placeholder" class="flex flex-col items-center justify-center text-slate-400 p-4 text-center pointer-events-none {{ $employee->photo ? 'hidden' : '' }}">
+                                <div class="w-12 h-12 rounded-full bg-slate-200/80 flex items-center justify-center text-slate-400 mb-2">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                </div>
+                                <span class="text-xs font-bold text-slate-600">Pilih Foto Pegawai</span>
+                                <span class="text-[10px] text-slate-400 mt-0.5">JPG, PNG, atau WEBP</span>
+                            </div>
+
+                            <!-- Interactive Image -->
+                            <img id="photo-preview-img" src="" class="absolute max-w-none pointer-events-none hidden transition-transform duration-75 select-none" alt="Preview Foto">
+
+                            <!-- Avatar Guide Mask (Round border overlay) -->
+                            <div id="photo-guide" class="absolute inset-0 pointer-events-none hidden rounded-full m-2 border-2 border-dashed border-emerald-500/50 shadow-[0_0_0_999px_rgba(15,23,42,0.35)]"></div>
+                        </div>
+
+                        <!-- Upload Button -->
+                        <div class="relative w-full max-w-[240px] mx-auto">
+                            <input type="file" id="input-photo" name="photo" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" title="Upload Foto">
+                            <div class="border-2 border-dashed border-slate-300 rounded-xl py-2.5 text-center text-[12px] font-bold text-slate-800 bg-white hover:bg-slate-50 hover:border-emerald-600 hover:text-emerald-700 transition-colors pointer-events-none flex items-center justify-center space-x-1.5">
+                                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                <span id="btn-upload-text">{{ $employee->photo ? 'Ganti Foto Pegawai' : 'Upload Foto Pegawai' }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Hidden Input for Cropped Image -->
+                        <input type="hidden" name="cropped_photo" id="cropped_photo">
+
+                        <!-- Photo Adjuster Controls (Zoom In/Out, Up/Down) -->
+                        <div id="photo-controls" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3 max-w-[240px] mx-auto text-xs shadow-xs">
+                            
+                            <!-- Zoom Slider & Buttons -->
+                            <div>
+                                <div class="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1.5">
+                                    <span class="flex items-center space-x-1">
+                                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"></path></svg>
+                                        <span>Zoom (Perbesar)</span>
+                                    </span>
+                                    <span id="zoom-label" class="text-emerald-700 font-mono text-[11px] font-extrabold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">100%</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <button type="button" id="btn-zoom-out" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 flex items-center justify-center font-bold text-slate-700 shadow-2xs transition-colors shrink-0" title="Zoom Out (-)">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4"></path></svg>
+                                    </button>
+                                    <input type="range" id="zoom-slider" min="0.5" max="3.0" step="0.05" value="1.0" class="flex-1 accent-[#11763e] cursor-pointer h-1.5 bg-slate-200 rounded-lg">
+                                    <button type="button" id="btn-zoom-in" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 flex items-center justify-center font-bold text-slate-700 shadow-2xs transition-colors shrink-0" title="Zoom In (+)">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Vertical Offset (Ke Atas / Ke Bawah) -->
+                            <div>
+                                <div class="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1.5">
+                                    <span class="flex items-center space-x-1">
+                                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+                                        <span>Posisi Atas / Bawah</span>
+                                    </span>
+                                    <div class="flex space-x-1">
+                                        <button type="button" id="btn-pos-up" class="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 text-[10px] font-bold text-slate-700 shadow-2xs transition-colors" title="Geser ke Atas">
+                                            ▲ Atas
+                                        </button>
+                                        <button type="button" id="btn-pos-down" class="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 text-[10px] font-bold text-slate-700 shadow-2xs transition-colors" title="Geser ke Bawah">
+                                            ▼ Bawah
+                                        </button>
+                                    </div>
+                                </div>
+                                <input type="range" id="pos-y-slider" min="-180" max="180" step="1" value="0" class="w-full accent-[#11763e] cursor-pointer h-1.5 bg-slate-200 rounded-lg">
+                            </div>
+
+                            <!-- Horizontal Offset (Geser Kiri / Kanan) & Reset -->
+                            <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-[10px]">
+                                <span class="text-slate-400">💡 Geser / Drag langsung</span>
+                                <button type="button" id="btn-reset-photo" class="text-slate-600 hover:text-rose-600 font-bold flex items-center space-x-1 transition-colors">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                    <span>Reset</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Tombol Aksi -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col space-y-3">
-                    <button type="submit" class="w-full py-3.5 bg-[#11763e] hover:bg-emerald-800 text-white font-bold text-[13px] rounded-xl shadow-sm transition-colors">
+                    <button type="submit" id="btn-submit-employee" class="w-full py-3.5 bg-[#11763e] hover:bg-emerald-800 text-white font-bold text-[13px] rounded-xl shadow-sm transition-colors">
                         Perbarui Data
                     </button>
                     <a href="{{ route('pegawai.index') }}" class="w-full py-3.5 bg-white border border-slate-200 text-slate-700 font-bold text-[13px] rounded-xl hover:bg-slate-50 transition-colors text-center shadow-sm flex items-center justify-center">
@@ -156,20 +225,239 @@
     </form>
 </div>
 
-    @push('scripts')
-    <script>
-        document.querySelector('input[name="photo"]').addEventListener('change', function(e) {
+@push('scripts')
+<script>
+    (function() {
+        const initialPhotoUrl = @json($employee->photo ? Storage::url($employee->photo) : null);
+        const inputPhoto = document.getElementById('input-photo');
+        const container = document.getElementById('photo-preview-container');
+        const placeholder = document.getElementById('photo-placeholder');
+        const img = document.getElementById('photo-preview-img');
+        const guide = document.getElementById('photo-guide');
+        const controls = document.getElementById('photo-controls');
+        const croppedInput = document.getElementById('cropped_photo');
+        const uploadText = document.getElementById('btn-upload-text');
+
+        const zoomSlider = document.getElementById('zoom-slider');
+        const zoomLabel = document.getElementById('zoom-label');
+        const btnZoomIn = document.getElementById('btn-zoom-in');
+        const btnZoomOut = document.getElementById('btn-zoom-out');
+
+        const posYSlider = document.getElementById('pos-y-slider');
+        const btnPosUp = document.getElementById('btn-pos-up');
+        const btnPosDown = document.getElementById('btn-pos-down');
+        const btnReset = document.getElementById('btn-reset-photo');
+
+        let rawImage = null;
+        let naturalW = 0;
+        let naturalH = 0;
+        let baseScale = 1;
+        let scale = 1.0;
+        let offsetX = 0;
+        let offsetY = 0;
+        let hasModified = false;
+
+        let isDragging = false;
+        let startDragX = 0;
+        let startDragY = 0;
+
+        function updateTransform() {
+            if (!rawImage || naturalW === 0) return;
+            const curW = naturalW * baseScale * scale;
+            const curH = naturalH * baseScale * scale;
+
+            // Center of container (240x240 => 120, 120)
+            const left = 120 - (curW / 2) + offsetX;
+            const top = 120 - (curH / 2) + offsetY;
+
+            img.style.width = curW + 'px';
+            img.style.height = curH + 'px';
+            img.style.left = left + 'px';
+            img.style.top = top + 'px';
+
+            zoomSlider.value = scale;
+            zoomLabel.textContent = Math.round(scale * 100) + '%';
+            posYSlider.value = Math.round(offsetY);
+
+            if (hasModified) {
+                generateCrop();
+            }
+        }
+
+        function generateCrop() {
+            if (!rawImage || naturalW === 0) return;
+            const canvasSize = 500;
+            const canvas = document.createElement('canvas');
+            canvas.width = canvasSize;
+            canvas.height = canvasSize;
+            const ctx = canvas.getContext('2d');
+
+            const ratio = canvasSize / 240;
+            const curW = naturalW * baseScale * scale;
+            const curH = naturalH * baseScale * scale;
+            const destX = (120 - (curW / 2) + offsetX) * ratio;
+            const destY = (120 - (curH / 2) + offsetY) * ratio;
+            const destW = curW * ratio;
+            const destH = curH * ratio;
+
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(rawImage, destX, destY, destW, destH);
+
+            croppedInput.value = canvas.toDataURL('image/jpeg', 0.92);
+        }
+
+        function loadImage(src, isInitial = false) {
+            const image = new Image();
+            image.crossOrigin = 'anonymous';
+            image.onload = function() {
+                rawImage = image;
+                naturalW = image.naturalWidth;
+                naturalH = image.naturalHeight;
+
+                baseScale = Math.max(240 / naturalW, 240 / naturalH);
+                scale = 1.0;
+                offsetX = 0;
+                offsetY = 0;
+
+                img.src = src;
+                img.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                guide.classList.remove('hidden');
+                controls.classList.remove('hidden');
+                if (uploadText) uploadText.textContent = 'Ganti Foto Pegawai';
+
+                if (!isInitial) {
+                    hasModified = true;
+                }
+                updateTransform();
+            };
+            image.src = src;
+        }
+
+        if (initialPhotoUrl) {
+            loadImage(initialPhotoUrl, true);
+        }
+
+        inputPhoto.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
                 const reader = new FileReader();
-                reader.onload = function(e) {
-                    const previewContainer = document.getElementById('photo-preview-container');
-                    previewContainer.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover" alt="Preview Foto">`;
-                }
+                reader.onload = function(evt) {
+                    hasModified = true;
+                    loadImage(evt.target.result);
+                };
                 reader.readAsDataURL(file);
             }
         });
-    </script>
-    @endpush
-</div>
+
+        // Zoom slider & buttons
+        zoomSlider.addEventListener('input', function() {
+            scale = parseFloat(this.value);
+            hasModified = true;
+            updateTransform();
+        });
+
+        btnZoomIn.addEventListener('click', function() {
+            scale = Math.min(3.0, scale + 0.15);
+            hasModified = true;
+            updateTransform();
+        });
+
+        btnZoomOut.addEventListener('click', function() {
+            scale = Math.max(0.5, scale - 0.15);
+            hasModified = true;
+            updateTransform();
+        });
+
+        // Pos Y slider & buttons
+        posYSlider.addEventListener('input', function() {
+            offsetY = parseFloat(this.value);
+            hasModified = true;
+            updateTransform();
+        });
+
+        btnPosUp.addEventListener('click', function() {
+            offsetY -= 15;
+            hasModified = true;
+            updateTransform();
+        });
+
+        btnPosDown.addEventListener('click', function() {
+            offsetY += 15;
+            hasModified = true;
+            updateTransform();
+        });
+
+        // Reset
+        btnReset.addEventListener('click', function() {
+            scale = 1.0;
+            offsetX = 0;
+            offsetY = 0;
+            hasModified = true;
+            updateTransform();
+        });
+
+        // Mouse Drag on container
+        container.addEventListener('mousedown', function(e) {
+            if (!rawImage) return;
+            isDragging = true;
+            startDragX = e.clientX - offsetX;
+            startDragY = e.clientY - offsetY;
+            e.preventDefault();
+        });
+
+        window.addEventListener('mousemove', function(e) {
+            if (!isDragging) return;
+            offsetX = e.clientX - startDragX;
+            offsetY = e.clientY - startDragY;
+            hasModified = true;
+            updateTransform();
+        });
+
+        window.addEventListener('mouseup', function() {
+            isDragging = false;
+        });
+
+        // Mouse wheel zoom over container
+        container.addEventListener('wheel', function(e) {
+            if (!rawImage) return;
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.08 : -0.08;
+            scale = Math.max(0.5, Math.min(3.0, scale + delta));
+            hasModified = true;
+            updateTransform();
+        });
+
+        // Touch support
+        container.addEventListener('touchstart', function(e) {
+            if (!rawImage || e.touches.length !== 1) return;
+            isDragging = true;
+            startDragX = e.touches[0].clientX - offsetX;
+            startDragY = e.touches[0].clientY - offsetY;
+        }, { passive: true });
+
+        container.addEventListener('touchmove', function(e) {
+            if (!isDragging || e.touches.length !== 1) return;
+            offsetX = e.touches[0].clientX - startDragX;
+            offsetY = e.touches[0].clientY - startDragY;
+            hasModified = true;
+            updateTransform();
+        }, { passive: true });
+
+        container.addEventListener('touchend', function() {
+            isDragging = false;
+        });
+
+        // Ensure final crop is ready before form submit if modified
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function() {
+                if (rawImage && hasModified) {
+                    generateCrop();
+                }
+            });
+        }
+    })();
+</script>
+@endpush
 @endsection

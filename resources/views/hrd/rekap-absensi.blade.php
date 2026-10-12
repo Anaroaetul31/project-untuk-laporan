@@ -1,6 +1,15 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $exportParams = http_build_query(array_filter([
+        'start_date' => $startDate,
+        'end_date' => $endDate,
+        'search' => request('search'),
+        'status' => request('status'),
+        'department' => request('department'),
+    ]));
+@endphp
 <div class="space-y-6 pb-10">
     <!-- Banner -->
     <div class="relative bg-[#11763e] rounded-2xl p-8 overflow-hidden shadow-lg mb-6">
@@ -15,50 +24,33 @@
         <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none"></div>
         <div class="banner-circle-pulse absolute -bottom-48 left-1/4 w-[480px] h-[480px] rounded-full bg-black/5 pointer-events-none" style="animation-delay:3.5s"></div>
 
-        <div class="relative z-10 mb-5">
-            <span class="bg-black/20 text-emerald-50 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
+        <div class="relative z-10 mb-4">
+            <span class="bg-black/20 text-emerald-50 px-3.5 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
                 Modul Administrasi HRD &bull; Laporan Presensi
             </span>
         </div>
 
-        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full">
-            <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
-                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Rekap & Laporan Absensi</h1>
-                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-xl mb-7">
+        <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 w-full">
+            <div class="max-w-xl">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white mb-2 tracking-tight leading-snug">
+                    Rekap & Laporan Absensi
+                </h1>
+                <p class="text-emerald-50/90 text-xs sm:text-[13px] font-normal leading-relaxed mb-4">
                     Pantau kehadiran karyawan harian atau periodik, validasi catatan biometrik, serta ekspor data ke Excel dan PDF untuk payroll.
-                </div>
-                <div class="flex flex-wrap items-center gap-6 text-[12px] text-emerald-100 font-medium">
-                    <div class="flex items-center space-x-2">
-                        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                        <span>Periode: {{ \Carbon\Carbon::parse($startDate)->format('d M Y') }} - {{ \Carbon\Carbon::parse($endDate)->format('d M Y') }}</span>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                        <span>{{ $totalPegawai }} Pegawai Aktif</span>
-                    </div>
+                </p>
+                <div class="inline-flex flex-wrap items-center gap-3 text-[11px] text-emerald-100 font-medium bg-black/15 px-3.5 py-1.5 rounded-xl border border-white/10">
+                    <span class="flex items-center space-x-1.5">
+                        <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <span>Periode: <strong class="text-white">{{ \Carbon\Carbon::parse($startDate)->format('d M Y') }} &ndash; {{ \Carbon\Carbon::parse($endDate)->format('d M Y') }}</strong></span>
+                    </span>
+                    <span class="text-white/30">&bull;</span>
+                    <span class="flex items-center space-x-1.5">
+                        <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        <span><strong class="text-white">{{ $totalPegawai }}</strong> Pegawai Aktif</span>
+                    </span>
                 </div>
             </div>
             
-            <!-- Quick Export Buttons in Banner -->
-            <div class="shrink-0 flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3 w-full lg:w-[340px]">
-                @php
-                    $exportParams = http_build_query([
-                        'start_date' => $startDate,
-                        'end_date' => $endDate,
-                        'search' => request('search'),
-                        'status' => request('status'),
-                        'department' => request('department'),
-                    ]);
-                @endphp
-                <a href="{{ route('hrd.rekap-absensi.export-excel') }}?{{ $exportParams }}" class="flex-1 flex justify-center items-center space-x-2 bg-white text-emerald-900 hover:bg-emerald-50 px-4 py-3 rounded-xl text-[13px] font-bold transition-all shadow-sm">
-                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    <span>Export Excel</span>
-                </a>
-                <a href="{{ route('hrd.rekap-absensi.export-pdf') }}?{{ $exportParams }}" target="_blank" class="flex-1 flex justify-center items-center space-x-2 bg-black/20 text-white hover:bg-black/30 border border-white/20 px-4 py-3 rounded-xl text-[13px] font-bold transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                    <span>Cetak / PDF</span>
-                </a>
-            </div>
         </div>
     </div>
 
@@ -180,6 +172,7 @@
                         <th class="px-6 py-4">Jam Masuk</th>
                         <th class="px-6 py-4">Jam Pulang</th>
                         <th class="px-6 py-4 text-center">Status</th>
+                        <th class="px-6 py-4 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-xs">
@@ -244,10 +237,28 @@
                                     </span>
                                 @endif
                             </td>
+                            <td class="px-6 py-4 text-center">
+                                @if($absen->employee)
+                                    <a href="{{ route('hrd.rekap-absensi.export-excel', [
+                                        'employee_id' => $absen->employee_id,
+                                        'start_date' => $startDate,
+                                        'end_date' => $endDate
+                                    ]) }}" 
+                                       class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-[#11763e] text-emerald-700 hover:text-white rounded-lg text-[11px] font-bold transition-all border border-emerald-200/80 hover:border-emerald-700 shadow-xs group cursor-pointer"
+                                       title="Unduh Rekap Excel {{ $absen->employee->full_name }}">
+                                        <svg class="w-3.5 h-3.5 text-emerald-600 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                        </svg>
+                                        <span>Unduh Excel</span>
+                                    </a>
+                                @else
+                                    <span class="text-slate-300">-</span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-12 text-center">
+                            <td colspan="7" class="px-6 py-12 text-center">
                                 <div class="flex flex-col items-center justify-center">
                                     <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-3">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>

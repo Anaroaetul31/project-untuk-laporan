@@ -79,32 +79,44 @@
                     </div>
                 </div>
 
-                <div class="space-y-4">
+                @if(session('success'))
+                    <div class="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded-xl text-xs font-semibold">
+                        {{ session('success') }}
+                    </div>
+                @endif
+                @if(session('error'))
+                    <div class="mb-4 bg-rose-50 border border-rose-200 text-rose-800 px-4 py-2.5 rounded-xl text-xs font-semibold">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
+                <form action="{{ route('pengaturan-akun.update-profil') }}" method="POST" class="space-y-4">
+                    @csrf
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Nama Lengkap</label>
-                            <input type="text" value="Dimas Pratama" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
+                            <input type="text" value="{{ $employee->full_name ?? ($user->nama ?? 'Pengguna') }}" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 mb-1.5">ID Karyawan</label>
-                            <input type="text" value="AD-2021-0881" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
+                            <input type="text" value="{{ $employee->employee_code ?? 'ADM-001' }}" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
                         </div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Email Perusahaan</label>
-                        <input type="email" value="dimas.pratama@aksesdigital.co.id" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
+                        <input type="email" value="{{ $user->email ?? '' }}" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Nomor Handphone</label>
-                        <input type="text" value="+62 812 3456 8890" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
+                        <input type="text" name="phone_number" value="{{ $employee->phone_number ?? '' }}" placeholder="+62 8..." class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
                     </div>
-                </div>
 
-                <div class="flex justify-end pt-5">
-                    <button type="button" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[12px] px-6 py-2.5 rounded-xl transition-colors shadow-sm">
-                        Simpan Profil
-                    </button>
-                </div>
+                    <div class="flex justify-end pt-5">
+                        <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[12px] px-6 py-2.5 rounded-xl transition-colors shadow-sm cursor-pointer">
+                            Simpan Profil
+                        </button>
+                    </div>
+                </form>
             </div>
             
             <!-- Ubah Kata Sandi -->
@@ -118,11 +130,12 @@
                     </div>
                 </div>
 
-                <form class="space-y-4">
+                <form action="{{ route('pengaturan-akun.update-password') }}" method="POST" class="space-y-4">
+                    @csrf
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Sandi Lama</label>
                         <div class="relative">
-                            <input id="current-password" type="password" value="••••••••••••" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all pr-10" readonly>
+                            <input id="current-password" name="current_password" type="password" placeholder="Masukkan sandi saat ini" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all pr-10" required>
                             <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 toggle-password-btn" data-target="current-password">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                             </button>
@@ -131,24 +144,15 @@
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Sandi Baru</label>
                         <div class="relative">
-                            <input id="new-password" type="password" placeholder="Masukkan sandi baru" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all pr-10">
+                            <input id="new-password" name="new_password" type="password" placeholder="Masukkan sandi baru (min 6 karakter)" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all pr-10" required>
                             <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 toggle-password-btn" data-target="new-password">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                            </button>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Ulangi Sandi Baru</label>
-                        <div class="relative">
-                            <input id="confirm-password" type="password" placeholder="Ulangi sandi baru" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all pr-10">
-                            <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 toggle-password-btn" data-target="confirm-password">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                             </button>
                         </div>
                     </div>
 
                     <div class="flex justify-end pt-4">
-                        <button id="btn-update-password" type="button" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[12px] px-6 py-2.5 rounded-xl transition-colors shadow-sm">
+                        <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[12px] px-6 py-2.5 rounded-xl transition-colors shadow-sm cursor-pointer">
                             Perbarui Kata Sandi
                         </button>
                     </div>
