@@ -124,52 +124,59 @@ class RekapAbsensiController extends Controller
             $file = fopen('php://output', 'w');
 
             // UTF-8 BOM untuk Microsoft Excel
-            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
-
-            // Judul Dokumen
-            fputcsv($file, ['REKAPITULASI PRESENSI KARYAWAN']);
-            fputcsv($file, ['PT AKSES DIGITAL NUSANTARA']);
-            fputcsv($file, []);
+            fwrite($file, chr(0xEF).chr(0xBB).chr(0xBF));
+            // Instruksi delimiter khusus Microsoft Excel agar otomatis terbagi rapi ke kolom A, B, C, D, ...
+            fwrite($file, "sep=;\r\n");
 
             if ($employee) {
-                fputcsv($file, ['NAMA KARYAWAN', $employee->full_name]);
-                fputcsv($file, ['ID PEGAWAI', $employee->employee_code ?? '-']);
-                fputcsv($file, ['JABATAN', $employee->position ?? '-']);
-                fputcsv($file, ['DIVISI / DEPARTEMEN', $employee->department ?? '-']);
-                fputcsv($file, ['PERIODE', $startDate.' s/d '.$endDate]);
-                fputcsv($file, ['TANGGAL UNDUH', date('d-m-Y H:i:s')]);
-                fputcsv($file, []);
+                // Header Profil Karyawan (Sederhana & Mudah Dibaca)
+                fputcsv($file, ['REKAPITULASI PRESENSI KARYAWAN'], ';');
+                fputcsv($file, ['PT AKSES DIGITAL NUSANTARA'], ';');
+                fputcsv($file, [], ';');
+                fputcsv($file, ['Nama Karyawan', $employee->full_name], ';');
+                fputcsv($file, ['ID Pegawai', $employee->employee_code ?? '-'], ';');
+                fputcsv($file, ['Jabatan', $employee->position ?? '-'], ';');
+                fputcsv($file, ['Divisi', $employee->department ?? '-'], ';');
+                $periodeText = Carbon::parse($startDate)->format('d/m/Y').' s/d '.Carbon::parse($endDate)->format('d/m/Y');
+                fputcsv($file, ['Periode', $periodeText], ';');
+                fputcsv($file, ['Tanggal Unduh', date('d/m/Y H:i').' WIB'], ';');
+                fputcsv($file, [], ';');
 
-                // Header Tabel Khusus Per Karyawan
+                // Header Kolom Tabel yang Simpel & Jelas
                 fputcsv($file, [
                     'No',
                     'Tanggal',
                     'Hari',
-                    'Jam Masuk (WIB)',
-                    'Jarak Masuk (meter)',
-                    'Jam Pulang (WIB)',
-                    'Jarak Pulang (meter)',
-                    'Status Kehadiran',
-                ]);
+                    'Jam Masuk',
+                    'Jam Pulang',
+                    'Status',
+                ], ';');
 
                 $no = 1;
                 foreach ($attendances as $row) {
                     $hari = Carbon::parse($row->date)->locale('id')->translatedFormat('l');
+                    $statusText = match ($row->status) {
+                        'hadir' => 'Tepat Waktu',
+                        'terlambat' => 'Terlambat',
+                        default => ucfirst($row->status),
+                    };
+
                     fputcsv($file, [
                         $no++,
                         Carbon::parse($row->date)->format('d/m/Y'),
                         $hari,
-                        $row->clock_in_time ? substr($row->clock_in_time, 0, 5) : '-',
-                        $row->clock_in_distance ? $row->clock_in_distance.' m' : '-',
-                        $row->clock_out_time ? substr($row->clock_out_time, 0, 5) : '-',
-                        $row->clock_out_distance ? $row->clock_out_distance.' m' : '-',
-                        ucfirst($row->status),
-                    ]);
+                        $row->clock_in_time ? substr($row->clock_in_time, 0, 5).' WIB' : '-',
+                        $row->clock_out_time ? substr($row->clock_out_time, 0, 5).' WIB' : 'Belum Checkout',
+                        $statusText,
+                    ], ';');
                 }
             } else {
-                fputcsv($file, ['Periode:', $startDate.' s/d '.$endDate]);
-                fputcsv($file, ['Tanggal Unduh:', date('d-m-Y H:i:s')]);
-                fputcsv($file, []);
+                fputcsv($file, ['REKAPITULASI PRESENSI SELURUH KARYAWAN'], ';');
+                fputcsv($file, ['PT AKSES DIGITAL NUSANTARA'], ';');
+                fputcsv($file, [], ';');
+                fputcsv($file, ['Periode', Carbon::parse($startDate)->format('d/m/Y').' s/d '.Carbon::parse($endDate)->format('d/m/Y')], ';');
+                fputcsv($file, ['Tanggal Unduh', date('d/m/Y H:i').' WIB'], ';');
+                fputcsv($file, [], ';');
 
                 // Header Tabel Umum
                 fputcsv($file, [
@@ -179,16 +186,22 @@ class RekapAbsensiController extends Controller
                     'Jabatan',
                     'Divisi',
                     'Tanggal',
-                    'Jam Masuk (WIB)',
-                    'Jarak Masuk (meter)',
-                    'Jam Pulang (WIB)',
-                    'Jarak Pulang (meter)',
-                    'Status Kehadiran',
-                ]);
+                    'Hari',
+                    'Jam Masuk',
+                    'Jam Pulang',
+                    'Status',
+                ], ';');
 
                 $no = 1;
                 foreach ($attendances as $row) {
                     $emp = $row->employee;
+                    $hari = Carbon::parse($row->date)->locale('id')->translatedFormat('l');
+                    $statusText = match ($row->status) {
+                        'hadir' => 'Tepat Waktu',
+                        'terlambat' => 'Terlambat',
+                        default => ucfirst($row->status),
+                    };
+
                     fputcsv($file, [
                         $no++,
                         $emp ? $emp->employee_code : '-',
@@ -196,12 +209,11 @@ class RekapAbsensiController extends Controller
                         $emp ? $emp->position : '-',
                         $emp ? $emp->department : '-',
                         Carbon::parse($row->date)->format('d/m/Y'),
-                        $row->clock_in_time ? substr($row->clock_in_time, 0, 5) : '-',
-                        $row->clock_in_distance ? $row->clock_in_distance.' m' : '-',
-                        $row->clock_out_time ? substr($row->clock_out_time, 0, 5) : '-',
-                        $row->clock_out_distance ? $row->clock_out_distance.' m' : '-',
-                        ucfirst($row->status),
-                    ]);
+                        $hari,
+                        $row->clock_in_time ? substr($row->clock_in_time, 0, 5).' WIB' : '-',
+                        $row->clock_out_time ? substr($row->clock_out_time, 0, 5).' WIB' : 'Belum Checkout',
+                        $statusText,
+                    ], ';');
                 }
             }
 
