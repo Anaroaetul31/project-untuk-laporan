@@ -42,22 +42,6 @@
                 </div>
             </div>
             
-            <!-- Quick Export Buttons in Banner -->
-            <div class="shrink-0 flex items-center space-x-3">
-                @php
-                    $exportParams = http_build_query([
-                        'start_date' => $startDate,
-                        'end_date' => $endDate,
-                        'search' => request('search'),
-                        'status' => request('status'),
-                        'department' => request('department'),
-                    ]);
-                @endphp
-                <a href="{{ route('hrd.rekap-absensi.export-pdf') }}?{{ $exportParams }}" target="_blank" class="inline-flex items-center space-x-2 bg-white text-emerald-900 hover:bg-emerald-50 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm hover:shadow-md cursor-pointer">
-                    <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                    <span>Cetak / Unduh PDF</span>
-                </a>
-            </div>
         </div>
     </div>
 
