@@ -7,6 +7,8 @@ use App\Models\Jabatan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class EmployeeController extends Controller
 {
@@ -63,6 +65,11 @@ class EmployeeController extends Controller
 
         $password = $request->input('password', 'password123');
 
+        $photoPath = $this->handlePhotoUpload($request);
+        if ($photoPath) {
+            $validated['photo'] = $photoPath;
+        }
+
         Employee::create($validated + [
             'employee_code' => $employeeCode,
             'password' => Hash::make($password),
@@ -91,6 +98,11 @@ class EmployeeController extends Controller
             $dataToUpdate['password'] = Hash::make($request->password);
         }
 
+        $photoPath = $this->handlePhotoUpload($request, $employee->photo);
+        if ($photoPath) {
+            $dataToUpdate['photo'] = $photoPath;
+        }
+
         $employee->update($dataToUpdate);
 
         return redirect('/pegawai')->with('success', 'Data pegawai berhasil diperbarui');
@@ -100,12 +112,50 @@ class EmployeeController extends Controller
     {
         $employee = Employee::findOrFail($id);
 
+        if ($employee->photo && Storage::disk('public')->exists($employee->photo)) {
+            Storage::disk('public')->delete($employee->photo);
+        }
+
         // Hapus juga akun penggunanya
         User::where('email', $employee->email)->delete();
 
         $employee->delete();
 
         return redirect('/pegawai')->with('success', 'Pegawai berhasil dihapus');
+    }
+
+    private function handlePhotoUpload(Request $request, ?string $currentPhoto = null): ?string
+    {
+        if ($request->filled('cropped_photo')) {
+            $base64 = $request->input('cropped_photo');
+            if (preg_match('/^data:image\/(\w+);base64,/', $base64, $type)) {
+                $data = substr($base64, strpos($base64, ',') + 1);
+                $decoded = base64_decode($data);
+                if ($decoded !== false) {
+                    if ($currentPhoto && Storage::disk('public')->exists($currentPhoto)) {
+                        Storage::disk('public')->delete($currentPhoto);
+                    }
+                    $ext = strtolower($type[1] ?? 'png');
+                    if ($ext === 'jpeg') {
+                        $ext = 'jpg';
+                    }
+                    $filename = 'photos/'.Str::random(30).'.'.$ext;
+                    Storage::disk('public')->put($filename, $decoded);
+
+                    return $filename;
+                }
+            }
+        }
+
+        if ($request->hasFile('photo')) {
+            if ($currentPhoto && Storage::disk('public')->exists($currentPhoto)) {
+                Storage::disk('public')->delete($currentPhoto);
+            }
+
+            return $request->file('photo')->store('photos', 'public');
+        }
+
+        return null;
     }
 
     private function validateEmployee(Request $request, ?int $ignoreId = null): array

@@ -1,6 +1,15 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $exportParams = http_build_query(array_filter([
+        'start_date' => $startDate,
+        'end_date' => $endDate,
+        'search' => request('search'),
+        'status' => request('status'),
+        'department' => request('department'),
+    ]));
+@endphp
 <div class="space-y-6 pb-10">
     <!-- Banner -->
     <div class="relative bg-[#11763e] rounded-2xl p-8 overflow-hidden shadow-lg mb-6">

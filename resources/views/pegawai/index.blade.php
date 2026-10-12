@@ -209,7 +209,7 @@
 
                 $colors = ['0e5c2b', '0369a1', '6d28d9', 'b45309', '0f766e'];
                 $color = $colors[$employee->id % count($colors)];
-                $avatarSrc = 'https://ui-avatars.com/api/?name=' . urlencode($employee->full_name) . '&background=' . $color . '&color=ffffff&bold=true&size=160';
+                $avatarSrc = $employee->photo ? Storage::url($employee->photo) : ('https://ui-avatars.com/api/?name=' . urlencode($employee->full_name) . '&background=' . $color . '&color=ffffff&bold=true&size=160');
 
                 if ($employee->status === 'Cuti') {
                     $mode = 'cuti';
@@ -411,7 +411,7 @@
 
                         $colors = ['0e5c2b', '0369a1', '6d28d9', 'b45309', '0f766e'];
                         $color = $colors[$employee->id % count($colors)];
-                        $avatarSrc = 'https://ui-avatars.com/api/?name=' . urlencode($employee->full_name) . '&background=' . $color . '&color=ffffff&bold=true&size=160';
+                        $avatarSrc = $employee->photo ? Storage::url($employee->photo) : ('https://ui-avatars.com/api/?name=' . urlencode($employee->full_name) . '&background=' . $color . '&color=ffffff&bold=true&size=160');
 
                         if (str_contains(strtolower($employee->status), 'kontrak')) {
                             $badgeClass = 'bg-blue-50 text-blue-800 border-blue-100/80';
