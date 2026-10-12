@@ -5,11 +5,14 @@ use App\Http\Controllers\HelpController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\PositionController;
 use App\Http\Controllers\ScheduleController;
 use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\Setting;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -51,8 +54,7 @@ Route::middleware('auth')->controller(LeaveRequestController::class)->group(func
 Route::get('/penggajian', [PayrollController::class, 'index'])->name('penggajian.index')->middleware('auth');
 
 Route::get('/kalender', [ScheduleController::class, 'index'])->middleware('auth')->name('kalender');
-
-
+Route::post('/kalender/sync', [ScheduleController::class, 'sync'])->middleware('auth')->name('kalender.sync');
 
 Route::get('/absensi', function () {
     // Ambil pengaturan dari Database
@@ -79,52 +81,54 @@ Route::get('/absensi', function () {
             ->orderBy('date', 'desc')
             ->take(3)
             ->get();
-            
+
         // Hitung total akumulasi jam kerja minggu ini
-        $startOfWeek = \Carbon\Carbon::now()->startOfWeek()->format('Y-m-d');
-        $endOfWeek = \Carbon\Carbon::now()->endOfWeek()->format('Y-m-d');
-        
+        $startOfWeek = Carbon::now()->startOfWeek()->format('Y-m-d');
+        $endOfWeek = Carbon::now()->endOfWeek()->format('Y-m-d');
+
         $weeklyAttendances = Attendance::where('employee_id', $employee->id)
             ->whereBetween('date', [$startOfWeek, $endOfWeek])
             ->whereNotNull('clock_in_time')
             ->whereNotNull('clock_out_time')
             ->get();
-            
+
         $totalHours = 0;
         foreach ($weeklyAttendances as $att) {
-            $in = \Carbon\Carbon::parse($att->clock_in_time);
-            $out = \Carbon\Carbon::parse($att->clock_out_time);
+            $in = Carbon::parse($att->clock_in_time);
+            $out = Carbon::parse($att->clock_out_time);
             $totalHours += $out->diffInMinutes($in) / 60;
         }
         $metrics['jam_kerja'] = round($totalHours, 1);
-        
+
         // Hitung tingkat kehadiran bulan berjalan
-        $startOfMonth = \Carbon\Carbon::now()->startOfMonth()->format('Y-m-d');
-        $endOfMonth = \Carbon\Carbon::now()->endOfMonth()->format('Y-m-d');
-        
+        $startOfMonth = Carbon::now()->startOfMonth()->format('Y-m-d');
+        $endOfMonth = Carbon::now()->endOfMonth()->format('Y-m-d');
+
         $monthlyAttendances = Attendance::where('employee_id', $employee->id)
             ->whereBetween('date', [$startOfMonth, $endOfMonth])
             ->get();
-            
+
         // Hari kerja bulan ini sampai hari ini
-        $totalWorkDays = \Carbon\Carbon::now()->startOfMonth()->diffInDaysFiltered(function (\Carbon\Carbon $date) {
-            return !$date->isWeekend();
-        }, \Carbon\Carbon::now());
-        if ($totalWorkDays == 0) $totalWorkDays = 1;
-        
+        $totalWorkDays = Carbon::now()->startOfMonth()->diffInDaysFiltered(function (Carbon $date) {
+            return ! $date->isWeekend();
+        }, Carbon::now());
+        if ($totalWorkDays == 0) {
+            $totalWorkDays = 1;
+        }
+
         $daysPresent = $monthlyAttendances->count();
         $metrics['tingkat_kehadiran'] = min(100, round(($daysPresent / $totalWorkDays) * 100));
-        
+
         $lateCount = $monthlyAttendances->where('status', 'terlambat')->count();
         $metrics['tepat_waktu'] = $lateCount == 0;
         $metrics['terlambat_count'] = $lateCount;
-        
+
         // Kepatuhan Biometrik / Geofence
         $radius = $setting ? $setting->radius_toleransi : 500;
-        $outOfRadiusCount = $monthlyAttendances->filter(function($att) use ($radius) {
+        $outOfRadiusCount = $monthlyAttendances->filter(function ($att) use ($radius) {
             return $att->clock_in_distance > $radius;
         })->count();
-        
+
         if ($daysPresent > 0) {
             $metrics['kepatuhan_biometrik'] = round((($daysPresent - $outOfRadiusCount) / $daysPresent) * 100, 1);
         }
@@ -154,16 +158,17 @@ Route::post('/absensi/store', function (Request $request) {
     if ($mode === 'masuk') {
         if ($time < $jamMasuk) {
             $jamMasukFormatted = date('H:i', strtotime($jamMasuk));
+
             return response()->json(['success' => false, 'message' => "Belum waktunya absen masuk! Absen masuk baru bisa dilakukan mulai jam {$jamMasukFormatted}."]);
         }
         if ($attendance) {
             return response()->json(['success' => false, 'message' => 'Anda sudah presensi masuk hari ini.']);
         }
         $status = 'hadir'; // default, bisa dikasih logika keterlambatan
-        if ($time > date('H:i:s', strtotime($jamMasuk . ' +30 minutes'))) {
+        if ($time > date('H:i:s', strtotime($jamMasuk.' +30 minutes'))) {
             $status = 'terlambat'; // contoh logika telat 30 menit
         }
-        
+
         Attendance::create([
             'employee_id' => $employee->id,
             'date' => $today,
@@ -178,6 +183,7 @@ Route::post('/absensi/store', function (Request $request) {
     } else {
         if ($time < $jamPulang) {
             $jamPulangFormatted = date('H:i', strtotime($jamPulang));
+
             return response()->json(['success' => false, 'message' => "Belum waktunya pulang! Absen pulang baru bisa dilakukan mulai jam {$jamPulangFormatted}."]);
         }
         if (! $attendance) {
@@ -213,8 +219,53 @@ Route::get('/pengaturan', function () {
 })->middleware('auth')->name('pengaturan');
 
 Route::get('/pengaturan-akun', function () {
-    return view('pengaturan_akun.index');
+    $user = auth()->user();
+    $employee = Employee::where('email', $user->email)->first();
+
+    return view('pengaturan_akun.index', compact('user', 'employee'));
 })->middleware('auth')->name('pengaturan-akun');
+
+Route::post('/pengaturan-akun/update-profil', function (Request $request) {
+    $user = auth()->user();
+    $employee = Employee::where('email', $user->email)->first();
+
+    $request->validate([
+        'phone_number' => 'nullable|string|max:20',
+    ]);
+
+    if ($employee) {
+        $employee->phone_number = $request->phone_number;
+        $employee->save();
+    }
+
+    return back()->with('success', 'Profil pegawai berhasil diperbarui.');
+})->middleware('auth')->name('pengaturan-akun.update-profil');
+
+Route::post('/pengaturan-akun/update-password', function (Request $request) {
+    $request->validate([
+        'current_password' => 'required',
+        'new_password' => 'required|min:6',
+    ]);
+
+    $user = auth()->user();
+
+    if (! Hash::check($request->current_password, $user->kata_sandi)) {
+        return back()->with('error', 'Kata sandi saat ini tidak cocok.');
+    }
+
+    $newHashed = Hash::make($request->new_password);
+    $user->kata_sandi = $newHashed;
+    $user->save();
+
+    // Sinkronisasi juga ke employee jika ada
+    $employee = Employee::where('email', $user->email)->first();
+    if ($employee) {
+        $employee->password = $newHashed;
+        $employee->save();
+    }
+
+    return back()->with('success', 'Kata sandi berhasil diperbarui.');
+})->middleware('auth')->name('pengaturan-akun.update-password');
 
 Route::get('/notifikasi', function () {
     return view('notifikasi.index');
@@ -222,72 +273,68 @@ Route::get('/notifikasi', function () {
 
 // HRD Routes
 Route::prefix('hrd')->middleware('auth')->group(function () {
-    Route::get('/approval-cuti', function () {
-        return view('hrd.approval-cuti');
-    })->name('hrd.approval-cuti');
-    
-    Route::get('/jabatan/create', function () {
-        return view('hrd.jabatan-create');
-    })->name('hrd.jabatan.create');
+    Route::get('/approval-cuti', [LeaveRequestController::class, 'kelola'])->name('hrd.approval-cuti');
 
-    Route::get('/jabatan', function () {
-        return view('hrd.jabatan');
-    })->name('hrd.jabatan');
+    Route::get('/jabatan/create', [PositionController::class, 'create'])->name('hrd.jabatan.create');
+    Route::post('/jabatan', [PositionController::class, 'store'])->name('hrd.jabatan.store');
+    Route::get('/jabatan', [PositionController::class, 'index'])->name('hrd.jabatan');
+    Route::delete('/jabatan/{id}', [PositionController::class, 'destroy'])->name('hrd.jabatan.destroy');
 
-    Route::get('/rekap-absensi', function (\Illuminate\Http\Request $request) {
+    Route::get('/rekap-absensi', function (Request $request) {
         $date = $request->input('date', date('Y-m-d'));
-        $query = \App\Models\Attendance::with('employee')->whereDate('date', $date);
+        $query = Attendance::with('employee')->whereDate('date', $date);
 
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $query->whereHas('employee', function($q) use ($search) {
+            $query->whereHas('employee', function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%");
             });
         }
-        
+
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
         }
 
         $attendances = $query->get();
+
         return view('hrd.rekap-absensi', compact('attendances', 'date'));
     })->name('hrd.rekap-absensi');
 
-    Route::get('/rekap-absensi/export-karyawan', function (\Illuminate\Http\Request $request) {
+    Route::get('/rekap-absensi/export-karyawan', function (Request $request) {
         $employeeId = $request->input('employee_id');
         $month = $request->input('month'); // format YYYY-MM
-        
-        if (!$employeeId || !$month) {
+
+        if (! $employeeId || ! $month) {
             return redirect()->back()->with('error', 'Data tidak lengkap untuk export.');
         }
 
-        $employee = \App\Models\Employee::find($employeeId);
-        if (!$employee) {
+        $employee = Employee::find($employeeId);
+        if (! $employee) {
             return redirect()->back()->with('error', 'Karyawan tidak ditemukan.');
         }
 
-        $attendances = \App\Models\Attendance::where('employee_id', $employeeId)
+        $attendances = Attendance::where('employee_id', $employeeId)
             ->whereYear('date', substr($month, 0, 4))
             ->whereMonth('date', substr($month, 5, 2))
             ->orderBy('date', 'asc')
             ->get();
 
-        $csvFileName = 'rekap_absensi_' . str_replace(' ', '_', $employee->full_name) . '_' . $month . '.csv';
+        $csvFileName = 'rekap_absensi_'.str_replace(' ', '_', $employee->full_name).'_'.$month.'.csv';
         $headers = [
-            "Content-type"        => "text/csv",
-            "Content-Disposition" => "attachment; filename=$csvFileName",
-            "Pragma"              => "no-cache",
-            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
-            "Expires"             => "0"
+            'Content-type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=$csvFileName",
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
         ];
 
-        return response()->stream(function() use ($attendances, $employee, $month) {
+        return response()->stream(function () use ($attendances, $employee, $month) {
             $handle = fopen('php://output', 'w');
-            
+
             // Info Karyawan
             fputcsv($handle, ['NAMA KARYAWAN', $employee->full_name], ';');
             fputcsv($handle, ['JABATAN', $employee->position ?? '-'], ';');
-            $periodeIndo = \Carbon\Carbon::parse($month . '-01')->locale('id')->translatedFormat('F Y');
+            $periodeIndo = Carbon::parse($month.'-01')->locale('id')->translatedFormat('F Y');
             fputcsv($handle, ['PERIODE', $periodeIndo], ';');
             fputcsv($handle, [], ';'); // Empty row for spacing
 
@@ -295,22 +342,21 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
             fputcsv($handle, ['Tanggal', 'Hari', 'Jam Masuk', 'Jam Pulang', 'Status'], ';');
 
             foreach ($attendances as $absen) {
-                $hariIndo = \Carbon\Carbon::parse($absen->date)->locale('id')->translatedFormat('l');
+                $hariIndo = Carbon::parse($absen->date)->locale('id')->translatedFormat('l');
                 fputcsv($handle, [
                     $absen->date,
                     $hariIndo,
                     $absen->clock_in_time ? date('H:i', strtotime($absen->clock_in_time)) : '-',
                     $absen->clock_out_time ? date('H:i', strtotime($absen->clock_out_time)) : '-',
-                    ucfirst($absen->status)
+                    ucfirst($absen->status),
                 ], ';');
             }
             fclose($handle);
         }, 200, $headers);
     })->name('hrd.rekap-absensi.export-karyawan');
 
-    Route::get('/payroll', function () {
-        return view('hrd.payroll');
-    })->name('hrd.payroll');
+    Route::get('/payroll', [PayrollController::class, 'hrdIndex'])->name('hrd.payroll');
+    Route::post('/payroll/generate', [PayrollController::class, 'generateMonthlyPayroll'])->name('hrd.payroll.generate');
 });
 // Route untuk menangani proses simpan pengaturan
 Route::post('/pengaturan', function (Request $request) {
@@ -322,14 +368,14 @@ Route::post('/pengaturan', function (Request $request) {
     $setting->kantor_lat = $request->kantor_lat;
     $setting->kantor_lng = $request->kantor_lng;
     $setting->radius_toleransi = $request->radius_toleransi;
-    
+
     if ($request->has('jam_masuk')) {
         $setting->jam_masuk = $request->jam_masuk;
     }
     if ($request->has('jam_pulang')) {
         $setting->jam_pulang = $request->jam_pulang;
     }
-    
+
     $setting->save();
 
     return redirect()->back()->with('success', 'Pengaturan berhasil disimpan ke Database!');

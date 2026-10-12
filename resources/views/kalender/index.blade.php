@@ -21,13 +21,23 @@
             </span>
         </div>
 
-        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full min-h-[119px]">
+        <div class="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 w-full">
             <!-- Left Side -->
-            <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
-                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Kalender & Jadwal Kerja</h1>
-                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-xl mb-1">
-                    Periode Kerja Aktif Semester I - Maret 2025
+            <div class="flex-1">
+                <h1 class="text-2xl lg:text-[28px] font-extrabold text-white mb-2 tracking-tight leading-tight">Kalender & Jadwal Kerja</h1>
+                <div class="text-emerald-50/90 text-[13px] font-normal leading-relaxed">
+                    Pantau agenda cuti, hari libur nasional, dan sinkronkan jadwal kerja efektif periode {{ $now->locale('id')->translatedFormat('F Y') }}.
                 </div>
+            </div>
+
+            <!-- Right Side (Compact Sync Button) -->
+            <div class="shrink-0">
+                <button type="button" onclick="openSyncModal()" class="inline-flex items-center space-x-2 bg-white text-emerald-900 hover:bg-emerald-50 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer group">
+                    <svg class="w-3.5 h-3.5 text-emerald-700 group-hover:rotate-180 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span>Sinkron Jadwal</span>
+                </button>
             </div>
         </div>
     </div>
@@ -128,17 +138,21 @@
             <!-- Calendar Header Tools -->
             <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
                 <div class="flex items-center space-x-4">
+                    @php
+                        $prevMonth = $now->copy()->subMonth();
+                        $nextMonth = $now->copy()->addMonth();
+                    @endphp
                     <div class="flex border border-slate-200 rounded-lg overflow-hidden">
-                        <button class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-500 transition-colors">
+                        <a href="{{ route('kalender', ['month' => $prevMonth->month, 'year' => $prevMonth->year]) }}" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-500 transition-colors flex items-center justify-center" title="Bulan Sebelumnya">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-                        </button>
-                        <button class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-500 border-l border-slate-200 transition-colors">
+                        </a>
+                        <a href="{{ route('kalender', ['month' => $nextMonth->month, 'year' => $nextMonth->year]) }}" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-500 border-l border-slate-200 transition-colors flex items-center justify-center" title="Bulan Selanjutnya">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                        </button>
+                        </a>
                     </div>
                     <div>
-                        <h2 class="text-xl font-bold text-slate-800">Maret 2025</h2>
-                        <p class="text-xs text-slate-500">21 Hari Kerja Efektif • 4 Hari Libur Nasional & Cuti Bersama</p>
+                        <h2 class="text-xl font-bold text-slate-800">{{ $now->locale('id')->translatedFormat('F Y') }}</h2>
+                        <p class="text-xs text-slate-500">Tersinkronisasi dengan Database Jadwal Kerja</p>
                     </div>
                 </div>
 
@@ -640,8 +654,180 @@
     </div>
 </div>
 
+<!-- Modal Konfirmasi Sinkronisasi Jadwal -->
+<div id="sync-confirm-modal" class="fixed inset-0 z-[999] opacity-0 pointer-events-none transition-opacity duration-200" style="background-color: rgba(15, 23, 42, 0.55); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 24px;">
+    <div id="sync-confirm-content" class="bg-white rounded-3xl shadow-2xl relative border border-slate-100/80 transform scale-95 transition-transform duration-200" style="width: 100%; max-width: 490px; padding: 34px 30px; box-sizing: border-box; text-align: center;">
+        <!-- Close Button (X) -->
+        <button type="button" onclick="closeSyncModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition-colors" style="line-height: 1;">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+
+        <!-- Icon -->
+        <div class="mx-auto w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-5 border border-emerald-100/80 shadow-sm shadow-emerald-500/10">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+        </div>
+
+        <h3 class="text-xl font-extrabold text-slate-800 mb-2.5 leading-snug tracking-tight">Sinkronkan Jadwal Kerja?</h3>
+        <p class="text-sm text-slate-500 mb-7 leading-relaxed px-1">
+            Sistem akan menyinkronkan hari kerja efektif, shift reguler, akhir pekan, dan hari libur nasional untuk periode <strong>{{ $now->locale('id')->translatedFormat('F Y') }}</strong> ke database.
+        </p>
+
+        <form action="{{ route('kalender.sync') }}" method="POST" style="margin: 0;">
+            @csrf
+            <input type="hidden" name="month" value="{{ $now->month }}">
+            <input type="hidden" name="year" value="{{ $now->year }}">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <button type="button" onclick="closeSyncModal()" class="py-3 px-5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl transition-all cursor-pointer">
+                    Batal
+                </button>
+                <button type="submit" class="py-3 px-5 bg-[#11763e] hover:bg-[#0c592e] text-white text-sm font-bold rounded-xl transition-all shadow-md shadow-emerald-900/20 cursor-pointer">
+                    Ya, Sinkronkan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Pesan Hasil (Success/Error) dengan Animasi Ceklis -->
+@if(session('success') || session('error'))
+<div id="sync-result-modal" class="fixed inset-0 z-[9999] transition-opacity duration-200" style="background-color: rgba(15, 23, 42, 0.55); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 24px;">
+    <div class="bg-white rounded-3xl shadow-2xl relative border border-slate-100/80 animate-popup" style="width: 100%; max-width: 490px; padding: 36px 30px; box-sizing: border-box; text-align: center;">
+        <!-- Close Button (X) -->
+        <button type="button" onclick="closeResultModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition-colors" style="line-height: 1;">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+
+        @if(session('success'))
+            <!-- Animated Checkmark Container -->
+            <div class="checkmark-wrapper mx-auto mb-5 flex items-center justify-center relative" style="width: 80px; height: 80px;">
+                <!-- Pulsing Glow Halo -->
+                <div class="checkmark-pulse absolute inset-0 rounded-full bg-emerald-400/25"></div>
+                <!-- Circle & Checkmark SVG -->
+                <div class="relative w-20 h-20 rounded-full bg-emerald-50/90 border border-emerald-100 flex items-center justify-center shadow-lg shadow-emerald-500/10 z-10">
+                    <svg class="checkmark-svg" viewBox="0 0 52 52" style="width: 52px; height: 52px;">
+                        <circle class="checkmark-circle" cx="26" cy="26" r="23" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+                        <path class="checkmark-check" fill="none" stroke="#059669" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                    </svg>
+                </div>
+            </div>
+            <h3 class="text-2xl font-black text-slate-800 mb-2.5 tracking-tight">Berhasil Disinkronkan!</h3>
+            <p class="text-sm text-slate-500 mb-7 leading-relaxed px-2">{{ session('success') }}</p>
+        @else
+            <div class="mx-auto w-20 h-20 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mb-5 border border-rose-100 shadow-lg shadow-rose-500/10">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-black text-slate-800 mb-2.5 tracking-tight">Gagal Sinkronisasi</h3>
+            <p class="text-sm text-slate-500 mb-7 leading-relaxed px-2">{{ session('error') }}</p>
+        @endif
+
+        <button type="button" onclick="closeResultModal()" class="w-full py-3 px-5 bg-[#11763e] hover:bg-[#0c592e] text-white text-sm font-bold rounded-xl transition-all shadow-md shadow-emerald-900/20 cursor-pointer">
+            Tutup
+        </button>
+    </div>
+</div>
+@endif
+
+<style>
+    /* Animasi Pop-up Modal */
+    @keyframes modalPopIn {
+        0% { transform: scale(0.92); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-popup {
+        animation: modalPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Animasi Wrapper Centang (Pop In Bounce) */
+    .checkmark-wrapper {
+        animation: checkmarkPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Animasi Halo Glow di Belakang Lingkaran */
+    .checkmark-pulse {
+        animation: pulseHalo 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    /* Animasi Lingkaran SVG */
+    .checkmark-circle {
+        stroke-dasharray: 166;
+        stroke-dashoffset: 166;
+        animation: strokeCircle 0.65s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+
+    /* Animasi Garis Centang SVG (Dimulai setelah lingkaran terbentuk) */
+    .checkmark-check {
+        transform-origin: 50% 50%;
+        stroke-dasharray: 48;
+        stroke-dashoffset: 48;
+        animation: strokeCheck 0.4s cubic-bezier(0.65, 0, 0.45, 1) 0.45s forwards;
+    }
+
+    @keyframes strokeCircle {
+        0% { stroke-dashoffset: 166; }
+        100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes strokeCheck {
+        0% { stroke-dashoffset: 48; }
+        100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes checkmarkPop {
+        0% { transform: scale(0.5); opacity: 0; }
+        70% { transform: scale(1.08); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes pulseHalo {
+        0% { transform: scale(0.85); opacity: 0.8; }
+        60% { transform: scale(1.45); opacity: 0; }
+        100% { transform: scale(1.45); opacity: 0; }
+    }
+</style>
+
 @push('scripts')
 <script>
+    function openSyncModal() {
+        const modal = document.getElementById('sync-confirm-modal');
+        const content = document.getElementById('sync-confirm-content');
+        if (modal && content) {
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-95');
+        }
+    }
+
+    function closeSyncModal() {
+        const modal = document.getElementById('sync-confirm-modal');
+        const content = document.getElementById('sync-confirm-content');
+        if (modal && content) {
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            content.classList.add('scale-95');
+        }
+    }
+
+    function closeResultModal() {
+        const modal = document.getElementById('sync-result-modal');
+        if (modal) {
+            modal.style.opacity = '0';
+            setTimeout(() => {
+                modal.remove();
+            }, 250);
+        }
+    }
+
+    // Tutup modal jika klik di luar area dialog
+    document.addEventListener('click', function(e) {
+        const syncModal = document.getElementById('sync-confirm-modal');
+        const syncContent = document.getElementById('sync-confirm-content');
+        if (syncModal && !syncModal.classList.contains('pointer-events-none') && e.target === syncModal) {
+            closeSyncModal();
+        }
+    });
+
     function switchTab(tabId) {
         // Hide all views
         document.querySelectorAll('.cal-view').forEach(el => {

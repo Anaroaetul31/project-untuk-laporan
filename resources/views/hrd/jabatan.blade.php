@@ -31,7 +31,7 @@
                 <div class="flex flex-wrap items-center gap-6 text-[12px] text-emerald-100 font-medium">
                     <div class="flex items-center space-x-2">
                         <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                        <span>2 Jabatan Aktif</span>
+                        <span>{{ $totalAktif ?? 0 }} Jabatan Aktif</span>
                     </div>
                     <div class="flex items-center space-x-2">
                         <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
@@ -56,6 +56,13 @@
             </div>
         </div>
     </div>
+    
+    @if(session('success'))
+        <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm font-medium flex items-center space-x-2">
+            <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
 
     <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
@@ -95,9 +102,38 @@
                     </tr>
                 </thead>
                 <tbody class="text-sm">
-                    <tr>
-                        <td colspan="5" class="py-12 text-center text-slate-500 font-medium">Belum ada data jabatan yang ditambahkan.</td>
-                    </tr>
+                    @forelse($positions as $index => $pos)
+                        <tr class="border-b border-slate-100 hover:bg-slate-50/60 transition-colors jabatan-row" data-name="{{ $pos->nama_jabatan }}" data-code="{{ $pos->kode_jabatan }}" data-status="{{ strtolower($pos->status) }}">
+                            <td class="py-4 px-4 text-center text-slate-500 font-medium">{{ $index + 1 }}</td>
+                            <td class="py-4 px-4">
+                                <div class="font-bold text-slate-800">{{ $pos->nama_jabatan }}</div>
+                                <div class="text-xs text-slate-400">{{ $pos->divisi }}</div>
+                            </td>
+                            <td class="py-4 px-4">
+                                <span class="bg-slate-100 text-slate-700 font-mono text-xs px-2.5 py-1 rounded-md border border-slate-200">
+                                    {{ $pos->kode_jabatan }}
+                                </span>
+                            </td>
+                            <td class="py-4 px-4">
+                                <span class="text-xs font-semibold {{ $pos->status == 'Aktif' ? 'text-emerald-700 bg-emerald-50 border border-emerald-200' : 'text-slate-500 bg-slate-100 border border-slate-200' }} px-2 py-0.5 rounded-full">
+                                    {{ $pos->status }}
+                                </span>
+                            </td>
+                            <td class="py-4 px-4 text-right">
+                                <form action="{{ route('hrd.jabatan.destroy', $pos->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus jabatan ini?');" class="inline-block">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50 transition-colors" title="Hapus Jabatan">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="py-12 text-center text-slate-500 font-medium">Belum ada data jabatan yang ditambahkan.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

@@ -39,7 +39,7 @@ class LeaveRequestController extends Controller
         // Sisa cuti pegawai yang emailnya sama dengan akun yang login (jika ada)
         $currentEmployee = Employee::where('email', Auth::user()->email)->first();
         $remainingLeave = $currentEmployee?->remainingAnnualLeave();
-        
+
         $quota = $currentEmployee ? (int) $currentEmployee->annual_leave_quota : 12;
         $usedLeave = $currentEmployee ? $currentEmployee->leaveRequests()->where('jenis_cuti', 'tahunan')->whereIn('status', ['menunggu', 'disetujui'])->whereYear('tanggal_mulai', now()->year)->sum('jumlah_hari') : 0;
         $sickLeave = $currentEmployee ? $currentEmployee->leaveRequests()->where('jenis_cuti', 'sakit')->whereIn('status', ['menunggu', 'disetujui'])->whereYear('tanggal_mulai', now()->year)->sum('jumlah_hari') : 0;
@@ -58,7 +58,7 @@ class LeaveRequestController extends Controller
         $currentEmployee = Employee::where('email', Auth::user()->email)->first();
         $isAdmin = $currentEmployee && in_array($currentEmployee->role, ['admin', 'super_admin']);
 
-        if (!$isAdmin) {
+        if (! $isAdmin) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 

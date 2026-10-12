@@ -67,10 +67,22 @@
                         <option value="HR">HR</option>
                         <option value="Finance">Finance</option>
                     </select>
-                    <button class="bg-[#11763e] hover:bg-[#0a4520] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-colors shrink-0">Proses Payroll Baru</button>
+                    <form action="{{ route('hrd.payroll.generate') }}" method="POST" class="shrink-0">
+                        @csrf
+                        <button type="submit" class="bg-[#11763e] hover:bg-[#0a4520] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-sm">
+                            Proses Payroll Baru
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
+
+        @if(session('success'))
+            <div class="m-6 mb-0 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-xs font-semibold flex items-center space-x-2">
+                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
         
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-slate-600">
@@ -81,27 +93,45 @@
                         <th class="px-6 py-4">Tunjangan</th>
                         <th class="px-6 py-4">Potongan</th>
                         <th class="px-6 py-4">Total Bersih</th>
-                        <th class="px-6 py-4 text-right">Aksi</th>
+                        <th class="px-6 py-4 text-right">Status</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                    <tr>
-                        <td colspan="6" class="px-6 py-12 text-center">
-                            <div class="flex flex-col items-center justify-center">
-                                <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-3">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    @forelse($payrolls as $pay)
+                        <tr class="hover:bg-slate-50/60 transition-colors payroll-row" data-name="{{ $pay->employee->full_name ?? '' }}" data-status="{{ $pay->employee->department ?? '' }}">
+                            <td class="px-6 py-4">
+                                <div class="font-bold text-slate-800">{{ $pay->employee->full_name ?? 'Karyawan' }}</div>
+                                <div class="text-xs text-slate-400">{{ $pay->employee->position ?? '-' }} &bull; {{ $pay->employee->department ?? '-' }}</div>
+                            </td>
+                            <td class="px-6 py-4 font-mono font-medium text-slate-700">Rp {{ number_format($pay->basic_salary, 0, ',', '.') }}</td>
+                            <td class="px-6 py-4 font-mono font-medium text-emerald-600">+Rp {{ number_format($pay->allowances, 0, ',', '.') }}</td>
+                            <td class="px-6 py-4 font-mono font-medium text-rose-500">-Rp {{ number_format($pay->deductions, 0, ',', '.') }}</td>
+                            <td class="px-6 py-4 font-mono font-bold text-slate-900">Rp {{ number_format($pay->net_salary, 0, ',', '.') }}</td>
+                            <td class="px-6 py-4 text-right">
+                                <span class="bg-emerald-50 text-emerald-700 font-bold text-[10px] px-2.5 py-1 rounded-full border border-emerald-200 uppercase">
+                                    {{ $pay->status }}
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-6 py-12 text-center">
+                                <div class="flex flex-col items-center justify-center">
+                                    <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-3">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-slate-700">Belum ada data penggajian</h3>
+                                    <p class="text-xs text-slate-500 mt-1">Klik tombol "Proses Payroll Baru" untuk menghitung gaji seluruh karyawan aktif.</p>
                                 </div>
-                                <h3 class="text-sm font-bold text-slate-700">Belum ada data penggajian</h3>
-                                <p class="text-xs text-slate-500 mt-1">Silakan mulai proses perhitungan payroll untuk bulan ini.</p>
-                            </div>
-                        </td>
-                    </tr>
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
         
         <div class="p-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between">
-            <span class="text-xs text-slate-500">Menampilkan 0 data penggajian.</span>
+            <span class="text-xs text-slate-500">Menampilkan {{ $payrolls->count() }} data penggajian.</span>
         </div>
     </div>
 </div>

@@ -6,24 +6,27 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\Schedule;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class ScheduleController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $now = now();
+        $year = (int) $request->input('year', now()->year);
+        $month = (int) $request->input('month', now()->month);
+        $now = Carbon::createFromDate($year, $month, 1);
 
         // 1. Info Cards (Atas)
         $cutiTahunanCount = LeaveRequest::where('status', 'disetujui')
             ->where('jenis_cuti', 'tahunan')
-            ->whereDate('tanggal_mulai', '<=', $now)
-            ->whereDate('tanggal_selesai', '>=', $now)
+            ->whereDate('tanggal_mulai', '<=', now())
+            ->whereDate('tanggal_selesai', '>=', now())
             ->count();
 
         $izinSakitCount = LeaveRequest::where('status', 'disetujui')
             ->where('jenis_cuti', 'sakit')
-            ->whereDate('tanggal_mulai', '<=', $now)
-            ->whereDate('tanggal_selesai', '>=', $now)
+            ->whereDate('tanggal_mulai', '<=', now())
+            ->whereDate('tanggal_selesai', '>=', now())
             ->count();
 
         $totalCutiIzin = $cutiTahunanCount + $izinSakitCount;
@@ -132,5 +135,75 @@ class ScheduleController extends Controller
             'liburCount', 'shiftCount', 'sisaCuti', 'totalCuti', 'persenCuti',
             'calendar', 'cutiHariIni', 'upcomingHolidays', 'now', 'rekapPengajuan'
         ));
+    }
+
+    /**
+     * Sinkronisasi Jadwal Kerja & Hari Libur ke Database
+     */
+    public function sync(Request $request)
+    {
+        $year = (int) $request->input('year', now()->year);
+        $month = (int) $request->input('month', now()->month);
+        $startDate = Carbon::createFromDate($year, $month, 1)->startOfMonth();
+        $endDate = $startDate->copy()->endOfMonth();
+
+        // Ambil pegawai pertama sebagai representasi jadwal kantor / atau semua pegawai
+        $employees = Employee::where('status', 'aktif')->get();
+        if ($employees->isEmpty()) {
+            $employees = Employee::take(1)->get();
+        }
+
+        if ($employees->isEmpty()) {
+            return back()->with('error', 'Tidak ada data pegawai untuk disinkronisasi jadwalnya.');
+        }
+
+        $targetEmployeeId = $employees->first()->id;
+
+        // Daftar Hari Libur Nasional & Cuti Bersama Indonesia (Contoh Data Referensi)
+        $nationalHolidays = [
+            "{$year}-01-01" => 'Tahun Baru Masehi',
+            "{$year}-01-29" => 'Tahun Baru Imlek',
+            "{$year}-03-29" => 'Hari Suci Nyepi',
+            "{$year}-03-31" => 'Hari Raya Idul Fitri',
+            "{$year}-04-01" => 'Cuti Bersama Idul Fitri',
+            "{$year}-05-01" => 'Hari Buruh Internasional',
+            "{$year}-05-12" => 'Hari Raya Waisak',
+            "{$year}-05-29" => 'Kenaikan Isa Almasih',
+            "{$year}-06-01" => 'Hari Lahir Pancasila',
+            "{$year}-06-07" => 'Hari Raya Idul Adha',
+            "{$year}-06-27" => 'Tahun Baru Islam 1447 H',
+            "{$year}-08-17" => 'Hari Kemerdekaan RI',
+            "{$year}-09-05" => 'Maulid Nabi Muhammad SAW',
+            "{$year}-12-25" => 'Hari Raya Natal',
+        ];
+
+        $current = $startDate->copy();
+        $syncedCount = 0;
+
+        while ($current <= $endDate) {
+            $dateStr = $current->toDateString();
+            $isWeekend = $current->isWeekend();
+            $isHoliday = isset($nationalHolidays[$dateStr]) || $isWeekend;
+            $holidayName = $nationalHolidays[$dateStr] ?? ($isWeekend ? 'Akhir Pekan' : null);
+
+            Schedule::updateOrCreate(
+                [
+                    'employee_id' => $targetEmployeeId,
+                    'date' => $dateStr,
+                ],
+                [
+                    'shift_name' => $isHoliday ? $holidayName : 'Reguler (08:00 - 17:00)',
+                    'start_time' => $isHoliday ? null : '08:00:00',
+                    'end_time' => $isHoliday ? null : '17:00:00',
+                    'is_holiday' => $isHoliday,
+                ]
+            );
+            $syncedCount++;
+            $current->addDay();
+        }
+
+        $monthName = $startDate->locale('id')->translatedFormat('F Y');
+
+        return back()->with('success', "Sinkronisasi kalender dan jadwal kerja periode {$monthName} berhasil ({$syncedCount} hari diperbarui).");
     }
 }

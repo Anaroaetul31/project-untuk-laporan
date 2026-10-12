@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Employee;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -11,21 +12,21 @@ class EmployeeController extends Controller
     public function index(Request $request)
     {
         $query = Employee::query();
-        
+
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%")
-                  ->orWhere('employee_code', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('position', 'like', "%{$search}%");
+                    ->orWhere('employee_code', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('position', 'like', "%{$search}%");
             });
         }
-        
+
         if ($request->filled('department')) {
             $query->where('department', $request->department);
         }
-        
+
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
@@ -43,6 +44,7 @@ class EmployeeController extends Controller
     public function edit($id)
     {
         $employee = Employee::findOrFail($id);
+
         return view('pegawai.edit', compact('employee'));
     }
 
@@ -64,7 +66,7 @@ class EmployeeController extends Controller
         ]);
 
         // Otomatis buat akun di tabel pengguna
-        \App\Models\User::updateOrCreate(
+        User::updateOrCreate(
             ['email' => $validated['email']],
             [
                 'nama' => $validated['full_name'],
@@ -78,9 +80,9 @@ class EmployeeController extends Controller
     public function update(Request $request, $id)
     {
         $employee = Employee::findOrFail($id);
-        
+
         $dataToUpdate = $this->validateEmployee($request, $employee->id);
-        
+
         if ($request->filled('password')) {
             $dataToUpdate['password'] = Hash::make($request->password);
         }
@@ -93,10 +95,10 @@ class EmployeeController extends Controller
     public function destroy($id)
     {
         $employee = Employee::findOrFail($id);
-        
+
         // Hapus juga akun penggunanya
-        \App\Models\User::where('email', $employee->email)->delete();
-        
+        User::where('email', $employee->email)->delete();
+
         $employee->delete();
 
         return redirect('/pegawai')->with('success', 'Pegawai berhasil dihapus');

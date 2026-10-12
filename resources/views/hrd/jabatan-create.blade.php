@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="max-w-6xl mx-auto pb-10">
-    <form action="#" method="POST">
+    <form action="{{ route('hrd.jabatan.store') }}" method="POST">
         @csrf
         
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
@@ -88,7 +88,7 @@
 
                 <!-- Tombol Aksi -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col space-y-3">
-                    <button type="button" class="w-full py-3.5 bg-[#11763e] hover:bg-emerald-800 text-white font-bold text-[13px] rounded-xl shadow-sm transition-colors">
+                    <button type="submit" class="w-full py-3.5 bg-[#11763e] hover:bg-emerald-800 text-white font-bold text-[13px] rounded-xl shadow-sm transition-colors cursor-pointer">
                         Simpan Data
                     </button>
                     <a href="{{ route('hrd.jabatan') }}" class="w-full py-3.5 bg-white border border-slate-200 text-slate-700 font-bold text-[13px] rounded-xl hover:bg-slate-50 transition-colors text-center shadow-sm flex items-center justify-center">
