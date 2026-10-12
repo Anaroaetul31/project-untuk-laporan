@@ -4,7 +4,7 @@
         <span>Portal Terenkripsi & Sesuai Regulasi Ketenagakerjaan Republik Indonesia</span>
     </div>
     <div class="flex items-center space-x-6">
-        <span>&copy; {{ date('Y') }} PT Akses Digital Nusantara. Hak Cipta Dilindungi.</span>
+        <span>&copy; {{ date('Y') }} {{ \App\Models\Setting::first()->nama_kantor ?? 'CV Akses Digital' }}. Hak Cipta Dilindungi.</span>
         <a href="#" class="hover:text-gray-900 transition-colors">Ketentuan Layanan</a>
         <a href="#" class="hover:text-gray-900 transition-colors">Kebijakan Privasi</a>
     </div>

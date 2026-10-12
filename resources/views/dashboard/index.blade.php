@@ -44,13 +44,16 @@
                 $jamPulangFmt = date('H:i', strtotime($jamPulangSetting));
                 
                 $currentTime = date('H:i:s');
+                $isAlreadyClockedIn = !empty($todayAttendance && $todayAttendance->clock_in_time);
                 $isAlreadyClockedOut = !empty($todayAttendance && $todayAttendance->clock_out_time);
                 $isCanClockOut = !$isAlreadyClockedOut && ($currentTime >= date('H:i:s', strtotime($jamPulangSetting)));
+                $isPastJamMasuk = $currentTime >= date('H:i:s', strtotime($jamMasukSetting));
+                $isLateNotice = !$isAlreadyClockedIn && $isPastJamMasuk;
             @endphp
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
                 <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Selamat Pagi, {{ explode(' ', $name)[0] }}!</h1>
                 <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-xl mb-1">
-                    {{ $position }} &bull; Divisi {{ $department }} &bull; PT Akses Digital Nusantara
+                    {{ $position }} &bull; Divisi {{ $department }} &bull; {{ $setting->nama_kantor ?? 'CV Akses Digital' }}
                 </div>
             </div>
 
@@ -59,10 +62,22 @@
                 <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 shadow-sm">
                     <div class="flex justify-between items-start mb-3 gap-2">
                         <span class="text-[10px] font-bold text-emerald-100/90 uppercase tracking-wide leading-tight mt-0.5">Tingkat Kehadiran Bulan Ini</span>
-                        <span class="text-[10px] bg-emerald-500/30 text-emerald-200 px-2.5 py-0.5 rounded-full font-bold border border-emerald-500/40 shadow-inner whitespace-nowrap">Belum Ada Data</span>
+                        @if(($daysPresent ?? 0) > 0)
+                            <span class="text-[10px] bg-emerald-400/30 text-white px-2.5 py-0.5 rounded-full font-bold border border-emerald-300/40 shadow-inner whitespace-nowrap">{{ $attendanceRate ?? 0 }}% Hadir</span>
+                        @else
+                            <span class="text-[10px] bg-emerald-500/30 text-emerald-200 px-2.5 py-0.5 rounded-full font-bold border border-emerald-500/40 shadow-inner whitespace-nowrap">Belum Ada Data</span>
+                        @endif
                     </div>
-                    <div class="text-[32px] font-extrabold text-white mb-1 leading-none tracking-tight">0 <span class="text-[16px] font-semibold text-emerald-100/60">/ 0 Hari Masuk</span></div>
-                    <div class="text-[11px] text-emerald-100/60 font-medium">Data kehadiran belum tercatat</div>
+                    <div class="text-[32px] font-extrabold text-white mb-1 leading-none tracking-tight">
+                        {{ $daysPresent ?? 0 }} <span class="text-[16px] font-semibold text-emerald-100/60">/ {{ $totalWorkDaysInMonth ?? 22 }} Hari Masuk</span>
+                    </div>
+                    <div class="text-[11px] text-emerald-100/70 font-medium">
+                        @if(($daysPresent ?? 0) > 0)
+                            {{ $ontimeCount ?? 0 }} Tepat Waktu &bull; {{ $lateCount ?? 0 }} Terlambat Masuk
+                        @else
+                            Data kehadiran belum tercatat
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>
@@ -77,15 +92,22 @@
                     <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Kehadiran Bulan Ini</h3>
                 </div>
                 <div class="flex items-end mb-2">
-                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">0%</span>
-                    <span class="text-xs font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full mb-1 border border-slate-200">0/0 Hari</span>
+                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">{{ $attendanceRate ?? 0 }}%</span>
+                    <span class="text-xs font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-full mb-1 border border-slate-200">{{ $daysPresent ?? 0 }}/{{ $totalWorkDaysInMonth ?? 22 }} Hari</span>
                 </div>
                 <div class="w-full bg-slate-100 rounded-full h-1.5 mb-3 overflow-hidden">
-                    <div class="bg-emerald-500 h-full rounded-full" style="width: 0%"></div>
+                    <div class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: {{ $attendanceRate ?? 0 }}%"></div>
                 </div>
                 <div class="flex justify-between text-[10px] font-medium">
-                    <div class="flex items-center text-slate-400"><svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Belum ada data</div>
-                    <div class="text-slate-400 font-bold">-</div>
+                    <div class="flex items-center text-slate-500">
+                        @if(($daysPresent ?? 0) > 0)
+                            <svg class="w-3 h-3 mr-1 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            {{ $ontimeCount ?? 0 }} Tepat Waktu {{ ($lateCount ?? 0) > 0 ? '(' . $lateCount . ' Terlambat)' : '' }}
+                        @else
+                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Belum ada data
+                        @endif
+                    </div>
+                    <div class="text-emerald-600 font-bold">{{ $daysPresent ?? 0 }} Hari Masuk</div>
                 </div>
             </div>
         </div>
@@ -117,32 +139,83 @@
                     <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Akumulasi Jam Kerja</h3>
                 </div>
                 <div class="flex items-end mb-4">
-                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">0</span>
+                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">{{ $totalHoursWorked ?? 0 }}</span>
                     <span class="text-[10px] font-bold text-slate-400 leading-tight mb-0.5">Jam (Target 160<br>Jam)</span>
                 </div>
                 <div class="flex items-center text-[10px] font-bold text-slate-500 bg-slate-50 px-2.5 py-1.5 rounded-lg mt-auto border border-slate-200 group-hover:bg-slate-100 transition-colors">
-                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                    Belum ada data lembur
+                    <svg class="w-3.5 h-3.5 mr-1 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>{{ $daysPresent ?? 0 }} Hari hadir kerja ({{ round((($totalHoursWorked ?? 0) / 160) * 100) }}% target)</span>
                 </div>
             </div>
         </div>
 
         <!-- Card 4 -->
-        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
+        <a href="{{ route('penggajian.index') }}" class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden block">
             <div class="relative flex flex-col h-full">
                 <div class="flex items-start mb-3">
                     <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Take Home Pay Bersih</h3>
                 </div>
                 <div class="mb-4 mt-1">
-                    <span class="text-2xl font-bold text-slate-800 font-mono tracking-tight group-hover:text-emerald-700 group-active:text-white transition-colors">Rp 0</span>
+                    @if($currentPayroll)
+                        <span class="text-2xl font-bold text-slate-800 font-mono tracking-tight group-hover:text-emerald-700 group-active:text-white transition-colors">
+                            Rp {{ number_format($currentPayroll->net_salary, 0, ',', '.') }}
+                        </span>
+                    @elseif($employee && $employee->base_salary && $employee->base_salary > 0)
+                        <span class="text-2xl font-bold text-slate-800 font-mono tracking-tight group-hover:text-emerald-700 group-active:text-white transition-colors">
+                            Rp {{ number_format($employee->base_salary, 0, ',', '.') }}
+                        </span>
+                    @else
+                        <span class="text-2xl font-bold text-slate-400 font-mono tracking-tight group-hover:text-emerald-700 group-active:text-white transition-colors">
+                            Rp 0
+                        </span>
+                    @endif
                 </div>
                 <div class="flex items-center justify-between text-[10px] font-bold mt-auto border-t border-slate-100 pt-3">
                     <div class="flex items-center text-slate-500 bg-slate-50 px-2 py-1 rounded">
-                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Belum digaji
+                        <svg class="w-3 h-3 mr-1 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        @if($currentPayroll)
+                            {{ $currentPayroll->status === 'paid' ? 'Sudah Ditransfer' : 'Diproses HRD' }}
+                        @elseif($employee && $employee->base_salary && $employee->base_salary > 0)
+                            Gaji Pokok
+                        @else
+                            Belum Ada Data Gaji
+                        @endif
                     </div>
-                    <div class="text-slate-400 font-mono">-</div>
+                    <div class="text-slate-400 font-mono">{{ now()->translatedFormat('M Y') }}</div>
                 </div>
             </div>
+        </a>
+    </div>
+
+    <!-- Peringatan Jika Sudah Jam Masuk (08:00) Tapi Belum Absen -->
+    <div id="alert-belum-absen" class="{{ $isLateNotice ? 'flex' : 'hidden' }} bg-gradient-to-r from-amber-500/10 via-rose-500/10 to-amber-500/10 border-2 border-amber-400/80 rounded-2xl p-4 sm:p-5 shadow-lg shadow-amber-500/5 flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all">
+        <div class="flex items-start sm:items-center space-x-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/30 animate-pulse">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center space-x-2">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white uppercase tracking-wider shadow-sm">
+                        Peringatan Presensi
+                    </span>
+                    <span class="text-xs font-bold text-rose-600 flex items-center">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 mr-1.5 animate-ping"></span>
+                        Sudah Lewat {{ $jamMasukFmt }} WIB
+                    </span>
+                </div>
+                <h3 class="text-base font-bold text-slate-800 mt-1">Anda Belum Melakukan Presensi Masuk Hari Ini!</h3>
+                <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                    Jam kantor telah dimulai sejak pukul <strong class="text-slate-800">{{ $jamMasukFmt }} WIB</strong>. Harap segera catat kehadiran Anda melalui verifikasi biometrik agar tidak terhitung keterlambatan atau tidak hadir.
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3 w-full md:w-auto shrink-0">
+            <a href="{{ route('absensi') }}" class="w-full md:w-auto px-5 py-3 bg-gradient-to-r from-emerald-600 to-[#0e5c2b] hover:from-emerald-700 hover:to-[#0a4520] text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-700/20 flex items-center justify-center space-x-2 transition-all hover:scale-[1.02]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+                <span>Presensi Masuk Sekarang</span>
+            </a>
         </div>
     </div>
 
@@ -156,7 +229,7 @@
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span>Status Shift Kerja</span>
                     </div>
-                    <h2 class="text-base font-bold text-slate-800">Shift Reguler Pagi ({{ $setting->nama_kantor ?? 'Kantor Pusat Astra' }})</h2>
+                    <h2 class="text-base font-bold text-slate-800">Shift Reguler Pagi ({{ $setting->nama_kantor ?? 'Kantor Utama' }})</h2>
                 </div>
                 <div class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg flex items-center space-x-2 text-[11px] font-medium text-slate-600">
                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -189,24 +262,27 @@
 
             <div class="grid grid-cols-2 gap-4 mb-6">
                 <!-- Check In Box -->
-                <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                <div id="checkin-box" class="border {{ $isLateNotice ? 'border-amber-300 bg-amber-50/60 ring-2 ring-amber-400/20' : 'border-slate-200 bg-slate-50/50' }} rounded-xl p-4 transition-all">
                     <div class="flex items-center space-x-2 text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-2">
-                        <div class="w-6 h-6 bg-emerald-100 text-emerald-600 rounded flex items-center justify-center">
+                        <div id="checkin-icon-bg" class="w-6 h-6 {{ $isLateNotice ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-600' }} rounded flex items-center justify-center transition-colors">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
                         </div>
                         <span>Jam Masuk (Check-In)</span>
                     </div>
-                    <div class="flex items-baseline space-x-1.5 mb-1.5 {{ $todayAttendance && $todayAttendance->clock_in_time ? '' : 'opacity-40' }}">
-                        <span class="text-2xl font-bold text-slate-800">{{ $todayAttendance && $todayAttendance->clock_in_time ? substr($todayAttendance->clock_in_time, 0, 5) : '--:--' }}</span>
+                    <div class="flex items-baseline space-x-1.5 mb-1.5 {{ $isAlreadyClockedIn ? '' : 'opacity-40' }}">
+                        <span class="text-2xl font-bold text-slate-800">{{ $isAlreadyClockedIn ? substr($todayAttendance->clock_in_time, 0, 5) : '--:--' }}</span>
                         <span class="text-xs font-semibold text-slate-400">WIB</span>
                     </div>
-                    <div class="flex items-center text-[10px] font-medium {{ $todayAttendance && $todayAttendance->clock_in_time ? 'text-emerald-600' : 'text-slate-400' }}">
-                        @if($todayAttendance && $todayAttendance->clock_in_time)
+                    <div id="checkin-status-label" class="flex items-center text-[10px] font-medium {{ $isAlreadyClockedIn ? 'text-emerald-600' : ($isLateNotice ? 'text-rose-600 font-bold' : 'text-slate-400') }}">
+                        @if($isAlreadyClockedIn)
                             <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            {{ $todayAttendance->status === 'terlambat' ? 'Terlambat Masuk' : 'Tepat Waktu (Biometrik Valid)' }}
+                            <span>{{ $todayAttendance->status === 'terlambat' ? 'Terlambat Masuk' : 'Tepat Waktu (Biometrik Valid)' }}</span>
+                        @elseif($isLateNotice)
+                            <svg class="w-3.5 h-3.5 mr-1 text-rose-600 shrink-0 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            <span>Belum Absen (Lewat {{ $jamMasukFmt }} WIB)</span>
                         @else
                             <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            Belum Presensi Masuk
+                            <span>Belum Presensi Masuk</span>
                         @endif
                     </div>
                 </div>
@@ -246,7 +322,12 @@
 
             <!-- Actions -->
             <div class="flex items-center space-x-3" id="clockout-actions-wrapper">
-                @if($isAlreadyClockedOut)
+                @if(!$isAlreadyClockedIn)
+                    <a href="{{ route('absensi') }}" class="flex-1 bg-gradient-to-r from-emerald-700 via-emerald-600 to-[#0e5c2b] hover:from-emerald-800 hover:to-[#0a4520] text-white font-bold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all shadow-lg shadow-emerald-900/20 {{ $isLateNotice ? 'ring-2 ring-amber-400/70 animate-pulse' : '' }}">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+                        <span>Presensi Masuk Sekarang</span>
+                    </a>
+                @elseif($isAlreadyClockedOut)
                     <button type="button" disabled class="flex-1 bg-slate-100 border border-slate-200 text-slate-400 font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 cursor-not-allowed select-none">
                         <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span>Sudah Presensi Pulang</span>
@@ -295,7 +376,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                         </div>
                         <div class="flex-1">
-                            <h4 class="text-xs font-bold text-slate-800 mb-0.5">{{ $setting->nama_kantor ?? 'Kantor Pusat Astra' }}</h4>
+                            <h4 class="text-xs font-bold text-slate-800 mb-0.5">{{ $setting->nama_kantor ?? 'Kantor Utama' }}</h4>
                             <p class="text-[11px] text-slate-500 leading-snug">Sesuai Koordinat GPS: {{ $setting->kantor_lat ?? '-' }}, {{ $setting->kantor_lng ?? '-' }}</p>
                         </div>
                     </div>
@@ -472,8 +553,48 @@
 <script>
     const jamPulangTarget = "{{ $jamPulangSetting }}";
     const jamPulangFmt = "{{ $jamPulangFmt }}";
+    const jamMasukTarget = "{{ $jamMasukSetting }}";
+    const jamMasukFmt = "{{ $jamMasukFmt }}";
+    const isAlreadyClockedIn = {{ $isAlreadyClockedIn ? 'true' : 'false' }};
     const isAlreadyClockedOut = {{ $isAlreadyClockedOut ? 'true' : 'false' }};
+    const isLateNotice = {{ $isLateNotice ? 'true' : 'false' }};
     const absensiUrl = "{{ route('absensi') }}";
+
+    // Peringatan jika sudah lewat jam masuk (08:00) tapi belum absen
+    if (isLateNotice && !sessionStorage.getItem('dismissed_late_checkin_notice_' + '{{ date("Y-m-d") }}')) {
+        setTimeout(() => {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'Peringatan Presensi Masuk!',
+                    html: `
+                        <div class="p-2 text-center">
+                            <div class="w-16 h-16 bg-amber-50 text-amber-500 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-amber-200 shadow-sm animate-bounce">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            </div>
+                            <p class="text-rose-600 font-extrabold text-sm mb-1 uppercase tracking-wider">Jam Masuk Telah Dimulai (${jamMasukFmt} WIB)</p>
+                            <p class="text-slate-600 text-xs leading-relaxed mb-4">
+                                Anda tercatat <strong>belum melakukan presensi masuk</strong> hari ini. Harap segera catat kehadiran Anda melalui verifikasi biometrik agar tidak terhitung keterlambatan atau absen.
+                            </p>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonColor: '#0e5c2b',
+                    confirmButtonText: 'Presensi Masuk Sekarang',
+                    cancelButtonText: 'Tutup & Ingatkan Nanti',
+                    cancelButtonColor: '#94a3b8',
+                    customClass: {
+                        popup: 'rounded-2xl shadow-2xl border border-slate-100'
+                    }
+                }).then((res) => {
+                    if (res.isConfirmed) {
+                        window.location.href = absensiUrl;
+                    } else {
+                        sessionStorage.setItem('dismissed_late_checkin_notice_' + '{{ date("Y-m-d") }}', 'true');
+                    }
+                });
+            }
+        }, 500);
+    }
 
     function showLockedClockOutNotice(jam) {
         const targetJam = jam || jamPulangFmt;
@@ -536,6 +657,22 @@
         }
     }
 
+    function checkDynamicLateCheckIn(timeString) {
+        if (isAlreadyClockedIn) return;
+        const targetMasuk = jamMasukTarget.length === 5 ? jamMasukTarget + ':00' : jamMasukTarget;
+        if (timeString >= targetMasuk) {
+            const alertBanner = document.getElementById('alert-belum-absen');
+            if (alertBanner && alertBanner.classList.contains('hidden')) {
+                alertBanner.classList.remove('hidden');
+                alertBanner.classList.add('flex');
+            }
+            const checkinBox = document.getElementById('checkin-box');
+            if (checkinBox && !checkinBox.classList.contains('border-amber-300')) {
+                checkinBox.className = 'border border-amber-300 bg-amber-50/60 ring-2 ring-amber-400/20 rounded-xl p-4 transition-all';
+            }
+        }
+    }
+
     function updateClock() {
         const now = new Date();
         const hours = String(now.getHours()).padStart(2, '0');
@@ -549,6 +686,7 @@
         }
 
         checkDynamicClockOutUnlock(timeString);
+        checkDynamicLateCheckIn(timeString);
     }
 
     // Update clock immediately and then every second

@@ -67,12 +67,10 @@
                         <option value="HR">HR</option>
                         <option value="Finance">Finance</option>
                     </select>
-                    <form action="{{ route('hrd.payroll.generate') }}" method="POST" class="shrink-0">
-                        @csrf
-                        <button type="submit" class="bg-[#11763e] hover:bg-[#0a4520] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-sm">
-                            Proses Payroll Baru
-                        </button>
-                    </form>
+                    <button type="button" onclick="openPayrollModal()" class="bg-[#11763e] hover:bg-[#0a4520] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-sm shrink-0 flex items-center space-x-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                        <span>Proses Payroll Baru</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -136,8 +134,282 @@
     </div>
 </div>
 
+<!-- Modal Form Proses Payroll Baru -->
+<div id="payroll-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm transition-opacity">
+    <div class="flex min-h-screen items-center justify-center p-4 sm:p-6 text-center">
+        <div class="relative w-full max-w-xl rounded-2xl bg-white p-7 sm:p-8 shadow-2xl transition-all border border-slate-100 text-left my-auto">
+            <!-- Header Modal -->
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center space-x-3.5">
+                    <div class="p-3 bg-emerald-50 text-emerald-700 rounded-xl">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-800 leading-tight">Proses Payroll Baru</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Pilih karyawan penerima & tentukan rincian nominal penggajian</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePayrollModal()" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-50 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Form -->
+            <form action="{{ route('hrd.payroll.generate') }}" method="POST" id="form-payroll" class="mt-5 space-y-4">
+                @csrf
+
+                <!-- Pilihan Karyawan -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Karyawan Penerima Gaji <span class="text-rose-500">*</span></label>
+                    <select name="employee_id" id="modal-employee-id" onchange="onEmployeeSelectChange()" required class="w-full select2-employee bg-slate-50 border border-slate-200 text-slate-800 text-sm font-medium rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors cursor-pointer">
+                        <option value="all">-- Seluruh Karyawan Terdaftar --</option>
+                        @foreach($employees as $emp)
+                            <option value="{{ $emp->id }}" data-salary="{{ $emp->base_salary ?? 5000000 }}" data-position="{{ $emp->position ?? '-' }}" data-department="{{ $emp->department ?? '-' }}">
+                                {{ $emp->full_name }} — {{ $emp->position ?? 'Pegawai' }} ({{ $emp->department ?? 'Umum' }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Periode Siklus -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Periode Mulai <span class="text-rose-500">*</span></label>
+                        <input type="date" name="period_start" value="{{ now()->startOfMonth()->toDateString() }}" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Periode Selesai <span class="text-rose-500">*</span></label>
+                        <input type="date" name="period_end" value="{{ now()->endOfMonth()->toDateString() }}" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- Gaji Pokok -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Gaji Pokok <span class="text-rose-500">*</span></label>
+                    <div class="flex rounded-xl overflow-hidden shadow-xs border border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-slate-50">
+                        <span class="inline-flex items-center px-4 bg-slate-100 border-r border-slate-200 text-xs font-bold text-slate-500 select-none">
+                            Rp
+                        </span>
+                        <input type="text" id="modal-basic-salary-display" value="5.000.000" oninput="handleCurrencyInput(this, 'modal-basic-salary')" required class="flex-1 bg-transparent text-slate-800 text-sm font-mono font-bold px-4 py-2.5 outline-none">
+                        <input type="hidden" name="basic_salary" id="modal-basic-salary" value="5000000">
+                    </div>
+                </div>
+
+                <!-- Tunjangan & Potongan -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Tunjangan (+)</label>
+                        <div class="flex rounded-xl overflow-hidden shadow-xs border border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-slate-50">
+                            <span class="inline-flex items-center px-3.5 bg-emerald-50 border-r border-emerald-100 text-xs font-bold text-emerald-700 select-none">
+                                Rp
+                            </span>
+                            <input type="text" id="modal-allowances-display" value="1.000.000" oninput="handleCurrencyInput(this, 'modal-allowances')" class="flex-1 bg-transparent text-emerald-800 text-sm font-mono font-bold px-3 py-2.5 outline-none">
+                            <input type="hidden" name="allowances" id="modal-allowances" value="1000000">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Potongan (-)</label>
+                        <div class="flex rounded-xl overflow-hidden shadow-xs border border-slate-200 focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-rose-500/20 transition-all bg-slate-50">
+                            <span class="inline-flex items-center px-3.5 bg-rose-50 border-r border-rose-100 text-xs font-bold text-rose-600 select-none">
+                                Rp
+                            </span>
+                            <input type="text" id="modal-deductions-display" value="250.000" oninput="handleCurrencyInput(this, 'modal-deductions')" class="flex-1 bg-transparent text-rose-700 text-sm font-mono font-bold px-3 py-2.5 outline-none">
+                            <input type="hidden" name="deductions" id="modal-deductions" value="250000">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Penggajian -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Status Pembayaran</label>
+                    <select name="status" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm font-medium rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors cursor-pointer">
+                        <option value="paid" selected>Paid (Sudah Ditransfer)</option>
+                        <option value="processed">Processed (Sedang Diproses HRD)</option>
+                        <option value="draft">Draft (Konsep)</option>
+                    </select>
+                </div>
+
+                <!-- Ringkasan Bersih Realtime -->
+                <div class="bg-gradient-to-r from-emerald-50 to-teal-50/60 border border-emerald-200/80 rounded-xl p-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider block">Gaji Bersih Diterima (Take Home Pay)</span>
+                        <span class="text-[11px] text-emerald-700/80">Kalkulasi: Gaji Pokok + Tunjangan &minus; Potongan</span>
+                    </div>
+                    <span id="modal-net-salary-display" class="text-lg font-black font-mono text-emerald-800 tracking-tight">Rp 5.750.000</span>
+                </div>
+
+                <!-- Footer Aksi -->
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-end space-x-3">
+                    <button type="button" onclick="closePayrollModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" class="bg-[#11763e] hover:bg-[#0a4520] text-white px-6 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-900/15 flex items-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span>Simpan & Terbitkan Payroll</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @push('scripts')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    /* Custom Select2 Tailwind Theme Styling */
+    .select2-container {
+        width: 100% !important;
+    }
+    .select2-container--default .select2-selection--single {
+        background-color: #f8fafc !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 0.75rem !important;
+        height: 46px !important;
+        display: flex !important;
+        align-items: center !important;
+        padding-left: 0.5rem !important;
+        padding-right: 0.75rem !important;
+        transition: all 0.2s ease !important;
+    }
+    .select2-container--default.select2-container--open .select2-selection--single,
+    .select2-container--default.select2-container--focus .select2-selection--single {
+        border-color: #10b981 !important;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+        outline: none !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #1e293b !important;
+        font-size: 0.875rem !important;
+        font-weight: 500 !important;
+        line-height: normal !important;
+        padding-left: 0.5rem !important;
+        padding-right: 1.5rem !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 44px !important;
+        right: 12px !important;
+    }
+    .select2-dropdown {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 0.75rem !important;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+        overflow: hidden !important;
+        background-color: #ffffff !important;
+        z-index: 9999 !important;
+    }
+    .select2-search--dropdown {
+        padding: 8px 10px !important;
+        background-color: #f8fafc !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+    }
+    .select2-search--dropdown .select2-search__field {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 0.5rem !important;
+        padding: 7px 12px !important;
+        font-size: 0.85rem !important;
+        outline: none !important;
+        width: 100% !important;
+        background-color: #ffffff !important;
+    }
+    .select2-search--dropdown .select2-search__field:focus {
+        border-color: #10b981 !important;
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important;
+    }
+    .select2-results__option {
+        padding: 9px 14px !important;
+        font-size: 0.85rem !important;
+        color: #334155 !important;
+        border-bottom: 1px solid #f8fafc !important;
+    }
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+        background-color: #ecfdf5 !important;
+        color: #065f46 !important;
+        font-weight: 600 !important;
+    }
+    .select2-container--default .select2-results__option[aria-selected=true] {
+        background-color: #059669 !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+    }
+</style>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+    function initEmployeeSelect2() {
+        if (window.jQuery && $.fn.select2) {
+            const $select = $('#modal-employee-id');
+            if (!$select.data('select2')) {
+                $select.select2({
+                    dropdownParent: $('#payroll-modal'),
+                    width: '100%',
+                    placeholder: 'Cari nama atau jabatan karyawan...',
+                    language: {
+                        noResults: function() {
+                            return "Karyawan tidak ditemukan";
+                        }
+                    }
+                }).on('change', function() {
+                    onEmployeeSelectChange();
+                });
+            }
+        }
+    }
+
+    function openPayrollModal() {
+        const modal = document.getElementById('payroll-modal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            setTimeout(initEmployeeSelect2, 50);
+            calculateNetSalary();
+        }
+    }
+
+    function closePayrollModal() {
+        const modal = document.getElementById('payroll-modal');
+        if (modal) {
+            modal.classList.add('hidden');
+        }
+    }
+
+    function formatNumberWithDots(val) {
+        if (!val) return '0';
+        return val.toString().replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function handleCurrencyInput(inputElement, hiddenInputId) {
+        let rawVal = inputElement.value.replace(/\D/g, '');
+        if (!rawVal) rawVal = '0';
+        const numVal = parseInt(rawVal, 10);
+        
+        inputElement.value = formatNumberWithDots(numVal);
+        document.getElementById(hiddenInputId).value = numVal;
+        calculateNetSalary();
+    }
+
+    function onEmployeeSelectChange() {
+        const select = document.getElementById('modal-employee-id');
+        const selectedOption = select.options[select.selectedIndex];
+        if (!selectedOption) return;
+        const salary = selectedOption.getAttribute('data-salary');
+        const rawSalary = (salary && salary > 0) ? Math.round(salary) : 5000000;
+        
+        document.getElementById('modal-basic-salary').value = rawSalary;
+        document.getElementById('modal-basic-salary-display').value = formatNumberWithDots(rawSalary);
+        calculateNetSalary();
+    }
+
+    function calculateNetSalary() {
+        const basic = parseFloat(document.getElementById('modal-basic-salary').value) || 0;
+        const allowances = parseFloat(document.getElementById('modal-allowances').value) || 0;
+        const deductions = parseFloat(document.getElementById('modal-deductions').value) || 0;
+        const net = Math.max(0, basic + allowances - deductions);
+        
+        const display = document.getElementById('modal-net-salary-display');
+        if (display) {
+            display.textContent = 'Rp ' + formatNumberWithDots(net);
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         const searchInput = document.getElementById('search-payroll');
         const filterSelect = document.getElementById('filter-status-payroll');
