@@ -64,6 +64,8 @@ Route::get('/absensi', function () {
         'kantor_lat' => $setting ? $setting->kantor_lat : -6.7103751,
         'kantor_lng' => $setting ? $setting->kantor_lng : 108.5429418,
         'radius_toleransi' => $setting ? $setting->radius_toleransi : 500,
+        'jam_masuk' => $setting ? $setting->jam_masuk : '08:00:00',
+        'jam_pulang' => $setting ? $setting->jam_pulang : '16:00:00',
     ];
 
     $employee = Employee::where('email', auth()->user()->email)->first();

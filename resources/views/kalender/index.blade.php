@@ -79,7 +79,7 @@
                 </div>
             </div>
             <div class="flex items-center justify-between text-[11px] font-medium">
-                <span class="text-slate-500">{{ $upcomingHolidays->first()->title ?? 'Tidak ada hari libur bulan ini' }}</span>
+                <span class="text-slate-500">{{ $upcomingHolidays->first()->shift_name ?? 'Tidak ada hari libur bulan ini' }}</span>
                 <span class="text-rose-600 font-bold">{{ $upcomingHolidays->count() > 0 ? 'Mendatang' : '-' }}</span>
             </div>
         </div>
@@ -165,19 +165,34 @@
             </div>
 
             <!-- Category Filters -->
-            <div class="flex items-center space-x-2 mb-6 overflow-x-auto pb-2 scrollbar-hide text-xs font-bold">
-                <span class="text-slate-400 mr-2 tracking-wider">FILTER KATEGORI:</span>
-                <button class="px-3 py-1.5 bg-slate-800 text-white rounded-full whitespace-nowrap">Semua (27)</button>
-                <button class="px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-full whitespace-nowrap hover:bg-emerald-100 transition-colors flex items-center">
-                    <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></div> Cuti Tahunan (13)
+            <div class="flex items-center space-x-2.5 mb-6 overflow-x-auto pb-2 scrollbar-hide text-xs font-bold" id="category-filter-bar">
+                <span class="text-slate-400 mr-2 tracking-wider text-[11px] font-extrabold uppercase select-none">FILTER KATEGORI:</span>
+                
+                <button type="button" onclick="filterCategory('semua')" id="btn-cat-semua" class="cat-pill bg-slate-800 text-white border-slate-800 shadow-sm">
+                    Semua ({{ $filterSemua }})
                 </button>
-                <button class="px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-100 rounded-full whitespace-nowrap hover:bg-amber-100 transition-colors flex items-center">
-                    <div class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></div> Izin Sakit (4)
+                
+                <button type="button" onclick="filterCategory('cuti-tahunan')" id="btn-cat-cuti-tahunan" class="cat-pill bg-emerald-50/70 text-emerald-700 border-emerald-200/80 hover:bg-emerald-100/60">
+                    <span class="cat-dot bg-emerald-500"></span>
+                    <span>Cuti Tahunan ({{ $filterCutiTahunan }})</span>
                 </button>
-                <button class="px-3 py-1.5 bg-rose-50 text-rose-700 border border-rose-100 rounded-full whitespace-nowrap hover:bg-rose-100 transition-colors flex items-center">
-                    <div class="w-1.5 h-1.5 rounded-full bg-rose-500 mr-1.5"></div> Libur Nasional (4)
+                
+                <button type="button" onclick="filterCategory('izin-sakit')" id="btn-cat-izin-sakit" class="cat-pill bg-amber-50/70 text-amber-700 border-amber-200/80 hover:bg-amber-100/60">
+                    <span class="cat-dot bg-amber-500"></span>
+                    <span>Izin Sakit ({{ $filterIzinSakit }})</span>
                 </button>
-                <button class="px-2 py-1.5 text-slate-400 hover:text-slate-600 transition-colors">+</button>
+                
+                <button type="button" onclick="filterCategory('libur-nasional')" id="btn-cat-libur-nasional" class="cat-pill bg-rose-50/70 text-rose-700 border-rose-200/80 hover:bg-rose-100/60">
+                    <span class="cat-dot bg-rose-500"></span>
+                    <span>Libur Nasional ({{ $filterLibur }})</span>
+                </button>
+
+                @if($filterCutiLainnya > 0)
+                <button type="button" onclick="filterCategory('cuti-lainnya')" id="btn-cat-cuti-lainnya" class="cat-pill bg-sky-50/70 text-sky-700 border-sky-200/80 hover:bg-sky-100/60">
+                    <span class="cat-dot bg-sky-500"></span>
+                    <span>Lainnya ({{ $filterCutiLainnya }})</span>
+                </button>
+                @endif
             </div>
 
             <!-- Calendar Grid -->
@@ -220,13 +235,29 @@
                         </span>
                         
                         @foreach($day['holidays'] as $holiday)
-                        <div class="bg-rose-100 text-rose-700 text-[9px] font-bold p-1 rounded mt-1 leading-tight text-center truncate" title="{{ $holiday->shift_name ?? 'Libur' }}">
+                        <div class="calendar-event-item bg-rose-50 text-rose-700 border border-rose-200/80 text-[9px] font-bold p-1 rounded mt-1 leading-tight text-center truncate shadow-2xs transition-all" 
+                             data-category="libur-nasional" 
+                             title="{{ $holiday->shift_name ?? 'Libur' }}">
                             {{ $holiday->shift_name ?? 'Libur' }}
                         </div>
                         @endforeach
                         
                         @foreach($day['leaves'] as $leave)
-                        <div class="bg-amber-50 text-amber-700 border border-amber-100 text-[9px] font-semibold p-1 rounded truncate mb-1" title="{{ $leave->employee->full_name ?? 'Karyawan' }} ({{ $leave->jenis_label }})">
+                        @php
+                            $catSlug = match($leave->jenis_cuti) {
+                                'tahunan' => 'cuti-tahunan',
+                                'sakit' => 'izin-sakit',
+                                default => 'cuti-lainnya',
+                            };
+                            $catColor = match($leave->jenis_cuti) {
+                                'tahunan' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+                                'sakit' => 'bg-amber-50 text-amber-700 border-amber-200/80',
+                                default => 'bg-sky-50 text-sky-700 border-sky-200/80',
+                            };
+                        @endphp
+                        <div class="calendar-event-item {{ $catColor }} border text-[9px] font-semibold p-1 rounded truncate mb-1 shadow-2xs transition-all" 
+                             data-category="{{ $catSlug }}" 
+                             title="{{ $leave->employee->full_name ?? 'Karyawan' }} ({{ $leave->jenis_label }})">
                             • {{ substr($leave->employee->full_name ?? 'Karyawan', 0, 10) }}... ({{ $leave->jenis_label }})
                         </div>
                         @endforeach
@@ -260,10 +291,30 @@
                             @endif
                         </span>
                         @foreach($day['holidays'] as $holiday)
-                        <div class="bg-rose-100 text-rose-700 text-[10px] font-bold p-1 rounded mb-1 truncate" title="{{ $holiday->shift_name ?? 'Libur' }}">{{ $holiday->shift_name ?? 'Libur' }}</div>
+                        <div class="calendar-event-item bg-rose-50 text-rose-700 border border-rose-200/80 text-[10px] font-bold p-1 rounded mb-1 truncate shadow-2xs transition-all" 
+                             data-category="libur-nasional" 
+                             title="{{ $holiday->shift_name ?? 'Libur' }}">
+                            {{ $holiday->shift_name ?? 'Libur' }}
+                        </div>
                         @endforeach
                         @foreach($day['leaves'] as $leave)
-                        <div class="bg-amber-50 text-amber-700 border border-amber-100 text-[9px] font-semibold p-1 rounded mb-1 truncate" title="{{ $leave->employee->full_name }} ({{ $leave->jenis_label }})">• {{ substr($leave->employee->full_name, 0, 10) }}... ({{ $leave->jenis_label }})</div>
+                        @php
+                            $catSlug = match($leave->jenis_cuti) {
+                                'tahunan' => 'cuti-tahunan',
+                                'sakit' => 'izin-sakit',
+                                default => 'cuti-lainnya',
+                            };
+                            $catColor = match($leave->jenis_cuti) {
+                                'tahunan' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+                                'sakit' => 'bg-amber-50 text-amber-700 border-amber-200/80',
+                                default => 'bg-sky-50 text-sky-700 border-sky-200/80',
+                            };
+                        @endphp
+                        <div class="calendar-event-item {{ $catColor }} border text-[9px] font-semibold p-1 rounded mb-1 truncate shadow-2xs transition-all" 
+                             data-category="{{ $catSlug }}" 
+                             title="{{ $leave->employee->full_name }} ({{ $leave->jenis_label }})">
+                            • {{ substr($leave->employee->full_name, 0, 10) }}... ({{ $leave->jenis_label }})
+                        </div>
                         @endforeach
                     </div>
                     @endforeach
@@ -287,7 +338,8 @@
                 <div class="p-6 overflow-y-auto">
                     <div class="space-y-4">
                         @forelse($upcomingHolidays as $holiday)
-                        <div class="group flex items-center p-4 bg-white border border-slate-200 hover:border-slate-300 rounded-2xl transition-all hover:shadow-lg hover:shadow-slate-200/50 relative overflow-hidden">
+                        <div class="agenda-event-item group flex items-center p-4 bg-white border border-slate-200 hover:border-slate-300 rounded-2xl transition-all hover:shadow-lg hover:shadow-slate-200/50 relative overflow-hidden" 
+                             data-category="libur-nasional">
                             <div class="absolute left-0 top-0 bottom-0 w-1 bg-rose-500 rounded-l-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
                             
                             <div class="bg-rose-50 border border-rose-100 rounded-xl p-3 text-center min-w-[70px] mr-5 shadow-sm">
@@ -732,6 +784,32 @@
 @endif
 
 <style>
+    /* Styling Tombol Filter Kategori (Presisi, Rapi & Elegan) */
+    .cat-pill {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        padding: 6px 16px !important;
+        height: 34px !important;
+        border-radius: 9999px !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        white-space: nowrap !important;
+        cursor: pointer !important;
+        transition: all 0.15s ease !important;
+        border-width: 1.5px !important;
+        border-style: solid !important;
+        box-sizing: border-box !important;
+        line-height: 1 !important;
+    }
+    .cat-pill .cat-dot {
+        width: 7px !important;
+        height: 7px !important;
+        border-radius: 9999px !important;
+        flex-shrink: 0 !important;
+        display: inline-block !important;
+    }
+
     /* Animasi Pop-up Modal */
     @keyframes modalPopIn {
         0% { transform: scale(0.92); opacity: 0; }
@@ -828,6 +906,72 @@
         }
     });
 
+    let currentCategoryFilter = 'semua';
+
+    function filterCategory(category) {
+        currentCategoryFilter = category;
+
+        const catConfigs = {
+            'semua': {
+                btn: document.getElementById('btn-cat-semua'),
+                activeClass: 'cat-pill bg-slate-800 text-white border-slate-800 shadow-sm',
+                inactiveClass: 'cat-pill bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200/70'
+            },
+            'cuti-tahunan': {
+                btn: document.getElementById('btn-cat-cuti-tahunan'),
+                activeClass: 'cat-pill bg-emerald-100 text-emerald-900 border-emerald-600 shadow-sm',
+                inactiveClass: 'cat-pill bg-emerald-50/70 text-emerald-700 border-emerald-200 hover:bg-emerald-100/60',
+                dotActive: 'cat-dot bg-emerald-600',
+                dotInactive: 'cat-dot bg-emerald-500'
+            },
+            'izin-sakit': {
+                btn: document.getElementById('btn-cat-izin-sakit'),
+                activeClass: 'cat-pill bg-amber-100 text-amber-900 border-amber-500 shadow-sm',
+                inactiveClass: 'cat-pill bg-amber-50/70 text-amber-700 border-amber-200 hover:bg-amber-100/60',
+                dotActive: 'cat-dot bg-amber-600',
+                dotInactive: 'cat-dot bg-amber-500'
+            },
+            'libur-nasional': {
+                btn: document.getElementById('btn-cat-libur-nasional'),
+                activeClass: 'cat-pill bg-rose-100 text-rose-900 border-rose-500 shadow-sm',
+                inactiveClass: 'cat-pill bg-rose-50/70 text-rose-700 border-rose-200 hover:bg-rose-100/60',
+                dotActive: 'cat-dot bg-rose-600',
+                dotInactive: 'cat-dot bg-rose-500'
+            },
+            'cuti-lainnya': {
+                btn: document.getElementById('btn-cat-cuti-lainnya'),
+                activeClass: 'cat-pill bg-sky-100 text-sky-900 border-sky-600 shadow-sm',
+                inactiveClass: 'cat-pill bg-sky-50/70 text-sky-700 border-sky-200 hover:bg-sky-100/60',
+                dotActive: 'cat-dot bg-sky-600',
+                dotInactive: 'cat-dot bg-sky-500'
+            }
+        };
+
+        for (const [key, item] of Object.entries(catConfigs)) {
+            if (item.btn) {
+                const dot = item.btn.querySelector('.cat-dot');
+                if (key === category) {
+                    item.btn.className = item.activeClass;
+                    if (dot && item.dotActive) dot.className = item.dotActive;
+                } else {
+                    item.btn.className = item.inactiveClass;
+                    if (dot && item.dotInactive) dot.className = item.dotInactive;
+                }
+            }
+        }
+
+        // Filter event badges on calendar grid (Bulan & Minggu)
+        const eventItems = document.querySelectorAll('.calendar-event-item, .agenda-event-item');
+        eventItems.forEach(el => {
+            const itemCat = el.getAttribute('data-category');
+            if (category === 'semua' || itemCat === category) {
+                el.style.display = '';
+            } else {
+                el.style.display = 'none';
+            }
+        });
+    }
+
     function switchTab(tabId) {
         // Hide all views
         document.querySelectorAll('.cal-view').forEach(el => {
@@ -851,6 +995,11 @@
             activeTab.className = 'tab-btn px-4 py-1.5 ml-2 border-2 border-emerald-500 text-emerald-700 bg-emerald-50 rounded font-bold';
         } else {
             activeTab.className = 'tab-btn px-4 py-1.5 bg-white text-emerald-700 rounded shadow-sm font-bold';
+        }
+
+        // Re-apply current category filter to new view
+        if (currentCategoryFilter !== 'semua') {
+            filterCategory(currentCategoryFilter);
         }
     }
 </script>

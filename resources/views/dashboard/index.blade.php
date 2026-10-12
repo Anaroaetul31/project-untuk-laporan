@@ -36,6 +36,16 @@
                 $usedLeave = $employee ? $employee->leaveRequests()->where('jenis_cuti', 'tahunan')->whereIn('status', ['menunggu', 'disetujui'])->whereYear('tanggal_mulai', now()->year)->sum('jumlah_hari') : 0;
                 $remainingLeave = max(0, $quota - $usedLeave);
                 $remainingLeavePercentage = $quota > 0 ? round(($remainingLeave / $quota) * 100) : 0;
+
+                // Pengaturan Kantor Schedule & Clock-out Rules
+                $jamMasukSetting = $setting && $setting->jam_masuk ? $setting->jam_masuk : '08:00:00';
+                $jamPulangSetting = $setting && $setting->jam_pulang ? $setting->jam_pulang : '16:00:00';
+                $jamMasukFmt = date('H:i', strtotime($jamMasukSetting));
+                $jamPulangFmt = date('H:i', strtotime($jamPulangSetting));
+                
+                $currentTime = date('H:i:s');
+                $isAlreadyClockedOut = !empty($todayAttendance && $todayAttendance->clock_out_time);
+                $isCanClockOut = !$isAlreadyClockedOut && ($currentTime >= date('H:i:s', strtotime($jamPulangSetting)));
             @endphp
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
                 <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Selamat Pagi, {{ explode(' ', $name)[0] }}!</h1>
@@ -150,7 +160,7 @@
                 </div>
                 <div class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg flex items-center space-x-2 text-[11px] font-medium text-slate-600">
                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span>Jadwal Hari Ini: <strong class="text-slate-800">08:00 - 17:00 WIB</strong></span>
+                    <span>Jadwal Hari Ini: <strong class="text-slate-800">{{ $jamMasukFmt }} - {{ $jamPulangFmt }} WIB</strong></span>
                 </div>
             </div>
 
@@ -161,7 +171,7 @@
                         Waktu Indonesia Barat (WIB)
                     </div>
                     <div class="flex items-baseline space-x-2">
-                        <span id="realtime-clock" class="text-5xl font-bold font-mono text-slate-800 tracking-tight">18:54:04</span>
+                        <span id="realtime-clock" class="text-5xl font-bold font-mono text-slate-800 tracking-tight">--:--:--</span>
                         <span class="text-sm font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">WIB</span>
                     </div>
                 </div>
@@ -190,9 +200,14 @@
                         <span class="text-2xl font-bold text-slate-800">{{ $todayAttendance && $todayAttendance->clock_in_time ? substr($todayAttendance->clock_in_time, 0, 5) : '--:--' }}</span>
                         <span class="text-xs font-semibold text-slate-400">WIB</span>
                     </div>
-                    <div class="flex items-center text-[10px] font-medium text-emerald-600">
-                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Tepat Waktu (Biometrik Valid)
+                    <div class="flex items-center text-[10px] font-medium {{ $todayAttendance && $todayAttendance->clock_in_time ? 'text-emerald-600' : 'text-slate-400' }}">
+                        @if($todayAttendance && $todayAttendance->clock_in_time)
+                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            {{ $todayAttendance->status === 'terlambat' ? 'Terlambat Masuk' : 'Tepat Waktu (Biometrik Valid)' }}
+                        @else
+                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Belum Presensi Masuk
+                        @endif
                     </div>
                 </div>
 
@@ -208,24 +223,50 @@
                         <span class="text-2xl font-bold text-slate-800 font-mono tracking-widest">{{ $todayAttendance && $todayAttendance->clock_out_time ? substr($todayAttendance->clock_out_time, 0, 5) : '--:--' }}</span>
                         <span class="text-xs font-semibold text-slate-400">WIB</span>
                     </div>
-                    <div class="flex items-center text-[10px] font-medium text-amber-600 leading-tight">
-                        <svg class="w-3.5 h-3.5 mr-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Menunggu jam operasional berakhir (17:00 WIB)
+                    <div id="checkout-status-label">
+                        @if($isAlreadyClockedOut)
+                            <div class="flex items-center text-[10px] font-medium text-emerald-600 leading-tight">
+                                <svg class="w-3.5 h-3.5 mr-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span>Presensi pulang telah tercatat</span>
+                            </div>
+                        @elseif($isCanClockOut)
+                            <div class="flex items-center text-[10px] font-medium text-emerald-600 leading-tight">
+                                <svg class="w-3.5 h-3.5 mr-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span>Waktu pulang dibuka (&ge; {{ $jamPulangFmt }} WIB)</span>
+                            </div>
+                        @else
+                            <div class="flex items-center text-[10px] font-medium text-amber-600 leading-tight">
+                                <svg class="w-3.5 h-3.5 mr-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span>Menunggu jam pulang ({{ $jamPulangFmt }} WIB)</span>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
 
             <!-- Actions -->
-            <div class="flex items-center space-x-3">
-                <a href="{{ route('absensi') }}" class="flex-1 bg-[#0e5c2b] hover:bg-[#0a4520] text-white font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-colors shadow-lg shadow-green-900/10">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                    <span>Catat Jam Pulang</span>
-                </a>
+            <div class="flex items-center space-x-3" id="clockout-actions-wrapper">
+                @if($isAlreadyClockedOut)
+                    <button type="button" disabled class="flex-1 bg-slate-100 border border-slate-200 text-slate-400 font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 cursor-not-allowed select-none">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Sudah Presensi Pulang</span>
+                    </button>
+                @elseif($isCanClockOut)
+                    <a href="{{ route('absensi') }}" id="btn-catat-pulang" class="flex-1 bg-[#0e5c2b] hover:bg-[#0a4520] text-white font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-colors shadow-lg shadow-green-900/10">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                        <span>Catat Jam Pulang</span>
+                    </a>
+                @else
+                    <button type="button" id="btn-catat-pulang-locked" onclick="showLockedClockOutNotice('{{ $jamPulangFmt }}')" class="flex-1 bg-slate-100 hover:bg-slate-200/80 text-slate-400 hover:text-slate-600 font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all border border-slate-200 cursor-not-allowed group shadow-sm" title="Belum waktu pulang (mulai {{ $jamPulangFmt }} WIB)">
+                        <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        <span>Catat Jam Pulang (Terkunci)</span>
+                    </button>
+                @endif
                 <a href="{{ route('absensi') }}" class="px-6 py-3.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold rounded-xl text-xs flex items-center justify-center space-x-2 transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path></svg>
                     <span>Verifikasi Wajah Ulang</span>
                 </a>
-                <button class="p-3.5 bg-white border border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-xl transition-colors">
+                <button type="button" onclick="showLockedClockOutNotice('{{ $jamPulangFmt }}')" class="p-3.5 bg-white border border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-xl transition-colors" title="Informasi Jam Pulang">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </button>
             </div>
@@ -429,16 +470,85 @@
 </style>
 
 <script>
+    const jamPulangTarget = "{{ $jamPulangSetting }}";
+    const jamPulangFmt = "{{ $jamPulangFmt }}";
+    const isAlreadyClockedOut = {{ $isAlreadyClockedOut ? 'true' : 'false' }};
+    const absensiUrl = "{{ route('absensi') }}";
+
+    function showLockedClockOutNotice(jam) {
+        const targetJam = jam || jamPulangFmt;
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Belum Waktunya Pulang!',
+                html: `
+                    <div class="p-2 text-center">
+                        <div class="w-14 h-14 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center mx-auto mb-3 border border-amber-200">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        </div>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-3">
+                            Tombol presensi pulang masih terkunci. Anda baru dapat mencatat jam pulang mulai pukul:
+                        </p>
+                        <div class="inline-block bg-slate-100 border border-slate-200 rounded-xl px-4 py-2 font-mono text-xl font-bold text-slate-800 tracking-wider mb-2">
+                            ${targetJam} WIB
+                        </div>
+                        <p class="text-xs text-slate-400 mt-2">
+                            Jadwal ini sesuai dengan pengaturan kantor yang telah ditentukan di menu Pengaturan Kantor.
+                        </p>
+                    </div>
+                `,
+                confirmButtonColor: '#0e5c2b',
+                confirmButtonText: 'Mengerti',
+                customClass: {
+                    popup: 'rounded-2xl shadow-2xl border border-slate-100'
+                }
+            });
+        } else {
+            alert(`Belum waktunya pulang! Presensi pulang baru bisa dilakukan mulai jam ${targetJam} WIB sesuai pengaturan kantor.`);
+        }
+    }
+
+    function checkDynamicClockOutUnlock(currentTimeStr) {
+        if (isAlreadyClockedOut) return;
+        
+        const lockedBtn = document.getElementById('btn-catat-pulang-locked');
+        const targetTime = jamPulangTarget.length === 5 ? jamPulangTarget + ':00' : jamPulangTarget;
+        
+        if (lockedBtn && currentTimeStr >= targetTime) {
+            const newAnchor = document.createElement('a');
+            newAnchor.href = absensiUrl;
+            newAnchor.id = 'btn-catat-pulang';
+            newAnchor.className = 'flex-1 bg-[#0e5c2b] hover:bg-[#0a4520] text-white font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-colors shadow-lg shadow-green-900/10';
+            newAnchor.innerHTML = `
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                <span>Catat Jam Pulang</span>
+            `;
+            lockedBtn.replaceWith(newAnchor);
+
+            const statusLabel = document.getElementById('checkout-status-label');
+            if (statusLabel) {
+                statusLabel.innerHTML = `
+                    <div class="flex items-center text-[10px] font-medium text-emerald-600 leading-tight">
+                        <svg class="w-3.5 h-3.5 mr-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Waktu pulang dibuka (&ge; ${jamPulangFmt} WIB)</span>
+                    </div>
+                `;
+            }
+        }
+    }
+
     function updateClock() {
         const now = new Date();
         const hours = String(now.getHours()).padStart(2, '0');
         const minutes = String(now.getMinutes()).padStart(2, '0');
         const seconds = String(now.getSeconds()).padStart(2, '0');
+        const timeString = `${hours}:${minutes}:${seconds}`;
         
         const clockElement = document.getElementById('realtime-clock');
         if (clockElement) {
-            clockElement.textContent = `${hours}:${minutes}:${seconds}`;
+            clockElement.textContent = timeString;
         }
+
+        checkDynamicClockOutUnlock(timeString);
     }
 
     // Update clock immediately and then every second

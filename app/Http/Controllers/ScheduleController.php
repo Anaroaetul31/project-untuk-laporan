@@ -130,10 +130,18 @@ class ScheduleController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(5);
 
+        // 6. Hitung Data Riil untuk Tombol Filter Kategori di Kalender
+        $filterCutiTahunan = $leaves->where('jenis_cuti', 'tahunan')->count();
+        $filterIzinSakit = $leaves->where('jenis_cuti', 'sakit')->count();
+        $filterCutiLainnya = $leaves->whereNotIn('jenis_cuti', ['tahunan', 'sakit'])->count();
+        $filterLibur = $holidays->count();
+        $filterSemua = $filterCutiTahunan + $filterIzinSakit + $filterCutiLainnya + $filterLibur;
+
         return view('kalender.index', compact(
             'totalCutiIzin', 'cutiTahunanCount', 'izinSakitCount',
             'liburCount', 'shiftCount', 'sisaCuti', 'totalCuti', 'persenCuti',
-            'calendar', 'cutiHariIni', 'upcomingHolidays', 'now', 'rekapPengajuan'
+            'calendar', 'cutiHariIni', 'upcomingHolidays', 'now', 'rekapPengajuan',
+            'filterSemua', 'filterCutiTahunan', 'filterIzinSakit', 'filterCutiLainnya', 'filterLibur'
         ));
     }
 
