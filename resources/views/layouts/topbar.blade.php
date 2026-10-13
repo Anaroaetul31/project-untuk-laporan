@@ -140,7 +140,7 @@
 
                     <!-- Footer Link -->
                     <div class="p-2.5 text-center border-t border-slate-100 bg-white">
-                        <a href="{{ route('kalender') }}" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 flex items-center justify-center space-x-1 transition-colors">
+                        <a href="{{ route('kalender.kerja') }}" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 flex items-center justify-center space-x-1 transition-colors">
                             <span>Buka Kalender Kerja Lengkap</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                         </a>
