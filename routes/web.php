@@ -123,6 +123,7 @@ Route::middleware('auth')->controller(LeaveRequestController::class)->group(func
     Route::post('/cuti', 'store')->name('cuti.store');
     Route::patch('/cuti/{leave}/setujui', 'approve')->name('cuti.approve');
     Route::patch('/cuti/{leave}/tolak', 'reject')->name('cuti.reject');
+    Route::patch('/cuti/{leave}/reset', 'resetStatus')->name('cuti.reset');
     Route::delete('/cuti/{leave}', 'destroy')->name('cuti.destroy');
 });
 
@@ -354,6 +355,8 @@ Route::post('/pengaturan-akun/update-password', function (Request $request) {
 Route::get('/notifikasi', function () {
     return view('notifikasi.index');
 })->middleware('auth')->name('notifikasi');
+
+Route::get('/kalender-kerja', [AgendaController::class, 'index'])->middleware('auth')->name('kalender.kerja');
 
 // HRD Routes
 Route::prefix('hrd')->middleware('auth')->group(function () {

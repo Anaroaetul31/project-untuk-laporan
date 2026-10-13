@@ -122,13 +122,13 @@ class LeaveRequestController extends Controller
             'jumlah_hari' => $days,
             'alasan' => $validated['alasan'],
             'lampiran' => $path,
-            'status' => in_array($employee->role, ['admin', 'super_admin']) ? 'disetujui' : 'menunggu',
-            'diproses_oleh' => in_array($employee->role, ['admin', 'super_admin']) ? Auth::id() : null,
-            'diproses_pada' => in_array($employee->role, ['admin', 'super_admin']) ? now() : null,
-            'catatan_persetujuan' => in_array($employee->role, ['admin', 'super_admin']) ? 'Otomatis disetujui sistem (Hak Akses Super Admin)' : null,
+            'status' => 'menunggu',
+            'diproses_oleh' => null,
+            'diproses_pada' => null,
+            'catatan_persetujuan' => null,
         ]);
 
-        return redirect()->route('cuti.index')->with('success', 'Pengajuan cuti berhasil diproses.');
+        return redirect()->route('cuti.index')->with('success', 'Pengajuan cuti berhasil diajukan dan menunggu persetujuan.');
     }
 
     public function approve(Request $request, LeaveRequest $leave)
@@ -139,6 +139,18 @@ class LeaveRequestController extends Controller
     public function reject(Request $request, LeaveRequest $leave)
     {
         return $this->process($request, $leave, 'ditolak', 'Pengajuan cuti telah ditolak.');
+    }
+
+    public function resetStatus(Request $request, LeaveRequest $leave)
+    {
+        $leave->update([
+            'status' => 'menunggu',
+            'catatan_persetujuan' => null,
+            'diproses_oleh' => null,
+            'diproses_pada' => null,
+        ]);
+
+        return back()->with('success', 'Status pengajuan cuti berhasil dikembalikan ke status Menunggu.');
     }
 
     public function destroy(LeaveRequest $leave)
@@ -158,8 +170,8 @@ class LeaveRequestController extends Controller
 
     private function process(Request $request, LeaveRequest $leave, string $status, string $message)
     {
-        if ($leave->status !== 'menunggu') {
-            return back()->with('error', 'Pengajuan ini sudah diproses sebelumnya.');
+        if ($leave->status === $status) {
+            return back()->with('info', "Pengajuan ini sudah berstatus {$status}.");
         }
 
         $leave->update([
