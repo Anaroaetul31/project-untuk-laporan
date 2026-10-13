@@ -138,6 +138,32 @@
             element.classList.add('active');
         }
 
+        function handleJenisCutiChange(selectElem) {
+            if (!selectElem) return;
+            const parts = selectElem.value.split('|');
+            const jenis = parts[0] || 'tahunan';
+            const ket = parts[1] || '';
+
+            const hiddenJenis = document.getElementById('jenis_cuti_hidden');
+            const hiddenKet = document.getElementById('keterangan_jenis');
+            const ketAturan = document.getElementById('keterangan-aturan');
+
+            if (hiddenJenis) hiddenJenis.value = jenis;
+            if (hiddenKet) hiddenKet.value = ket;
+
+            if (ketAturan) {
+                if (jenis === 'tahunan') {
+                    ketAturan.textContent = 'Mengurangi kuota cuti tahunan.';
+                } else if (jenis === 'sakit') {
+                    ketAturan.textContent = 'Tidak mengurangi kuota cuti tahunan (Wajib surat dokter).';
+                } else if (jenis === 'menikah') {
+                    ketAturan.textContent = 'Izin khusus pernikahan (Wajib bukti/undangan resmi).';
+                } else {
+                    ketAturan.textContent = 'Izin keperluan lainnya.';
+                }
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
             const filterBtns = document.querySelectorAll('.filter-btn');
             const rows = document.querySelectorAll('.riwayat-row');
@@ -316,40 +342,18 @@
                     @endif
                 </div>
 
-                <!-- Kategori Cuti -->
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-3">Pilih Jenis Cuti <span class="text-red-500">*</span></label>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="kategori-container">
-                        @foreach ($kategori as $value => [$title, $subtitle, $icon])
-                            @php $active = $oldJenis === $value; @endphp
-                            <label class="kategori-card {{ $active ? 'border-[1.5px] border-emerald-500 bg-emerald-50/20 shadow-sm shadow-emerald-100/50' : 'border border-slate-200 hover:border-slate-300 bg-white' }} rounded-xl p-3 flex items-center space-x-3 cursor-pointer transition-all relative">
-                                <input type="radio" name="jenis_cuti" value="{{ $value }}" class="hidden" @checked($active)>
-                                <div class="w-8 h-8 rounded-lg {{ $active ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-50 text-slate-400' }} flex items-center justify-center shrink-0 transition-colors kategori-icon-wrap">
-                                    <svg class="kategori-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $icon }}"></path></svg>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <div class="kategori-title text-xs font-bold {{ $active ? 'text-emerald-800' : 'text-slate-700' }} truncate transition-colors">{{ $title }}</div>
-                                    <div class="kategori-subtitle text-[10px] {{ $active ? 'text-emerald-600 font-semibold' : 'text-slate-400 font-normal' }} truncate transition-colors">{{ $subtitle }}</div>
-                                </div>
-                                <div class="kategori-check {{ $active ? 'block' : 'hidden' }} text-emerald-600 shrink-0">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                                </div>
-                            </label>
-                        @endforeach
-                    </div>
-                </div>
-
-                <!-- Detail Cuti -->
+                <!-- Jenis Cuti -->
                 <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/30">
-                    <label for="keterangan_jenis" class="block text-[11px] text-slate-500 mb-2 font-medium">Rincian Jenis Cuti</label>
-                    <select id="keterangan_jenis" name="keterangan_jenis" data-old="{{ old('keterangan_jenis') }}" class="w-full bg-white border border-slate-200 text-slate-700 text-[13px] font-medium rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block p-3.5 cursor-pointer mb-3 shadow-sm">
-                        <option value="">— Pilih Rincian Cuti —</option>
-                        <option value="Tahunan" @selected(old('keterangan_jenis') == 'Tahunan')>Cuti Tahunan</option>
-                        <option value="Sakit" @selected(old('keterangan_jenis') == 'Sakit')>Izin Sakit</option>
-                        <option value="Menikah" @selected(old('keterangan_jenis') == 'Menikah')>Cuti Menikah</option>
-                        <option value="Melahirkan" @selected(old('keterangan_jenis') == 'Melahirkan')>Cuti Melahirkan</option>
-                        <option value="Urusan Keluarga" @selected(old('keterangan_jenis') == 'Urusan Keluarga')>Urusan Keluarga (Penting/Mendesak)</option>
-                        <option value="Lainnya" @selected(old('keterangan_jenis') == 'Lainnya')>Lainnya (Tuliskan di alasan)</option>
+                    <label for="jenis_cuti_select" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-2">Pilih Jenis Cuti <span class="text-red-500">*</span></label>
+                    <input type="hidden" name="jenis_cuti" id="jenis_cuti_hidden" value="{{ old('jenis_cuti', 'tahunan') }}">
+                    <input type="hidden" name="keterangan_jenis" id="keterangan_jenis" value="{{ old('keterangan_jenis', 'Cuti Tahunan') }}">
+                    <select id="jenis_cuti_select" onchange="handleJenisCutiChange(this)" class="w-full bg-white border border-slate-200 text-slate-700 text-[13px] font-medium rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block p-3.5 cursor-pointer mb-3 shadow-sm">
+                        <option value="tahunan|Cuti Tahunan" @selected(old('jenis_cuti', 'tahunan') == 'tahunan')>Cuti Tahunan (Potong Cuti)</option>
+                        <option value="sakit|Izin Sakit" @selected(old('jenis_cuti') == 'sakit')>Izin Sakit (Surat Dokter)</option>
+                        <option value="menikah|Cuti Menikah" @selected(old('jenis_cuti') == 'menikah')>Cuti Menikah (Pernikahan)</option>
+                        <option value="lainnya|Cuti Melahirkan" @selected(old('keterangan_jenis') == 'Cuti Melahirkan')>Cuti Melahirkan</option>
+                        <option value="lainnya|Urusan Keluarga" @selected(old('keterangan_jenis') == 'Urusan Keluarga')>Urusan Keluarga (Penting/Mendesak)</option>
+                        <option value="lainnya|Izin Lainnya" @selected(old('jenis_cuti') == 'lainnya' && old('keterangan_jenis') != 'Cuti Melahirkan' && old('keterangan_jenis') != 'Urusan Keluarga')>Izin Lainnya (Keperluan Lain)</option>
                     </select>
                     <div class="flex items-center text-[11px] text-slate-500 font-medium">
                         <div class="w-4 h-4 rounded-full border border-emerald-500 flex items-center justify-center mr-2 text-emerald-500 shrink-0">
@@ -370,22 +374,6 @@
                         <div>
                             <label for="tanggal_selesai" class="block text-[11px] text-slate-500 mb-2 font-medium">Tanggal Selesai Cuti</label>
                             <input type="date" id="tanggal_selesai" name="tanggal_selesai" value="{{ old('tanggal_selesai') }}" required class="w-full bg-white border border-slate-200 text-slate-700 text-sm rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block p-3.5 pl-4 transition-colors font-medium">
-                        </div>
-                    </div>
-
-                    <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3.5 flex flex-col md:flex-row justify-between md:items-center gap-3">
-                        <div class="flex items-center space-x-3">
-                            <div class="bg-emerald-500 text-white p-2 rounded-lg">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                            </div>
-                            <div>
-                                <div class="text-[12px] font-bold text-emerald-800 mb-0.5">Total Durasi Pengajuan</div>
-                                <div class="text-[10px] font-medium text-emerald-600" id="durasi-detail">Pilih tanggal mulai dan selesai cuti</div>
-                            </div>
-                        </div>
-                        <div class="flex items-center space-x-3">
-                            <div class="text-[10px] font-bold text-emerald-700 bg-white border border-emerald-200 px-3 py-1.5 rounded-md shadow-sm">Sabtu &amp; Minggu Tidak Dihitung</div>
-                            <div class="bg-[#0e5c2b] text-white text-[13px] font-bold px-4 py-2 rounded-lg shadow-sm" id="durasi-total">0 Hari Kerja</div>
                         </div>
                     </div>
                 </div>
