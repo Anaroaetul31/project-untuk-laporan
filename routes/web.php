@@ -462,3 +462,4 @@ Route::post('/pengaturan', function (Request $request) {
 })->middleware('auth')->name('pengaturan.store');
 
 Route::get('/bantuan', [HelpController::class, 'index'])->name('bantuan.index')->middleware('auth');
+Route::post('/bantuan/chat', [HelpController::class, 'chat'])->name('bantuan.chat')->middleware('auth');

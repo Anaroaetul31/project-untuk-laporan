@@ -143,6 +143,9 @@
         });
     </script>
 
+    <!-- Floating Chatbot Virtual Assistant -->
+    @include('layouts.chatbot')
+
     @stack('scripts')
 </body>
 </html>
