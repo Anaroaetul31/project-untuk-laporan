@@ -206,4 +206,7 @@
         });
     }
 </script>
+
+<!-- Floating Chatbot Virtual Assistant (Hanya muncul di Pusat Bantuan) -->
+@include('layouts.chatbot')
 @endsection
