@@ -41,15 +41,17 @@
             </div>
 
             <!-- Right: Action Buttons -->
-            <div class="shrink-0 flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3 w-full lg:w-[320px]">
-                <button type="button" onclick="openAddModal()" class="flex-1 flex justify-center items-center space-x-2 bg-white text-emerald-900 hover:bg-emerald-50 px-4 py-3 rounded-xl text-[13px] font-bold transition-all shadow-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                    <span>Tambah Jabatan</span>
-                </button>
-                <a href="{{ route('hrd.jabatan.export') }}" class="flex-1 flex justify-center items-center space-x-2 bg-black/20 text-white hover:bg-black/30 border border-white/20 px-4 py-3 rounded-xl text-[13px] font-bold transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                    <span>Export Excel/CSV</span>
-                </a>
+            <div class="shrink-0 flex flex-col space-y-4 w-full lg:w-[320px]">
+                <div class="flex space-x-3">
+                    <button type="button" onclick="openAddModal()" class="flex-1 flex justify-center items-center space-x-2 bg-white text-emerald-900 hover:bg-emerald-50 px-3 py-3 rounded-xl text-[13px] font-bold transition-all shadow-sm">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <span>Tambah Jabatan</span>
+                    </button>
+                    <a href="{{ route('hrd.jabatan.export') }}" class="flex-1 flex justify-center items-center space-x-2 bg-black/20 text-white hover:bg-black/30 border border-white/20 px-3 py-3 rounded-xl text-[13px] font-bold transition-all">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span>Export Excel/CSV</span>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -98,12 +100,18 @@
                     </div>
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama atau kode jabatan..." class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 block pl-9 pr-3 py-2.5 transition-colors">
                 </div>
+                <select name="divisi" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 block px-3 py-2.5 cursor-pointer">
+                    <option value="">Semua Divisi</option>
+                    @foreach($divisis as $div)
+                        <option value="{{ $div->nama_divisi }}" {{ request('divisi') === $div->nama_divisi ? 'selected' : '' }}>{{ $div->nama_divisi }}</option>
+                    @endforeach
+                </select>
                 <select name="status" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 block px-3 py-2.5 cursor-pointer">
                     <option value="">Semua Status</option>
                     <option value="aktif" {{ request('status') === 'aktif' ? 'selected' : '' }}>Aktif</option>
                     <option value="nonaktif" {{ request('status') === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
                 </select>
-                @if(request('search') || request('status'))
+                @if(request('search') || request('status') || request('divisi'))
                     <a href="{{ route('hrd.jabatan') }}" class="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-xl text-xs transition-colors" title="Reset Filter">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </a>
@@ -118,6 +126,7 @@
                     <tr class="border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-400 bg-slate-50/50">
                         <th class="py-3.5 font-bold px-4 w-12 text-center">No</th>
                         <th class="py-3.5 font-bold px-4">Nama Jabatan</th>
+                        <th class="py-3.5 font-bold px-4">Divisi</th>
                         <th class="py-3.5 font-bold px-4">Kode Jabatan</th>
                         <th class="py-3.5 font-bold px-4">Standar Gaji Pokok</th>
                         <th class="py-3.5 font-bold px-4">Jumlah Pegawai</th>
@@ -134,6 +143,11 @@
                                 @if($item->deskripsi)
                                     <div class="text-[11px] text-slate-400 max-w-xs truncate mt-0.5">{{ $item->deskripsi }}</div>
                                 @endif
+                            </td>
+                            <td class="py-4 px-4">
+                                <span class="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-100">
+                                    {{ $item->divisi ?: '-' }}
+                                </span>
                             </td>
                             <td class="py-4 px-4">
                                 <span class="bg-slate-100 text-slate-700 font-mono text-xs px-2.5 py-1 rounded-md font-semibold border border-slate-200">
@@ -181,7 +195,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-slate-500 font-medium">
+                            <td colspan="8" class="py-12 text-center text-slate-500 font-medium">
                                 <div class="flex flex-col items-center justify-center">
                                     <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-3">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
@@ -260,9 +274,20 @@
 
         <form action="{{ route('hrd.jabatan.store') }}" method="POST" class="space-y-4">
             @csrf
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Jabatan <span class="text-rose-500">*</span></label>
-                <input type="text" name="nama_jabatan" required placeholder="Contoh: Senior Backend Engineer" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 px-3.5 py-2.5 outline-none transition-colors">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Jabatan <span class="text-rose-500">*</span></label>
+                    <input type="text" name="nama_jabatan" required placeholder="Contoh: Senior Backend Engineer" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 px-3.5 py-2.5 outline-none transition-colors">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Divisi / Bagian <span class="text-rose-500">*</span></label>
+                    <select name="divisi" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 px-3.5 py-2.5 outline-none transition-colors cursor-pointer">
+                        <option value="" disabled selected>Pilih Divisi</option>
+                        @foreach($divisis as $div)
+                            <option value="{{ $div->nama_divisi }}">{{ $div->nama_divisi }}</option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -283,7 +308,7 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Standar Gaji Pokok (Rp)</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-bold text-slate-400">Rp</span>
-                    <input type="number" name="gaji_pokok" min="0" step="50000" placeholder="0" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 pl-10 pr-3.5 py-2.5 outline-none transition-colors font-mono">
+                    <input type="text" id="add-gaji" name="gaji_pokok" placeholder="0" oninput="formatRupiahInput(this)" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 pl-10 pr-3.5 py-2.5 outline-none transition-colors font-mono">
                 </div>
             </div>
 
@@ -318,9 +343,20 @@
         <form id="form-edit-jabatan" method="POST" class="space-y-4">
             @csrf
             @method('PUT')
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Jabatan <span class="text-rose-500">*</span></label>
-                <input type="text" id="edit-nama" name="nama_jabatan" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 px-3.5 py-2.5 outline-none transition-colors">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Jabatan <span class="text-rose-500">*</span></label>
+                    <input type="text" id="edit-nama" name="nama_jabatan" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 px-3.5 py-2.5 outline-none transition-colors">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Divisi / Bagian <span class="text-rose-500">*</span></label>
+                    <select id="edit-divisi" name="divisi" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 px-3.5 py-2.5 outline-none transition-colors cursor-pointer">
+                        <option value="" disabled>Pilih Divisi</option>
+                        @foreach($divisis as $div)
+                            <option value="{{ $div->nama_divisi }}">{{ $div->nama_divisi }}</option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -341,7 +377,7 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Standar Gaji Pokok (Rp)</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-bold text-slate-400">Rp</span>
-                    <input type="number" id="edit-gaji" name="gaji_pokok" min="0" step="50000" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 pl-10 pr-3.5 py-2.5 outline-none transition-colors font-mono">
+                    <input type="text" id="edit-gaji" name="gaji_pokok" oninput="formatRupiahInput(this)" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 pl-10 pr-3.5 py-2.5 outline-none transition-colors font-mono">
                 </div>
             </div>
 
@@ -380,7 +416,29 @@
 
 @push('scripts')
 <script>
+    function formatRupiah(value) {
+        if (!value) return '';
+        let numberString = value.toString().replace(/[^,\d]/g, '');
+        let split = numberString.split(',');
+        let sisa = split[0].length % 3;
+        let rupiah = split[0].substr(0, sisa);
+        let ribuan = split[0].substr(sisa).match(/\d{3}/gi);
+
+        if (ribuan) {
+            let separator = sisa ? '.' : '';
+            rupiah += separator + ribuan.join('.');
+        }
+
+        return split[1] !== undefined ? rupiah + ',' + split[1] : rupiah;
+    }
+
+    function formatRupiahInput(input) {
+        input.value = formatRupiah(input.value);
+    }
+
     function openAddModal() {
+        const inputGaji = document.getElementById('add-gaji');
+        if (inputGaji) inputGaji.value = '';
         const el = document.getElementById('modal-add');
         if (el) el.style.display = 'flex';
     }
@@ -391,9 +449,10 @@
 
     function openEditModal(data) {
         document.getElementById('edit-nama').value = data.nama_jabatan || '';
+        document.getElementById('edit-divisi').value = data.divisi || '';
         document.getElementById('edit-kode').value = data.kode_jabatan || '';
         document.getElementById('edit-status').value = data.status || 'aktif';
-        document.getElementById('edit-gaji').value = data.gaji_pokok || 0;
+        document.getElementById('edit-gaji').value = formatRupiah(Math.round(data.gaji_pokok || 0));
         document.getElementById('edit-deskripsi').value = data.deskripsi || '';
 
         const form = document.getElementById('form-edit-jabatan');

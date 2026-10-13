@@ -28,28 +28,34 @@
                     <div>
                         <label class="block text-[13px] font-bold text-slate-700 mb-2">Jabatan <span class="text-rose-500">*</span></label>
                         @if(isset($jabatans) && $jabatans->count() > 0)
-                            <select name="position" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
+                            <select id="select-position" name="position" onchange="autoSelectDivisi(this)" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
                                 <option value="" disabled selected>Pilih Jabatan</option>
                                 @foreach($jabatans as $jb)
-                                    <option value="{{ $jb->nama_jabatan }}">{{ $jb->nama_jabatan }} ({{ $jb->kode_jabatan }})</option>
+                                    <option value="{{ $jb->nama_jabatan }}" data-divisi="{{ $jb->divisi }}" {{ old('position') == $jb->nama_jabatan ? 'selected' : '' }}>
+                                        {{ $jb->nama_jabatan }} ({{ $jb->kode_jabatan }})
+                                    </option>
                                 @endforeach
                             </select>
                         @else
-                            <input type="text" name="position" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none" placeholder="Contoh: Staf Keuangan" required>
+                            <input type="text" name="position" value="{{ old('position') }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none" placeholder="Contoh: Staf Keuangan" required>
                         @endif
                     </div>
 
                     <!-- Divisi -->
                     <div>
                         <label class="block text-[13px] font-bold text-slate-700 mb-2">Divisi <span class="text-rose-500">*</span></label>
-                        <select name="department" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
-                            <option value="" disabled selected>Pilih Divisi</option>
-                            <option value="Teknologi Informasi">Teknologi Informasi</option>
-                            <option value="Sumber Daya Manusia">Sumber Daya Manusia</option>
-                            <option value="Pemasaran">Pemasaran</option>
-                            <option value="Finansial">Finansial</option>
-                            <option value="Operasional">Operasional</option>
-                        </select>
+                        @if(isset($divisis) && $divisis->count() > 0)
+                            <select id="select-department" name="department" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
+                                <option value="" disabled selected>Pilih Divisi</option>
+                                @foreach($divisis as $div)
+                                    <option value="{{ $div->nama_divisi }}" {{ old('department') == $div->nama_divisi ? 'selected' : '' }}>
+                                        {{ $div->nama_divisi }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        @else
+                            <input type="text" name="department" value="{{ old('department') }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none" placeholder="Contoh: Teknologi Informasi" required>
+                        @endif
                     </div>
 
                     <!-- Nomor HP -->
@@ -70,16 +76,6 @@
                             <option value="Pegawai Tetap">Pegawai Tetap</option>
                             <option value="Pegawai Kontrak">Pegawai Kontrak</option>
                             <option value="Magang">Magang</option>
-                        </select>
-                    </div>
-                    
-                    <!-- Lokasi Kerja -->
-                    <div>
-                        <label class="block text-[13px] font-bold text-slate-700 mb-2">Lokasi Kerja <span class="text-rose-500">*</span></label>
-                        <select name="office_id" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
-                            <option value="1">Kantor Pusat</option>
-                            <option value="2">Cabang Sudirman</option>
-                            <option value="3">Kerja Jarak Jauh (WFH)</option>
                         </select>
                     </div>
 
@@ -432,6 +428,20 @@
             });
         }
     })();
+
+    function autoSelectDivisi(selectElem) {
+        const selectedOpt = selectElem.options[selectElem.selectedIndex];
+        const targetDivisi = selectedOpt ? selectedOpt.getAttribute('data-divisi') : '';
+        const deptSelect = document.getElementById('select-department');
+        if (deptSelect && targetDivisi) {
+            for (let i = 0; i < deptSelect.options.length; i++) {
+                if (deptSelect.options[i].value === targetDivisi) {
+                    deptSelect.selectedIndex = i;
+                    break;
+                }
+            }
+        }
+    }
 </script>
 @endpush
 @endsection

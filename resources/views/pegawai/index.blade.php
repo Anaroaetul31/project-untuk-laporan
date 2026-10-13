@@ -562,15 +562,29 @@
                 </div>
                 <div>
                     <label for="position" class="block text-[11px] font-bold text-slate-600 mb-1.5">Jabatan <span class="text-red-500">*</span></label>
-                    <input type="text" id="position" name="position" value="{{ old('position') }}" required class="{{ $input }}" placeholder="Contoh: Staf Keuangan">
+                    @if(isset($jabatans) && $jabatans->count() > 0)
+                        <select id="position" name="position" onchange="autoSelectModalDivisi(this)" required class="{{ $input }}">
+                            <option value="" disabled selected>Pilih Jabatan</option>
+                            @foreach($jabatans as $jb)
+                                <option value="{{ $jb->nama_jabatan }}" data-divisi="{{ $jb->divisi }}" @selected(old('position') === $jb->nama_jabatan)>{{ $jb->nama_jabatan }} ({{ $jb->kode_jabatan }})</option>
+                            @endforeach
+                        </select>
+                    @else
+                        <input type="text" id="position" name="position" value="{{ old('position') }}" required class="{{ $input }}" placeholder="Contoh: Staf Keuangan">
+                    @endif
                 </div>
                 <div>
                     <label for="department" class="block text-[11px] font-bold text-slate-600 mb-1.5">Divisi <span class="text-red-500">*</span></label>
-                    <select id="department" name="department" required class="{{ $input }}">
-                        @foreach (['Teknologi Informasi', 'Keuangan', 'Sumber Daya Manusia', 'Pemasaran', 'Operasional', 'Umum'] as $dept)
-                            <option value="{{ $dept }}" @selected(old('department') === $dept)>{{ $dept }}</option>
-                        @endforeach
-                    </select>
+                    @if(isset($divisis) && $divisis->count() > 0)
+                        <select id="department" name="department" required class="{{ $input }}">
+                            <option value="" disabled selected>Pilih Divisi</option>
+                            @foreach ($divisis as $div)
+                                <option value="{{ $div->nama_divisi }}" @selected(old('department') === $div->nama_divisi)>{{ $div->nama_divisi }}</option>
+                            @endforeach
+                        </select>
+                    @else
+                        <input type="text" id="department" name="department" value="{{ old('department') }}" required class="{{ $input }}" placeholder="Contoh: Divisi Keuangan">
+                    @endif
                 </div>
                 <div>
                     <label for="status" class="block text-[11px] font-bold text-slate-600 mb-1.5">Status Kepegawaian <span class="text-red-500">*</span></label>
@@ -578,14 +592,6 @@
                         @foreach (['Pegawai Tetap', 'Pegawai Kontrak', 'Magang', 'Paruh Waktu'] as $st)
                             <option value="{{ $st }}" @selected(old('status') === $st)>{{ $st }}</option>
                         @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="office_id" class="block text-[11px] font-bold text-slate-600 mb-1.5">Lokasi Kerja <span class="text-red-500">*</span></label>
-                    <select id="office_id" name="office_id" required class="{{ $input }}">
-                        <option value="1" @selected(old('office_id') == 1)>Kantor Pusat</option>
-                        <option value="2" @selected(old('office_id') == 2)>Kantor Cabang</option>
-                        <option value="3" @selected(old('office_id') == 3)>Kerja Jarak Jauh (Remote)</option>
                     </select>
                 </div>
                 <div>
@@ -879,5 +885,19 @@
             this.classList.add('active');
         });
     });
+
+    function autoSelectModalDivisi(selectElem) {
+        const selectedOpt = selectElem.options[selectElem.selectedIndex];
+        const targetDivisi = selectedOpt ? selectedOpt.getAttribute('data-divisi') : '';
+        const deptSelect = document.getElementById('department');
+        if (deptSelect && targetDivisi) {
+            for (let i = 0; i < deptSelect.options.length; i++) {
+                if (deptSelect.options[i].value === targetDivisi) {
+                    deptSelect.selectedIndex = i;
+                    break;
+                }
+            }
+        }
+    }
 </script>
 @endpush

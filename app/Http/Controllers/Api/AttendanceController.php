@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Employee;
+use App\Models\Setting;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -76,16 +77,21 @@ class AttendanceController extends Controller
         // 4. Upload Foto Selfie
         $photoPath = $request->file('photo')->store('attendances', 'public');
 
+        $setting = Setting::first();
+        $jamMasuk = $setting ? $setting->jam_masuk : '08:00:00';
+        $nowTime = Carbon::now()->toTimeString();
+        $status = $nowTime > $jamMasuk ? 'terlambat' : 'hadir';
+
         // 5. Simpan Data Absen
         $attendance = Attendance::create([
             'employee_id' => $employee->id,
             'date' => $today,
-            'clock_in_time' => Carbon::now()->toTimeString(),
+            'clock_in_time' => $nowTime,
             'clock_in_lat' => $request->latitude,
             'clock_in_long' => $request->longitude,
             'clock_in_distance' => round($distance),
             'clock_in_photo_url' => $photoPath,
-            'status' => 'present', // Logika keterlambatan bisa ditambahkan di sini
+            'status' => $status,
         ]);
 
         return response()->json([

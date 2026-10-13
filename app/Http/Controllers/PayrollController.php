@@ -79,6 +79,33 @@ class PayrollController extends Controller
     }
 
     /**
+     * Cetak Dokumen Resmi Slip Gaji (Format PDF / Print Bersih)
+     */
+    public function cetak(?int $id = null)
+    {
+        $employee = Employee::where('email', Auth::user()->email)->first();
+        if (! $employee) {
+            abort(404, 'Data karyawan tidak ditemukan.');
+        }
+
+        if ($id) {
+            $payroll = Payroll::where('employee_id', $employee->id)->findOrFail($id);
+        } else {
+            $payroll = Payroll::where('employee_id', $employee->id)
+                ->orderBy('period_end', 'desc')
+                ->first();
+        }
+
+        if (! $payroll) {
+            return redirect()->route('penggajian.index')->with('error', 'Belum ada data slip gaji yang diterbitkan.');
+        }
+
+        $setting = Setting::first();
+
+        return view('penggajian.cetak', compact('employee', 'payroll', 'setting'));
+    }
+
+    /**
      * Tampilan Administrasi Payroll HRD
      */
     public function hrdIndex(Request $request)

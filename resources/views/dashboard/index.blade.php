@@ -227,9 +227,9 @@
                 <div>
                     <div class="flex items-center space-x-2 text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Status Shift Kerja</span>
+                        <span>Jam Kerja Kantor</span>
                     </div>
-                    <h2 class="text-base font-bold text-slate-800">Shift Reguler Pagi ({{ $setting->nama_kantor ?? 'Kantor Utama' }})</h2>
+                    <h2 class="text-base font-bold text-slate-800">{{ $setting->nama_kantor ?? 'Kantor Utama' }}</h2>
                 </div>
                 <div class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg flex items-center space-x-2 text-[11px] font-medium text-slate-600">
                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -262,9 +262,12 @@
 
             <div class="grid grid-cols-2 gap-4 mb-6">
                 <!-- Check In Box -->
-                <div id="checkin-box" class="border {{ $isLateNotice ? 'border-amber-300 bg-amber-50/60 ring-2 ring-amber-400/20' : 'border-slate-200 bg-slate-50/50' }} rounded-xl p-4 transition-all">
+                @php
+                    $isLateClockedIn = $isAlreadyClockedIn && $todayAttendance->status === 'terlambat';
+                @endphp
+                <div id="checkin-box" class="border {{ $isLateClockedIn ? 'border-amber-300 bg-amber-50/40 ring-1 ring-amber-400/20' : ($isLateNotice ? 'border-amber-300 bg-amber-50/60 ring-2 ring-amber-400/20' : 'border-slate-200 bg-slate-50/50') }} rounded-xl p-4 transition-all">
                     <div class="flex items-center space-x-2 text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-2">
-                        <div id="checkin-icon-bg" class="w-6 h-6 {{ $isLateNotice ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-600' }} rounded flex items-center justify-center transition-colors">
+                        <div id="checkin-icon-bg" class="w-6 h-6 {{ ($isLateNotice || $isLateClockedIn) ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-600' }} rounded flex items-center justify-center transition-colors">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
                         </div>
                         <span>Jam Masuk (Check-In)</span>
@@ -273,10 +276,15 @@
                         <span class="text-2xl font-bold text-slate-800">{{ $isAlreadyClockedIn ? substr($todayAttendance->clock_in_time, 0, 5) : '--:--' }}</span>
                         <span class="text-xs font-semibold text-slate-400">WIB</span>
                     </div>
-                    <div id="checkin-status-label" class="flex items-center text-[10px] font-medium {{ $isAlreadyClockedIn ? 'text-emerald-600' : ($isLateNotice ? 'text-rose-600 font-bold' : 'text-slate-400') }}">
+                    <div id="checkin-status-label" class="flex items-center text-[10px] font-medium {{ $isAlreadyClockedIn ? ($isLateClockedIn ? 'text-amber-700 font-semibold' : 'text-emerald-600 font-medium') : ($isLateNotice ? 'text-rose-600 font-bold' : 'text-slate-400') }}">
                         @if($isAlreadyClockedIn)
-                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span>{{ $todayAttendance->status === 'terlambat' ? 'Terlambat Masuk' : 'Tepat Waktu (Biometrik Valid)' }}</span>
+                            @if($isLateClockedIn)
+                                <svg class="w-3.5 h-3.5 mr-1 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                <span>Terlambat Masuk (Lewat {{ $jamMasukFmt }} WIB)</span>
+                            @else
+                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span>Tepat Waktu (Biometrik Valid)</span>
+                            @endif
                         @elseif($isLateNotice)
                             <svg class="w-3.5 h-3.5 mr-1 text-rose-600 shrink-0 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                             <span>Belum Absen (Lewat {{ $jamMasukFmt }} WIB)</span>
@@ -466,7 +474,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
                 <h4 class="text-[11px] font-bold text-slate-800 mb-1">Kalender & Jadwal Kerja</h4>
-                <p class="text-[9px] text-slate-400">Shift & Penugasan</p>
+                <p class="text-[9px] text-slate-400">Agenda & Hari Libur</p>
             </a>
         </div>
     </div>

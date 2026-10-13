@@ -35,10 +35,10 @@
                             <span class="text-[15px] font-bold tracking-wide">{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span>
                         </div>
                         
-                        <!-- Shift -->
+                        <!-- Jam Operasional -->
                         <div class="flex items-center text-white">
                             <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; stroke-width: 2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span class="text-[15px] font-bold tracking-wide">Shift <span style="color: #34d399;" class="mx-1.5">&bull;</span> Reguler Pagi</span>
+                            <span class="text-[15px] font-bold tracking-wide">Jam Kerja <span style="color: #34d399;" class="mx-1.5">&bull;</span> {{ substr($setting->jam_masuk ?? '08:00', 0, 5) }} - {{ substr($setting->jam_pulang ?? '16:00', 0, 5) }} WIB</span>
                         </div>
                     </div>
                 </div>
@@ -229,9 +229,9 @@
                         <div class="flex items-center justify-between text-xs">
                             <div class="flex items-center text-slate-500">
                                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                Shift Aktif:
+                                Jam Operasional:
                             </div>
-                            <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">Reguler Pagi ({{ substr($setting->jam_masuk ?? '08:00', 0, 5) }} - {{ substr($setting->jam_pulang ?? '16:00', 0, 5) }} WIB)</span>
+                            <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">{{ substr($setting->jam_masuk ?? '08:00', 0, 5) }} - {{ substr($setting->jam_pulang ?? '16:00', 0, 5) }} WIB</span>
                         </div>
                     </div>
 
