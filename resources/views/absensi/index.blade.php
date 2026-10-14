@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $registeredPhotoUrl = ($employee && $employee->photo) ? Storage::url($employee->photo) : null;
+    $registeredDescriptor = ($employee && $employee->face_descriptor) ? json_decode($employee->face_descriptor) : null;
+    $hasRegisteredFace = (!empty($registeredDescriptor) || !empty($registeredPhotoUrl));
+@endphp
 <div class="space-y-4 sm:space-y-6">
     <!-- Banner -->
     <div class="rounded-2xl p-3.5 sm:p-8 relative overflow-hidden shadow-xl text-white bg-[#11763e] mb-3 sm:mb-6">
@@ -59,6 +64,22 @@
         
         <!-- Left Column: Camera -->
         <div class="lg:col-span-2 space-y-3 sm:space-y-4">
+            <!-- Account Info Header -->
+            <div class="flex items-center justify-between px-2 pt-0.5 text-xs">
+                <div class="flex items-center space-x-2 text-slate-600 font-semibold truncate">
+                    <span class="w-2.5 h-2.5 rounded-full {{ $hasRegisteredFace ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500' }}"></span>
+                    <span class="truncate">Akun Presensi: <strong class="text-slate-800">{{ $employee ? $employee->full_name : 'Pegawai' }}</strong></span>
+                    <span class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full {{ $hasRegisteredFace ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }} font-bold">
+                        {{ $hasRegisteredFace ? 'Biometrik Terdaftar' : 'Belum Terdaftar' }}
+                    </span>
+                </div>
+                @if($hasRegisteredFace)
+                    <button type="button" id="btn-re-register-face" class="text-[11px] font-bold text-slate-500 hover:text-emerald-700 underline transition-colors cursor-pointer shrink-0">
+                        Perbarui Wajah
+                    </button>
+                @endif
+            </div>
+
             <!-- Tabs in a container -->
             <div class="flex items-center bg-white rounded-full p-1 sm:p-1.5 gap-1.5 shadow-xs border border-slate-100 w-full">
                 <button id="tab-masuk" style="background-color: #0c6a46; color: #ffffff;" class="flex-1 flex items-center justify-center py-2 sm:py-2.5 px-3 sm:px-4 rounded-full font-bold text-xs sm:text-[13.5px] shadow-sm transition-all cursor-pointer">
@@ -82,47 +103,89 @@
                 <video id="webcam" autoplay muted playsinline class="w-full h-full object-cover transform scale-x-[-1] bg-slate-900"></video>
                 <div id="camera-overlay" class="absolute inset-0 bg-slate-900 flex flex-col items-center justify-center text-white z-30 transition-opacity duration-500">
                     <svg class="animate-spin h-8 w-8 sm:h-10 sm:w-10 mb-3 sm:mb-4 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                    <p class="font-bold tracking-widest text-xs sm:text-sm text-emerald-400">MENYIAPKAN KAMERA...</p>
+                    <p class="font-bold tracking-widest text-xs sm:text-sm text-emerald-400">MENYIAPKAN KAMERA & BIOMETRIK...</p>
+                </div>
+
+                <!-- Alert Banner: Wajah Tidak Dikenali / Bukan Pemilik Akun -->
+                <div id="face-alert-banner" class="hidden absolute top-2.5 sm:top-4 inset-x-2.5 sm:inset-x-6 z-30 transition-all duration-300">
+                    <div class="backdrop-blur-md bg-rose-950/90 border border-rose-500/60 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 shadow-2xl flex items-center justify-between text-white animate-pulse">
+                        <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-rose-600/30 border border-rose-500/50 text-rose-400 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[11px] sm:text-xs font-black text-rose-300 uppercase tracking-wider flex items-center space-x-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping inline-block"></span>
+                                    <span>Wajah Tidak Dikenali!</span>
+                                </div>
+                                <div class="text-[10px] sm:text-[12px] text-rose-100/95 font-medium truncate sm:whitespace-normal">
+                                    Bukan akun <strong class="text-white">{{ $employee ? $employee->full_name : 'ini' }}</strong>. Wajib gunakan akun masing-masing!
+                                </div>
+                            </div>
+                        </div>
+                        <span class="shrink-0 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-bold bg-rose-500/30 text-rose-200 border border-rose-500/50">
+                            Ditolak
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Notice Banner: Belum Mendaftarkan Wajah Biometrik -->
+                <div id="face-unregistered-banner" class="{{ $hasRegisteredFace ? 'hidden' : '' }} absolute top-2.5 sm:top-4 inset-x-2.5 sm:inset-x-6 z-30 transition-all duration-300">
+                    <div class="backdrop-blur-md bg-amber-950/90 border border-amber-500/60 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 shadow-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 text-white">
+                        <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[11px] sm:text-xs font-black text-amber-300 uppercase tracking-wider">Wajah Belum Terdaftar</div>
+                                <div class="text-[10px] sm:text-[11.5px] text-amber-100/95 font-medium">Daftarkan biometrik wajah akun <strong>{{ $employee ? $employee->full_name : '' }}</strong> agar bisa absen.</div>
+                            </div>
+                        </div>
+                        <button type="button" id="btn-register-face" class="w-full sm:w-auto px-3.5 py-1.5 sm:py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-extrabold text-[11px] sm:text-xs transition-colors shrink-0 shadow-md cursor-pointer flex items-center justify-center space-x-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <span>Daftarkan Wajah Saya</span>
+                        </button>
+                    </div>
                 </div>
                 
                 <!-- Face Scanner Box -->
-                <div id="face-scanner-box" class="absolute pointer-events-none w-[190px] h-[190px] sm:w-[320px] sm:h-[320px] max-w-[85%] max-h-[85%] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 will-change-transform">
+                <div id="face-scanner-box">
                     <div class="relative w-full h-full">
                         <!-- Corners (Thin green strokes) -->
-                        <div class="absolute top-0 left-0 w-6 h-6 sm:w-8 sm:h-8 border-t-2 border-l-2 rounded-tl-lg" style="border-color: #34d399;"></div>
-                        <div class="absolute top-0 right-0 w-6 h-6 sm:w-8 sm:h-8 border-t-2 border-r-2 rounded-tr-lg" style="border-color: #34d399;"></div>
-                        <div class="absolute bottom-0 left-0 w-6 h-6 sm:w-8 sm:h-8 border-b-2 border-l-2 rounded-bl-lg" style="border-color: #34d399;"></div>
-                        <div class="absolute bottom-0 right-0 w-6 h-6 sm:w-8 sm:h-8 border-b-2 border-r-2 rounded-br-lg" style="border-color: #34d399;"></div>
+                        <div class="scanner-corner top-0 left-0 border-t-2 border-l-2 rounded-tl-lg"></div>
+                        <div class="scanner-corner top-0 right-0 border-t-2 border-r-2 rounded-tr-lg"></div>
+                        <div class="scanner-corner bottom-0 left-0 border-b-2 border-l-2 rounded-bl-lg"></div>
+                        <div class="scanner-corner bottom-0 right-0 border-b-2 border-r-2 rounded-br-lg"></div>
                         
                         <!-- Face Mesh Overlay Mock (Circular with elements inside) -->
-                        <div class="absolute inset-0 flex items-center justify-center opacity-60">
+                        <div class="absolute inset-0 flex items-center justify-center" style="opacity: 0.6;">
                             <!-- Large Circle -->
-                            <div class="absolute w-36 h-36 sm:w-64 sm:h-64 border rounded-full border-dashed" style="border-color: rgba(52, 211, 153, 0.4);"></div>
-                            <div class="absolute w-28 h-28 sm:w-48 sm:h-48 border rounded-full" style="border-color: rgba(52, 211, 153, 0.2);"></div>
+                            <div class="scanner-circle-lg absolute border rounded-full border-dashed" style="border-color: rgba(52, 211, 153, 0.4);"></div>
+                            <div class="scanner-circle-sm absolute border rounded-full" style="border-color: rgba(52, 211, 153, 0.2);"></div>
                             
                             <!-- Vertical/Horizontal Crosshairs faintly -->
-                            <div class="absolute w-px h-36 sm:h-64" style="background-color: rgba(52, 211, 153, 0.2);"></div>
-                            <div class="absolute h-px w-36 sm:w-64" style="background-color: rgba(52, 211, 153, 0.2);"></div>
+                            <div class="scanner-crosshair-v absolute" style="background-color: rgba(52, 211, 153, 0.2);"></div>
+                            <div class="scanner-crosshair-h absolute" style="background-color: rgba(52, 211, 153, 0.2);"></div>
 
                             <!-- Eyes -->
-                            <div class="absolute top-14 sm:top-28 left-12 sm:left-20 w-7 sm:w-10 h-4.5 sm:h-6 border rounded-lg flex items-center justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
+                            <div class="scanner-eye-left absolute border rounded-lg flex items-center justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
                                 <div class="w-1.5 h-1.5 rounded-full" style="background-color: #34d399;"></div>
                             </div>
-                            <div class="absolute top-14 sm:top-28 right-12 sm:right-20 w-7 sm:w-10 h-4.5 sm:h-6 border rounded-lg flex items-center justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
+                            <div class="scanner-eye-right absolute border rounded-lg flex items-center justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
                                 <div class="w-1.5 h-1.5 rounded-full" style="background-color: #34d399;"></div>
                             </div>
                             
                             <!-- Nose line connecting to mouth -->
-                            <div class="absolute top-20 sm:top-36 w-4 sm:w-6 h-5 sm:h-8 border-b border-l rounded-bl-md" style="border-color: rgba(52, 211, 153, 0.5); transform: translateX(-2px);"></div>
+                            <div class="scanner-nose absolute border-b border-l rounded-bl-md" style="border-color: rgba(52, 211, 153, 0.5);"></div>
                             
                             <!-- Mouth -->
-                            <div class="absolute bottom-11 sm:bottom-24 w-10 sm:w-16 h-4 sm:h-6 border-b-2 rounded-full flex justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
-                                <div class="w-1.5 h-1.5 rounded-full mt-2 sm:mt-5" style="background-color: #34d399;"></div>
+                            <div class="scanner-mouth absolute border-b-2 rounded-full flex justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
+                                <div class="scanner-mouth-dot w-1.5 h-1.5 rounded-full" style="background-color: #34d399;"></div>
                             </div>
                         </div>
                         
                         <!-- Scanning line -->
-                        <div class="absolute left-0 right-0 h-0.5" style="background-color: #34d399; box-shadow: 0 0 12px rgba(52,211,153,1); animation: scan 3s ease-in-out infinite;"></div>
+                        <div class="scanner-laser absolute left-0 right-0 h-0.5" style="background-color: #34d399; box-shadow: 0 0 12px rgba(52,211,153,1); animation: scan 3s ease-in-out infinite;"></div>
                     </div>
                 </div>
 
@@ -263,7 +326,7 @@
                 <p class="text-xs text-slate-500 mt-0.5">Kepatuhan kehadiran, ketepatan waktu, dan riwayat lokasi terverifikasi</p>
             </div>
             <div class="bg-emerald-50 text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-full border border-emerald-100 self-start sm:self-auto">
-                Bulan {{ \Carbon\Carbon::now()->translatedFormat('F Y') }}
+                Bulan {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('F Y') }}
             </div>
         </div>
 
@@ -333,14 +396,83 @@
             <!-- History List -->
             <div class="space-y-4">
                 @forelse($attendances as $att)
-                <div class="bg-slate-50 rounded-[18px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
+                @php
+                    $durasi = "Belum Selesai";
+                    if($att->clock_in_time && $att->clock_out_time) {
+                        $in = \Carbon\Carbon::parse($att->clock_in_time);
+                        $out = \Carbon\Carbon::parse($att->clock_out_time);
+                        $diff = $in->diff($out);
+                        $durasi = $diff->h . " Jam " . $diff->i . " Mnt";
+                    }
+                @endphp
+
+                <!-- Mobile Card View (< sm: 100% rapi & terstruktur) -->
+                <div class="block sm:hidden bg-slate-50 border border-slate-100 rounded-2xl p-3.5 space-y-3">
+                    <!-- Header: Avatar + Tanggal + Status Badge -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shadow-xs border border-emerald-200 shrink-0">
+                                {{ substr($employee->full_name, 0, 1) }}
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="font-bold text-slate-800 text-xs truncate leading-snug">
+                                    {{ \Carbon\Carbon::parse($att->date)->locale('id')->translatedFormat('l, d F Y') }}
+                                </h5>
+                                <div class="flex items-center text-emerald-600 text-[10px] font-medium mt-0.5">
+                                    <svg class="w-3 h-3 mr-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                    GPS Terverifikasi ({{ $att->clock_in_distance ? round($att->clock_in_distance) : 0 }}m)
+                                </div>
+                            </div>
+                        </div>
+                        <div class="shrink-0 ml-2">
+                            @if($att->status == 'hadir')
+                                <span class="bg-emerald-100/70 text-emerald-700 font-bold px-2 py-0.5 rounded-full text-[10px] border border-emerald-200/60 inline-flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
+                                    Tepat Waktu
+                                </span>
+                            @else
+                                <span class="bg-amber-100/70 text-amber-700 font-bold px-2 py-0.5 rounded-full text-[10px] border border-amber-200/60 inline-flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span>
+                                    Terlambat
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <!-- Grid 3 Kolom Jam Masuk, Pulang, dan Durasi -->
+                    <div class="bg-white rounded-xl border border-slate-200/60 p-2.5 grid grid-cols-3 divide-x divide-slate-100 text-center shadow-xs">
+                        <div class="px-1">
+                            <span class="text-[9.5px] font-semibold text-slate-400 block tracking-tight">Jam Masuk</span>
+                            <span class="text-xs font-bold text-slate-800 mt-0.5 block">
+                                {{ $att->clock_in_time ? substr($att->clock_in_time, 0, 5) : '--:--' }}
+                                <span class="text-[8.5px] font-normal text-slate-400">WIB</span>
+                            </span>
+                        </div>
+                        <div class="px-1">
+                            <span class="text-[9.5px] font-semibold text-slate-400 block tracking-tight">Jam Pulang</span>
+                            <span class="text-xs font-bold text-slate-800 mt-0.5 block">
+                                {{ $att->clock_out_time ? substr($att->clock_out_time, 0, 5) : '--:--' }}
+                                <span class="text-[8.5px] font-normal text-slate-400">WIB</span>
+                            </span>
+                        </div>
+                        <div class="px-1">
+                            <span class="text-[9.5px] font-semibold text-slate-400 block tracking-tight">Durasi Kerja</span>
+                            <span class="text-xs font-bold {{ $att->clock_in_time && $att->clock_out_time ? 'text-emerald-600' : 'text-amber-600' }} mt-0.5 block truncate">
+                                {{ $durasi }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desktop View (sm and up: 100% persis tampilan asli desktop) -->
+                <div class="hidden sm:flex bg-slate-50 rounded-[18px] p-4 flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
                     <div class="flex items-center space-x-4">
                         <div class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg shadow-sm border border-emerald-200">
                             {{ substr($employee->full_name, 0, 1) }}
                         </div>
                         <div>
                             <div class="flex items-center space-x-3 mb-1">
-                                <h5 class="font-bold text-slate-800 text-sm">{{ \Carbon\Carbon::parse($att->date)->translatedFormat('l, d F Y') }}</h5>
+                                <h5 class="font-bold text-slate-800 text-sm">{{ \Carbon\Carbon::parse($att->date)->locale('id')->translatedFormat('l, d F Y') }}</h5>
                                 @if($att->status == 'hadir')
                                     <span class="bg-emerald-100/50 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full" style="font-size: 10px;">Tepat Waktu</span>
                                 @else
@@ -354,16 +486,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="text-left sm:text-right">
-                        @php
-                            $durasi = "Belum Selesai";
-                            if($att->clock_in_time && $att->clock_out_time) {
-                                $in = \Carbon\Carbon::parse($att->clock_in_time);
-                                $out = \Carbon\Carbon::parse($att->clock_out_time);
-                                $diff = $in->diff($out);
-                                $durasi = $diff->h . " Jam " . $diff->i . " Mnt";
-                            }
-                        @endphp
+                    <div class="text-right">
                         <div class="inline-block bg-emerald-50 text-emerald-700 text-[11px] font-bold px-3 py-1.5 rounded-full border border-emerald-100/50">
                             Durasi: {{ $durasi }}
                         </div>
@@ -389,6 +512,198 @@
     90% { opacity: 1; }
     50% { top: 100%; opacity: 1; }
 }
+
+/* ── Face Scanner Box (Mobile First: Default < 640px) ── */
+#face-scanner-box {
+    position: absolute;
+    pointer-events: none;
+    z-index: 25;
+    will-change: transform;
+    top: 50%;
+    left: 50%;
+    width: 180px;
+    height: 180px;
+    margin-top: -90px;
+    margin-left: -90px;
+    opacity: 0.5;
+    transition: opacity 0.3s ease;
+}
+
+.scanner-corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-color: #34d399;
+}
+
+.scanner-circle-lg {
+    width: 144px;
+    height: 144px;
+}
+
+.scanner-circle-sm {
+    width: 108px;
+    height: 108px;
+}
+
+.scanner-crosshair-v {
+    width: 1px;
+    height: 144px;
+}
+
+.scanner-crosshair-h {
+    height: 1px;
+    width: 144px;
+}
+
+.scanner-eye-left {
+    top: 62px;
+    left: 44px;
+    width: 24px;
+    height: 14px;
+}
+
+.scanner-eye-right {
+    top: 62px;
+    right: 44px;
+    width: 24px;
+    height: 14px;
+}
+
+.scanner-nose {
+    top: 80px;
+    width: 14px;
+    height: 18px;
+    transform: translateX(-2px);
+}
+
+.scanner-mouth {
+    bottom: 52px;
+    width: 36px;
+    height: 14px;
+}
+
+.scanner-mouth-dot {
+    margin-top: 8px;
+}
+
+/* ── Face Scanner Box (Desktop: sm >= 640px) ── */
+@media (min-width: 640px) {
+    #face-scanner-box {
+        width: 320px;
+        height: 320px;
+        margin-top: -160px;
+        margin-left: -160px;
+    }
+
+    .scanner-corner {
+        width: 32px;
+        height: 32px;
+    }
+
+    .scanner-circle-lg {
+        width: 256px;
+        height: 256px;
+    }
+
+    .scanner-circle-sm {
+        width: 192px;
+        height: 192px;
+    }
+
+    .scanner-crosshair-v {
+        width: 1px;
+        height: 256px;
+    }
+
+    .scanner-crosshair-h {
+        height: 1px;
+        width: 256px;
+    }
+
+    .scanner-eye-left {
+        top: 112px;
+        left: 80px;
+        width: 40px;
+        height: 24px;
+    }
+
+    .scanner-eye-right {
+        top: 112px;
+        right: 80px;
+        width: 40px;
+        height: 24px;
+    }
+
+    .scanner-nose {
+        top: 144px;
+        width: 24px;
+        height: 32px;
+        transform: translateX(-3px);
+    }
+
+    .scanner-mouth {
+        bottom: 96px;
+        width: 64px;
+        height: 24px;
+    }
+
+    .scanner-mouth-dot {
+        margin-top: 20px;
+    }
+}
+
+/* ── Invalid / Unrecognized Face (RED ALERT STATE) ── */
+#face-scanner-box.scanner-box-invalid .scanner-corner {
+    border-color: #ef4444 !important;
+}
+#face-scanner-box.scanner-box-invalid .scanner-circle-lg {
+    border-color: rgba(239, 68, 68, 0.6) !important;
+}
+#face-scanner-box.scanner-box-invalid .scanner-circle-sm {
+    border-color: rgba(239, 68, 68, 0.35) !important;
+}
+#face-scanner-box.scanner-box-invalid .scanner-crosshair-v,
+#face-scanner-box.scanner-box-invalid .scanner-crosshair-h {
+    background-color: rgba(239, 68, 68, 0.35) !important;
+}
+#face-scanner-box.scanner-box-invalid .scanner-eye-left,
+#face-scanner-box.scanner-box-invalid .scanner-eye-right {
+    border-color: rgba(239, 68, 68, 0.9) !important;
+}
+#face-scanner-box.scanner-box-invalid .scanner-eye-left > div,
+#face-scanner-box.scanner-box-invalid .scanner-eye-right > div {
+    background-color: #ef4444 !important;
+}
+#face-scanner-box.scanner-box-invalid .scanner-nose {
+    border-color: rgba(239, 68, 68, 0.7) !important;
+}
+#face-scanner-box.scanner-box-invalid .scanner-mouth {
+    border-color: rgba(239, 68, 68, 0.9) !important;
+}
+#face-scanner-box.scanner-box-invalid .scanner-mouth-dot {
+    background-color: #ef4444 !important;
+}
+#face-scanner-box.scanner-box-invalid .scanner-laser {
+    background-color: #ef4444 !important;
+    box-shadow: 0 0 16px rgba(239, 68, 68, 1) !important;
+}
+
+/* Red Pulsing Aura when invalid */
+#face-scanner-box.scanner-box-invalid {
+    box-shadow: 0 0 35px rgba(239, 68, 68, 0.45);
+    border-radius: 20px;
+}
+
+/* Shake Animation when blocked/ngeyel */
+@keyframes shakeBox {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    20%, 60% { transform: translate3d(-10px, 0, 0); }
+    40%, 80% { transform: translate3d(10px, 0, 0); }
+}
+.scanner-shake {
+    animation: shakeBox 0.5s ease-in-out !important;
+}
 </style>
 
 <!-- Leaflet Setup for small minimap -->
@@ -396,6 +711,17 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://unpkg.com/face-api.js@0.22.2/dist/face-api.min.js"></script>
+
+<!-- Biometric Information Bridge -->
+<script>
+    window.EMPLOYEE_BIOMETRIC = {
+        id: {{ $employee ? $employee->id : 'null' }},
+        name: @json($employee ? $employee->full_name : 'Pegawai'),
+        photoUrl: @json($registeredPhotoUrl),
+        descriptor: @json($registeredDescriptor),
+        hasRegisteredFace: {{ $hasRegisteredFace ? 'true' : 'false' }}
+    };
+</script>
 
 <!-- Aplikasi Utama JS -->
 <script src="{{ asset('js/absensi.js?v=optimized_' . time()) }}"></script>

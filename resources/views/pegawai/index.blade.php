@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="space-y-6 pb-10">
+<div class="space-y-4 sm:space-y-6 pb-10">
     <!-- Banner -->
-    <div class="relative bg-[#11763e] rounded-2xl p-5 sm:p-8 overflow-hidden shadow-lg mb-6">
+    <div class="relative bg-[#11763e] rounded-2xl p-4 sm:p-8 overflow-hidden shadow-lg mb-4 sm:mb-6">
         <!-- Animated Decorative Squares (center area, not overlapping content) -->
         <div class="banner-sq-1 absolute top-6 left-1/2 w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none hidden sm:block"></div>
         <div class="banner-sq-2 absolute top-14 left-[55%] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none hidden sm:block"></div>
@@ -15,40 +15,39 @@
         <div class="banner-circle-pulse absolute -bottom-48 left-1/4 w-[480px] h-[480px] rounded-full bg-black/5 pointer-events-none" style="animation-delay:3.5s"></div>
 
         <!-- Top Badge -->
-        <div class="relative z-10 mb-5">
-            <span class="bg-black/20 text-emerald-50 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
+        <div class="relative z-10 mb-3 sm:mb-5">
+            <span class="bg-black/20 text-emerald-50 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide">
                 Data SDM &bull; Tahun Operasional 2025
             </span>
         </div>
 
-        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 lg:gap-8 w-full">
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 sm:gap-6 lg:gap-8 w-full">
             <!-- Left: Title & Description -->
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
-                <h1 class="text-2xl sm:text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Data Pegawai</h1>
-                <div class="text-emerald-50/90 text-xs sm:text-[14px] font-normal leading-relaxed max-w-xl mb-4 sm:mb-7">
+                <h1 class="text-xl sm:text-3xl lg:text-[32px] font-extrabold text-white mb-1.5 sm:mb-3 tracking-tight leading-tight">Data Pegawai</h1>
+                <div class="text-emerald-50/90 text-xs sm:text-[14px] font-normal leading-relaxed max-w-xl mb-3 sm:mb-7">
                     Kelola data, posisi, dan status penempatan seluruh pegawai.
                 </div>
-                <div class="flex flex-wrap items-center gap-4 sm:gap-6 text-[12px] text-emerald-100 font-medium">
-                    <div class="flex items-center space-x-2">
-                        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <div class="flex flex-wrap items-center gap-3 sm:gap-6 text-[11px] sm:text-[12px] text-emerald-100 font-medium">
+                    <div class="flex items-center space-x-1.5 sm:space-x-2">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                         <span>{{ $employees->count() }} Pegawai Aktif</span>
                     </div>
-                    <div class="flex items-center space-x-2">
-                        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    <div class="flex items-center space-x-1.5 sm:space-x-2">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
                         <span>Terverifikasi Biometrik</span>
                     </div>
                 </div>
             </div>
 
             <!-- Right: Stat Card + Button -->
-            <div class="shrink-0 flex flex-col space-y-4 w-full lg:w-[320px]">
-
-                <div class="flex space-x-3">
-                    <a href="{{ route('pegawai.create') }}" class="flex-1 flex justify-center items-center space-x-2 bg-white text-emerald-900 hover:bg-emerald-50 px-4 py-3 rounded-xl text-[13px] font-bold transition-all shadow-sm">
+            <div class="shrink-0 flex flex-col space-y-3 sm:space-y-4 w-full lg:w-[320px]">
+                <div class="flex space-x-2.5 sm:space-x-3">
+                    <a href="{{ route('pegawai.create') }}" class="flex-1 flex justify-center items-center space-x-1.5 sm:space-x-2 bg-white text-emerald-900 hover:bg-emerald-50 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-[13px] font-bold transition-all shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         <span>Tambah Pegawai</span>
                     </a>
-                    <button class="flex-1 flex justify-center items-center space-x-2 bg-black/20 text-white hover:bg-black/30 border border-white/20 px-4 py-3 rounded-xl text-[13px] font-bold transition-all">
+                    <button type="button" class="flex-1 flex justify-center items-center space-x-1.5 sm:space-x-2 bg-black/20 text-white hover:bg-black/30 border border-white/20 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-[13px] font-bold transition-all">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                         <span>Export Data</span>
                     </button>
@@ -58,88 +57,88 @@
     </div>
 
     <!-- 4 Ringkasan Data Pegawai -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <!-- Card 1: TOTAL TALENTA AKTIF -->
-        <div class="metric-card bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
-            <div class="flex justify-between items-start mb-4">
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">TOTAL TALENTA AKTIF</span>
-                <div class="w-8 h-8 rounded-lg bg-slate-50 text-slate-600 flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+        <div class="metric-card bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
+            <div class="flex justify-between items-start mb-2 sm:mb-4">
+                <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider leading-tight">TOTAL TALENTA</span>
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-50 text-slate-600 flex items-center justify-center shrink-0">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                 </div>
             </div>
-            <div class="mb-5 mt-2">
-                <div class="text-4xl font-extrabold text-slate-900 leading-none mb-2">{{ $totalEmployees ?? $employees->total() }}</div>
-                <div class="text-[10px] font-bold bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full border border-emerald-100/50 inline-block">Terdaftar</div>
+            <div class="mb-2 sm:mb-5 mt-1 sm:mt-2">
+                <div class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-none mb-1.5 sm:mb-2">{{ $totalEmployees ?? $employees->total() }}</div>
+                <div class="text-[9px] sm:text-[10px] font-bold bg-emerald-50 text-emerald-600 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-emerald-100/50 inline-block">Terdaftar</div>
             </div>
-            <div class="border-t border-slate-50 pt-3 flex items-start space-x-2">
-                <svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                <span class="text-[11px] text-slate-500 leading-tight">100% Terverifikasi<br>Biometrik</span>
+            <div class="border-t border-slate-50 pt-2 sm:pt-3 flex items-start space-x-1.5 sm:space-x-2">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                <span class="text-[10px] sm:text-[11px] text-slate-500 leading-tight">100% Terverifikasi<span class="hidden sm:inline"><br>Biometrik</span></span>
             </div>
         </div>
 
         <!-- Card 2: HADIR DI KANTOR (WFO) -->
-        <div class="metric-card bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 transition-all duration-200 cursor-pointer">
-            <div class="flex justify-between items-start mb-4">
-                <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider w-24 leading-tight">HADIR DI KANTOR<br>(WFO)</span>
-                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+        <div class="metric-card bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-emerald-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 transition-all duration-200 cursor-pointer">
+            <div class="flex justify-between items-start mb-2 sm:mb-4">
+                <span class="text-[9px] sm:text-[10px] font-bold text-emerald-700 uppercase tracking-wider leading-tight">HADIR (WFO)</span>
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                 </div>
             </div>
-            <div class="flex items-end space-x-1.5 mb-3 mt-1">
-                <div class="text-4xl font-extrabold text-emerald-600 leading-none">{{ $totalWfo ?? 0 }}</div>
-                <div class="text-[11px] font-semibold text-slate-400 mb-1">/ {{ $totalEmployees ?? $employees->total() }} Pegawai</div>
+            <div class="flex items-end space-x-1 sm:space-x-1.5 mb-1.5 sm:mb-3 mt-1">
+                <div class="text-2xl sm:text-4xl font-extrabold text-emerald-600 leading-none">{{ $totalWfo ?? 0 }}</div>
+                <div class="text-[10px] sm:text-[11px] font-semibold text-slate-400 mb-0.5 sm:mb-1 truncate">/ {{ $totalEmployees ?? $employees->total() }} Pegawai</div>
             </div>
-            <div class="w-full h-1.5 bg-slate-100 rounded-full mb-3 overflow-hidden">
+            <div class="w-full h-1 sm:h-1.5 bg-slate-100 rounded-full mb-2 sm:mb-3 overflow-hidden">
                 <div class="h-full bg-emerald-600 rounded-full w-[94.5%]"></div>
             </div>
-            <div class="border-t border-slate-50 pt-3 flex items-start justify-between">
-                <div class="flex items-start space-x-1.5">
+            <div class="border-t border-slate-50 pt-2 sm:pt-3 flex items-start justify-between">
+                <div class="flex items-start space-x-1 sm:space-x-1.5">
                     <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1 shrink-0"></div>
-                    <span class="text-[10px] text-emerald-600 font-medium leading-tight">94.5%<br>Keterisian</span>
+                    <span class="text-[9px] sm:text-[10px] text-emerald-600 font-medium leading-tight">94.5% Keterisian</span>
                 </div>
-                <span class="text-[10px] text-emerald-600 font-medium leading-tight text-right">Menara Astra Lt.<br>28</span>
+                <span class="text-[9px] sm:text-[10px] text-emerald-600 font-medium leading-tight text-right hidden sm:block">Menara Astra Lt.<br>28</span>
             </div>
         </div>
 
         <!-- Card 3: KERJA REMOTE (WFH) -->
-        <div class="metric-card bg-white rounded-2xl p-5 border border-blue-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
-            <div class="flex justify-between items-start mb-4">
-                <span class="text-[10px] font-bold text-blue-700 uppercase tracking-wider leading-tight mt-1">KERJA REMOTE (WFH)</span>
-                <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+        <div class="metric-card bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-blue-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
+            <div class="flex justify-between items-start mb-2 sm:mb-4">
+                <span class="text-[9px] sm:text-[10px] font-bold text-blue-700 uppercase tracking-wider leading-tight sm:mt-1">REMOTE (WFH)</span>
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                 </div>
             </div>
-            <div class="flex items-center space-x-3 mb-5 mt-2">
-                <div class="text-4xl font-extrabold text-blue-600 leading-none">{{ $totalWfh ?? 0 }}</div>
-                <div class="text-[10px] font-bold bg-blue-50 text-blue-600 px-2.5 py-1 rounded-full border border-blue-100/50">Kerja dari Rumah</div>
+            <div class="flex items-center space-x-2 sm:space-x-3 mb-2 sm:mb-5 mt-1 sm:mt-2">
+                <div class="text-2xl sm:text-4xl font-extrabold text-blue-600 leading-none">{{ $totalWfh ?? 0 }}</div>
+                <div class="text-[9px] sm:text-[10px] font-bold bg-blue-50 text-blue-600 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-blue-100/50">Remote</div>
             </div>
-            <div class="border-t border-slate-50 pt-3 flex items-center space-x-2">
-                <svg class="w-3.5 h-3.5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                <span class="text-[11px] text-slate-500 leading-tight">Tersinkronisasi IP Aman</span>
+            <div class="border-t border-slate-50 pt-2 sm:pt-3 flex items-center space-x-1.5 sm:space-x-2">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                <span class="text-[10px] sm:text-[11px] text-slate-500 leading-tight truncate">IP Aman</span>
             </div>
         </div>
 
         <!-- Card 4: IZIN & CUTI -->
-        <div class="metric-card bg-white rounded-2xl p-5 border border-amber-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-amber-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
-            <div class="flex justify-between items-start mb-4">
-                <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider leading-tight mt-1">IZIN & CUTI</span>
-                <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 12l4 4m0-4l-4 4"></path></svg>
+        <div class="metric-card bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-amber-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-amber-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
+            <div class="flex justify-between items-start mb-2 sm:mb-4">
+                <span class="text-[9px] sm:text-[10px] font-bold text-amber-700 uppercase tracking-wider leading-tight sm:mt-1">IZIN & CUTI</span>
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 12l4 4m0-4l-4 4"></path></svg>
                 </div>
             </div>
-            <div class="flex items-center space-x-3 mb-5 mt-2">
-                <div class="text-4xl font-extrabold text-amber-500 leading-none">{{ $totalCuti ?? 0 }}</div>
-                <div class="text-[10px] font-bold bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full border border-amber-100/50">Sedang Cuti</div>
+            <div class="flex items-center space-x-2 sm:space-x-3 mb-2 sm:mb-5 mt-1 sm:mt-2">
+                <div class="text-2xl sm:text-4xl font-extrabold text-amber-500 leading-none">{{ $totalCuti ?? 0 }}</div>
+                <div class="text-[9px] sm:text-[10px] font-bold bg-amber-50 text-amber-600 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-amber-100/50">Cuti</div>
             </div>
-            <div class="border-t border-slate-50 pt-3 flex items-center space-x-2">
-                <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-14 0 9 9 0 0118 0z"></path></svg>
-                <span class="text-[11px] text-slate-500 leading-tight">Terdata dari sistem</span>
+            <div class="border-t border-slate-50 pt-2 sm:pt-3 flex items-center space-x-1.5 sm:space-x-2">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-14 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-[10px] sm:text-[11px] text-slate-500 leading-tight truncate">Dari sistem</span>
             </div>
         </div>
     </div>
 
     <!-- Toolbar: Pencarian, Filter, dan Pilihan Mode Tampilan -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3">
         <form id="filter-form-pegawai" action="{{ route('pegawai.index') }}" method="GET" class="space-y-3">
             <input type="hidden" name="department" id="input-department" value="{{ request('department') }}">
             <input type="hidden" name="status" id="select-status" value="{{ request('status') }}">
@@ -150,7 +149,7 @@
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </div>
-                    <input type="search" name="search" id="input-search" value="{{ request('search') }}" onsearch="if(!this.value) document.getElementById('filter-form-pegawai').submit()" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block pl-10 pr-4 py-2.5 placeholder-slate-400 transition-colors" placeholder="Cari nama, NIK, jabatan...">
+                    <input type="search" name="search" id="input-search" value="{{ request('search') }}" onsearch="if(!this.value) document.getElementById('filter-form-pegawai').submit()" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block pl-10 pr-4 py-2 sm:py-2.5 placeholder-slate-400 transition-colors" placeholder="Cari nama, NIK, jabatan...">
                 </div>
 
                 <!-- Filter Status & Toggle Mode Tampilan -->
@@ -254,7 +253,7 @@
 
     <!-- 1. MODE KOTAK-KOTAK (GRID VIEW) -->
     <div id="view-grid">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
             @forelse($employees as $employee)
             @php
                 $fullNameLower = strtolower($employee->full_name);
@@ -302,7 +301,7 @@
                     $cardBorder = 'border-amber-200/90 shadow-amber-500/5';
                 }
             @endphp
-            <div class="employee-item bg-white rounded-2xl border {{ $cardBorder }} shadow-xs hover:shadow-md hover:-translate-y-1 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer p-5 flex flex-col justify-between relative group"
+            <div class="employee-item bg-white rounded-2xl border {{ $cardBorder }} shadow-xs hover:shadow-md hover:-translate-y-1 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 transition-all duration-200 cursor-pointer p-4 sm:p-5 flex flex-col justify-between relative group"
                  data-name="{{ strtolower($employee->full_name) }}"
                  data-code="{{ strtolower($employee->employee_code) }}"
                  data-dept="{{ strtolower($employee->department) }}"
@@ -311,23 +310,23 @@
 
                 <div>
                     <!-- Header Kartu: Foto dengan Dot, Nama, Posisi & Status Badge -->
-                    <div class="flex items-start gap-3 mb-4">
-                        <div class="flex items-start space-x-3.5 min-w-0 flex-1">
+                    <div class="flex items-start gap-3 mb-3.5 sm:mb-4">
+                        <div class="flex items-start space-x-3 sm:space-x-3.5 min-w-0 flex-1 pr-14 sm:pr-0">
                             <!-- Avatar & Indicator Dot -->
                             <div class="relative shrink-0">
-                                <img src="{{ $avatarSrc }}" class="w-12 h-12 rounded-full object-cover border border-slate-100 shadow-2xs" style="width: 48px; height: 48px; min-width: 48px; min-height: 48px; object-fit: cover;" alt="{{ $employee->full_name }}">
-                                <span class="absolute bottom-0 right-0 w-3 h-3 {{ $dotColor }} border-2 border-white rounded-full"></span>
+                                <img src="{{ $avatarSrc }}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border border-slate-100 shadow-2xs" style="object-fit: cover;" alt="{{ $employee->full_name }}" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($employee->full_name) }}&background={{ $color }}&color=ffffff&bold=true&size=160';">
+                                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 sm:w-3 sm:h-3 {{ $dotColor }} border-2 border-white rounded-full"></span>
                             </div>
 
                             <!-- Info Pegawai -->
                             <div class="min-w-0 flex-1 pt-0.5">
-                                <h3 class="font-bold text-gray-900 text-base group-hover:text-emerald-700 transition-colors truncate" title="{{ $employee->full_name }}">
+                                <h3 class="font-bold text-gray-900 text-sm sm:text-base group-hover:text-emerald-700 transition-colors truncate" title="{{ $employee->full_name }}">
                                     {{ $employee->full_name }}
                                 </h3>
-                                <p class="{{ $roleColor }} text-sm font-semibold truncate mt-0.5">
+                                <p class="{{ $roleColor }} text-xs sm:text-sm font-semibold truncate mt-0.5">
                                     {{ $employee->position }}
                                 </p>
-                                <p class="text-xs text-gray-500 font-medium mt-1 truncate">
+                                <p class="text-[11px] sm:text-xs text-gray-500 font-medium mt-1 truncate">
                                     <span class="font-mono">NIK:</span> {{ $employee->employee_code }}
                                     <span class="mx-1 text-slate-300">•</span>
                                     <span>Div. {{ $employee->department }}</span>
@@ -336,7 +335,7 @@
                         </div>
 
                         <!-- Status Badge (Top-Right) -->
-                        <div class="absolute top-4 right-4 text-center leading-tight px-2.5 py-1.5 rounded-xl text-[11px] font-bold border {{ $badgeClass }}">
+                        <div class="absolute top-3.5 sm:top-4 right-3.5 sm:right-4 text-center leading-tight px-2.5 py-1 sm:py-1.5 rounded-xl text-[10px] sm:text-[11px] font-bold border {{ $badgeClass }}">
                             {!! $badgeText !!}
                         </div>
                     </div>
@@ -397,20 +396,20 @@
                 </div>
 
                 <!-- Footer Kartu: 4 Ikon Aksi -->
-                <div class="flex items-center justify-end pt-1">
-                        <a href="{{ $employee->phone_number ? 'tel:'.$employee->phone_number : '#' }}" class="hover:text-gray-600 transition-colors" title="Panggil ({{ $employee->phone_number ?: '-' }})">
+                <div class="flex items-center justify-end space-x-2.5 sm:space-x-3 pt-1 text-slate-400">
+                        <a href="{{ $employee->phone_number ? 'tel:'.$employee->phone_number : '#' }}" class="hover:text-emerald-600 transition-colors p-1" title="Panggil ({{ $employee->phone_number ?: '-' }})">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
                         </a>
-                        <a href="{{ $employee->phone_number ? 'https://wa.me/'.preg_replace('/[^0-9]/', '', $employee->phone_number) : '#' }}" target="_blank" class="hover:text-gray-600 transition-colors" title="Chat WhatsApp">
+                        <a href="{{ $employee->phone_number ? 'https://wa.me/'.preg_replace('/[^0-9]/', '', $employee->phone_number) : '#' }}" target="_blank" class="hover:text-emerald-600 transition-colors p-1" title="Chat WhatsApp">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
                         </a>
-                        <a href="mailto:{{ $employee->email }}" class="hover:text-gray-600 transition-colors" title="Kirim Email ({{ $employee->email }})">
+                        <a href="mailto:{{ $employee->email }}" class="hover:text-emerald-600 transition-colors p-1" title="Kirim Email ({{ $employee->email }})">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                         </a>
 
                         <!-- 3-Dots Dropdown Menu -->
                         <div class="relative dropdown-container">
-                            <button type="button" onclick="toggleDropdown(this, event)" class="hover:text-slate-700 transition-colors p-0.5 rounded focus:outline-none" title="Pilihan Lain">
+                            <button type="button" onclick="toggleDropdown(this, event)" class="hover:text-slate-700 transition-colors p-1 rounded focus:outline-none" title="Pilihan Lain">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path></svg>
                             </button>
                             <div class="dropdown-menu hidden absolute right-0 bottom-full mb-2 w-36 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-30 text-xs">
@@ -497,7 +496,7 @@
                 <div class="flex items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
                     <div class="flex items-center space-x-3 min-w-0">
                         <div class="relative shrink-0">
-                            <img src="{{ $avatarSrc }}" class="w-11 h-11 rounded-full object-cover border border-slate-200 shadow-2xs" alt="{{ $employee->full_name }}">
+                            <img src="{{ $avatarSrc }}" class="w-11 h-11 rounded-full object-cover border border-slate-200 shadow-2xs" alt="{{ $employee->full_name }}" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($employee->full_name) }}&background={{ $color }}&color=ffffff&bold=true&size=160';">
                             <span class="absolute bottom-0 right-0 w-3 h-3 {{ $dotColor }} border-2 border-white rounded-full"></span>
                         </div>
                         <div class="min-w-0">
@@ -625,7 +624,7 @@
                         <td class="px-5 py-3.5">
                             <div class="flex items-center space-x-3.5">
                                 <div class="relative shrink-0">
-                                    <img src="{{ $avatarSrc }}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0 shadow-2xs" style="width: 40px; height: 40px; object-fit: cover;" alt="{{ $employee->full_name }}">
+                                    <img src="{{ $avatarSrc }}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0 shadow-2xs" style="width: 40px; height: 40px; object-fit: cover;" alt="{{ $employee->full_name }}" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($employee->full_name) }}&background={{ $color }}&color=ffffff&bold=true&size=160';">
                                     <span class="absolute bottom-0 right-0 w-2.5 h-2.5 {{ $dotColor }} border-2 border-white rounded-full"></span>
                                 </div>
                                 <div>

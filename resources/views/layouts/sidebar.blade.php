@@ -103,7 +103,7 @@
             @endphp
             <div class="flex items-center space-x-3">
                 <div class="relative shrink-0">
-                    <img src="{{ $avatarUrl }}" alt="{{ $name }}" class="w-9 h-9 rounded-full object-cover border border-slate-200">
+                    <img src="{{ $avatarUrl }}" alt="{{ $name }}" class="w-9 h-9 rounded-full object-cover border border-slate-200" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($name) }}&background=E2E8F0&color=475569';">
                     <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full"></div>
                 </div>
                 <div class="min-w-0">

@@ -324,6 +324,12 @@
                 }
                 updateTransform();
             };
+            image.onerror = function() {
+                if (placeholder) placeholder.classList.remove('hidden');
+                if (img) img.classList.add('hidden');
+                if (guide) guide.classList.add('hidden');
+                if (controls) controls.classList.add('hidden');
+            };
             image.src = src;
         }
 

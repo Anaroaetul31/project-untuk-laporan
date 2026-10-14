@@ -177,7 +177,7 @@
                     ? Storage::url($employee->photo)
                     : ('https://ui-avatars.com/api/?name=' . urlencode($name) . '&background=E2E8F0&color=475569');
             @endphp
-            <img src="{{ $avatarUrl }}" alt="User" class="w-8 h-8 rounded-full object-cover border border-slate-200 group-hover:border-emerald-300 transition-colors shadow-2xs shrink-0">
+            <img src="{{ $avatarUrl }}" alt="User" class="w-8 h-8 rounded-full object-cover border border-slate-200 group-hover:border-emerald-300 transition-colors shadow-2xs shrink-0" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($name) }}&background=E2E8F0&color=475569';">
             <div class="hidden md:block">
                 <div class="text-[11px] font-bold text-slate-800 leading-none mb-0.5 group-hover:text-emerald-700 transition-colors">{{ $name }}</div>
                 <div class="text-[9px] text-slate-500 leading-none">{{ $position }}</div>
