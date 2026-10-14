@@ -224,16 +224,88 @@ Route::get('/absensi', function () {
     return view('absensi.index', compact('pengaturan_absensi', 'employee', 'attendances', 'metrics'));
 })->middleware('auth')->name('absensi');
 
+Route::post('/absensi/register-face', function (Request $request) {
+    $employee = Employee::where('email', auth()->user()->email)->first();
+    if (! $employee) {
+        return response()->json(['success' => false, 'message' => 'Data pegawai tidak ditemukan.']);
+    }
+
+    $descriptor = $request->descriptor;
+    if (empty($descriptor)) {
+        return response()->json(['success' => false, 'message' => 'Data biometrik wajah tidak valid.']);
+    }
+
+    // Simpan descriptor wajah
+    $employee->face_descriptor = is_string($descriptor) ? $descriptor : json_encode($descriptor);
+
+    // Jika ada foto wajah dari webcam (base64)
+    if ($request->filled('face_photo')) {
+        $photoData = $request->face_photo;
+        if (preg_match('/^data:image\/(\w+);base64,/', $photoData, $type)) {
+            $data = substr($photoData, strpos($photoData, ',') + 1);
+            $type = strtolower($type[1]);
+            $decoded = base64_decode($data);
+            if ($decoded !== false) {
+                $filename = 'photos/face_' . $employee->id . '_' . time() . '.' . $type;
+                \Illuminate\Support\Facades\Storage::disk('public')->put($filename, $decoded);
+                $employee->photo = $filename;
+            }
+        }
+    }
+
+    $employee->save();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Wajah biometrik berhasil didaftarkan untuk akun ' . $employee->full_name . '!',
+        'photo_url' => $employee->photo ? \Illuminate\Support\Facades\Storage::url($employee->photo) : null,
+    ]);
+})->middleware('auth')->name('absensi.register-face');
+
 Route::post('/absensi/store', function (Request $request) {
     $employee = Employee::where('email', auth()->user()->email)->first();
     if (! $employee) {
         return response()->json(['success' => false, 'message' => 'Karyawan tidak ditemukan.']);
     }
 
+    // Validasi Wajah Terdaftar
+    if (empty($employee->face_descriptor) && empty($employee->photo)) {
+        return response()->json([
+            'success' => false,
+            'not_registered' => true,
+            'message' => 'Akun Anda belum memiliki data biometrik wajah. Harap daftarkan wajah terlebih dahulu.'
+        ]);
+    }
+
+    // Validasi Kesesuaian Wajah dengan Akun
+    if (! $request->face_verified) {
+        return response()->json([
+            'success' => false,
+            'unrecognized' => true,
+            'message' => 'Presensi ditolak! Wajah tidak dikenali atau tidak sesuai dengan akun Anda (' . $employee->full_name . '). Harap gunakan akun masing-masing.'
+        ]);
+    }
+
     $today = date('Y-m-d');
     $mode = $request->mode; // 'masuk' atau 'pulang'
     $time = date('H:i:s');
     $distance = $request->distance;
+
+    // Simpan snapshot saat absen jika ada
+    $attendancePhotoUrl = null;
+    if ($request->filled('snapshot')) {
+        $snapshot = $request->snapshot;
+        if (preg_match('/^data:image\/(\w+);base64,/', $snapshot, $type)) {
+            $data = substr($snapshot, strpos($snapshot, ',') + 1);
+            $type = strtolower($type[1]);
+            $decoded = base64_decode($data);
+            if ($decoded !== false) {
+                $filename = 'attendances/' . $employee->id . '_' . $mode . '_' . date('Ymd_His') . '.' . $type;
+                \Illuminate\Support\Facades\Storage::disk('public')->put($filename, $decoded);
+                $attendancePhotoUrl = $filename;
+            }
+        }
+    }
 
     $attendance = Attendance::where('employee_id', $employee->id)
         ->where('date', $today)->first();
@@ -263,10 +335,11 @@ Route::post('/absensi/store', function (Request $request) {
             'clock_in_lat' => $request->lat,
             'clock_in_long' => $request->lng,
             'clock_in_distance' => $distance,
+            'clock_in_photo_url' => $attendancePhotoUrl,
             'status' => $status,
         ]);
 
-        return response()->json(['success' => true, 'message' => 'Data masuk berhasil dicatat.']);
+        return response()->json(['success' => true, 'message' => 'Presensi masuk berhasil dicatat.']);
     } else {
         if ($time < $jamPulang) {
             $jamPulangFormatted = date('H:i', strtotime($jamPulang));
@@ -284,9 +357,10 @@ Route::post('/absensi/store', function (Request $request) {
             'clock_out_lat' => $request->lat,
             'clock_out_long' => $request->lng,
             'clock_out_distance' => $distance,
+            'clock_out_photo_url' => $attendancePhotoUrl ?: $attendance->clock_out_photo_url,
         ]);
 
-        return response()->json(['success' => true, 'message' => 'Data pulang berhasil dicatat.']);
+        return response()->json(['success' => true, 'message' => 'Presensi pulang berhasil dicatat.']);
     }
 
 })->middleware('auth');

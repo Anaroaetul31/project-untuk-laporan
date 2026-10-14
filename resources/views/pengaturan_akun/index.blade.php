@@ -178,16 +178,23 @@
                             <p class="text-[10px] text-slate-500">Presensi AI & Otentikasi Liveness</p>
                         </div>
                     </div>
-                    <div class="bg-emerald-50 text-emerald-700 text-[9px] font-bold px-2 py-1 rounded-md border border-emerald-100 whitespace-nowrap">Aktif • 98%</div>
+                    @php
+                        $hasRegisteredFace = $employee && !empty($employee->face_descriptor);
+                    @endphp
+                    <div id="face-badge-status" class="{{ $hasRegisteredFace ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-100' }} text-[9px] font-bold px-2 py-1 rounded-md border whitespace-nowrap">
+                        {{ $hasRegisteredFace ? 'Aktif • Terverifikasi' : 'Belum Terdaftar' }}
+                    </div>
                 </div>
 
                 <div class="mb-4">
-                    <p class="text-[11px] text-slate-600 mb-2">Wajah Anda telah terdaftar pada sistem. Anda dapat memperbarui data wajah jika diperlukan.</p>
+                    <p class="text-[11px] text-slate-600 mb-2" id="face-status-desc">
+                        {{ $hasRegisteredFace ? 'Wajah Anda telah terdaftar pada sistem. Anda dapat memperbarui data wajah jika diperlukan.' : 'Wajah Anda belum terdaftar. Daftarkan biometrik wajah Anda agar dapat melakukan presensi kehadiran.' }}
+                    </p>
                 </div>
 
-                <button id="btn-scan-wajah" type="button" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[11px] py-2.5 rounded-xl border border-emerald-200 transition-colors flex items-center justify-center space-x-1.5 mb-5">
+                <button id="btn-scan-wajah" type="button" class="w-full bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 text-emerald-700 font-bold text-[11px] py-2.5 rounded-xl border border-emerald-200 transition-colors flex items-center justify-center space-x-1.5 mb-5 cursor-pointer shadow-xs">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                    <span>Daftarkan Ulang Scan Wajah</span>
+                    <span id="btn-scan-wajah-text">{{ $hasRegisteredFace ? 'Daftarkan Ulang Scan Wajah' : 'Daftarkan Biometrik Wajah' }}</span>
                 </button>
 
                 <div class="space-y-4">
@@ -339,6 +346,126 @@
 <!-- Toast Container -->
 <div id="toast-container" class="fixed bottom-6 right-6 z-[100] flex flex-col items-end space-y-3 pointer-events-none"></div>
 
+<!-- Modal Popup Scan Wajah Biometrik -->
+<div id="modal-scan-wajah" class="face-modal-backdrop">
+    <div id="modal-scan-content" class="face-modal-card">
+        
+        <!-- Header -->
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80 shrink-0">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100 shadow-xs">
+                    <!-- Biometric Face Scan Icon -->
+                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V6a2 2 0 012-2h2M4 16v2a2 2 0 002 2h2m10-16h2a2 2 0 012 2v2m-4 14h2a2 2 0 002-2v-2M9 9h.01M15 9h.01M9 15c.8 1 2 1.5 3 1.5s2.2-.5 3-1.5" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-sm sm:text-base font-extrabold text-slate-800">Registrasi Biometrik Wajah</h3>
+                    <p class="text-[10px] sm:text-[11px] text-slate-500">Pindai wajah untuk absensi & proteksi akun</p>
+                </div>
+            </div>
+            <button type="button" id="btn-close-scan-modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer" title="Tutup">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Body / Camera Screen -->
+        <div class="p-4 sm:p-5 space-y-3.5 overflow-y-auto">
+            <!-- Info Pegawai Badge -->
+            <div class="flex items-center justify-between bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-2 text-xs">
+                <div class="flex items-center space-x-2 truncate">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                    <span class="text-slate-500">Akun:</span>
+                    <span class="font-bold text-slate-800 truncate">{{ $employee ? $employee->full_name : auth()->user()->name }}</span>
+                </div>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md shrink-0">AI Biometrik</span>
+            </div>
+
+            <!-- Camera Viewport Box -->
+            <div class="face-camera-container">
+                <!-- Video stream -->
+                <video id="popup-webcam" autoplay muted playsinline class="face-camera-video"></video>
+
+                <!-- Target Box (Frame Overlay) -->
+                <div id="popup-scanner-box" class="face-scanner-box">
+                    <!-- Corners -->
+                    <div style="position: absolute; top: -2px; left: -2px; width: 20px; height: 20px; border-top: 3.5px solid #10b981; border-left: 3.5px solid #10b981; border-top-left-radius: 12px;"></div>
+                    <div style="position: absolute; top: -2px; right: -2px; width: 20px; height: 20px; border-top: 3.5px solid #10b981; border-right: 3.5px solid #10b981; border-top-right-radius: 12px;"></div>
+                    <div style="position: absolute; bottom: -2px; left: -2px; width: 20px; height: 20px; border-bottom: 3.5px solid #10b981; border-left: 3.5px solid #10b981; border-bottom-left-radius: 12px;"></div>
+                    <div style="position: absolute; bottom: -2px; right: -2px; width: 20px; height: 20px; border-bottom: 3.5px solid #10b981; border-right: 3.5px solid #10b981; border-bottom-right-radius: 12px;"></div>
+                    
+                    <!-- Laser Line -->
+                    <div class="face-laser-line"></div>
+                </div>
+
+                <!-- Live Tag (Fixed at top-left) -->
+                <div class="face-live-tag">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>LIVE SCAN</span>
+                </div>
+
+                <!-- Status Feedback Overlay Pill (Fixed at bottom-center) -->
+                <div id="popup-detect-status" class="face-status-pill">
+                    <span id="popup-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                    <span id="popup-status-text">Menyiapkan Kamera...</span>
+                </div>
+
+                <!-- Camera Loading / Error Overlay -->
+                <div id="popup-cam-overlay" style="position: absolute; inset: 0; background: #090d16; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #ffffff; z-index: 20; transition: opacity 0.3s ease; padding: 16px; text-align: center;">
+                    <div id="popup-cam-loader" class="flex flex-col items-center">
+                        <svg class="animate-spin h-9 w-9 mb-3 text-emerald-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        <p class="font-bold tracking-wider text-xs sm:text-sm text-emerald-400">MEMUAT KAMERA & BIOMETRIK...</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Harap berikan izin akses kamera pada browser Anda.</p>
+                    </div>
+                    <div id="popup-cam-error" class="hidden flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center mb-2.5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        </div>
+                        <p class="text-xs sm:text-sm font-bold text-red-400 mb-1" id="popup-error-title">Gagal Mengakses Kamera</p>
+                        <p class="text-[11px] text-slate-300 max-w-xs mb-3" id="popup-error-desc">Pastikan izin kamera sudah diizinkan di samping URL browser Anda.</p>
+                        <button type="button" id="btn-retry-cam" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition-all shadow-sm cursor-pointer">Coba Lagi</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quality Validation Checkpoints -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div id="check-popup-frame" class="face-check-card inactive">
+                    <svg class="check-icon w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
+                    <span class="inactive-dot w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0"></span>
+                    <span>Wajah Pas</span>
+                </div>
+                <div id="check-popup-light" class="face-check-card inactive">
+                    <svg class="check-icon w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
+                    <span class="inactive-dot w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0"></span>
+                    <span>Cahaya Baik</span>
+                </div>
+                <div id="check-popup-pose" class="face-check-card inactive">
+                    <svg class="check-icon w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
+                    <span class="inactive-dot w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0"></span>
+                    <span>Tatap Lurus</span>
+                </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 italic text-center leading-normal">
+                *Posisikan wajah tegak lurus di dalam bingkai, lepaskan masker/kacamata hitam, dan pastikan pencahayaan cukup.
+            </p>
+        </div>
+
+        <!-- Footer / Action Buttons -->
+        <div class="px-5 py-3.5 bg-slate-50/90 border-t border-slate-100 flex items-center justify-end space-x-2.5 shrink-0">
+            <button type="button" id="btn-cancel-scan-modal" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 rounded-xl transition-colors cursor-pointer">
+                Batal
+            </button>
+            <button type="button" id="btn-capture-face" class="flex-1 sm:flex-initial px-6 py-2.5 bg-[#11763e] hover:bg-[#0a4520] active:scale-95 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-emerald-900/15 flex items-center justify-center space-x-2 transition-all cursor-pointer">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <span id="btn-capture-face-text">Ambil & Simpan Biometrik</span>
+            </button>
+        </div>
+
+    </div>
+</div>
+
 <!-- Custom Prompt Modal for WhatsApp -->
 <div id="wa-prompt-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm opacity-0 transition-opacity duration-300 px-4" style="display: none; z-index: 1000; align-items: center; justify-content: center;">
     <div class="bg-white rounded-2xl shadow-2xl p-6 transform scale-95 transition-transform duration-300 mx-auto w-full" style="max-width: 400px;" id="wa-prompt-content">
@@ -357,6 +484,182 @@
     </div>
 </div>
 
+<style>
+/* CSS Khusus Modal Scan Wajah Biometrik */
+.face-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    transition: opacity 0.25s ease-in-out;
+    overflow-y: auto;
+}
+.face-modal-backdrop.active {
+    opacity: 1;
+}
+.face-modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 470px;
+    border-radius: 24px;
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    transform: scale(0.95);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    max-height: 94vh;
+}
+.face-modal-backdrop.active .face-modal-card {
+    transform: scale(1);
+}
+.face-camera-container {
+    position: relative;
+    width: 100%;
+    height: 330px;
+    background: #090d16;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+}
+@media (max-width: 640px) {
+    .face-camera-container {
+        height: 280px;
+    }
+}
+.face-camera-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    display: block;
+}
+.face-scanner-box {
+    position: absolute;
+    width: 220px;
+    height: 250px;
+    top: 48%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border: 1.5px dashed rgba(16, 185, 129, 0.45);
+    border-radius: 24px;
+    pointer-events: none;
+    transition: all 0.3s ease;
+}
+@media (max-width: 640px) {
+    .face-scanner-box {
+        width: 190px;
+        height: 220px;
+        top: 48%;
+    }
+}
+.face-scanner-box.detected {
+    border-color: #10b981;
+    border-style: solid;
+    border-width: 2px;
+    box-shadow: 0 0 22px rgba(16, 185, 129, 0.45), inset 0 0 15px rgba(16, 185, 129, 0.15);
+}
+.face-laser-line {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #34d399, #10b981, #34d399, transparent);
+    box-shadow: 0 0 10px #10b981, 0 0 4px #34d399;
+    animation: sweepLaser 2.4s ease-in-out infinite;
+}
+@keyframes sweepLaser {
+    0% { top: 6%; opacity: 0.2; }
+    50% { top: 92%; opacity: 1; }
+    100% { top: 6%; opacity: 0.2; }
+}
+.face-live-tag {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 10;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 9999px;
+    padding: 3px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.05em;
+}
+.face-status-pill {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 9999px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #34d399;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    max-width: 90%;
+    pointer-events: none;
+}
+.face-check-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 6px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+}
+.face-check-card.inactive {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #94a3b8;
+}
+.face-check-card.inactive .check-icon {
+    display: none;
+}
+.face-check-card.inactive .inactive-dot {
+    display: block;
+}
+.face-check-card.active {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+    font-weight: 700;
+}
+.face-check-card.active .check-icon {
+    display: block;
+    color: #10b981;
+}
+.face-check-card.active .inactive-dot {
+    display: none;
+}
+</style>
+
+<script src="https://unpkg.com/face-api.js@0.22.2/dist/face-api.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Fungsi Toast diubah menjadi Popup Modal Centered
@@ -421,76 +724,388 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Fungsionalitas Tombol Scan Wajah
+    // ==========================================
+    // Fungsionalitas Modal Popup Scan Wajah Biometrik
+    // ==========================================
+    const scanModal = document.getElementById('modal-scan-wajah');
+    const scanModalContent = document.getElementById('modal-scan-content');
+    const btnCloseScanModal = document.getElementById('btn-close-scan-modal');
+    const btnCancelScanModal = document.getElementById('btn-cancel-scan-modal');
     const btnScanWajah = document.getElementById('btn-scan-wajah');
-    const faceImg = document.getElementById('face-scan-img');
-    const faceVideo = document.getElementById('face-scan-video');
+    const popupWebcam = document.getElementById('popup-webcam');
+    const popupCamOverlay = document.getElementById('popup-cam-overlay');
+    const popupCamLoader = document.getElementById('popup-cam-loader');
+    const popupCamError = document.getElementById('popup-cam-error');
+    const popupErrorTitle = document.getElementById('popup-error-title');
+    const popupErrorDesc = document.getElementById('popup-error-desc');
+    const btnRetryCam = document.getElementById('btn-retry-cam');
+    const btnCaptureFace = document.getElementById('btn-capture-face');
+    const popupStatusText = document.getElementById('popup-status-text');
+    const popupStatusDot = document.getElementById('popup-status-dot');
+    const popupScannerBox = document.getElementById('popup-scanner-box');
 
-    if(btnScanWajah) {
-        btnScanWajah.addEventListener('click', async function() {
-            const originalText = this.innerHTML;
-            this.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> <span>Menghidupkan Kamera...</span>';
-            
+    const checkFrame = document.getElementById('check-popup-frame');
+    const checkLight = document.getElementById('check-popup-light');
+    const checkPose = document.getElementById('check-popup-pose');
+
+    let popupStream = null;
+    let isPopupTracking = false;
+    let modelsLoaded = false;
+    let trackingInterval = null;
+
+    function updatePopupCheckUI(el, isValid) {
+        if (!el) return;
+        if (isValid) {
+            el.classList.add('active');
+            el.classList.remove('inactive');
+        } else {
+            el.classList.remove('active');
+            el.classList.add('inactive');
+        }
+    }
+
+    const checkCanvas = document.createElement('canvas');
+    const checkCtx = checkCanvas.getContext('2d', { willReadFrequently: true });
+
+    function checkPopupLighting(videoEl) {
+        if (!videoEl || !videoEl.videoWidth) return true;
+        checkCanvas.width = 64;
+        checkCanvas.height = 48;
+        checkCtx.drawImage(videoEl, 0, 0, 64, 48);
+        try {
+            const data = checkCtx.getImageData(0, 0, 64, 48).data;
+            let sum = 0;
+            for (let i = 0; i < data.length; i += 16) {
+                sum += (data[i] + data[i+1] + data[i+2]) / 3;
+            }
+            const b = sum / (data.length / 16);
+            return b > 35 && b < 240;
+        } catch(e) {
+            return true;
+        }
+    }
+
+    async function startPopupCamera() {
+        if (!popupCamOverlay) return;
+        popupCamOverlay.style.display = 'flex';
+        popupCamOverlay.style.opacity = '1';
+        popupCamLoader.classList.remove('hidden');
+        popupCamError.classList.add('hidden');
+        popupStatusText.textContent = "Menghubungkan Kamera...";
+        popupStatusDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showCamError("Browser Tidak Didukung", "Fitur kamera membutuhkan koneksi aman (HTTPS / http://localhost:8000).");
+            return false;
+        }
+
+        try {
             try {
-                // Meminta akses ke kamera perangkat
-                const stream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { facingMode: "user" }
+                popupStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }
                 });
-                
-                // Jika berhasil, sembunyikan gambar statis dan tampilkan video streaming
-                faceImg.classList.add('hidden');
-                faceVideo.classList.remove('hidden');
-                faceVideo.srcObject = stream;
-                
-                this.innerHTML = '<svg class="w-3.5 h-3.5 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> <span>Sedang Menganalisis...</span>';
-                this.classList.replace('text-emerald-700', 'text-emerald-600');
-                this.classList.replace('bg-emerald-50', 'bg-white');
-                this.disabled = true; // Kunci tombol agar tidak di-klik dua kali
+            } catch (e) {
+                // Fallback webcam desktop
+                popupStream = await navigator.mediaDevices.getUserMedia({ video: true });
+            }
 
-                // Simulasi proses scanning selesai setelah 3 detik
-                setTimeout(() => {
-                    // Efek Flash Kamera
-                    const flash = document.createElement('div');
-                    flash.className = "absolute inset-0 bg-white z-[100] transition-opacity duration-200";
-                    flash.style.opacity = '1';
-                    const cameraContainer = document.getElementById('camera-container');
-                    if(cameraContainer) {
-                        cameraContainer.appendChild(flash);
-                        setTimeout(() => {
-                            flash.style.opacity = '0';
-                            setTimeout(() => flash.remove(), 200);
-                        }, 100);
+            popupWebcam.srcObject = popupStream;
+
+            // Load face-api models jika belum
+            if (!modelsLoaded && typeof faceapi !== 'undefined') {
+                popupStatusText.textContent = "Memuat Model AI Biometrik...";
+                await Promise.all([
+                    faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
+                    faceapi.nets.faceLandmark68TinyNet.loadFromUri('/models'),
+                    faceapi.nets.faceRecognitionNet.loadFromUri('/models')
+                ]);
+                modelsLoaded = true;
+            }
+
+            // Tunggu video ready
+            await new Promise((resolve) => {
+                if (popupWebcam.readyState >= 3) {
+                    resolve();
+                } else {
+                    popupWebcam.onloadeddata = () => resolve();
+                }
+            });
+
+            // Sembunyikan overlay loading
+            popupCamOverlay.style.opacity = '0';
+            setTimeout(() => {
+                popupCamOverlay.style.display = 'none';
+            }, 300);
+
+            startPopupTracking();
+            return true;
+
+        } catch (err) {
+            console.error("Popup camera error:", err);
+            let title = "Gagal Mengakses Kamera";
+            let desc = "Pastikan Anda telah memberikan izin kamera pada browser Anda.";
+            if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                title = "Akses Kamera Diblokir";
+                desc = "Klik ikon gembok / kamera di sebelah alamat URL browser Anda, lalu pilih 'Izinkan' (Allow).";
+            } else if (err.name === 'NotFoundError') {
+                title = "Kamera Tidak Ditemukan";
+                desc = "Tidak ada perangkat webcam yang terhubung pada komputer/laptop Anda.";
+            } else if (err.name === 'NotReadableError') {
+                title = "Kamera Sedang Dipakai";
+                desc = "Kamera sedang digunakan oleh aplikasi lain (seperti Zoom/Teams). Harap tutup aplikasi tersebut.";
+            }
+            showCamError(title, desc);
+            return false;
+        }
+    }
+
+    function showCamError(title, desc) {
+        popupCamLoader.classList.add('hidden');
+        popupCamError.classList.remove('hidden');
+        popupErrorTitle.textContent = title;
+        popupErrorDesc.textContent = desc;
+        popupStatusText.textContent = "Kamera Tidak Aktif";
+        popupStatusDot.className = "w-2 h-2 rounded-full bg-red-400";
+    }
+
+    function stopPopupCamera() {
+        stopPopupTracking();
+        if (popupStream) {
+            popupStream.getTracks().forEach(track => track.stop());
+            popupStream = null;
+        }
+        if (popupWebcam) {
+            popupWebcam.srcObject = null;
+        }
+    }
+
+    function startPopupTracking() {
+        if (isPopupTracking) return;
+        isPopupTracking = true;
+
+        trackingInterval = setInterval(async () => {
+            if (!isPopupTracking || !popupWebcam || popupWebcam.paused || popupWebcam.readyState < 3) return;
+
+            const isLight = checkPopupLighting(popupWebcam);
+            updatePopupCheckUI(checkLight, isLight);
+
+            if (typeof faceapi !== 'undefined' && modelsLoaded) {
+                try {
+                    const det = await faceapi.detectSingleFace(popupWebcam, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.25 }))
+                        .withFaceLandmarks(true);
+
+                    if (det) {
+                        updatePopupCheckUI(checkFrame, true);
+                        const isGoodScore = det.detection.score > 0.65;
+                        updatePopupCheckUI(checkPose, isGoodScore);
+
+                        popupStatusText.textContent = "Wajah Terdeteksi • Siap Dipindai";
+                        popupStatusDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-ping";
+                        if (popupScannerBox) popupScannerBox.classList.add('detected');
+                    } else {
+                        updatePopupCheckUI(checkFrame, false);
+                        updatePopupCheckUI(checkPose, false);
+
+                        popupStatusText.textContent = "Posisikan Wajah di Tengah Bingkai...";
+                        popupStatusDot.className = "w-2 h-2 rounded-full bg-amber-400";
+                        if (popupScannerBox) popupScannerBox.classList.remove('detected');
                     }
+                } catch(e) {}
+            }
+        }, 350);
+    }
 
-                    // Hentikan Stream Kamera
-                    stream.getTracks().forEach(track => track.stop());
-                    
-                    // Kembalikan ke gambar statis atau freeze frame
-                    faceVideo.pause();
+    function stopPopupTracking() {
+        isPopupTracking = false;
+        if (trackingInterval) {
+            clearInterval(trackingInterval);
+            trackingInterval = null;
+        }
+    }
 
-                    // Update Tombol menjadi Sukses
-                    this.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> <span>Biometrik Berhasil Diperbarui!</span>';
-                    this.classList.replace('bg-white', 'bg-emerald-500');
-                    this.classList.replace('text-emerald-600', 'text-white');
-                    this.classList.replace('border-emerald-200', 'border-emerald-600');
-                    
-                    // Reset tombol setelah 3 detik
-                    setTimeout(() => {
-                        this.innerHTML = originalText;
-                        this.classList.replace('bg-emerald-500', 'bg-emerald-50');
-                        this.classList.replace('text-white', 'text-emerald-700');
-                        this.classList.replace('border-emerald-600', 'border-emerald-200');
-                        this.disabled = false;
-                        faceVideo.classList.add('hidden');
-                        faceImg.classList.remove('hidden');
-                    }, 4000);
+    function captureVideoSnapshot(videoEl) {
+        try {
+            if (!videoEl || !videoEl.videoWidth) return null;
+            const c = document.createElement('canvas');
+            c.width = videoEl.videoWidth;
+            c.height = videoEl.videoHeight;
+            const ctx = c.getContext('2d');
+            ctx.translate(c.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(videoEl, 0, 0, c.width, c.height);
+            return c.toDataURL('image/jpeg', 0.85);
+        } catch (e) {
+            return null;
+        }
+    }
 
-                }, 3000);
-                
-            } catch (error) {
-                console.error("Gagal mengakses kamera:", error);
-                showToast('Gagal mengakses kamera! Pastikan Anda telah memberikan izin akses kamera pada browser Anda.', 'error');
-                this.innerHTML = originalText;
+    async function handlePopupCapture() {
+        if (!popupWebcam || popupWebcam.readyState < 3 || popupWebcam.videoWidth === 0) {
+            Swal.fire({
+                title: 'Kamera Belum Siap',
+                text: 'Harap tunggu hingga feed video kamera aktif.',
+                icon: 'info',
+                confirmButtonColor: '#11763e'
+            });
+            return;
+        }
+
+        const origBtnHTML = btnCaptureFace.innerHTML;
+        btnCaptureFace.innerHTML = '<svg class="w-4 h-4 animate-spin mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> <span>Mengekstrak Biometrik Wajah...</span>';
+        btnCaptureFace.disabled = true;
+
+        try {
+            const detection = await faceapi.detectSingleFace(popupWebcam, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.25 }))
+                .withFaceLandmarks(true)
+                .withFaceDescriptor();
+
+            if (!detection || !detection.descriptor) {
+                Swal.fire({
+                    title: 'Wajah Tidak Terdeteksi Jelas',
+                    text: 'Pastikan wajah berada tepat di dalam bingkai, ruangan memiliki cahaya cukup, dan lepaskan masker/kacamata.',
+                    icon: 'warning',
+                    confirmButtonColor: '#11763e'
+                });
+                btnCaptureFace.innerHTML = origBtnHTML;
+                btnCaptureFace.disabled = false;
+                return;
+            }
+
+            const snapshot = captureVideoSnapshot(popupWebcam);
+            const descriptorArray = Array.from(detection.descriptor);
+            const csrfToken = '{{ csrf_token() }}';
+
+            btnCaptureFace.innerHTML = '<svg class="w-4 h-4 animate-spin mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> <span>Menyimpan ke Sistem...</span>';
+
+            const res = await fetch('/absensi/register-face', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({
+                    descriptor: descriptorArray,
+                    face_photo: snapshot
+                })
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                // Flash effect
+                const flash = document.createElement('div');
+                flash.className = "absolute inset-0 bg-white z-[1200] transition-opacity duration-300 pointer-events-none";
+                flash.style.opacity = '1';
+                scanModalContent.appendChild(flash);
+                setTimeout(() => {
+                    flash.style.opacity = '0';
+                    setTimeout(() => flash.remove(), 300);
+                }, 100);
+
+                // Stop camera & close modal
+                stopPopupCamera();
+                closeScanModal();
+
+                // Update UI elements in page
+                const badge = document.getElementById('face-badge-status');
+                if (badge) {
+                    badge.className = 'bg-emerald-50 text-emerald-700 text-[9px] font-bold px-2 py-1 rounded-md border border-emerald-100 whitespace-nowrap';
+                    badge.textContent = 'Aktif • Terverifikasi';
+                }
+                const desc = document.getElementById('face-status-desc');
+                if (desc) {
+                    desc.textContent = 'Wajah Anda telah terdaftar pada sistem. Anda dapat memperbarui data wajah jika diperlukan.';
+                }
+                const btnText = document.getElementById('btn-scan-wajah-text');
+                if (btnText) {
+                    btnText.textContent = 'Daftarkan Ulang Scan Wajah';
+                }
+
+                Swal.fire({
+                    title: 'Biometrik Berhasil Didaftarkan!',
+                    html: `<div class="p-2 text-center">
+                        <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <p class="text-slate-800 font-bold text-sm mb-1">Wajah Anda kini terhubung ke akun presensi!</p>
+                        <p class="text-slate-500 text-xs">Setiap absensi kehadiran akan memvalidasi wajah Anda secara otomatis dan anti-titip absen.</p>
+                    </div>`,
+                    icon: 'success',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Selesai'
+                });
+
+            } else {
+                Swal.fire({
+                    title: 'Pendaftaran Gagal',
+                    text: data.message || 'Terjadi kesalahan saat menyimpan data biometrik.',
+                    icon: 'error',
+                    confirmButtonColor: '#11763e'
+                });
+            }
+
+        } catch (err) {
+            console.error("Capture face error:", err);
+            Swal.fire({
+                title: 'Terjadi Kesalahan',
+                text: 'Gagal mengekstrak atau menyimpan wajah. Harap periksa koneksi dan coba lagi.',
+                icon: 'error',
+                confirmButtonColor: '#11763e'
+            });
+        } finally {
+            btnCaptureFace.innerHTML = origBtnHTML;
+            btnCaptureFace.disabled = false;
+        }
+    }
+
+    function resetPopupUI() {
+        updatePopupCheckUI(checkFrame, false);
+        updatePopupCheckUI(checkLight, false);
+        updatePopupCheckUI(checkPose, false);
+        if (popupScannerBox) popupScannerBox.classList.remove('detected');
+        if (popupStatusText) popupStatusText.textContent = "Menyiapkan Kamera...";
+        if (popupStatusDot) popupStatusDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+    }
+
+    function openScanModal() {
+        if (!scanModal) return;
+        resetPopupUI();
+        scanModal.style.display = 'flex';
+        requestAnimationFrame(() => {
+            scanModal.classList.add('active');
+        });
+        startPopupCamera();
+    }
+
+    function closeScanModal() {
+        if (!scanModal) return;
+        scanModal.classList.remove('active');
+        stopPopupCamera();
+        resetPopupUI();
+        setTimeout(() => {
+            scanModal.style.display = 'none';
+        }, 250);
+    }
+
+    if (btnScanWajah) {
+        btnScanWajah.addEventListener('click', openScanModal);
+    }
+    if (btnCloseScanModal) {
+        btnCloseScanModal.addEventListener('click', closeScanModal);
+    }
+    if (btnCancelScanModal) {
+        btnCancelScanModal.addEventListener('click', closeScanModal);
+    }
+    if (btnRetryCam) {
+        btnRetryCam.addEventListener('click', startPopupCamera);
+    }
+    if (btnCaptureFace) {
+        btnCaptureFace.addEventListener('click', handlePopupCapture);
+    }
+    if (scanModal) {
+        scanModal.addEventListener('click', (e) => {
+            if (e.target === scanModal) {
+                closeScanModal();
             }
         });
     }

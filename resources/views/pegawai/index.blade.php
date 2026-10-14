@@ -314,7 +314,7 @@
                         <div class="flex items-start space-x-3 sm:space-x-3.5 min-w-0 flex-1 pr-14 sm:pr-0">
                             <!-- Avatar & Indicator Dot -->
                             <div class="relative shrink-0">
-                                <img src="{{ $avatarSrc }}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border border-slate-100 shadow-2xs" style="object-fit: cover;" alt="{{ $employee->full_name }}">
+                                <img src="{{ $avatarSrc }}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border border-slate-100 shadow-2xs" style="object-fit: cover;" alt="{{ $employee->full_name }}" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($employee->full_name) }}&background={{ $color }}&color=ffffff&bold=true&size=160';">
                                 <span class="absolute bottom-0 right-0 w-2.5 h-2.5 sm:w-3 sm:h-3 {{ $dotColor }} border-2 border-white rounded-full"></span>
                             </div>
 
@@ -496,7 +496,7 @@
                 <div class="flex items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
                     <div class="flex items-center space-x-3 min-w-0">
                         <div class="relative shrink-0">
-                            <img src="{{ $avatarSrc }}" class="w-11 h-11 rounded-full object-cover border border-slate-200 shadow-2xs" alt="{{ $employee->full_name }}">
+                            <img src="{{ $avatarSrc }}" class="w-11 h-11 rounded-full object-cover border border-slate-200 shadow-2xs" alt="{{ $employee->full_name }}" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($employee->full_name) }}&background={{ $color }}&color=ffffff&bold=true&size=160';">
                             <span class="absolute bottom-0 right-0 w-3 h-3 {{ $dotColor }} border-2 border-white rounded-full"></span>
                         </div>
                         <div class="min-w-0">
@@ -624,7 +624,7 @@
                         <td class="px-5 py-3.5">
                             <div class="flex items-center space-x-3.5">
                                 <div class="relative shrink-0">
-                                    <img src="{{ $avatarSrc }}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0 shadow-2xs" style="width: 40px; height: 40px; object-fit: cover;" alt="{{ $employee->full_name }}">
+                                    <img src="{{ $avatarSrc }}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0 shadow-2xs" style="width: 40px; height: 40px; object-fit: cover;" alt="{{ $employee->full_name }}" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($employee->full_name) }}&background={{ $color }}&color=ffffff&bold=true&size=160';">
                                     <span class="absolute bottom-0 right-0 w-2.5 h-2.5 {{ $dotColor }} border-2 border-white rounded-full"></span>
                                 </div>
                                 <div>

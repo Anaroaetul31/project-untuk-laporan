@@ -9,8 +9,19 @@
         'status' => request('status'),
         'department' => request('department'),
     ]));
+
+    $todayStr = \Carbon\Carbon::today()->toDateString();
+    $startOfWeekStr = \Carbon\Carbon::now()->startOfWeek()->toDateString();
+    $endOfWeekStr = \Carbon\Carbon::now()->endOfWeek()->toDateString();
+    $startOfMonthStr = \Carbon\Carbon::now()->startOfMonth()->toDateString();
+    $endOfMonthStr = \Carbon\Carbon::now()->endOfMonth()->toDateString();
+
+    $isToday = ($startDate === $todayStr && $endDate === $todayStr);
+    $isThisWeek = ($startDate === $startOfWeekStr && $endDate === $endOfWeekStr);
+    $isThisMonth = ($startDate === $startOfMonthStr && $endDate === $endOfMonthStr);
+    $hasActiveFilter = request('search') || request('department') || request('status') || ($startDate !== $todayStr || $endDate !== $todayStr);
 @endphp
-<div class="space-y-4 sm:space-y-6 pb-10">
+<div class="space-y-4 sm:space-y-6 pb-24 sm:pb-10">
     <!-- Banner -->
     <div class="relative bg-[#11763e] rounded-2xl p-4 sm:p-8 overflow-hidden shadow-lg mb-4 sm:mb-6">
         <!-- Animated Decorative Squares -->
@@ -35,7 +46,7 @@
                 <h1 class="text-xl sm:text-3xl font-extrabold text-white mb-1.5 sm:mb-2 tracking-tight leading-snug">
                     Rekap & Laporan Absensi
                 </h1>
-                <p class="text-emerald-50/90 text-xs sm:text-[13px] font-normal leading-relaxed mb-3 sm:mb-4">
+                <p class="hidden sm:block text-emerald-50/90 text-xs sm:text-[13px] font-normal leading-relaxed mb-3 sm:mb-4">
                     Pantau kehadiran karyawan harian atau periodik, validasi catatan biometrik, serta ekspor data ke Excel dan PDF untuk payroll.
                 </p>
                 <div class="inline-flex flex-wrap items-center gap-2 sm:gap-3 text-[10px] sm:text-[11px] text-emerald-100 font-medium bg-black/15 px-3 py-1.5 rounded-xl border border-white/10">
@@ -104,168 +115,217 @@
 
     <!-- Filter Bar & Data Table -->
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 sm:p-6 border-b border-slate-100 bg-slate-50/50">
-            <form action="{{ route('hrd.rekap-absensi') }}" method="GET" class="space-y-4">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+        <div class="p-3.5 sm:p-6 border-b border-slate-100 bg-slate-50/50">
+            <form action="{{ route('hrd.rekap-absensi') }}" method="GET" class="space-y-3 sm:space-y-4" id="form-rekap-filter">
+                <div class="flex items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">Filter Data Kehadiran</h2>
-                        <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Tentukan rentang tanggal dan parameter filter untuk menyaring data.</p>
+                        <div class="flex items-center space-x-2">
+                            <h2 class="text-sm sm:text-lg font-bold text-slate-800 leading-tight">Filter Data Kehadiran</h2>
+                            @if($hasActiveFilter)
+                                <span class="sm:hidden px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-full border border-emerald-200">
+                                    Filter Aktif
+                                </span>
+                            @endif
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 hidden sm:block">Tentukan rentang tanggal dan parameter filter untuk menyaring data.</p>
                     </div>
 
-                    <!-- Quick Range Presets -->
-                    <div class="flex items-center space-x-1.5 sm:space-x-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 scrollbar-hide">
-                        <button type="button" onclick="setPreset('today')" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 bg-white border border-slate-200 hover:border-emerald-500 text-slate-600 hover:text-emerald-700 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap shadow-2xs">Hari Ini</button>
-                        <button type="button" onclick="setPreset('this_week')" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 bg-white border border-slate-200 hover:border-emerald-500 text-slate-600 hover:text-emerald-700 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap shadow-2xs">Minggu Ini</button>
-                        <button type="button" onclick="setPreset('this_month')" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 bg-white border border-slate-200 hover:border-emerald-500 text-slate-600 hover:text-emerald-700 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap shadow-2xs">Bulan Ini</button>
+                    <!-- Mobile Filter Toggle Button -->
+                    <button type="button" onclick="toggleMobileFilter()" id="btn-toggle-mobile-filter" class="sm:hidden inline-flex items-center space-x-1 px-2.5 py-1.5 bg-white border border-slate-200 text-slate-600 rounded-lg text-[11px] font-semibold shadow-2xs active:bg-slate-50 cursor-pointer">
+                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                        <span id="text-toggle-filter">Tutup</span>
+                        <svg class="w-3 h-3 text-slate-400 transition-transform duration-200 transform rotate-180" id="icon-toggle-filter" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+
+                    <!-- Quick Range Presets (Desktop) -->
+                    <div class="hidden sm:flex items-center space-x-1.5 sm:space-x-2">
+                        <button type="button" onclick="setPreset('today')" class="px-3 py-1.5 border rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shadow-2xs {{ $isToday ? 'bg-emerald-50 border-emerald-500 text-emerald-700 font-bold' : 'bg-white border-slate-200 text-slate-600 hover:border-emerald-500 hover:text-emerald-700' }}">Hari Ini</button>
+                        <button type="button" onclick="setPreset('this_week')" class="px-3 py-1.5 border rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shadow-2xs {{ $isThisWeek ? 'bg-emerald-50 border-emerald-500 text-emerald-700 font-bold' : 'bg-white border-slate-200 text-slate-600 hover:border-emerald-500 hover:text-emerald-700' }}">Minggu Ini</button>
+                        <button type="button" onclick="setPreset('this_month')" class="px-3 py-1.5 border rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shadow-2xs {{ $isThisMonth ? 'bg-emerald-50 border-emerald-500 text-emerald-700 font-bold' : 'bg-white border-slate-200 text-slate-600 hover:border-emerald-500 hover:text-emerald-700' }}">Bulan Ini</button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3 pt-1 sm:pt-2">
-                    <!-- Search Input -->
-                    <div class="relative sm:col-span-2 lg:col-span-1">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                        </div>
-                        <input type="search" name="search" id="input-search-rekap" value="{{ request('search') }}" onsearch="if(!this.value) this.form.submit()" placeholder="Cari nama atau ID..." class="w-full bg-white border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 block pl-9 pr-3 py-2.5 transition-colors">
+                <div id="filter-form-content" class="space-y-2.5 sm:space-y-4">
+                    <!-- Quick Range Presets (Mobile Only: sm:hidden) -->
+                    <div class="sm:hidden grid grid-cols-3 gap-1.5 pt-0.5">
+                        <button type="button" onclick="setPreset('today')" class="w-full py-1.5 px-2 border text-[11px] font-semibold rounded-lg text-center transition-colors shadow-2xs {{ $isToday ? 'bg-emerald-50 border-emerald-500 text-emerald-700 font-bold' : 'bg-white border-slate-200 text-slate-600 active:bg-slate-50' }}">Hari Ini</button>
+                        <button type="button" onclick="setPreset('this_week')" class="w-full py-1.5 px-2 border text-[11px] font-semibold rounded-lg text-center transition-colors shadow-2xs {{ $isThisWeek ? 'bg-emerald-50 border-emerald-500 text-emerald-700 font-bold' : 'bg-white border-slate-200 text-slate-600 active:bg-slate-50' }}">Minggu Ini</button>
+                        <button type="button" onclick="setPreset('this_month')" class="w-full py-1.5 px-2 border text-[11px] font-semibold rounded-lg text-center transition-colors shadow-2xs {{ $isThisMonth ? 'bg-emerald-50 border-emerald-500 text-emerald-700 font-bold' : 'bg-white border-slate-200 text-slate-600 active:bg-slate-50' }}">Bulan Ini</button>
                     </div>
 
-                    <!-- Custom Divisi Dropdown (In-container, presisi, tidak keluar layar) -->
-                    <div class="relative custom-rekap-divisi">
-                        <input type="hidden" name="department" id="input-rekap-department" value="{{ request('department') }}">
-                        <button type="button" onclick="toggleRekapDivisi(event)" class="w-full h-[41px] px-3 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-xl flex items-center justify-between transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
-                            <span id="label-rekap-department" class="truncate pr-1">
-                                {{ request('department') ?: 'Semua Divisi' }}
-                            </span>
-                            <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0" id="chevron-rekap-department" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                        </button>
-                        
-                        <div id="menu-rekap-department" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50 text-xs max-h-56 overflow-y-auto">
-                            <button type="button" onclick="selectRekapDepartment('')" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between {{ !request('department') ? 'font-bold text-emerald-700 bg-emerald-50/60' : 'text-slate-700' }}">
-                                <span>Semua Divisi</span>
-                                @if(!request('department'))
-                                    <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                                @endif
-                            </button>
-                            @foreach($departments as $dept)
-                                <button type="button" onclick="selectRekapDepartment('{{ $dept }}')" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between {{ request('department') === $dept ? 'font-bold text-emerald-700 bg-emerald-50/60' : 'text-slate-700' }}">
-                                    <span class="truncate pr-2">{{ $dept }}</span>
-                                    @if(request('department') === $dept)
-                                        <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                                    @endif
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3 pt-0.5 sm:pt-2">
+                        <!-- Search Input -->
+                        <div class="relative sm:col-span-2 lg:col-span-1">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            </div>
+                            <input type="search" name="search" id="input-search-rekap" value="{{ request('search') }}" onsearch="if(!this.value) this.form.submit()" placeholder="Cari nama atau ID..." class="w-full bg-white border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 block pl-9 pr-3 py-2.5 transition-colors">
+                        </div>
+
+                        <!-- Divisi & Status (Grid 2 kolom di mobile, 1 kolom masing-masing di sm & lg) -->
+                        <div class="grid grid-cols-2 gap-2 sm:contents">
+                            <!-- Custom Divisi Dropdown (In-container, presisi, tidak keluar layar) -->
+                            <div class="relative custom-rekap-divisi">
+                                <input type="hidden" name="department" id="input-rekap-department" value="{{ request('department') }}">
+                                <button type="button" onclick="toggleRekapDivisi(event)" class="w-full h-[41px] px-3 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-xl flex items-center justify-between transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+                                    <span id="label-rekap-department" class="truncate pr-1">
+                                        {{ request('department') ?: 'Semua Divisi' }}
+                                    </span>
+                                    <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0" id="chevron-rekap-department" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                                 </button>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <!-- Custom Status Dropdown (In-container, presisi, tidak keluar layar) -->
-                    <div class="relative custom-rekap-status">
-                        <input type="hidden" name="status" id="input-rekap-status" value="{{ request('status') }}">
-                        <button type="button" onclick="toggleRekapStatus(event)" class="w-full h-[41px] px-3 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-xl flex items-center justify-between transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
-                            <span id="label-rekap-status" class="capitalize truncate pr-1">
-                                @if(request('status') === 'hadir') Hadir @elseif(request('status') === 'terlambat') Terlambat @else Semua Status @endif
-                            </span>
-                            <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0" id="chevron-rekap-status" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                        </button>
-                        
-                        <div id="menu-rekap-status" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50 text-xs">
-                            <button type="button" onclick="selectRekapStatus('')" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between {{ !request('status') ? 'font-bold text-emerald-700 bg-emerald-50/60' : 'text-slate-700' }}">
-                                <span>Semua Status</span>
-                                @if(!request('status'))
-                                    <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                                @endif
-                            </button>
-                            <button type="button" onclick="selectRekapStatus('hadir')" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between {{ request('status') === 'hadir' ? 'font-bold text-emerald-700 bg-emerald-50/60' : 'text-slate-700' }}">
-                                <div class="flex items-center space-x-2">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                                    <span>Hadir</span>
+                                
+                                <div id="menu-rekap-department" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50 text-xs max-h-56 overflow-y-auto">
+                                    <button type="button" onclick="selectRekapDepartment('')" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between {{ !request('department') ? 'font-bold text-emerald-700 bg-emerald-50/60' : 'text-slate-700' }}">
+                                        <span>Semua Divisi</span>
+                                        @if(!request('department'))
+                                            <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                                        @endif
+                                    </button>
+                                    @foreach($departments as $dept)
+                                        <button type="button" onclick="selectRekapDepartment('{{ $dept }}')" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between {{ request('department') === $dept ? 'font-bold text-emerald-700 bg-emerald-50/60' : 'text-slate-700' }}">
+                                            <span class="truncate pr-2">{{ $dept }}</span>
+                                            @if(request('department') === $dept)
+                                                <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                                            @endif
+                                        </button>
+                                    @endforeach
                                 </div>
-                                @if(request('status') === 'hadir')
-                                    <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                                @endif
-                            </button>
-                            <button type="button" onclick="selectRekapStatus('terlambat')" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between {{ request('status') === 'terlambat' ? 'font-bold text-emerald-700 bg-emerald-50/60' : 'text-slate-700' }}">
-                                <div class="flex items-center space-x-2">
-                                    <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-                                    <span>Terlambat</span>
+                            </div>
+
+                            <!-- Custom Status Dropdown (In-container, presisi, tidak keluar layar) -->
+                            <div class="relative custom-rekap-status">
+                                <input type="hidden" name="status" id="input-rekap-status" value="{{ request('status') }}">
+                                <button type="button" onclick="toggleRekapStatus(event)" class="w-full h-[41px] px-3 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-xl flex items-center justify-between transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+                                    <span id="label-rekap-status" class="capitalize truncate pr-1">
+                                        @if(request('status') === 'hadir') Hadir @elseif(request('status') === 'terlambat') Terlambat @else Semua Status @endif
+                                    </span>
+                                    <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0" id="chevron-rekap-status" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </button>
+                                
+                                <div id="menu-rekap-status" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50 text-xs">
+                                    <button type="button" onclick="selectRekapStatus('')" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between {{ !request('status') ? 'font-bold text-emerald-700 bg-emerald-50/60' : 'text-slate-700' }}">
+                                        <span>Semua Status</span>
+                                        @if(!request('status'))
+                                            <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                                        @endif
+                                    </button>
+                                    <button type="button" onclick="selectRekapStatus('hadir')" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between {{ request('status') === 'hadir' ? 'font-bold text-emerald-700 bg-emerald-50/60' : 'text-slate-700' }}">
+                                        <div class="flex items-center space-x-2">
+                                            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                                            <span>Hadir</span>
+                                        </div>
+                                        @if(request('status') === 'hadir')
+                                            <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                                        @endif
+                                    </button>
+                                    <button type="button" onclick="selectRekapStatus('terlambat')" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between {{ request('status') === 'terlambat' ? 'font-bold text-emerald-700 bg-emerald-50/60' : 'text-slate-700' }}">
+                                        <div class="flex items-center space-x-2">
+                                            <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                                            <span>Terlambat</span>
+                                        </div>
+                                        @if(request('status') === 'terlambat')
+                                            <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                                        @endif
+                                    </button>
                                 </div>
-                                @if(request('status') === 'terlambat')
-                                    <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                                @endif
+                            </div>
+                        </div>
+
+                        <!-- Date Range: Start & End (Grid 2 kolom di mobile, 1 kolom masing-masing di sm & lg) -->
+                        <div class="grid grid-cols-2 gap-2 sm:contents">
+                            <!-- Tanggal Mulai -->
+                            <div class="relative">
+                                <label for="input-start-date" class="sm:hidden text-[10px] font-bold text-slate-500 mb-1 flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 shrink-0"></span> Dari
+                                </label>
+                                <input type="date" id="input-start-date" name="start_date" value="{{ $startDate }}" class="w-full bg-white border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 block px-3 py-2.5 max-w-full" title="Tanggal Mulai">
+                            </div>
+
+                            <!-- Tanggal Selesai -->
+                            <div class="relative">
+                                <label for="input-end-date" class="sm:hidden text-[10px] font-bold text-slate-500 mb-1 flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500 mr-1 shrink-0"></span> Sampai
+                                </label>
+                                <input type="date" id="input-end-date" name="end_date" value="{{ $endDate }}" class="w-full bg-white border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 block px-3 py-2.5 max-w-full" title="Tanggal Selesai">
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="col-span-1 sm:col-span-2 lg:col-span-5 flex items-center justify-end gap-2 pt-1 sm:pt-0">
+                            @if($hasActiveFilter)
+                                <a href="{{ route('hrd.rekap-absensi') }}" class="flex-1 sm:flex-initial text-center bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors">
+                                    Reset
+                                </a>
+                            @endif
+                            <button type="submit" class="flex-1 sm:flex-initial bg-[#11763e] hover:bg-[#0a4520] text-white px-6 py-2.5 rounded-xl text-xs font-bold transition-colors shrink-0 shadow-sm cursor-pointer flex items-center justify-center space-x-2">
+                                <svg class="w-4 h-4 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                                <span>Terapkan Filter</span>
                             </button>
                         </div>
-                    </div>
-
-                    <!-- Date Range: Start -->
-                    <div class="relative">
-                        <input type="date" id="input-start-date" name="start_date" value="{{ $startDate }}" class="w-full bg-white border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 block px-3 py-2.5 max-w-full" title="Tanggal Mulai">
-                    </div>
-
-                    <!-- Date Range: End -->
-                    <div class="relative">
-                        <input type="date" id="input-end-date" name="end_date" value="{{ $endDate }}" class="w-full bg-white border border-slate-200 text-slate-700 text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 block px-3 py-2.5 max-w-full" title="Tanggal Selesai">
-                    </div>
-
-                    <!-- Submit Button -->
-                    <div class="col-span-1 sm:col-span-2 lg:col-span-5 flex justify-end">
-                        <button type="submit" class="w-full sm:w-auto bg-[#11763e] hover:bg-[#0a4520] text-white px-6 py-2.5 rounded-xl text-xs font-bold transition-colors shrink-0 shadow-sm cursor-pointer flex items-center justify-center space-x-2">
-                            <svg class="w-4 h-4 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
-                            <span>Terapkan Filter</span>
-                        </button>
                     </div>
                 </div>
             </form>
         </div>
         
         <!-- Mobile Card List View (Khusus Tampilan Layar HP: Rapi, Jelas, & Nyaman Tanpa Terpotong) -->
-        <div class="block md:hidden p-3.5 space-y-3 bg-slate-50/40">
+        <div class="block md:hidden p-3 sm:p-4 space-y-3 bg-slate-50/50">
             @forelse($attendances as $absen)
                 <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 transition-all">
                     <!-- 1. Header: Profil Karyawan & Status Badge -->
                     <div class="flex items-start justify-between gap-2.5 pb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="flex items-center gap-3 min-w-0">
                             <div class="w-10 h-10 rounded-full bg-slate-100 overflow-hidden shrink-0 border border-slate-200">
                                 <img src="{{ ($absen->employee && $absen->employee->photo) ? Storage::url($absen->employee->photo) : ('https://ui-avatars.com/api/?name=' . urlencode($absen->employee->full_name ?? 'User') . '&background=E2E8F0&color=475569') }}" class="w-full h-full object-cover">
                             </div>
                             <div class="min-w-0">
                                 <div class="font-bold text-slate-800 text-[13px] leading-tight truncate">{{ $absen->employee->full_name ?? '-' }}</div>
                                 <div class="text-[10px] text-slate-400 font-mono mt-0.5">{{ $absen->employee->employee_code ?? '-' }}</div>
-                                <div class="text-[11px] text-slate-500 truncate">{{ $absen->employee->position ?? '-' }} &bull; {{ $absen->employee->department ?? '-' }}</div>
+                                <div class="text-[11px] text-slate-500 flex items-center space-x-1 mt-0.5">
+                                    <span class="font-medium text-slate-600 truncate max-w-[125px]">{{ $absen->employee->position ?? '-' }}</span>
+                                    <span class="text-slate-300">&bull;</span>
+                                    <span class="text-slate-400 truncate max-w-[110px]">{{ $absen->employee->department ?? '-' }}</span>
+                                </div>
                             </div>
                         </div>
                         <div class="shrink-0">
                             @if($absen->status === 'hadir')
-                                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-200 inline-block whitespace-nowrap">
-                                    Hadir
+                                <span class="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2.5 py-1 rounded-full border border-emerald-200/80 inline-flex items-center gap-1 shadow-2xs">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Hadir
                                 </span>
                             @elseif($absen->status === 'terlambat')
-                                <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-amber-200 inline-block whitespace-nowrap">
-                                    Terlambat
+                                <span class="bg-amber-50 text-amber-700 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-200/80 inline-flex items-center gap-1 shadow-2xs">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Terlambat
                                 </span>
                             @else
-                                <span class="bg-slate-100 text-slate-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-block whitespace-nowrap">
-                                    {{ ucfirst($absen->status) }}
+                                <span class="bg-slate-100 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> {{ ucfirst($absen->status) }}
                                 </span>
                             @endif
                         </div>
                     </div>
 
                     <!-- 2. Detail Tanggal & Waktu Presensi -->
-                    <div class="py-2.5 border-b border-slate-100 space-y-2 text-xs">
-                        <div class="flex items-center text-slate-600 font-semibold text-[11px]">
-                            <svg class="w-3.5 h-3.5 text-slate-400 mr-1.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                            <span>{{ \Carbon\Carbon::parse($absen->date)->isoFormat('dddd, D MMMM Y') }}</span>
+                    <div class="py-3 border-b border-slate-100 space-y-2.5 text-xs">
+                        <div class="flex items-center text-slate-700 font-semibold text-[11px]">
+                            <svg class="w-3.5 h-3.5 text-emerald-600 mr-1.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <span>{{ \Carbon\Carbon::parse($absen->date)->locale('id')->translatedFormat('l, d F Y') }}</span>
                         </div>
                         
-                        <div class="grid grid-cols-2 gap-2 pt-0.5">
+                        <div class="grid grid-cols-2 gap-2">
                             <!-- Jam Masuk -->
-                            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-                                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">Jam Masuk</span>
+                            <div class="bg-slate-50/80 rounded-xl p-2.5 border border-slate-100 flex flex-col justify-between">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Jam Masuk</span>
+                                    @if($absen->clock_in_time)
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    @endif
+                                </div>
                                 @if($absen->clock_in_time)
-                                    <div class="font-bold text-slate-800 text-xs font-mono">{{ substr($absen->clock_in_time, 0, 5) }} WIB</div>
+                                    <div class="font-bold text-slate-800 text-xs font-mono">{{ substr($absen->clock_in_time, 0, 5) }} <span class="text-[10px] font-normal text-slate-400">WIB</span></div>
                                     @if($absen->clock_in_distance)
-                                        <div class="text-[10px] text-slate-400 flex items-center mt-0.5">
-                                            <svg class="w-3 h-3 mr-0.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
-                                            {{ $absen->clock_in_distance }}m
+                                        <div class="text-[10px] text-slate-500 flex items-center mt-1">
+                                            <svg class="w-3 h-3 mr-0.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
+                                            <span>{{ $absen->clock_in_distance }}m dari kantor</span>
                                         </div>
                                     @endif
                                 @else
@@ -274,45 +334,53 @@
                             </div>
 
                             <!-- Jam Pulang -->
-                            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-                                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">Jam Pulang</span>
+                            <div class="bg-slate-50/80 rounded-xl p-2.5 border border-slate-100 flex flex-col justify-between">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Jam Pulang</span>
+                                    @if($absen->clock_out_time)
+                                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                                    @endif
+                                </div>
                                 @if($absen->clock_out_time)
-                                    <div class="font-bold text-slate-800 text-xs font-mono">{{ substr($absen->clock_out_time, 0, 5) }} WIB</div>
+                                    <div class="font-bold text-slate-800 text-xs font-mono">{{ substr($absen->clock_out_time, 0, 5) }} <span class="text-[10px] font-normal text-slate-400">WIB</span></div>
                                     @if($absen->clock_out_distance)
-                                        <div class="text-[10px] text-slate-400 flex items-center mt-0.5">
-                                            <svg class="w-3 h-3 mr-0.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
-                                            {{ $absen->clock_out_distance }}m
+                                        <div class="text-[10px] text-slate-500 flex items-center mt-1">
+                                            <svg class="w-3 h-3 mr-0.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
+                                            <span>{{ $absen->clock_out_distance }}m dari kantor</span>
                                         </div>
                                     @endif
                                 @else
-                                    <span class="text-slate-400 italic text-[11px]">Belum checkout</span>
+                                    <div class="text-slate-400 italic text-[11px] flex items-center space-x-1 mt-0.5">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                                        <span>Belum checkout</span>
+                                    </div>
                                 @endif
                             </div>
                         </div>
                     </div>
 
                     <!-- 3. Footer: Tombol Aksi Excel -->
-                    <div class="pt-2.5 flex items-center justify-end">
+                    <div class="pt-3">
                         @if($absen->employee)
                             <a href="{{ route('hrd.rekap-absensi.export-excel', [
                                 'employee_id' => $absen->employee_id,
                                 'start_date' => $startDate,
                                 'end_date' => $endDate
                             ]) }}" 
-                               class="w-full inline-flex items-center justify-center space-x-1.5 px-3 py-2 bg-emerald-50 hover:bg-[#11763e] text-emerald-700 hover:text-white rounded-xl text-xs font-bold transition-all border border-emerald-200/80 shadow-2xs group cursor-pointer"
+                               class="w-full inline-flex items-center justify-center space-x-2 px-3 py-2.5 bg-emerald-50 hover:bg-[#11763e] active:bg-[#0c6a46] text-emerald-800 hover:text-white active:text-white rounded-xl text-xs font-bold transition-all border border-emerald-200/90 shadow-2xs group cursor-pointer"
                                title="Unduh Rekap Excel {{ $absen->employee->full_name }}">
-                                <svg class="w-3.5 h-3.5 text-emerald-600 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 text-emerald-600 group-hover:text-white transition-colors shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                                 </svg>
                                 <span>Unduh Rekap Excel Pegawai</span>
                             </a>
                         @else
-                            <span class="text-slate-300 text-xs">-</span>
+                            <span class="text-slate-300 text-xs block text-center py-1">-</span>
                         @endif
                     </div>
                 </div>
             @empty
-                <div class="py-10 text-center bg-white rounded-2xl border border-slate-200/80 p-4">
+                <div class="py-10 text-center bg-white rounded-2xl border border-slate-200/80 p-6">
                     <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
@@ -355,7 +423,7 @@
                                 <div class="text-[11px] text-slate-400">{{ $absen->employee->department ?? '-' }}</div>
                             </td>
                             <td class="px-6 py-4 font-semibold text-slate-700">
-                                {{ \Carbon\Carbon::parse($absen->date)->isoFormat('dddd, D MMM Y') }}
+                                {{ \Carbon\Carbon::parse($absen->date)->locale('id')->translatedFormat('l, d M Y') }}
                             </td>
                             <td class="px-6 py-4">
                                 @if($absen->clock_in_time)
@@ -451,6 +519,25 @@
 
 @push('scripts')
 <script>
+    function toggleMobileFilter() {
+        const content = document.getElementById('filter-form-content');
+        const text = document.getElementById('text-toggle-filter');
+        const icon = document.getElementById('icon-toggle-filter');
+        
+        if (content) {
+            const isHidden = content.classList.contains('hidden');
+            if (isHidden) {
+                content.classList.remove('hidden');
+                if (text) text.textContent = 'Tutup';
+                if (icon) icon.classList.add('rotate-180');
+            } else {
+                content.classList.add('hidden');
+                if (text) text.textContent = 'Filter';
+                if (icon) icon.classList.remove('rotate-180');
+            }
+        }
+    }
+
     function setPreset(range) {
         const startInput = document.getElementById('input-start-date');
         const endInput = document.getElementById('input-end-date');
