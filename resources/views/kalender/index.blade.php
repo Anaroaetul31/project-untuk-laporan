@@ -1,46 +1,47 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-4 sm:space-y-6">
     <!-- Welcome Banner (Matched with Dashboard) -->
-    <div class="relative bg-[#11763e] rounded-2xl p-8 overflow-hidden shadow-lg mb-6">
-        <!-- Animated Decorative Squares -->
-        <div class="banner-sq-1 absolute top-6 right-[340px] w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-2 absolute top-14 right-[240px] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-3 absolute bottom-6 right-[420px] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-4 absolute bottom-10 right-[180px] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+    <div class="relative bg-[#11763e] rounded-2xl p-4 sm:p-8 overflow-hidden shadow-lg mb-4 sm:mb-6">
+        <!-- Animated Decorative Squares (Desktop only to prevent awkward overlaps on mobile) -->
+        <div class="banner-sq-1 hidden sm:block absolute top-6 right-[340px] w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-2 hidden sm:block absolute top-14 right-[240px] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-3 hidden sm:block absolute bottom-6 right-[420px] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-4 hidden sm:block absolute bottom-10 right-[180px] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none"></div>
         <!-- Animated Geometric Circles -->
         <div class="banner-circle-pulse absolute -top-40 -right-24 w-[600px] h-[600px] rounded-full bg-white/5 pointer-events-none"></div>
-        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none"></div>
+        <div class="hidden sm:block absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none"></div>
         <div class="banner-circle-pulse absolute -bottom-56 left-1/4 w-[560px] h-[560px] rounded-full bg-black/5 pointer-events-none" style="animation-delay:3.5s"></div>
+        <div class="sm:hidden absolute -top-12 -right-12 w-44 h-44 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
 
         <!-- Top Badge -->
-        <div class="relative z-10 mb-4 sm:mb-5">
-            <span class="bg-black/25 text-emerald-50 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide inline-flex items-center whitespace-nowrap">
+        <div class="relative z-10 mb-2.5 sm:mb-5">
+            <span class="bg-black/25 text-emerald-50 px-2.5 py-0.5 sm:px-4 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide inline-flex items-center whitespace-nowrap">
                 <span class="sm:hidden">Semester {{ now()->month <= 6 ? 1 : 2 }} &bull; Th {{ now()->year }}</span>
                 <span class="hidden sm:inline">Tahun Operasional {{ now()->year }} &bull; Periode Semester {{ now()->month <= 6 ? 1 : 2 }}</span>
             </span>
         </div>
 
-        <div class="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 w-full">
+        <div class="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 w-full">
             <!-- Left Side -->
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
-                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-2 tracking-tight leading-tight">Kalender & Jadwal Kerja</h1>
-                <div class="text-emerald-50/90 text-[13px] font-normal leading-relaxed max-w-xl">
+                <h1 class="text-xl sm:text-3xl lg:text-[32px] font-extrabold text-white mb-1.5 sm:mb-2 tracking-tight leading-tight">Kalender & Jadwal Kerja</h1>
+                <div class="text-emerald-50/90 text-xs sm:text-[13px] font-normal leading-relaxed max-w-xl">
                     Pantau agenda, cuti, hari libur nasional, dan sinkronkan jadwal kerja efektif periode {{ $now->locale('id')->translatedFormat('F Y') }}.
                 </div>
             </div>
 
             <!-- Right Side: Action Buttons -->
-            <div class="shrink-0 flex items-center space-x-2 w-full sm:w-auto">
-                <button type="button" onclick="openSyncModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center space-x-2 bg-white/15 hover:bg-white/25 text-white border border-white/20 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer group">
-                    <svg class="w-3.5 h-3.5 text-emerald-200 group-hover:rotate-180 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="shrink-0 flex items-center space-x-2 w-full sm:w-auto mt-1 sm:mt-0">
+                <button type="button" onclick="openSyncModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center space-x-1.5 sm:space-x-2 bg-white/15 hover:bg-white/25 active:bg-white/30 text-white border border-white/20 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer group">
+                    <svg class="w-3.5 h-3.5 text-emerald-200 group-hover:rotate-180 transition-transform duration-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                     </svg>
                     <span>Sinkron Jadwal</span>
                 </button>
-                <button type="button" onclick="openManagerAgendaModal()" class="flex-1 sm:flex-initial px-3.5 sm:px-4 py-2.5 bg-white text-[#11763e] hover:bg-emerald-50 font-bold text-xs rounded-xl inline-flex items-center justify-center space-x-2 transition-all shadow-md group border border-white/20 cursor-pointer">
-                    <svg class="w-4 h-4 text-[#11763e]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                <button type="button" onclick="openManagerAgendaModal()" class="flex-1 sm:flex-initial px-3 sm:px-4 py-2 sm:py-2.5 bg-white text-[#11763e] hover:bg-emerald-50 active:bg-emerald-100 font-bold text-xs rounded-xl inline-flex items-center justify-center space-x-1.5 sm:space-x-2 transition-all shadow-md group border border-white/20 cursor-pointer">
+                    <svg class="w-4 h-4 text-[#11763e] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     <span>Tambah Agenda</span>
                 </button>
             </div>
@@ -50,12 +51,12 @@
     <!-- 4 Info Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <!-- Card 1 -->
-        <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-100 shadow-sm relative overflow-hidden group">
+        <div class="bg-white rounded-2xl p-3 sm:p-5 border border-slate-100 shadow-sm relative overflow-hidden group">
             <div class="flex justify-between items-start mb-2 sm:mb-4">
                 <div class="min-w-0 pr-1">
-                    <h3 class="text-[9px] sm:text-xs font-bold tracking-widest text-slate-400 uppercase mb-0.5 truncate">Sedang Cuti</h3>
+                    <h3 class="text-[9px] sm:text-xs font-bold tracking-wider sm:tracking-widest text-slate-400 uppercase mb-0.5 truncate">Sedang Cuti</h3>
                     <div class="flex items-baseline space-x-1">
-                        <span class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-none">{{ $totalCutiIzin }}</span>
+                        <span class="text-xl sm:text-3xl font-extrabold text-slate-800 leading-none">{{ $totalCutiIzin }}</span>
                         <span class="text-[10px] sm:text-sm font-semibold text-slate-500">Orang</span>
                     </div>
                 </div>
@@ -63,19 +64,19 @@
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
             </div>
-            <div class="flex items-center justify-between text-[9px] sm:text-[11px] font-medium">
+            <div class="flex items-center justify-between text-[9px] sm:text-[11px] font-medium pt-1.5 sm:pt-2 border-t border-slate-50">
                 <span class="text-slate-500 truncate mr-1">{{ $totalCutiIzin > 0 ? $cutiTahunanCount . ' Cuti' : 'Semua hadir' }}</span>
-                <span class="text-emerald-600 font-bold shrink-0">{{ $totalCutiIzin > 0 ? 'Cuti' : 'Aman' }}</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold shrink-0 text-[8px] sm:text-[10px]">{{ $totalCutiIzin > 0 ? 'Cuti' : 'Aman' }}</span>
             </div>
         </div>
 
         <!-- Card 2 -->
-        <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-100 shadow-sm relative overflow-hidden group">
+        <div class="bg-white rounded-2xl p-3 sm:p-5 border border-slate-100 shadow-sm relative overflow-hidden group">
             <div class="flex justify-between items-start mb-2 sm:mb-4">
                 <div class="min-w-0 pr-1">
-                    <h3 class="text-[9px] sm:text-xs font-bold tracking-widest text-slate-400 uppercase mb-0.5 truncate">Hari Libur</h3>
+                    <h3 class="text-[9px] sm:text-xs font-bold tracking-wider sm:tracking-widest text-slate-400 uppercase mb-0.5 truncate">Hari Libur</h3>
                     <div class="flex items-baseline space-x-1">
-                        <span class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-none">{{ $liburCount }}</span>
+                        <span class="text-xl sm:text-3xl font-extrabold text-slate-800 leading-none">{{ $liburCount }}</span>
                         <span class="text-[10px] sm:text-sm font-semibold text-slate-500">Hari</span>
                     </div>
                 </div>
@@ -83,19 +84,19 @@
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
             </div>
-            <div class="flex items-center justify-between text-[9px] sm:text-[11px] font-medium">
+            <div class="flex items-center justify-between text-[9px] sm:text-[11px] font-medium pt-1.5 sm:pt-2 border-t border-slate-50">
                 <span class="text-slate-500 truncate mr-1">{{ $upcomingHolidays->first()->shift_name ?? 'Tidak ada libur' }}</span>
-                <span class="text-rose-600 font-bold shrink-0">{{ $upcomingHolidays->count() > 0 ? 'Libur' : '-' }}</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 font-bold shrink-0 text-[8px] sm:text-[10px]">{{ $upcomingHolidays->count() > 0 ? 'Libur' : '-' }}</span>
             </div>
         </div>
 
         <!-- Card 3 -->
-        <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-100 shadow-sm relative overflow-hidden group">
+        <div class="bg-white rounded-2xl p-3 sm:p-5 border border-slate-100 shadow-sm relative overflow-hidden group">
             <div class="flex justify-between items-start mb-2 sm:mb-4">
                 <div class="min-w-0 pr-1">
-                    <h3 class="text-[9px] sm:text-xs font-bold tracking-widest text-slate-400 uppercase mb-0.5 truncate">Tugas Khusus</h3>
+                    <h3 class="text-[9px] sm:text-xs font-bold tracking-wider sm:tracking-widest text-slate-400 uppercase mb-0.5 truncate">Tugas Khusus</h3>
                     <div class="flex items-baseline space-x-1">
-                        <span class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-none">{{ $shiftCount }}</span>
+                        <span class="text-xl sm:text-3xl font-extrabold text-slate-800 leading-none">{{ $shiftCount }}</span>
                         <span class="text-[10px] sm:text-sm font-semibold text-slate-500">Staf</span>
                     </div>
                 </div>
@@ -103,19 +104,19 @@
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
                 </div>
             </div>
-            <div class="flex items-center justify-between text-[9px] sm:text-[11px] font-medium">
+            <div class="flex items-center justify-between text-[9px] sm:text-[11px] font-medium pt-1.5 sm:pt-2 border-t border-slate-50">
                 <span class="text-slate-500 truncate mr-1">{{ $shiftCount > 0 ? 'Ada jadwal' : 'Tidak ada' }}</span>
-                <span class="text-blue-600 font-bold shrink-0">{{ $shiftCount > 0 ? 'Aktif' : '-' }}</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-600 font-bold shrink-0 text-[8px] sm:text-[10px]">{{ $shiftCount > 0 ? 'Aktif' : '-' }}</span>
             </div>
         </div>
 
         <!-- Card 4 -->
-        <div class="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-100 shadow-sm relative overflow-hidden group">
+        <div class="bg-white rounded-2xl p-3 sm:p-5 border border-slate-100 shadow-sm relative overflow-hidden group">
             <div class="flex justify-between items-start mb-2 sm:mb-4">
                 <div class="min-w-0 pr-1">
-                    <h3 class="text-[9px] sm:text-xs font-bold tracking-widest text-slate-400 uppercase mb-0.5 truncate">Sisa Cuti</h3>
+                    <h3 class="text-[9px] sm:text-xs font-bold tracking-wider sm:tracking-widest text-slate-400 uppercase mb-0.5 truncate">Sisa Cuti</h3>
                     <div class="flex items-baseline space-x-1">
-                        <span class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-none">{{ $sisaCuti }}</span>
+                        <span class="text-xl sm:text-3xl font-extrabold text-slate-800 leading-none">{{ $sisaCuti }}</span>
                         <span class="text-[10px] sm:text-sm font-semibold text-slate-500">/ {{ $totalCuti }} H</span>
                     </div>
                 </div>
@@ -127,73 +128,76 @@
                     <span class="absolute text-[8px] sm:text-[9px] font-bold text-slate-700">{{ $persenCuti }}%</span>
                 </div>
             </div>
-            <div class="flex items-center justify-between text-[9px] sm:text-[11px] font-medium">
+            <div class="flex items-center justify-between text-[9px] sm:text-[11px] font-medium pt-1.5 sm:pt-2 border-t border-slate-50">
                 <span class="text-slate-500 truncate mr-1">Tahun {{ date('Y') }}</span>
-                <a href="{{ route('cuti.index') }}" class="text-emerald-600 font-bold hover:underline shrink-0">Ajukan &rarr;</a>
+                <a href="{{ route('cuti.index') }}" class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold shrink-0 text-[8px] sm:text-[10px] hover:bg-emerald-100 transition-colors flex items-center gap-0.5">Ajukan &rarr;</a>
             </div>
         </div>
     </div>
 
     <!-- Main Content Area: Calendar (Left) & Sidebars (Right) -->
-    <div class="flex flex-col lg:flex-row gap-6">
+    <div class="flex flex-col lg:flex-row gap-4 sm:gap-6">
         
         <!-- Left: Calendar Section -->
-        <div class="lg:w-[70%] bg-white rounded-[24px] border border-slate-100 shadow-sm p-6 overflow-hidden flex flex-col">
+        <div class="lg:w-[70%] bg-white rounded-2xl sm:rounded-[24px] border border-slate-100 shadow-sm p-3 sm:p-6 overflow-hidden flex flex-col">
             
             <!-- Calendar Header Tools -->
-            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-                <div class="flex items-center space-x-4">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 sm:mb-6 gap-3 sm:gap-4">
+                <div class="flex items-center space-x-3 sm:space-x-4 w-full sm:w-auto justify-between sm:justify-start">
                     @php
                         $prevMonth = $now->copy()->subMonth();
                         $nextMonth = $now->copy()->addMonth();
                     @endphp
-                    <div class="flex border border-slate-200 rounded-lg overflow-hidden">
-                        <a href="{{ route('kalender', ['month' => $prevMonth->month, 'year' => $prevMonth->year]) }}" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-500 transition-colors flex items-center justify-center" title="Bulan Sebelumnya">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-                        </a>
-                        <a href="{{ route('kalender', ['month' => $nextMonth->month, 'year' => $nextMonth->year]) }}" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-500 border-l border-slate-200 transition-colors flex items-center justify-center" title="Bulan Selanjutnya">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                        </a>
-                    </div>
-                    <div>
-                        <h2 class="text-xl font-bold text-slate-800">{{ $now->locale('id')->translatedFormat('F Y') }}</h2>
-                        <p class="text-xs text-slate-500">Tersinkronisasi dengan Database Jadwal Kerja</p>
+                    <div class="flex items-center space-x-3">
+                        <div class="flex border border-slate-200 rounded-lg overflow-hidden shrink-0 shadow-2xs">
+                            <a href="{{ route('kalender', ['month' => $prevMonth->month, 'year' => $prevMonth->year]) }}" class="px-2.5 sm:px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-500 transition-colors flex items-center justify-center" title="Bulan Sebelumnya">
+                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            </a>
+                            <a href="{{ route('kalender', ['month' => $nextMonth->month, 'year' => $nextMonth->year]) }}" class="px-2.5 sm:px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-500 border-l border-slate-200 transition-colors flex items-center justify-center" title="Bulan Selanjutnya">
+                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                            </a>
+                        </div>
+                        <div>
+                            <h2 class="text-base sm:text-xl font-bold text-slate-800 leading-tight">{{ $now->locale('id')->translatedFormat('F Y') }}</h2>
+                            <p class="text-[10px] sm:text-xs text-slate-500 leading-tight">Tersinkronisasi Database Jadwal</p>
+                        </div>
                     </div>
                 </div>
 
-                <div class="flex bg-slate-100 p-1 rounded-lg text-sm font-semibold">
-                    <button id="tab-bulan" onclick="switchTab('bulan')" class="tab-btn px-4 py-1.5 bg-white text-emerald-700 rounded shadow-sm">Bulan</button>
-                    <button id="tab-minggu" onclick="switchTab('minggu')" class="tab-btn px-4 py-1.5 text-slate-500 hover:text-slate-700">Minggu</button>
-                    <button id="tab-agenda" onclick="switchTab('agenda')" class="tab-btn px-4 py-1.5 text-slate-500 hover:text-slate-700">Agenda</button>
-                    <button id="tab-hari-ini" onclick="switchTab('hari-ini')" class="tab-btn px-4 py-1.5 ml-2 border border-slate-200 text-slate-700 bg-white rounded">Hari Ini</button>
+                <!-- 4 View Tabs: Responsive Segmented Control -->
+                <div class="grid grid-cols-4 sm:flex bg-slate-100/90 p-1 rounded-xl text-xs sm:text-sm font-semibold w-full sm:w-auto gap-1">
+                    <button id="tab-bulan" onclick="switchTab('bulan')" class="tab-btn px-2 sm:px-4 py-1.5 bg-white text-emerald-700 rounded-lg shadow-2xs font-bold text-center">Bulan</button>
+                    <button id="tab-minggu" onclick="switchTab('minggu')" class="tab-btn px-2 sm:px-4 py-1.5 text-slate-500 hover:text-slate-700 rounded-lg text-center">Minggu</button>
+                    <button id="tab-agenda" onclick="switchTab('agenda')" class="tab-btn px-2 sm:px-4 py-1.5 text-slate-500 hover:text-slate-700 rounded-lg text-center">Agenda</button>
+                    <button id="tab-hari-ini" onclick="switchTab('hari-ini')" class="tab-btn px-2 sm:px-4 py-1.5 border border-slate-200/80 text-slate-700 bg-white rounded-lg text-center">Hari Ini</button>
                 </div>
             </div>
 
             <!-- Category Filters -->
-            <div class="flex items-center space-x-2.5 mb-6 overflow-x-auto pb-2 scrollbar-hide text-xs font-bold" id="category-filter-bar">
-                <span class="text-slate-400 mr-2 tracking-wider text-[11px] font-extrabold uppercase select-none">FILTER KATEGORI:</span>
+            <div class="flex items-center space-x-2 sm:space-x-2.5 mb-4 sm:mb-6 overflow-x-auto pb-1.5 sm:pb-2 scrollbar-hide text-xs font-bold" id="category-filter-bar">
+                <span class="hidden sm:inline text-slate-400 mr-2 tracking-wider text-[11px] font-extrabold uppercase select-none">FILTER KATEGORI:</span>
                 
-                <button type="button" onclick="filterCategory('semua')" id="btn-cat-semua" class="cat-pill bg-slate-800 text-white border-slate-800 shadow-sm">
+                <button type="button" onclick="filterCategory('semua')" id="btn-cat-semua" class="cat-pill bg-slate-800 text-white border-slate-800 shadow-sm shrink-0">
                     Semua ({{ $filterSemua }})
                 </button>
                 
-                <button type="button" onclick="filterCategory('cuti-tahunan')" id="btn-cat-cuti-tahunan" class="cat-pill bg-emerald-50/70 text-emerald-700 border-emerald-200/80 hover:bg-emerald-100/60">
+                <button type="button" onclick="filterCategory('cuti-tahunan')" id="btn-cat-cuti-tahunan" class="cat-pill bg-emerald-50/70 text-emerald-700 border-emerald-200/80 hover:bg-emerald-100/60 shrink-0">
                     <span class="cat-dot bg-emerald-500"></span>
                     <span>Cuti Tahunan ({{ $filterCutiTahunan }})</span>
                 </button>
                 
-                <button type="button" onclick="filterCategory('izin-sakit')" id="btn-cat-izin-sakit" class="cat-pill bg-amber-50/70 text-amber-700 border-amber-200/80 hover:bg-amber-100/60">
+                <button type="button" onclick="filterCategory('izin-sakit')" id="btn-cat-izin-sakit" class="cat-pill bg-amber-50/70 text-amber-700 border-amber-200/80 hover:bg-amber-100/60 shrink-0">
                     <span class="cat-dot bg-amber-500"></span>
                     <span>Izin Sakit ({{ $filterIzinSakit }})</span>
                 </button>
                 
-                <button type="button" onclick="filterCategory('libur-nasional')" id="btn-cat-libur-nasional" class="cat-pill bg-rose-50/70 text-rose-700 border-rose-200/80 hover:bg-rose-100/60">
+                <button type="button" onclick="filterCategory('libur-nasional')" id="btn-cat-libur-nasional" class="cat-pill bg-rose-50/70 text-rose-700 border-rose-200/80 hover:bg-rose-100/60 shrink-0">
                     <span class="cat-dot bg-rose-500"></span>
                     <span>Libur Nasional ({{ $filterLibur }})</span>
                 </button>
 
                 @if($filterCutiLainnya > 0)
-                <button type="button" onclick="filterCategory('cuti-lainnya')" id="btn-cat-cuti-lainnya" class="cat-pill bg-sky-50/70 text-sky-700 border-sky-200/80 hover:bg-sky-100/60">
+                <button type="button" onclick="filterCategory('cuti-lainnya')" id="btn-cat-cuti-lainnya" class="cat-pill bg-sky-50/70 text-sky-700 border-sky-200/80 hover:bg-sky-100/60 shrink-0">
                     <span class="cat-dot bg-sky-500"></span>
                     <span>Lainnya ({{ $filterCutiLainnya }})</span>
                 </button>
@@ -203,7 +207,7 @@
             <!-- Calendar Grid -->
             <div id="view-bulan" class="cal-view flex-1 flex flex-col border border-slate-200 rounded-xl overflow-hidden text-sm">
                 <!-- Days Header -->
-                <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-[10px] tracking-widest uppercase py-3 text-slate-500">
+                <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-[9px] sm:text-[10px] tracking-wider sm:tracking-widest uppercase py-2 sm:py-3 text-slate-500">
                     <div class="text-rose-500">MIN</div>
                     <div>SEN</div>
                     <div>SEL</div>
@@ -219,61 +223,94 @@
                     @php
                         $isToday = $day['is_today'];
                         $isCurrentMonth = $day['is_current_month'];
-                        $bgColor = $isCurrentMonth ? 'bg-white' : 'bg-slate-50';
+                        $bgColor = $isCurrentMonth ? 'bg-white' : 'bg-slate-50/70';
                         $textColor = $isCurrentMonth ? 'text-slate-700' : 'text-slate-400';
                         if ($day['date']->isSunday()) {
                             $textColor = $isCurrentMonth ? 'text-rose-500' : 'text-rose-300';
                         }
                         if ($day['holidays']->count() > 0) {
-                            $bgColor = 'bg-rose-50/30';
+                            $bgColor = 'bg-rose-50/40';
                         }
                         if ($isToday) {
-                            $bgColor = 'bg-emerald-50/30 border-2 border-emerald-400 relative z-10 shadow-sm';
+                            $bgColor = 'bg-emerald-50/40 ring-2 ring-emerald-500 relative z-10 shadow-xs';
                         }
+                        $hasEvents = !empty($day['agendas']) || $day['holidays']->count() > 0 || $day['leaves']->count() > 0;
                     @endphp
-                    <div class="{{ $bgColor }} min-h-[90px] p-1.5 flex flex-col">
-                        <span class="{{ $textColor }} font-medium m-1 flex justify-between">
-                            {{ $day['date']->format('j') }}
+                    <div class="{{ $bgColor }} min-h-[50px] sm:min-h-[90px] p-1 sm:p-1.5 flex flex-col justify-between sm:justify-start transition-colors">
+                        <div class="flex items-center justify-between">
+                            <span class="{{ $textColor }} font-semibold text-[11px] sm:text-sm {{ $isToday ? 'w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] sm:w-auto sm:h-auto sm:bg-transparent sm:text-emerald-700 sm:font-bold' : '' }}">
+                                {{ $day['date']->format('j') }}
+                            </span>
                             @if($isToday)
-                                <span class="text-[8px] bg-emerald-600 text-white px-1.5 py-0.5 rounded uppercase tracking-wider">HARI INI</span>
+                                <span class="hidden sm:inline-block text-[8px] bg-emerald-600 text-white px-1.5 py-0.5 rounded uppercase tracking-wider font-bold">HARI INI</span>
                             @endif
-                        </span>
+                        </div>
                         
-                        @if(!empty($day['agendas']))
-                            @foreach($day['agendas'] as $agenda)
-                            <div class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[9px] font-bold p-1 rounded mt-1 leading-tight text-center truncate" title="{{ $agenda->judul }} ({{ $agenda->kategori }})">
-                                📅 {{ $agenda->judul }}
+                        <!-- Mobile Event Indicator Dots (Compact for Mobile) -->
+                        <div class="flex sm:hidden items-center justify-center gap-1 mt-0.5 flex-wrap">
+                            @if(!empty($day['agendas']))
+                                @foreach($day['agendas'] as $agenda)
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600" title="{{ $agenda->judul }}"></span>
+                                @endforeach
+                            @endif
+                            @foreach($day['holidays'] as $holiday)
+                            <span class="calendar-event-item w-1.5 h-1.5 rounded-full bg-rose-500" data-category="libur-nasional" title="{{ $holiday->shift_name ?? 'Libur' }}"></span>
+                            @endforeach
+                            @foreach($day['leaves'] as $leave)
+                            @php
+                                $mCatSlug = match($leave->jenis_cuti) {
+                                    'tahunan' => 'cuti-tahunan',
+                                    'sakit' => 'izin-sakit',
+                                    default => 'cuti-lainnya',
+                                };
+                                $mDotColor = match($leave->jenis_cuti) {
+                                    'tahunan' => 'bg-emerald-500',
+                                    'sakit' => 'bg-amber-500',
+                                    default => 'bg-sky-500',
+                                };
+                            @endphp
+                            <span class="calendar-event-item w-1.5 h-1.5 rounded-full {{ $mDotColor }}" data-category="{{ $mCatSlug }}" title="{{ $leave->employee->full_name ?? 'Karyawan' }}"></span>
+                            @endforeach
+                        </div>
+
+                        <!-- Desktop Event Pills (Hidden on Mobile to preserve desktop look 100%) -->
+                        <div class="hidden sm:block space-y-1 mt-1">
+                            @if(!empty($day['agendas']))
+                                @foreach($day['agendas'] as $agenda)
+                                <div class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[9px] font-bold p-1 rounded leading-tight text-center truncate" title="{{ $agenda->judul }} ({{ $agenda->kategori }})">
+                                    📅 {{ $agenda->judul }}
+                                </div>
+                                @endforeach
+                            @endif
+
+                            @foreach($day['holidays'] as $holiday)
+                            <div class="calendar-event-item bg-rose-50 text-rose-700 border border-rose-200/80 text-[9px] font-bold p-1 rounded leading-tight text-center truncate shadow-2xs transition-all" 
+                                 data-category="libur-nasional" 
+                                 title="{{ $holiday->shift_name ?? 'Libur' }}">
+                                {{ $holiday->shift_name ?? 'Libur' }}
                             </div>
                             @endforeach
-                        @endif
-
-                        @foreach($day['holidays'] as $holiday)
-                        <div class="calendar-event-item bg-rose-50 text-rose-700 border border-rose-200/80 text-[9px] font-bold p-1 rounded mt-1 leading-tight text-center truncate shadow-2xs transition-all" 
-                             data-category="libur-nasional" 
-                             title="{{ $holiday->shift_name ?? 'Libur' }}">
-                            {{ $holiday->shift_name ?? 'Libur' }}
+                            
+                            @foreach($day['leaves'] as $leave)
+                            @php
+                                $catSlug = match($leave->jenis_cuti) {
+                                    'tahunan' => 'cuti-tahunan',
+                                    'sakit' => 'izin-sakit',
+                                    default => 'cuti-lainnya',
+                                };
+                                $catColor = match($leave->jenis_cuti) {
+                                    'tahunan' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+                                    'sakit' => 'bg-amber-50 text-amber-700 border-amber-200/80',
+                                    default => 'bg-sky-50 text-sky-700 border-sky-200/80',
+                                };
+                            @endphp
+                            <div class="calendar-event-item {{ $catColor }} border text-[9px] font-semibold p-1 rounded truncate shadow-2xs transition-all" 
+                                 data-category="{{ $catSlug }}" 
+                                 title="{{ $leave->employee->full_name ?? 'Karyawan' }} ({{ $leave->jenis_label }})">
+                                • {{ substr($leave->employee->full_name ?? 'Karyawan', 0, 10) }}... ({{ $leave->jenis_label }})
+                            </div>
+                            @endforeach
                         </div>
-                        @endforeach
-                        
-                        @foreach($day['leaves'] as $leave)
-                        @php
-                            $catSlug = match($leave->jenis_cuti) {
-                                'tahunan' => 'cuti-tahunan',
-                                'sakit' => 'izin-sakit',
-                                default => 'cuti-lainnya',
-                            };
-                            $catColor = match($leave->jenis_cuti) {
-                                'tahunan' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-                                'sakit' => 'bg-amber-50 text-amber-700 border-amber-200/80',
-                                default => 'bg-sky-50 text-sky-700 border-sky-200/80',
-                            };
-                        @endphp
-                        <div class="calendar-event-item {{ $catColor }} border text-[9px] font-semibold p-1 rounded truncate mb-1 shadow-2xs transition-all" 
-                             data-category="{{ $catSlug }}" 
-                             title="{{ $leave->employee->full_name ?? 'Karyawan' }} ({{ $leave->jenis_label }})">
-                            • {{ substr($leave->employee->full_name ?? 'Karyawan', 0, 10) }}... ({{ $leave->jenis_label }})
-                        </div>
-                        @endforeach
                     </div>
                     @endforeach
                 </div>
@@ -281,10 +318,10 @@
 
             <!-- View Minggu -->
             <div id="view-minggu" class="cal-view hidden flex-1 flex flex-col border border-slate-200 rounded-xl overflow-hidden text-sm">
-                <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-[10px] tracking-widest uppercase py-3 text-slate-500">
+                <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-[9px] sm:text-[10px] tracking-wider sm:tracking-widest uppercase py-2 sm:py-3 text-slate-500">
                     <div class="text-rose-500">MIN</div><div>SEN</div><div>SEL</div><div>RAB</div><div>KAM</div><div>JUM</div><div class="text-rose-500">SAB</div>
                 </div>
-                <div class="grid grid-cols-7 flex-1 bg-slate-200 gap-px min-h-[300px]">
+                <div class="grid grid-cols-7 flex-1 bg-slate-200 gap-px min-h-[140px] sm:min-h-[300px]">
                     @php 
                         $todayIndex = collect($calendar)->search(fn($day) => $day['is_today']);
                         if($todayIndex === false) { $todayIndex = 0; }
@@ -294,46 +331,79 @@
                     @foreach($weekDays as $day)
                     @php
                         $isToday = $day['is_today'];
-                        $bgColor = $isToday ? 'bg-emerald-50/30 border-2 border-emerald-400 relative z-10 shadow-sm' : 'bg-white';
+                        $bgColor = $isToday ? 'bg-emerald-50/40 ring-2 ring-emerald-500 relative z-10 shadow-xs' : 'bg-white';
                     @endphp
-                    <div class="{{ $bgColor }} p-2 flex flex-col">
-                        <span class="text-slate-700 font-bold mb-2 flex justify-between items-center">
-                            {{ $day['date']->format('j') }}
+                    <div class="{{ $bgColor }} p-1 sm:p-2 flex flex-col">
+                        <div class="flex items-center justify-between mb-1 sm:mb-2">
+                            <span class="text-slate-700 font-bold text-xs sm:text-sm {{ $isToday ? 'w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] sm:w-auto sm:h-auto sm:bg-transparent sm:text-emerald-700 sm:font-bold' : '' }}">
+                                {{ $day['date']->format('j') }}
+                            </span>
                             @if($isToday)
-                                <span class="text-[8px] bg-emerald-600 text-white px-1.5 py-0.5 rounded uppercase tracking-wider">HARI INI</span>
+                                <span class="hidden sm:inline-block text-[8px] bg-emerald-600 text-white px-1.5 py-0.5 rounded uppercase tracking-wider font-bold">HARI INI</span>
                             @endif
-                        </span>
-                        @if(!empty($day['agendas']))
-                            @foreach($day['agendas'] as $agenda)
-                            <div class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold p-1 rounded mb-1 truncate" title="{{ $agenda->judul }} ({{ $agenda->kategori }})">📅 {{ $agenda->judul }}</div>
+                        </div>
+
+                        <!-- Mobile Event Dots -->
+                        <div class="flex sm:hidden items-center justify-center gap-1 mt-0.5 flex-wrap">
+                            @if(!empty($day['agendas']))
+                                @foreach($day['agendas'] as $agenda)
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600" title="{{ $agenda->judul }}"></span>
+                                @endforeach
+                            @endif
+                            @foreach($day['holidays'] as $holiday)
+                            <span class="calendar-event-item w-1.5 h-1.5 rounded-full bg-rose-500" data-category="libur-nasional" title="{{ $holiday->shift_name ?? 'Libur' }}"></span>
                             @endforeach
-                        @endif
-                        @foreach($day['holidays'] as $holiday)
-                        <div class="calendar-event-item bg-rose-50 text-rose-700 border border-rose-200/80 text-[10px] font-bold p-1 rounded mb-1 truncate shadow-2xs transition-all" 
-                             data-category="libur-nasional" 
-                             title="{{ $holiday->shift_name ?? 'Libur' }}">
-                            {{ $holiday->shift_name ?? 'Libur' }}
+                            @foreach($day['leaves'] as $leave)
+                            @php
+                                $mCatSlug = match($leave->jenis_cuti) {
+                                    'tahunan' => 'cuti-tahunan',
+                                    'sakit' => 'izin-sakit',
+                                    default => 'cuti-lainnya',
+                                };
+                                $mDotColor = match($leave->jenis_cuti) {
+                                    'tahunan' => 'bg-emerald-500',
+                                    'sakit' => 'bg-amber-500',
+                                    default => 'bg-sky-500',
+                                };
+                            @endphp
+                            <span class="calendar-event-item w-1.5 h-1.5 rounded-full {{ $mDotColor }}" data-category="{{ $mCatSlug }}" title="{{ $leave->employee->full_name ?? 'Karyawan' }}"></span>
+                            @endforeach
                         </div>
-                        @endforeach
-                        @foreach($day['leaves'] as $leave)
-                        @php
-                            $catSlug = match($leave->jenis_cuti) {
-                                'tahunan' => 'cuti-tahunan',
-                                'sakit' => 'izin-sakit',
-                                default => 'cuti-lainnya',
-                            };
-                            $catColor = match($leave->jenis_cuti) {
-                                'tahunan' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-                                'sakit' => 'bg-amber-50 text-amber-700 border-amber-200/80',
-                                default => 'bg-sky-50 text-sky-700 border-sky-200/80',
-                            };
-                        @endphp
-                        <div class="calendar-event-item {{ $catColor }} border text-[9px] font-semibold p-1 rounded mb-1 truncate shadow-2xs transition-all" 
-                             data-category="{{ $catSlug }}" 
-                             title="{{ $leave->employee->full_name }} ({{ $leave->jenis_label }})">
-                            • {{ substr($leave->employee->full_name, 0, 10) }}... ({{ $leave->jenis_label }})
+
+                        <!-- Desktop Event Pills -->
+                        <div class="hidden sm:block space-y-1">
+                            @if(!empty($day['agendas']))
+                                @foreach($day['agendas'] as $agenda)
+                                <div class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold p-1 rounded mb-1 truncate" title="{{ $agenda->judul }} ({{ $agenda->kategori }})">📅 {{ $agenda->judul }}</div>
+                                @endforeach
+                            @endif
+                            @foreach($day['holidays'] as $holiday)
+                            <div class="calendar-event-item bg-rose-50 text-rose-700 border border-rose-200/80 text-[10px] font-bold p-1 rounded mb-1 truncate shadow-2xs transition-all" 
+                                 data-category="libur-nasional" 
+                                 title="{{ $holiday->shift_name ?? 'Libur' }}">
+                                {{ $holiday->shift_name ?? 'Libur' }}
+                            </div>
+                            @endforeach
+                            @foreach($day['leaves'] as $leave)
+                            @php
+                                $catSlug = match($leave->jenis_cuti) {
+                                    'tahunan' => 'cuti-tahunan',
+                                    'sakit' => 'izin-sakit',
+                                    default => 'cuti-lainnya',
+                                };
+                                $catColor = match($leave->jenis_cuti) {
+                                    'tahunan' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+                                    'sakit' => 'bg-amber-50 text-amber-700 border-amber-200/80',
+                                    default => 'bg-sky-50 text-sky-700 border-sky-200/80',
+                                };
+                            @endphp
+                            <div class="calendar-event-item {{ $catColor }} border text-[9px] font-semibold p-1 rounded mb-1 truncate shadow-2xs transition-all" 
+                                 data-category="{{ $catSlug }}" 
+                                 title="{{ $leave->employee->full_name }} ({{ $leave->jenis_label }})">
+                                • {{ substr($leave->employee->full_name, 0, 10) }}... ({{ $leave->jenis_label }})
+                            </div>
+                            @endforeach
                         </div>
-                        @endforeach
                     </div>
                     @endforeach
                 </div>
@@ -1091,9 +1161,9 @@
         
         // Reset all tabs
         document.querySelectorAll('.tab-btn').forEach(el => {
-            el.className = 'tab-btn px-4 py-1.5 text-slate-500 hover:text-slate-700';
+            el.className = 'tab-btn px-2 sm:px-4 py-1.5 text-slate-500 hover:text-slate-700 rounded-lg text-center transition-all';
             if(el.id === 'tab-hari-ini') {
-                el.className = 'tab-btn px-4 py-1.5 ml-2 border border-slate-200 text-slate-700 bg-white rounded hover:bg-slate-50';
+                el.className = 'tab-btn px-2 sm:px-4 py-1.5 border border-slate-200/80 text-slate-700 bg-white rounded-lg text-center hover:bg-slate-50 transition-all';
             }
         });
         
@@ -1103,9 +1173,9 @@
         // Highlight selected tab
         const activeTab = document.getElementById('tab-' + tabId);
         if(tabId === 'hari-ini') {
-            activeTab.className = 'tab-btn px-4 py-1.5 ml-2 border-2 border-emerald-500 text-emerald-700 bg-emerald-50 rounded font-bold';
+            activeTab.className = 'tab-btn px-2 sm:px-4 py-1.5 border-2 border-emerald-500 text-emerald-700 bg-emerald-50 rounded-lg font-bold text-center transition-all';
         } else {
-            activeTab.className = 'tab-btn px-4 py-1.5 bg-white text-emerald-700 rounded shadow-sm font-bold';
+            activeTab.className = 'tab-btn px-2 sm:px-4 py-1.5 bg-white text-emerald-700 rounded-lg shadow-2xs font-bold text-center transition-all';
         }
 
         // Re-apply current category filter to new view

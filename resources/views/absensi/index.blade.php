@@ -86,38 +86,38 @@
                 </div>
                 
                 <!-- Face Scanner Box -->
-                <div id="face-scanner-box" class="absolute pointer-events-none w-[190px] h-[190px] sm:w-[320px] sm:h-[320px] max-w-[85%] max-h-[85%] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 will-change-transform">
+                <div id="face-scanner-box">
                     <div class="relative w-full h-full">
                         <!-- Corners (Thin green strokes) -->
-                        <div class="absolute top-0 left-0 w-6 h-6 sm:w-8 sm:h-8 border-t-2 border-l-2 rounded-tl-lg" style="border-color: #34d399;"></div>
-                        <div class="absolute top-0 right-0 w-6 h-6 sm:w-8 sm:h-8 border-t-2 border-r-2 rounded-tr-lg" style="border-color: #34d399;"></div>
-                        <div class="absolute bottom-0 left-0 w-6 h-6 sm:w-8 sm:h-8 border-b-2 border-l-2 rounded-bl-lg" style="border-color: #34d399;"></div>
-                        <div class="absolute bottom-0 right-0 w-6 h-6 sm:w-8 sm:h-8 border-b-2 border-r-2 rounded-br-lg" style="border-color: #34d399;"></div>
+                        <div class="scanner-corner top-0 left-0 border-t-2 border-l-2 rounded-tl-lg"></div>
+                        <div class="scanner-corner top-0 right-0 border-t-2 border-r-2 rounded-tr-lg"></div>
+                        <div class="scanner-corner bottom-0 left-0 border-b-2 border-l-2 rounded-bl-lg"></div>
+                        <div class="scanner-corner bottom-0 right-0 border-b-2 border-r-2 rounded-br-lg"></div>
                         
                         <!-- Face Mesh Overlay Mock (Circular with elements inside) -->
-                        <div class="absolute inset-0 flex items-center justify-center opacity-60">
+                        <div class="absolute inset-0 flex items-center justify-center" style="opacity: 0.6;">
                             <!-- Large Circle -->
-                            <div class="absolute w-36 h-36 sm:w-64 sm:h-64 border rounded-full border-dashed" style="border-color: rgba(52, 211, 153, 0.4);"></div>
-                            <div class="absolute w-28 h-28 sm:w-48 sm:h-48 border rounded-full" style="border-color: rgba(52, 211, 153, 0.2);"></div>
+                            <div class="scanner-circle-lg absolute border rounded-full border-dashed" style="border-color: rgba(52, 211, 153, 0.4);"></div>
+                            <div class="scanner-circle-sm absolute border rounded-full" style="border-color: rgba(52, 211, 153, 0.2);"></div>
                             
                             <!-- Vertical/Horizontal Crosshairs faintly -->
-                            <div class="absolute w-px h-36 sm:h-64" style="background-color: rgba(52, 211, 153, 0.2);"></div>
-                            <div class="absolute h-px w-36 sm:w-64" style="background-color: rgba(52, 211, 153, 0.2);"></div>
+                            <div class="scanner-crosshair-v absolute" style="background-color: rgba(52, 211, 153, 0.2);"></div>
+                            <div class="scanner-crosshair-h absolute" style="background-color: rgba(52, 211, 153, 0.2);"></div>
 
                             <!-- Eyes -->
-                            <div class="absolute top-14 sm:top-28 left-12 sm:left-20 w-7 sm:w-10 h-4.5 sm:h-6 border rounded-lg flex items-center justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
+                            <div class="scanner-eye-left absolute border rounded-lg flex items-center justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
                                 <div class="w-1.5 h-1.5 rounded-full" style="background-color: #34d399;"></div>
                             </div>
-                            <div class="absolute top-14 sm:top-28 right-12 sm:right-20 w-7 sm:w-10 h-4.5 sm:h-6 border rounded-lg flex items-center justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
+                            <div class="scanner-eye-right absolute border rounded-lg flex items-center justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
                                 <div class="w-1.5 h-1.5 rounded-full" style="background-color: #34d399;"></div>
                             </div>
                             
                             <!-- Nose line connecting to mouth -->
-                            <div class="absolute top-20 sm:top-36 w-4 sm:w-6 h-5 sm:h-8 border-b border-l rounded-bl-md" style="border-color: rgba(52, 211, 153, 0.5); transform: translateX(-2px);"></div>
+                            <div class="scanner-nose absolute border-b border-l rounded-bl-md" style="border-color: rgba(52, 211, 153, 0.5);"></div>
                             
                             <!-- Mouth -->
-                            <div class="absolute bottom-11 sm:bottom-24 w-10 sm:w-16 h-4 sm:h-6 border-b-2 rounded-full flex justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
-                                <div class="w-1.5 h-1.5 rounded-full mt-2 sm:mt-5" style="background-color: #34d399;"></div>
+                            <div class="scanner-mouth absolute border-b-2 rounded-full flex justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
+                                <div class="scanner-mouth-dot w-1.5 h-1.5 rounded-full" style="background-color: #34d399;"></div>
                             </div>
                         </div>
                         
@@ -263,7 +263,7 @@
                 <p class="text-xs text-slate-500 mt-0.5">Kepatuhan kehadiran, ketepatan waktu, dan riwayat lokasi terverifikasi</p>
             </div>
             <div class="bg-emerald-50 text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-full border border-emerald-100 self-start sm:self-auto">
-                Bulan {{ \Carbon\Carbon::now()->translatedFormat('F Y') }}
+                Bulan {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('F Y') }}
             </div>
         </div>
 
@@ -333,14 +333,83 @@
             <!-- History List -->
             <div class="space-y-4">
                 @forelse($attendances as $att)
-                <div class="bg-slate-50 rounded-[18px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
+                @php
+                    $durasi = "Belum Selesai";
+                    if($att->clock_in_time && $att->clock_out_time) {
+                        $in = \Carbon\Carbon::parse($att->clock_in_time);
+                        $out = \Carbon\Carbon::parse($att->clock_out_time);
+                        $diff = $in->diff($out);
+                        $durasi = $diff->h . " Jam " . $diff->i . " Mnt";
+                    }
+                @endphp
+
+                <!-- Mobile Card View (< sm: 100% rapi & terstruktur) -->
+                <div class="block sm:hidden bg-slate-50 border border-slate-100 rounded-2xl p-3.5 space-y-3">
+                    <!-- Header: Avatar + Tanggal + Status Badge -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shadow-xs border border-emerald-200 shrink-0">
+                                {{ substr($employee->full_name, 0, 1) }}
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="font-bold text-slate-800 text-xs truncate leading-snug">
+                                    {{ \Carbon\Carbon::parse($att->date)->locale('id')->translatedFormat('l, d F Y') }}
+                                </h5>
+                                <div class="flex items-center text-emerald-600 text-[10px] font-medium mt-0.5">
+                                    <svg class="w-3 h-3 mr-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                    GPS Terverifikasi ({{ $att->clock_in_distance ? round($att->clock_in_distance) : 0 }}m)
+                                </div>
+                            </div>
+                        </div>
+                        <div class="shrink-0 ml-2">
+                            @if($att->status == 'hadir')
+                                <span class="bg-emerald-100/70 text-emerald-700 font-bold px-2 py-0.5 rounded-full text-[10px] border border-emerald-200/60 inline-flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
+                                    Tepat Waktu
+                                </span>
+                            @else
+                                <span class="bg-amber-100/70 text-amber-700 font-bold px-2 py-0.5 rounded-full text-[10px] border border-amber-200/60 inline-flex items-center">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span>
+                                    Terlambat
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <!-- Grid 3 Kolom Jam Masuk, Pulang, dan Durasi -->
+                    <div class="bg-white rounded-xl border border-slate-200/60 p-2.5 grid grid-cols-3 divide-x divide-slate-100 text-center shadow-xs">
+                        <div class="px-1">
+                            <span class="text-[9.5px] font-semibold text-slate-400 block tracking-tight">Jam Masuk</span>
+                            <span class="text-xs font-bold text-slate-800 mt-0.5 block">
+                                {{ $att->clock_in_time ? substr($att->clock_in_time, 0, 5) : '--:--' }}
+                                <span class="text-[8.5px] font-normal text-slate-400">WIB</span>
+                            </span>
+                        </div>
+                        <div class="px-1">
+                            <span class="text-[9.5px] font-semibold text-slate-400 block tracking-tight">Jam Pulang</span>
+                            <span class="text-xs font-bold text-slate-800 mt-0.5 block">
+                                {{ $att->clock_out_time ? substr($att->clock_out_time, 0, 5) : '--:--' }}
+                                <span class="text-[8.5px] font-normal text-slate-400">WIB</span>
+                            </span>
+                        </div>
+                        <div class="px-1">
+                            <span class="text-[9.5px] font-semibold text-slate-400 block tracking-tight">Durasi Kerja</span>
+                            <span class="text-xs font-bold {{ $att->clock_in_time && $att->clock_out_time ? 'text-emerald-600' : 'text-amber-600' }} mt-0.5 block truncate">
+                                {{ $durasi }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desktop View (sm and up: 100% persis tampilan asli desktop) -->
+                <div class="hidden sm:flex bg-slate-50 rounded-[18px] p-4 flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
                     <div class="flex items-center space-x-4">
                         <div class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg shadow-sm border border-emerald-200">
                             {{ substr($employee->full_name, 0, 1) }}
                         </div>
                         <div>
                             <div class="flex items-center space-x-3 mb-1">
-                                <h5 class="font-bold text-slate-800 text-sm">{{ \Carbon\Carbon::parse($att->date)->translatedFormat('l, d F Y') }}</h5>
+                                <h5 class="font-bold text-slate-800 text-sm">{{ \Carbon\Carbon::parse($att->date)->locale('id')->translatedFormat('l, d F Y') }}</h5>
                                 @if($att->status == 'hadir')
                                     <span class="bg-emerald-100/50 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full" style="font-size: 10px;">Tepat Waktu</span>
                                 @else
@@ -354,16 +423,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="text-left sm:text-right">
-                        @php
-                            $durasi = "Belum Selesai";
-                            if($att->clock_in_time && $att->clock_out_time) {
-                                $in = \Carbon\Carbon::parse($att->clock_in_time);
-                                $out = \Carbon\Carbon::parse($att->clock_out_time);
-                                $diff = $in->diff($out);
-                                $durasi = $diff->h . " Jam " . $diff->i . " Mnt";
-                            }
-                        @endphp
+                    <div class="text-right">
                         <div class="inline-block bg-emerald-50 text-emerald-700 text-[11px] font-bold px-3 py-1.5 rounded-full border border-emerald-100/50">
                             Durasi: {{ $durasi }}
                         </div>
@@ -388,6 +448,146 @@
     10% { opacity: 1; }
     90% { opacity: 1; }
     50% { top: 100%; opacity: 1; }
+}
+
+/* ── Face Scanner Box (Mobile First: Default < 640px) ── */
+#face-scanner-box {
+    position: absolute;
+    pointer-events: none;
+    z-index: 25;
+    will-change: transform;
+    top: 50%;
+    left: 50%;
+    width: 180px;
+    height: 180px;
+    margin-top: -90px;
+    margin-left: -90px;
+    opacity: 0.5;
+    transition: opacity 0.3s ease;
+}
+
+.scanner-corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-color: #34d399;
+}
+
+.scanner-circle-lg {
+    width: 144px;
+    height: 144px;
+}
+
+.scanner-circle-sm {
+    width: 108px;
+    height: 108px;
+}
+
+.scanner-crosshair-v {
+    width: 1px;
+    height: 144px;
+}
+
+.scanner-crosshair-h {
+    height: 1px;
+    width: 144px;
+}
+
+.scanner-eye-left {
+    top: 62px;
+    left: 44px;
+    width: 24px;
+    height: 14px;
+}
+
+.scanner-eye-right {
+    top: 62px;
+    right: 44px;
+    width: 24px;
+    height: 14px;
+}
+
+.scanner-nose {
+    top: 80px;
+    width: 14px;
+    height: 18px;
+    transform: translateX(-2px);
+}
+
+.scanner-mouth {
+    bottom: 52px;
+    width: 36px;
+    height: 14px;
+}
+
+.scanner-mouth-dot {
+    margin-top: 8px;
+}
+
+/* ── Face Scanner Box (Desktop: sm >= 640px) ── */
+@media (min-width: 640px) {
+    #face-scanner-box {
+        width: 320px;
+        height: 320px;
+        margin-top: -160px;
+        margin-left: -160px;
+    }
+
+    .scanner-corner {
+        width: 32px;
+        height: 32px;
+    }
+
+    .scanner-circle-lg {
+        width: 256px;
+        height: 256px;
+    }
+
+    .scanner-circle-sm {
+        width: 192px;
+        height: 192px;
+    }
+
+    .scanner-crosshair-v {
+        width: 1px;
+        height: 256px;
+    }
+
+    .scanner-crosshair-h {
+        height: 1px;
+        width: 256px;
+    }
+
+    .scanner-eye-left {
+        top: 112px;
+        left: 80px;
+        width: 40px;
+        height: 24px;
+    }
+
+    .scanner-eye-right {
+        top: 112px;
+        right: 80px;
+        width: 40px;
+        height: 24px;
+    }
+
+    .scanner-nose {
+        top: 144px;
+        width: 24px;
+        height: 32px;
+        transform: translateX(-3px);
+    }
+
+    .scanner-mouth {
+        bottom: 96px;
+        width: 64px;
+        height: 24px;
+    }
+
+    .scanner-mouth-dot {
+        margin-top: 20px;
+    }
 }
 </style>
 

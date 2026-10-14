@@ -166,22 +166,23 @@ document.addEventListener('DOMContentLoaded', async function() {
                 video.addEventListener('loadeddata', initVideoDims);
             }
 
+            let targetBoxX = 0, targetBoxY = 0;
+            let currentBoxX = 0, currentBoxY = 0;
+
+            function animateBox() {
+                if (scannerBox) {
+                    currentBoxX += (targetBoxX - currentBoxX) * 0.15; // Dibuat lebih responsif (dari 0.06)
+                    currentBoxY += (targetBoxY - currentBoxY) * 0.15;
+                    scannerBox.style.transform = `translate3d(${currentBoxX}px, ${currentBoxY}px, 0)`;
+                }
+                requestAnimationFrame(animateBox);
+            }
+            animateBox();
+
             // Load Face API model weights locally
             if(typeof faceapi !== 'undefined') {
                 faceapi.nets.tinyFaceDetector.loadFromUri('/models')
                 .then(() => {
-                    let targetBoxX = 0, targetBoxY = 0;
-                    let currentBoxX = 0, currentBoxY = 0;
-
-                    function animateBox() {
-                        if (scannerBox) {
-                            currentBoxX += (targetBoxX - currentBoxX) * 0.15; // Dibuat lebih responsif (dari 0.06)
-                            currentBoxY += (targetBoxY - currentBoxY) * 0.15;
-                            scannerBox.style.transform = `translate(calc(-50% + ${currentBoxX}px), calc(-50% + ${currentBoxY}px))`;
-                        }
-                        requestAnimationFrame(animateBox);
-                    }
-                    animateBox();
 
                     async function trackFace() {
                         if (video.paused || video.ended || video.readyState !== 4 || video.videoWidth === 0 || video.videoHeight === 0) {
@@ -223,8 +224,13 @@ document.addEventListener('DOMContentLoaded', async function() {
                                 const deltaX = mappedX - (video.clientWidth / 2);
                                 const deltaY = mappedY - (video.clientHeight / 2);
                                 
-                                targetBoxX = deltaX;
-                                targetBoxY = deltaY;
+                                const boxW = scannerBox.offsetWidth || (window.innerWidth < 640 ? 180 : 320);
+                                const boxH = scannerBox.offsetHeight || (window.innerWidth < 640 ? 180 : 320);
+                                const maxDeltaX = Math.max(0, (video.clientWidth - boxW) / 2 - 8);
+                                const maxDeltaY = Math.max(0, (video.clientHeight - boxH) / 2 - 8);
+
+                                targetBoxX = Math.max(-maxDeltaX, Math.min(maxDeltaX, deltaX));
+                                targetBoxY = Math.max(-maxDeltaY, Math.min(maxDeltaY, deltaY));
                                 
                                 scannerBox.style.transition = 'none'; // Matikan transisi CSS agar Lerp yang bekerja
                                 scannerBox.style.opacity = '1';
