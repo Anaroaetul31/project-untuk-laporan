@@ -142,11 +142,33 @@ class ScheduleController extends Controller
             ->get();
 
         // 5. Rekapitulasi Pengajuan Cuti/Izin bulan ini
-        $rekapPengajuan = LeaveRequest::with('employee')
+        $rekapStatus = $request->input('status');
+        $rekapSearch = $request->input('search');
+
+        $rekapPengajuanQuery = LeaveRequest::with('employee')
             ->whereYear('tanggal_mulai', $now->year)
-            ->whereMonth('tanggal_mulai', $now->month)
+            ->whereMonth('tanggal_mulai', $now->month);
+
+        if (! empty($rekapStatus) && $rekapStatus !== 'semua') {
+            $rekapPengajuanQuery->where('status', $rekapStatus);
+        }
+
+        if (! empty($rekapSearch)) {
+            $rekapPengajuanQuery->where(function ($q) use ($rekapSearch) {
+                $q->where('alasan', 'like', "%{$rekapSearch}%")
+                    ->orWhere('delegation', 'like', "%{$rekapSearch}%")
+                    ->orWhereHas('employee', function ($empQ) use ($rekapSearch) {
+                        $empQ->where('full_name', 'like', "%{$rekapSearch}%")
+                            ->orWhere('nip', 'like', "%{$rekapSearch}%")
+                            ->orWhere('department', 'like', "%{$rekapSearch}%");
+                    });
+            });
+        }
+
+        $rekapPengajuan = $rekapPengajuanQuery
             ->orderBy('created_at', 'desc')
-            ->paginate(5);
+            ->paginate(5)
+            ->appends($request->query());
 
         // 6. Hitung Data Riil untuk Tombol Filter Kategori di Kalender
         $filterCutiTahunan = $leaves->where('jenis_cuti', 'tahunan')->count();
@@ -159,7 +181,8 @@ class ScheduleController extends Controller
             'totalCutiIzin', 'cutiTahunanCount', 'izinSakitCount',
             'liburCount', 'shiftCount', 'sisaCuti', 'totalCuti', 'persenCuti',
             'calendar', 'cutiHariIni', 'upcomingHolidays', 'upcomingAgendas', 'now', 'rekapPengajuan',
-            'filterSemua', 'filterCutiTahunan', 'filterIzinSakit', 'filterCutiLainnya', 'filterLibur'
+            'filterSemua', 'filterCutiTahunan', 'filterIzinSakit', 'filterCutiLainnya', 'filterLibur',
+            'rekapStatus', 'rekapSearch'
         ));
     }
 

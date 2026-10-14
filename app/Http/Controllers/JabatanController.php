@@ -105,7 +105,7 @@ class JabatanController extends Controller
             $query->where('divisi', $request->divisi);
         }
 
-        $jabatans = $query->orderBy('nama_jabatan', 'asc')->get();
+        $jabatans = $query->orderBy('nama_jabatan', 'asc')->paginate(10)->appends($request->query());
 
         // Hitung jumlah pegawai per jabatan
         $employeeCounts = Employee::selectRaw('position, count(*) as count')

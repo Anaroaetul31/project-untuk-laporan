@@ -40,15 +40,16 @@ class RekapAbsensiController extends Controller
             });
         }
 
+        // Metrik Ringkasan (dihitung dari keseluruhan query tanpa limit pagination)
+        $totalHadir = (clone $query)->where('status', 'hadir')->count();
+        $totalTerlambat = (clone $query)->where('status', 'terlambat')->count();
+        $totalPresensi = (clone $query)->count();
+        $totalPegawai = Employee::count();
+
         $attendances = $query->orderBy('date', 'desc')
             ->orderBy('clock_in_time', 'desc')
-            ->get();
-
-        // Metrik Ringkasan
-        $totalHadir = $attendances->where('status', 'hadir')->count();
-        $totalTerlambat = $attendances->where('status', 'terlambat')->count();
-        $totalPresensi = $attendances->count();
-        $totalPegawai = Employee::count();
+            ->paginate(10)
+            ->appends($request->query());
 
         // Ambil daftar departemen untuk filter dropdown
         $departments = Employee::distinct()->pluck('department')->filter()->values();

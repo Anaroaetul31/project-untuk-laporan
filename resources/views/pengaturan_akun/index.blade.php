@@ -30,10 +30,10 @@
             </div>
             
             <div class="shrink-0 flex items-center space-x-3 w-full lg:w-auto mt-2 lg:mt-0">
-                <button class="px-5 py-2.5 sm:py-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-[13px] font-bold rounded-xl shadow-sm transition-colors">
+                <button class="flex-1 lg:flex-initial px-5 py-2.5 sm:py-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-[13px] font-bold rounded-xl shadow-sm transition-colors text-center cursor-pointer">
                     Batal
                 </button>
-                <button class="px-5 py-2.5 sm:py-3 bg-white text-[#11763e] hover:bg-emerald-50 text-xs sm:text-[13px] font-bold rounded-xl shadow-md flex items-center space-x-2 transition-all">
+                <button class="flex-1 lg:flex-initial px-5 py-2.5 sm:py-3 bg-white text-[#11763e] hover:bg-emerald-50 text-xs sm:text-[13px] font-bold rounded-xl shadow-md flex items-center justify-center space-x-2 transition-all cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
                     <span>Simpan Perubahan</span>
                 </button>
@@ -42,21 +42,23 @@
     </div>
 
     <!-- Skor Keamanan Card -->
-    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row justify-between items-start md:items-center">
-        <div class="mb-4 md:mb-0">
-            <h2 class="text-xl font-bold text-slate-800 flex items-center mb-1">
-                <svg class="w-5 h-5 text-emerald-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                Keamanan Akun: 92%
-                <span class="ml-3 bg-emerald-50 text-emerald-600 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">Sangat Baik</span>
-            </h2>
-            <p class="text-sm text-slate-500">Login aman aktif &bull; Wajah terdaftar &bull; Diperbarui 12 hari lalu</p>
+    <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div class="w-full md:w-auto">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+                <div class="flex items-center min-w-0">
+                    <svg class="w-5 h-5 text-emerald-600 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    <h2 class="text-base sm:text-xl font-bold text-slate-800 tracking-tight">Keamanan Akun: 92%</h2>
+                </div>
+                <span class="bg-emerald-50 text-emerald-600 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">Sangat Baik</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">Login aman aktif &bull; Wajah terdaftar &bull; Diperbarui 12 hari lalu</p>
         </div>
         
-        <div class="flex items-center space-x-3 shrink-0">
-            <button class="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-xl transition-colors">
+        <div class="flex items-center gap-2.5 w-full sm:w-auto shrink-0 pt-2 sm:pt-0 border-t border-slate-100 sm:border-0">
+            <button class="flex-1 sm:flex-initial bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-colors text-center cursor-pointer">
                 Cek Aktivitas
             </button>
-            <button class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition-colors">
+            <button class="flex-1 sm:flex-initial bg-[#11763e] hover:bg-[#0a4520] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition-colors text-center cursor-pointer">
                 Perbarui Wajah
             </button>
         </div>
@@ -92,27 +94,27 @@
 
                 <form action="{{ route('pengaturan-akun.update-profil') }}" method="POST" class="space-y-4">
                     @csrf
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Nama Lengkap</label>
-                            <input type="text" value="{{ $employee->full_name ?? ($user->nama ?? 'Pengguna') }}" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
+                            <input type="text" value="{{ $employee->full_name ?? ($user->nama ?? 'Pengguna') }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 mb-1.5">ID Karyawan</label>
-                            <input type="text" value="{{ $employee->employee_code ?? 'ADM-001' }}" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
+                            <input type="text" value="{{ $employee->employee_code ?? 'ADM-001' }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
                         </div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Email Perusahaan</label>
-                        <input type="email" value="{{ $user->email ?? '' }}" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
+                        <input type="email" value="{{ $user->email ?? '' }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Nomor Handphone</label>
-                        <input type="text" name="phone_number" value="{{ $employee->phone_number ?? '' }}" placeholder="+62 8..." class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
+                        <input type="text" name="phone_number" value="{{ $employee->phone_number ?? '' }}" placeholder="+62 8..." class="w-full px-4 py-2.5 sm:py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
                     </div>
 
-                    <div class="flex justify-end pt-5">
-                        <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[12px] px-6 py-2.5 rounded-xl transition-colors shadow-sm cursor-pointer">
+                    <div class="flex justify-end pt-4 sm:pt-5 border-t border-slate-100 sm:border-0">
+                        <button type="submit" class="w-full sm:w-auto bg-[#11763e] hover:bg-[#0a4520] text-white font-bold text-[12px] px-6 py-2.5 rounded-xl transition-colors shadow-sm cursor-pointer text-center">
                             Simpan Profil
                         </button>
                     </div>
@@ -151,8 +153,8 @@
                         </div>
                     </div>
 
-                    <div class="flex justify-end pt-4">
-                        <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[12px] px-6 py-2.5 rounded-xl transition-colors shadow-sm cursor-pointer">
+                    <div class="flex justify-end pt-4 border-t border-slate-100 sm:border-0">
+                        <button type="submit" class="w-full sm:w-auto bg-[#11763e] hover:bg-[#0a4520] text-white font-bold text-[12px] px-6 py-2.5 rounded-xl transition-colors shadow-sm cursor-pointer text-center">
                             Perbarui Kata Sandi
                         </button>
                     </div>

@@ -31,61 +31,62 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6">
-        <h2 class="text-xl font-bold text-slate-800 mb-6 flex items-center">
-            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mr-3">
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-800 mb-5 sm:mb-6 flex items-center">
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mr-3 shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
             </div>
             Detail Pengaturan
         </h2>
 
         @if(session('success'))
-            <div class="mb-4 bg-emerald-50 text-emerald-800 p-4 rounded-xl border border-emerald-200">
-                {{ session('success') }}
+            <div class="mb-5 bg-emerald-50 text-emerald-800 p-4 rounded-xl border border-emerald-200 text-xs sm:text-sm font-semibold flex items-center space-x-2">
+                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                <span>{{ session('success') }}</span>
             </div>
         @endif
 
         <form action="{{ route('pengaturan.store') }}" method="POST">
             @csrf
             
-            <div class="space-y-6">
+            <div class="space-y-5 sm:space-y-6">
                 <!-- Nama Kantor -->
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Nama Kantor / Cabang</label>
-                    <input type="text" name="nama_kantor" value="{{ $pengaturan_absensi['nama_kantor'] }}" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+                    <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">Nama Kantor / Cabang</label>
+                    <input type="text" name="nama_kantor" value="{{ $pengaturan_absensi['nama_kantor'] }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                     <!-- Latitude -->
                     <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-2">Latitude Kantor</label>
-                        <input type="text" id="kantor_lat" name="kantor_lat" value="{{ $pengaturan_absensi['kantor_lat'] }}" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">Latitude Kantor</label>
+                        <input type="text" id="kantor_lat" name="kantor_lat" value="{{ $pengaturan_absensi['kantor_lat'] }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
                     </div>
                     <!-- Longitude -->
                     <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-2">Longitude Kantor</label>
-                        <input type="text" id="kantor_lng" name="kantor_lng" value="{{ $pengaturan_absensi['kantor_lng'] }}" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">Longitude Kantor</label>
+                        <input type="text" id="kantor_lng" name="kantor_lng" value="{{ $pengaturan_absensi['kantor_lng'] }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                     <!-- Jam Masuk -->
                     <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-2">Jam Berangkat (Masuk)</label>
-                        <input type="time" name="jam_masuk" value="{{ \Carbon\Carbon::parse($pengaturan_absensi['jam_masuk'])->format('H:i') }}" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">Jam Berangkat (Masuk)</label>
+                        <input type="time" name="jam_masuk" value="{{ \Carbon\Carbon::parse($pengaturan_absensi['jam_masuk'])->format('H:i') }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
                     </div>
                     <!-- Jam Pulang -->
                     <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-2">Jam Pulang</label>
-                        <input type="time" name="jam_pulang" value="{{ \Carbon\Carbon::parse($pengaturan_absensi['jam_pulang'])->format('H:i') }}" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">Jam Pulang</label>
+                        <input type="time" name="jam_pulang" value="{{ \Carbon\Carbon::parse($pengaturan_absensi['jam_pulang'])->format('H:i') }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
                     </div>
                 </div>
 
                 <!-- Interactive Map Picker -->
-                <div class="mb-8 border border-slate-200 rounded-xl overflow-hidden p-4 bg-slate-50">
-                    <div class="flex items-center justify-between mb-3">
-                        <label class="block text-sm font-bold text-slate-700">Atau Pilih dari Peta (Klik untuk Menandai)</label>
-                        <button type="button" id="btn-get-location" class="bg-white border border-emerald-500 text-emerald-600 hover:bg-emerald-50 text-xs font-bold px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
+                <div class="mb-6 sm:mb-8 border border-slate-200 rounded-xl overflow-hidden p-3.5 sm:p-4 bg-slate-50">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700">Atau Pilih dari Peta (Klik untuk Menandai)</label>
+                        <button type="button" id="btn-get-location" class="w-full sm:w-auto bg-white border border-emerald-500 text-emerald-600 hover:bg-emerald-50 text-xs font-bold px-3.5 py-2 rounded-lg flex items-center justify-center space-x-2 transition-colors cursor-pointer shadow-2xs shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                             <span>Deteksi Lokasi Saya Saat Ini</span>
                         </button>
@@ -93,26 +94,29 @@
                     <div class="mb-3 flex items-start space-x-2 text-blue-700 bg-blue-50/50 p-2.5 rounded-lg border border-blue-100">
                         <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <p class="text-[11px] leading-snug">
-                            <b>Tips Pencarian:</b> Karena sistem ini independen tanpa biaya API Google, jika nama usaha (contoh: "CV Akses Digital") tidak ditemukan, silakan cari berdasarkan <b>Nama Jalan, Kecamatan, atau Kota</b>. Setelah peta mendekat ke area tersebut, <b>geser pin hijau (drag & drop)</b> secara manual tepat ke atas gedung Anda!
+                            <b>Tips Pencarian:</b> Karena sistem ini independen tanpa biaya API Google, jika nama usaha tidak ditemukan, silakan cari berdasarkan <b>Nama Jalan, Kecamatan, atau Kota</b>. Setelah peta mendekat ke area tersebut, <b>geser pin hijau (drag & drop)</b> secara manual tepat ke atas gedung Anda!
                         </p>
                     </div>
-                    <div id="map-picker" class="w-full rounded-xl border border-slate-200 z-0" style="min-height: 320px;"></div>
+                    <div id="map-picker" class="w-full rounded-xl border border-slate-200 z-0" style="min-height: 280px;"></div>
                 </div>
 
                 <!-- Radius -->
-                <div class="mb-10">
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Radius Toleransi Presensi (Meter)</label>
-                    <div class="flex items-center space-x-4">
-                        <div class="flex w-48 shrink-0">
-                            <input type="number" name="radius_toleransi" value="{{ $pengaturan_absensi['radius_toleransi'] }}" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-bold text-lg text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
+                <div class="mb-6 sm:mb-8">
+                    <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">Radius Toleransi Presensi (Meter)</label>
+                    <div class="w-full sm:w-48">
+                        <div class="relative flex items-center">
+                            <input type="number" name="radius_toleransi" value="{{ $pengaturan_absensi['radius_toleransi'] }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-bold text-base sm:text-lg text-left sm:text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
+                            <span class="absolute right-4 text-xs font-bold text-slate-400 pointer-events-none block sm:hidden">Meter</span>
                         </div>
+                        <span class="text-[11px] text-slate-500 mt-1 block">Jarak maksimal karyawan dapat melakukan presensi dari titik kantor.</span>
                     </div>
                 </div>
 
                 <!-- Submit Button -->
-                <div class="flex justify-end pt-4">
-                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-xl transition-colors">
-                        Simpan Pengaturan
+                <div class="flex items-center justify-end pt-4 border-t border-slate-100">
+                    <button type="submit" class="w-full sm:w-auto bg-[#11763e] hover:bg-[#0a4520] text-white font-bold py-3 px-8 rounded-xl text-xs sm:text-sm transition-all shadow-md shadow-emerald-900/15 cursor-pointer flex items-center justify-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span>Simpan Pengaturan</span>
                     </button>
                 </div>
             </div>

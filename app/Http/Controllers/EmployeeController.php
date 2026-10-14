@@ -35,11 +35,17 @@ class EmployeeController extends Controller
             $query->where('status', $request->status);
         }
 
-        $employees = $query->orderBy('created_at', 'desc')->get();
+        $totalEmployees = Employee::count();
+        $totalWfo = Employee::where('office_id', '!=', 3)->count();
+        $totalWfh = Employee::where('office_id', 3)->count();
+        $totalCuti = Employee::where('status', 'Cuti')->count();
+
+        $employees = $query->orderBy('created_at', 'desc')->paginate(10)->appends($request->query());
         $divisis = Divisi::where('status', 'aktif')->orderBy('nama_divisi')->get();
         $jabatans = Jabatan::where('status', 'aktif')->orderBy('nama_jabatan')->get();
+        $departments = Employee::whereNotNull('department')->where('department', '!=', '')->distinct()->pluck('department');
 
-        return view('pegawai.index', compact('employees', 'divisis', 'jabatans'));
+        return view('pegawai.index', compact('employees', 'divisis', 'jabatans', 'totalEmployees', 'totalWfo', 'totalWfh', 'totalCuti', 'departments'));
     }
 
     public function create()

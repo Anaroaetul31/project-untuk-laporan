@@ -29,7 +29,7 @@ class DivisiController extends Controller
             $query->where('status', $request->status);
         }
 
-        $divisis = $query->orderBy('nama_divisi', 'asc')->get();
+        $divisis = $query->orderBy('nama_divisi', 'asc')->paginate(10)->appends($request->query());
 
         // Hitung jumlah pegawai per divisi
         $employeeCounts = Employee::selectRaw('department, count(*) as count')
@@ -38,7 +38,7 @@ class DivisiController extends Controller
             ->pluck('count', 'department')
             ->toArray();
 
-        foreach ($divisis as $divisi) {
+        foreach ($divisis->items() as $divisi) {
             $divisi->total_pegawai = $employeeCounts[$divisi->nama_divisi] ?? 0;
         }
 

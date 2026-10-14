@@ -280,7 +280,7 @@
     </div>
 
     <!-- Formula Transparansi -->
-    <div class="bg-[#0f172a] rounded-2xl p-6 text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row justify-between items-center gap-6 mt-6">
+    <div class="bg-[#0f172a] rounded-2xl p-5 md:p-6 text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row justify-between items-center gap-6 mt-6">
         <!-- Abstract shape -->
         <div class="absolute -right-20 -top-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
         
@@ -290,18 +290,28 @@
                 <h4 class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">HITUNGAN GAJI BERSIH</h4>
             </div>
             
-            <div class="flex flex-wrap items-center gap-4 text-sm font-mono mb-4">
-                <div class="flex flex-col">
+            <!-- Mobile: Stack rapi vertikal / Desktop (md ke atas): Persis seperti semula -->
+            <div class="flex flex-col md:flex-row md:flex-wrap md:items-center gap-3 md:gap-4 text-sm font-mono mb-4">
+                <!-- Total Pemasukan -->
+                <div class="flex flex-col bg-white/[0.04] md:bg-transparent border border-white/10 md:border-0 rounded-xl p-3 md:p-0">
                     <span class="text-[10px] font-sans text-slate-400 mb-0.5">Total Pemasukan</span>
-                    <span class="text-lg font-bold">Rp {{ $currentPayroll ? number_format($currentPayroll->basic_salary + $currentPayroll->allowances, 0, ',', '.') : '0' }}</span>
+                    <span class="text-base md:text-lg font-bold">Rp {{ $currentPayroll ? number_format($currentPayroll->basic_salary + $currentPayroll->allowances, 0, ',', '.') : '0' }}</span>
                 </div>
-                <div class="text-rose-400 text-xl font-bold mt-3">-</div>
-                <div class="flex flex-col">
+
+                <!-- Minus Operator -->
+                <div class="text-rose-400 text-xl font-bold self-center md:self-auto md:mt-3">-</div>
+
+                <!-- Total Potongan -->
+                <div class="flex flex-col bg-white/[0.04] md:bg-transparent border border-white/10 md:border-0 rounded-xl p-3 md:p-0">
                     <span class="text-[10px] font-sans text-rose-400/80 mb-0.5">Total Potongan</span>
-                    <span class="text-lg font-bold text-rose-400">Rp {{ $currentPayroll ? number_format($currentPayroll->deductions, 0, ',', '.') : '0' }}</span>
+                    <span class="text-base md:text-lg font-bold text-rose-400">Rp {{ $currentPayroll ? number_format($currentPayroll->deductions, 0, ',', '.') : '0' }}</span>
                 </div>
-                <div class="text-emerald-400 text-xl font-bold mt-3">=</div>
-                <div class="flex flex-col bg-emerald-900/40 border border-emerald-500/30 px-4 py-2 rounded-xl">
+
+                <!-- Equals Operator -->
+                <div class="text-emerald-400 text-xl font-bold self-center md:self-auto md:mt-3">=</div>
+
+                <!-- Gaji Bersih -->
+                <div class="flex flex-col bg-emerald-900/40 border border-emerald-500/30 px-4 py-2.5 md:py-2 rounded-xl">
                     <span class="text-[10px] font-sans text-emerald-300 mb-0.5">GAJI BERSIH</span>
                     <span class="text-xl font-black text-emerald-400">Rp {{ $currentPayroll ? number_format($currentPayroll->net_salary, 0, ',', '.') : '0' }}</span>
                 </div>
@@ -357,9 +367,9 @@
                 @endforelse
             </div>
 
-            <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center text-[10px]">
+            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-[10px]">
                 <div class="flex items-center space-x-1.5 text-slate-500">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     <span>Membutuhkan bukti potong resmi form 1721-A1?</span>
                 </div>
                 <button class="font-bold text-emerald-600 hover:text-emerald-700 flex items-center space-x-1 group">

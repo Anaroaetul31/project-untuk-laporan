@@ -65,20 +65,25 @@
                     <p class="text-xs text-slate-500 mt-1">Kelola dan berikan persetujuan untuk pengajuan cuti yang masuk.</p>
                 </div>
                 
-                <div class="flex items-center space-x-3 w-full md:w-auto">
+                <form id="filter-form-cuti" action="{{ route('cuti.kelola') }}" method="GET" class="flex items-center space-x-3 w-full md:w-auto">
                     <div class="relative flex-1 md:w-64">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                         </div>
-                        <input type="text" id="search-cuti" placeholder="Cari nama karyawan..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] outline-none block pl-9 pr-4 py-2.5 transition-colors">
+                        <input type="search" name="search" id="search-cuti" value="{{ request('search') }}" onsearch="if(!this.value) document.getElementById('filter-form-cuti').submit()" placeholder="Cari nama, NIP, alasan..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] outline-none block pl-9 pr-4 py-2.5 transition-colors">
                     </div>
-                    <select id="filter-status-cuti" class="bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] outline-none block px-4 py-2.5 cursor-pointer transition-colors">
+                    <select name="status" id="filter-status-cuti" onchange="document.getElementById('filter-form-cuti').submit()" class="bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] outline-none block px-4 py-2.5 cursor-pointer transition-colors">
                         <option value="">Semua Status</option>
-                        <option value="menunggu">Menunggu</option>
-                        <option value="disetujui">Disetujui</option>
-                        <option value="ditolak">Ditolak</option>
+                        <option value="menunggu" {{ request('status') === 'menunggu' ? 'selected' : '' }}>Menunggu</option>
+                        <option value="disetujui" {{ request('status') === 'disetujui' ? 'selected' : '' }}>Disetujui</option>
+                        <option value="ditolak" {{ request('status') === 'ditolak' ? 'selected' : '' }}>Ditolak</option>
                     </select>
-                </div>
+                    @if(request('search') || request('status'))
+                        <a href="{{ route('cuti.kelola') }}" class="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-xl transition-colors" title="Reset Pencarian">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </a>
+                    @endif
+                </form>
             </div>
             
             <div class="overflow-x-auto">
@@ -156,6 +161,14 @@
                         @endforelse
                     </tbody>
                 </table>
+            </div>
+
+            <!-- Server-Side Pagination Links -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-medium">
+                <span>Menampilkan <strong>{{ $allRequests->firstItem() ?? 0 }}</strong> - <strong>{{ $allRequests->lastItem() ?? 0 }}</strong> dari <strong>{{ $allRequests->total() }}</strong> pengajuan cuti</span>
+                <div class="flex items-center space-x-1">
+                    {{ $allRequests->links('pagination::tailwind') }}
+                </div>
             </div>
         </div>
 
@@ -304,32 +317,6 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const searchInput = document.getElementById('search-cuti');
-        const filterSelect = document.getElementById('filter-status-cuti');
-        const rows = document.querySelectorAll('.cuti-row');
-
-        function applyFilters() {
-            const query = searchInput.value.toLowerCase().trim();
-            const status = filterSelect.value.toLowerCase().trim();
-
-            rows.forEach(row => {
-                const name = (row.dataset.name || '').toLowerCase();
-                const rowStatus = (row.dataset.status || '').toLowerCase();
-
-                const matchQuery = !query || name.includes(query);
-                const matchStatus = !status || rowStatus === status;
-
-                if (matchQuery && matchStatus) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
-            });
-        }
-
-        if (searchInput) searchInput.addEventListener('input', applyFilters);
-        if (filterSelect) filterSelect.addEventListener('change', applyFilters);
-
         // Modal backdrop and escape key listeners
         const modal = document.getElementById('modalDetailCuti');
         if (modal) {
@@ -339,11 +326,29 @@
                 }
             });
         }
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                closeDetailModal();
+        // Pencarian otomatis (live search) saat mengetik & reset otomatis saat dikosongkan
+        const searchInput = document.getElementById('search-cuti');
+        const form = document.getElementById('filter-form-cuti');
+        let debounceTimer = null;
+
+        if (searchInput && form) {
+            if (searchInput.value) {
+                searchInput.focus();
+                const len = searchInput.value.length;
+                searchInput.setSelectionRange(len, len);
             }
-        });
+
+            searchInput.addEventListener('input', function() {
+                clearTimeout(debounceTimer);
+                if (this.value.trim() === '') {
+                    form.submit();
+                    return;
+                }
+                debounceTimer = setTimeout(function() {
+                    form.submit();
+                }, 400);
+            });
+        }
     });
 
     function openDetailModal(btn) {

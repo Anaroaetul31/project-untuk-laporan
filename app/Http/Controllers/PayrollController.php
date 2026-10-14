@@ -125,10 +125,11 @@ class PayrollController extends Controller
             });
         }
 
-        $payrolls = $query->orderBy('period_end', 'desc')->get();
+        $payrolls = $query->orderBy('period_end', 'desc')->paginate(10)->appends($request->query());
         $employees = Employee::orderBy('full_name')->get();
+        $departments = Employee::whereNotNull('department')->where('department', '!=', '')->distinct()->pluck('department');
 
-        return view('hrd.payroll', compact('payrolls', 'employees'));
+        return view('hrd.payroll', compact('payrolls', 'employees', 'departments'));
     }
 
     /**
