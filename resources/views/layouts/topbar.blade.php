@@ -1,21 +1,34 @@
-<header class="h-[72px] bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0 z-50 sticky top-0 shadow-sm">
-    <!-- Global Search -->
-    <div class="relative w-[380px]">
-        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-        </div>
-        <input type="text" class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-lg focus:ring-green-500 focus:border-green-500 block pl-9 pr-10 py-2.5 placeholder-slate-400 transition-all hover:bg-white" placeholder="Cari pegawai, shift, permohonan cuti...">
-        <div class="absolute inset-y-0 right-0 pr-2 flex items-center">
-            <span class="text-[9px] font-mono text-slate-400 border border-slate-200 px-1.5 py-0.5 rounded bg-white shadow-sm">⌘K</span>
+<header class="h-14 sm:h-[72px] bg-white border-b border-slate-200 px-3.5 sm:px-6 flex items-center justify-between shrink-0 z-40 sticky top-0 shadow-xs sm:shadow-sm">
+    <!-- Left Section: Mobile Toggle & Global Search -->
+    <div class="flex items-center gap-2.5 sm:gap-3 flex-1 max-w-[420px]">
+        <!-- Mobile Sidebar Hamburger Button (Disembunyikan) -->
+        <button type="button" id="mobileSidebarToggle" class="hidden p-2 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors focus:outline-none" aria-label="Buka Menu">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+
+        <!-- Brand Logo for small screens (< sm) -->
+        <a href="{{ url('/dashboard') }}" class="sm:hidden flex items-center focus:outline-none">
+            <img src="{{ asset('logo.jpeg') }}" alt="Akses Digital" class="h-10 w-auto mix-blend-multiply object-contain">
+        </a>
+
+        <!-- Global Search (Hidden on small mobile, visible on sm and up) -->
+        <div class="relative w-full max-w-[380px] hidden sm:block">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <input type="text" class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-lg focus:ring-green-500 focus:border-green-500 block pl-9 pr-10 py-2.5 placeholder-slate-400 transition-all hover:bg-white" placeholder="Cari pegawai, shift, permohonan cuti...">
+            <div class="absolute inset-y-0 right-0 pr-2 flex items-center">
+                <span class="text-[9px] font-mono text-slate-400 border border-slate-200 px-1.5 py-0.5 rounded bg-white shadow-sm">⌘K</span>
+            </div>
         </div>
     </div>
 
     <!-- Right Actions -->
-    <div class="flex items-center space-x-5">
+    <div class="flex items-center space-x-2 sm:space-x-5">
         <!-- Location Tag Removed -->
 
         <!-- Notification & Calendar Icons -->
-        <div class="flex items-center space-x-3">
+        <div class="flex items-center space-x-1.5 sm:space-x-3">
             <div class="relative">
                 <button id="notificationBtn" class="relative p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-full transition-colors focus:outline-none" title="Notifikasi">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
@@ -23,7 +36,7 @@
                 </button>
                 
                 <!-- Notification Dropdown -->
-                <div id="notificationDropdown" style="width: 350px; min-width: 350px;" class="hidden absolute right-0 mt-2 bg-white rounded-xl shadow-lg border border-slate-100 z-50 overflow-hidden transform origin-top-right transition-all duration-200">
+                <div id="notificationDropdown" class="hidden fixed left-3 right-3 top-[60px] max-w-[360px] mx-auto sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:mx-0 sm:w-[350px] sm:max-w-[360px] bg-white rounded-2xl shadow-2xl border border-slate-100 z-50 overflow-hidden transform origin-top sm:origin-top-right transition-all duration-200">
                     <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                         <h3 class="text-xs font-bold text-slate-800">Notifikasi</h3>
                         <span class="text-[10px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full font-medium">1 Baru</span>
@@ -68,12 +81,12 @@
                 </button>
 
                 <!-- Calendar Dropdown Popup -->
-                <div id="calendarTopDropdown" style="width: 360px; min-width: 360px;" class="hidden absolute right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 z-50 overflow-hidden transform origin-top-right transition-all duration-200">
+                <div id="calendarTopDropdown" class="hidden fixed left-3 right-3 top-[60px] max-w-[360px] mx-auto sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:mx-0 sm:w-[360px] sm:max-w-[360px] bg-white rounded-2xl shadow-2xl border border-slate-100 z-50 overflow-hidden transform origin-top sm:origin-top-right transition-all duration-200 max-h-[calc(100vh-80px)] flex flex-col">
                     
                     <!-- Header Dropdown (Mode Lihat Agenda Karyawan) -->
-                    <div class="p-3.5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
+                    <div class="p-3.5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between shrink-0">
                         <div class="flex items-center space-x-2">
-                            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                             </span>
                             <div>
@@ -82,31 +95,31 @@
                             </div>
                         </div>
 
-                        <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+                        <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100 shrink-0">
                             Agenda Kantor
                         </span>
                     </div>
 
                     <!-- Mini Calendar Section -->
-                    <div class="p-3.5 border-b border-slate-100 bg-white">
+                    <div class="p-3.5 border-b border-slate-100 bg-white shrink-0">
                         <!-- Month Navigation -->
                         <div class="flex items-center justify-between mb-3 px-1">
                             <h4 id="miniCalTitle" class="text-xs font-extrabold text-slate-800 tracking-tight">Memuat...</h4>
                             <div class="flex items-center space-x-1">
-                                <button type="button" id="miniCalPrevBtn" class="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors">
+                                <button type="button" id="miniCalPrevBtn" class="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors" title="Bulan Sebelumnya">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                                 </button>
                                 <button type="button" id="miniCalTodayBtn" class="text-[9px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded transition-colors">
                                     Hari Ini
                                 </button>
-                                <button type="button" id="miniCalNextBtn" class="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors">
+                                <button type="button" id="miniCalNextBtn" class="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors" title="Bulan Berikutnya">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                                 </button>
                             </div>
                         </div>
 
                         <!-- Days of Week -->
-                        <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400 mb-1">
+                        <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400 mb-1.5">
                             <span class="text-rose-500">Min</span>
                             <span>Sen</span>
                             <span>Sel</span>
@@ -117,20 +130,22 @@
                         </div>
 
                         <!-- Days Grid -->
-                        <div id="miniCalGrid" class="grid grid-cols-7 gap-1 text-center text-xs">
+                        <div id="miniCalGrid" class="grid grid-cols-7 gap-y-1 text-center text-xs">
                             <!-- Populated dynamically via JS -->
                         </div>
                     </div>
 
                     <!-- Agenda List for Selected Date or Current Month -->
-                    <div class="p-3 bg-slate-50/50">
+                    <div class="p-3 bg-slate-50/50 flex-1 min-h-0 flex flex-col">
                         <div class="flex items-center justify-between mb-2 px-1">
-                            <span id="agendaListFilterLabel" class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Agenda Bulan Ini</span>
-                            <span id="agendaCountBadge" class="text-[9px] font-bold bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-full">0 Agenda</span>
+                            <div id="agendaListFilterLabel" class="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center">
+                                Agenda Bulan Ini
+                            </div>
+                            <span id="agendaCountBadge" class="text-[9px] font-bold bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-full shrink-0">0 Agenda</span>
                         </div>
 
                         <!-- Agenda Items Container -->
-                        <div id="miniAgendaItems" class="max-h-[180px] overflow-y-auto space-y-2 pr-1">
+                        <div id="miniAgendaItems" class="space-y-2 pr-1 overflow-y-auto" style="max-height: 220px; scrollbar-width: thin;">
                             <div class="text-center py-6 text-slate-400 text-xs">
                                 <svg class="w-6 h-6 mx-auto mb-1 text-slate-300 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                                 Memuat agenda...
@@ -139,7 +154,7 @@
                     </div>
 
                     <!-- Footer Link -->
-                    <div class="p-2.5 text-center border-t border-slate-100 bg-white">
+                    <div class="p-2.5 text-center border-t border-slate-100 bg-white shrink-0 mt-auto">
                         <a href="{{ route('kalender.kerja') }}" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 flex items-center justify-center space-x-1 transition-colors">
                             <span>Buka Kalender Kerja Lengkap</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
@@ -170,6 +185,19 @@
         </div>
     </div>
 </header>
+
+<style>
+    @media (max-width: 639px) {
+        .agenda-card-extra {
+            display: none !important;
+        }
+    }
+    @media (min-width: 640px) {
+        .agenda-card-extra {
+            display: block !important;
+        }
+    }
+</style>
 
 
 
@@ -296,7 +324,7 @@
         for (let x = firstDayIndex; x > 0; x--) {
             const dayNum = daysInPrevMonth - x + 1;
             const cell = document.createElement('div');
-            cell.className = 'py-1 text-slate-300 font-medium text-[11px] cursor-not-allowed select-none';
+            cell.className = 'w-8 h-8 mx-auto flex items-center justify-center text-slate-300 font-medium text-[11px] cursor-not-allowed select-none';
             cell.textContent = dayNum;
             grid.appendChild(cell);
         }
@@ -304,30 +332,33 @@
         // 2. Current month days
         for (let d = 1; d <= daysInMonth; d++) {
             const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const cellDate = new Date(year, month, d);
+            const dayOfWeek = cellDate.getDay();
+            const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
             const isToday = isCurrentMonthToday && d === todayDate;
             const isSelected = selectedFilterDate === dateStr;
             const hasEvent = cachedActiveDates.includes(dateStr);
 
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = `py-1 rounded-lg text-[11px] font-semibold transition-all relative flex flex-col items-center justify-center h-8 hover:bg-slate-100`;
+            btn.className = 'w-8 h-8 mx-auto rounded-lg text-[11px] font-semibold transition-all relative flex flex-col items-center justify-center';
 
             if (isSelected) {
                 btn.className += ' bg-emerald-600 text-white font-bold shadow-sm';
             } else if (isToday) {
-                btn.className += ' text-emerald-700 bg-emerald-50 border border-emerald-300 font-black';
+                btn.className += ' text-emerald-700 bg-emerald-50 border border-emerald-400 font-black shadow-xs';
+            } else if (isWeekend) {
+                btn.className += ' text-rose-500 hover:bg-rose-50/70 font-semibold';
             } else {
-                btn.className += ' text-slate-700';
+                btn.className += ' text-slate-700 hover:bg-slate-100 font-medium';
             }
 
-            btn.innerHTML = `<span>${d}</span>`;
-
-            // Indicator dot if has agenda
-            if (hasEvent) {
-                const dot = document.createElement('span');
-                dot.className = `w-1.5 h-1.5 rounded-full mt-0.5 ${isSelected ? 'bg-white' : 'bg-emerald-500'}`;
-                btn.appendChild(dot);
-            }
+            // Always render number and a dedicated dot container
+            // This ensures every single number has the exact same baseline alignment across all cells!
+            btn.innerHTML = `
+                <span class="leading-none select-none">${d}</span>
+                <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${hasEvent ? (isSelected ? 'bg-white' : 'bg-emerald-500') : 'bg-transparent'}"></span>
+            `;
 
             btn.addEventListener('click', function(e) {
                 e.stopPropagation();
@@ -341,6 +372,16 @@
             });
 
             grid.appendChild(btn);
+        }
+
+        // 3. Next month trailing days to complete the week rows
+        const totalCells = firstDayIndex + daysInMonth;
+        const remainingCells = (7 - (totalCells % 7)) % 7;
+        for (let n = 1; n <= remainingCells; n++) {
+            const cell = document.createElement('div');
+            cell.className = 'w-8 h-8 mx-auto flex items-center justify-center text-slate-300 font-medium text-[11px] cursor-not-allowed select-none';
+            cell.textContent = n;
+            grid.appendChild(cell);
         }
 
         // Update badge icon if any event exists this month
@@ -364,36 +405,74 @@
 
         if (selectedFilterDate) {
             filtered = cachedAgendas.filter(a => a.tanggal === selectedFilterDate);
-            const dateObj = new Date(selectedFilterDate);
-            labelEl.textContent = `Agenda: ${dateObj.getDate()} ${monthNamesId[dateObj.getMonth()]}`;
+            const dateObj = new Date(selectedFilterDate + 'T00:00:00');
+            const dayNum = dateObj.getDate();
+            const monthIdx = dateObj.getMonth();
+            labelEl.innerHTML = `<span>Agenda: ${dayNum} ${monthNamesId[monthIdx]}</span> <button type="button" id="resetMiniFilterBtn" class="text-[9px] text-emerald-600 hover:text-emerald-800 font-bold ml-1.5 underline">Lihat Semua</button>`;
+
+            document.getElementById('resetMiniFilterBtn')?.addEventListener('click', function(e) {
+                e.stopPropagation();
+                selectedFilterDate = null;
+                const year = currentCalDate.getFullYear();
+                const month = currentCalDate.getMonth();
+                buildCalendarGrid(year, month);
+                renderAgendaList();
+            });
         } else {
             labelEl.textContent = `Agenda Bulan Ini`;
         }
 
-        countEl.textContent = `${filtered.length} Agenda`;
+        if (filtered.length > 2) {
+            countEl.innerHTML = `<span class="hidden sm:inline">${filtered.length} Agenda</span><span class="sm:hidden">2 dari ${filtered.length} Agenda</span>`;
+        } else {
+            countEl.textContent = `${filtered.length} Agenda`;
+        }
+
 
         if (filtered.length === 0) {
+            let emptyTitle = 'Tidak Ada Agenda';
+            let emptyMsg = 'Tidak ada rapat atau agenda resmi pada tanggal ini.';
+            if (selectedFilterDate) {
+                const dateObj = new Date(selectedFilterDate + 'T00:00:00');
+                const isWeekend = (dateObj.getDay() === 0 || dateObj.getDay() === 6);
+                if (isWeekend) {
+                    emptyTitle = 'Hari Libur Akhir Pekan';
+                    emptyMsg = 'Tidak ada jadwal rapat atau agenda kerja perusahaan pada hari libur akhir pekan.';
+                }
+            }
+
             container.innerHTML = `
                 <div class="text-center py-6 px-3 bg-white rounded-xl border border-dashed border-slate-200">
                     <div class="w-8 h-8 rounded-full bg-slate-50 text-slate-400 flex items-center justify-center mx-auto mb-1.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                     </div>
-                    <p class="text-[11px] font-bold text-slate-600">Tidak Ada Agenda</p>
-                    <p class="text-[10px] text-slate-400 mt-0.5">Tidak ada rapat atau agenda resmi pada tanggal ini.</p>
+                    <p class="text-[11px] font-bold text-slate-600">${emptyTitle}</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">${emptyMsg}</p>
                 </div>
             `;
             return;
         }
 
         let html = '';
-        filtered.forEach(item => {
+        filtered.forEach((item, idx) => {
             let badgeBg = 'bg-blue-100 text-blue-700';
             if (item.kategori === 'kegiatan') badgeBg = 'bg-emerald-100 text-emerald-700';
             if (item.kategori === 'deadline') badgeBg = 'bg-amber-100 text-amber-700';
             if (item.kategori === 'libur') badgeBg = 'bg-rose-100 text-rose-700';
 
+            let displayDate = item.tanggal_formatted;
+            if (item.tanggal_formatted && item.tanggal_formatted.includes(',')) {
+                const parts = item.tanggal.split('-');
+                const d = parseInt(parts[2]);
+                const m = parseInt(parts[1]) - 1;
+                const dayName = item.tanggal_formatted.split(',')[0].trim();
+                displayDate = `${dayName}, ${d} ${monthNamesId[m]}`;
+            }
+
+            const extraMobileClass = idx >= 2 ? 'agenda-card-extra hidden sm:block' : '';
+
             html += `
-                <div class="p-2.5 bg-white rounded-xl border border-slate-200 shadow-sm hover:border-emerald-300 transition-colors">
+                <div class="p-2.5 bg-white rounded-xl border border-slate-200 shadow-sm hover:border-emerald-300 transition-colors ${extraMobileClass}">
                     <div class="flex items-start justify-between gap-2 mb-1">
                         <h5 class="text-xs font-bold text-slate-800 leading-snug">${item.judul}</h5>
                         <span class="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider whitespace-nowrap ${badgeBg}">
@@ -403,7 +482,7 @@
                     <div class="flex items-center text-[10px] text-slate-500 space-x-2">
                         <span class="flex items-center text-slate-600 font-semibold">
                             <svg class="w-3 h-3 mr-1 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                            ${item.tanggal_formatted.split(',')[0]}, ${item.tanggal.split('-')[2]} ${monthNamesId[parseInt(item.tanggal.split('-')[1])-1]}
+                            ${displayDate}
                         </span>
                         <span>&bull;</span>
                         <span class="text-slate-500 font-mono">${item.waktu}</span>

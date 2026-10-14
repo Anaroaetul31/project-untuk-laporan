@@ -1,50 +1,53 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-4 sm:space-y-6">
     <!-- Banner -->
-    <div class="rounded-2xl p-8 relative overflow-hidden shadow-xl text-white bg-[#11763e] mb-6">
+    <div class="rounded-2xl p-3.5 sm:p-8 relative overflow-hidden shadow-xl text-white bg-[#11763e] mb-3 sm:mb-6">
         <!-- Animated Decorative Squares -->
-        <div class="banner-sq-1 absolute top-6 right-[340px] w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-2 absolute top-14 right-[240px] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-3 absolute bottom-6 right-[420px] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-4 absolute bottom-10 right-[180px] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-1 absolute top-6 right-[340px] w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none hidden sm:block"></div>
+        <div class="banner-sq-2 absolute top-14 right-[240px] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none hidden sm:block"></div>
+        <div class="banner-sq-3 absolute bottom-6 right-[420px] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none hidden sm:block"></div>
+        <div class="banner-sq-4 absolute bottom-10 right-[180px] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none hidden sm:block"></div>
         <!-- Animated Geometric Circles -->
         <div class="banner-circle-pulse absolute -top-40 -right-24 w-[600px] h-[600px] rounded-full bg-white/5 pointer-events-none"></div>
-        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none"></div>
+        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none hidden sm:block"></div>
         <div class="banner-circle-pulse absolute -bottom-56 left-1/4 w-[560px] h-[560px] rounded-full bg-black/5 pointer-events-none" style="animation-delay:3.5s"></div>
         
         <!-- Main Banner Content -->
-        <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-8 w-full">
+        <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 sm:gap-6 md:gap-8 w-full">
             <div class="flex-1 w-full md:w-auto pr-0 md:pr-8">
-                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-6 tracking-tight leading-tight">Presensi Pengenalan Wajah</h1>
+                <div class="flex items-center justify-between sm:block mb-1.5 sm:mb-6">
+                    <h1 class="text-xs font-bold uppercase tracking-wider text-emerald-200 sm:text-3xl lg:text-[32px] sm:font-extrabold sm:text-white sm:normal-case sm:tracking-tight leading-tight">Presensi Pengenalan Wajah</h1>
+                    <span class="sm:hidden text-[10px] bg-black/20 text-emerald-200 font-semibold px-2 py-0.5 rounded-full border border-white/10">Shift Pagi</span>
+                </div>
                 
                 <!-- Time, Date, Shift -->
-                <div class="flex items-center space-x-6">
+                <div class="flex flex-row items-center justify-between sm:justify-start gap-2 sm:gap-6">
                     <!-- Time -->
-                    <div class="flex items-center space-x-4">
-                        <h1 class="font-extrabold tracking-tight text-white leading-none" id="live-clock" style="font-size: 80px; font-feature-settings: 'tnum';">08:48:43</h1>
-                        <span class="font-bold px-4 py-2 rounded-xl border bg-black/20 text-emerald-100 border-white/10" style="font-size: 20px;">WIB</span>
+                    <div class="flex items-baseline space-x-1.5 sm:space-x-4">
+                        <h1 class="font-extrabold tracking-tight text-white leading-none text-2xl sm:text-6xl md:text-7xl lg:text-[80px]" id="live-clock" style="font-feature-settings: 'tnum';">08:48:43</h1>
+                        <span class="font-bold px-1.5 py-0.5 sm:px-4 sm:py-2 rounded sm:rounded-xl border bg-black/20 text-emerald-100 border-white/10 text-[10px] sm:text-base lg:text-[20px]">WIB</span>
                     </div>
 
                     <!-- Date & Shift -->
-                    <div class="flex flex-col justify-center space-y-3 pl-6 ml-2 border-l border-white/20">
+                    <div class="flex flex-col items-end sm:items-start sm:space-y-3 sm:border-l border-white/20 sm:pl-6 sm:ml-2">
                         <!-- Date -->
                         <div class="flex items-center text-white">
-                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; stroke-width: 2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                            <span class="text-[15px] font-bold tracking-wide">{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span>
+                            <svg class="w-3.5 h-3.5 sm:w-5 sm:h-5 mr-1 sm:mr-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; stroke-width: 2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <span class="text-[11px] sm:text-[15px] font-bold tracking-wide">{{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}</span>
                         </div>
                         
-                        <!-- Jam Operasional -->
-                        <div class="flex items-center text-white">
-                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; stroke-width: 2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span class="text-[15px] font-bold tracking-wide">Jam Kerja <span style="color: #34d399;" class="mx-1.5">&bull;</span> {{ substr($setting->jam_masuk ?? '08:00', 0, 5) }} - {{ substr($setting->jam_pulang ?? '16:00', 0, 5) }} WIB</span>
+                        <!-- Shift -->
+                        <div class="hidden sm:flex items-center text-white">
+                            <svg class="w-3.5 h-3.5 sm:w-5 sm:h-5 mr-1.5 sm:mr-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; stroke-width: 2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span class="text-xs sm:text-[15px] font-bold tracking-wide">Shift <span style="color: #34d399;" class="mx-1">&bull;</span> Reguler Pagi</span>
                         </div>
                     </div>
                 </div>
                 
-                <p class="mt-6 max-w-2xl font-medium" style="color: #cbd5e1; font-size: 13px; line-height: 1.6;">
-                    Kehadiran Anda dicatat dengan aman menggunakan pengenalan wajah pintar dan<br>deteksi lokasi GPS secara otomatis.
+                <p class="hidden sm:block mt-5 max-w-2xl font-medium text-xs sm:text-[13px] leading-relaxed" style="color: #cbd5e1;">
+                    Kehadiran Anda dicatat dengan aman menggunakan pengenalan wajah pintar dan deteksi lokasi GPS secara otomatis.
                 </p>
             </div>
             
@@ -52,22 +55,22 @@
     </div>
 
     <!-- Main Content Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         
         <!-- Left Column: Camera -->
-        <div class="lg:col-span-2 space-y-4">
+        <div class="lg:col-span-2 space-y-3 sm:space-y-4">
             <!-- Tabs in a container -->
-            <div style="display: flex; align-items: center; background-color: white; border-radius: 9999px; padding: 8px; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #f1f5f9; width: 100%;">
-                <button id="tab-masuk" style="flex: 1; display: flex; align-items: center; justify-content: center; background-color: #0c6a46; color: white; padding: 10px 24px; border-radius: 9999px; font-weight: bold; font-size: 14.5px; box-shadow: 0 4px 6px -1px rgba(12,106,70,0.2); transition: all 0.3s; cursor: pointer;">
+            <div class="flex items-center bg-white rounded-full p-1 sm:p-1.5 gap-1.5 shadow-xs border border-slate-100 w-full">
+                <button id="tab-masuk" style="background-color: #0c6a46; color: #ffffff;" class="flex-1 flex items-center justify-center py-2 sm:py-2.5 px-3 sm:px-4 rounded-full font-bold text-xs sm:text-[13.5px] shadow-sm transition-all cursor-pointer">
                     <!-- Login icon -->
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 20px; height: 20px; stroke-width: 2.2px; margin-right: 10px;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px] mr-1.5 sm:mr-2 text-white" style="stroke-width: 2.2px;">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-7m5-7H3m8-4l4 4l-4 4"></path>
                     </svg>
                     Presensi Masuk
                 </button>
-                <button id="tab-pulang" style="flex: 1; display: flex; align-items: center; justify-content: center; background-color: transparent; color: #475569; padding: 10px 24px; border-radius: 9999px; font-weight: bold; font-size: 14.5px; transition: all 0.3s; cursor: pointer;">
+                <button id="tab-pulang" style="background-color: transparent; color: #475569;" class="flex-1 flex items-center justify-center py-2 sm:py-2.5 px-3 sm:px-4 rounded-full font-bold text-xs sm:text-[13.5px] transition-all cursor-pointer">
                     <!-- Logout icon -->
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 20px; height: 20px; stroke-width: 2.2px; margin-right: 10px; color: #64748b;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px] mr-1.5 sm:mr-2 text-slate-400" style="stroke-width: 2.2px;">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 5h-7a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h7m-1-7h10m-4-4l4 4l-4 4"></path>
                     </svg>
                     Presensi Pulang
@@ -75,48 +78,46 @@
             </div>
 
             <!-- Camera Viewport -->
-            <div class="bg-slate-900 overflow-hidden relative shadow-lg" style="height: 480px; border-radius: 24px;">
+            <div class="bg-slate-900 overflow-hidden relative shadow-lg h-[260px] sm:h-[420px] md:h-[480px] rounded-2xl sm:rounded-[24px] isolate">
                 <video id="webcam" autoplay muted playsinline class="w-full h-full object-cover transform scale-x-[-1] bg-slate-900"></video>
-                <div id="camera-overlay" class="absolute inset-0 bg-slate-900 flex flex-col items-center justify-center text-white z-50 transition-opacity duration-500">
-                    <svg class="animate-spin h-10 w-10 mb-4 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                    <p class="font-bold tracking-widest text-sm text-emerald-400">MENYIAPKAN KAMERA...</p>
+                <div id="camera-overlay" class="absolute inset-0 bg-slate-900 flex flex-col items-center justify-center text-white z-30 transition-opacity duration-500">
+                    <svg class="animate-spin h-8 w-8 sm:h-10 sm:w-10 mb-3 sm:mb-4 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <p class="font-bold tracking-widest text-xs sm:text-sm text-emerald-400">MENYIAPKAN KAMERA...</p>
                 </div>
                 
-
-
                 <!-- Face Scanner Box -->
-                <div id="face-scanner-box" class="absolute pointer-events-none" style="width: 320px; height: 320px; top: 50%; left: 50%; margin-top: -160px; margin-left: -160px; z-index: 40; will-change: transform;">
+                <div id="face-scanner-box" class="absolute pointer-events-none w-[190px] h-[190px] sm:w-[320px] sm:h-[320px] max-w-[85%] max-h-[85%] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 will-change-transform">
                     <div class="relative w-full h-full">
                         <!-- Corners (Thin green strokes) -->
-                        <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 rounded-tl-lg" style="border-color: #34d399;"></div>
-                        <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 rounded-tr-lg" style="border-color: #34d399;"></div>
-                        <div class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 rounded-bl-lg" style="border-color: #34d399;"></div>
-                        <div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 rounded-br-lg" style="border-color: #34d399;"></div>
+                        <div class="absolute top-0 left-0 w-6 h-6 sm:w-8 sm:h-8 border-t-2 border-l-2 rounded-tl-lg" style="border-color: #34d399;"></div>
+                        <div class="absolute top-0 right-0 w-6 h-6 sm:w-8 sm:h-8 border-t-2 border-r-2 rounded-tr-lg" style="border-color: #34d399;"></div>
+                        <div class="absolute bottom-0 left-0 w-6 h-6 sm:w-8 sm:h-8 border-b-2 border-l-2 rounded-bl-lg" style="border-color: #34d399;"></div>
+                        <div class="absolute bottom-0 right-0 w-6 h-6 sm:w-8 sm:h-8 border-b-2 border-r-2 rounded-br-lg" style="border-color: #34d399;"></div>
                         
                         <!-- Face Mesh Overlay Mock (Circular with elements inside) -->
                         <div class="absolute inset-0 flex items-center justify-center opacity-60">
                             <!-- Large Circle -->
-                            <div class="absolute w-64 h-64 border rounded-full border-dashed" style="border-color: rgba(52, 211, 153, 0.4);"></div>
-                            <div class="absolute w-48 h-48 border rounded-full" style="border-color: rgba(52, 211, 153, 0.2);"></div>
+                            <div class="absolute w-36 h-36 sm:w-64 sm:h-64 border rounded-full border-dashed" style="border-color: rgba(52, 211, 153, 0.4);"></div>
+                            <div class="absolute w-28 h-28 sm:w-48 sm:h-48 border rounded-full" style="border-color: rgba(52, 211, 153, 0.2);"></div>
                             
                             <!-- Vertical/Horizontal Crosshairs faintly -->
-                            <div class="absolute w-px h-64" style="background-color: rgba(52, 211, 153, 0.2);"></div>
-                            <div class="absolute h-px w-64" style="background-color: rgba(52, 211, 153, 0.2);"></div>
+                            <div class="absolute w-px h-36 sm:h-64" style="background-color: rgba(52, 211, 153, 0.2);"></div>
+                            <div class="absolute h-px w-36 sm:w-64" style="background-color: rgba(52, 211, 153, 0.2);"></div>
 
                             <!-- Eyes -->
-                            <div class="absolute top-28 left-20 w-10 h-6 border rounded-lg flex items-center justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
+                            <div class="absolute top-14 sm:top-28 left-12 sm:left-20 w-7 sm:w-10 h-4.5 sm:h-6 border rounded-lg flex items-center justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
                                 <div class="w-1.5 h-1.5 rounded-full" style="background-color: #34d399;"></div>
                             </div>
-                            <div class="absolute top-28 right-20 w-10 h-6 border rounded-lg flex items-center justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
+                            <div class="absolute top-14 sm:top-28 right-12 sm:right-20 w-7 sm:w-10 h-4.5 sm:h-6 border rounded-lg flex items-center justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
                                 <div class="w-1.5 h-1.5 rounded-full" style="background-color: #34d399;"></div>
                             </div>
                             
                             <!-- Nose line connecting to mouth -->
-                            <div class="absolute top-36 w-6 h-8 border-b border-l rounded-bl-md" style="border-color: rgba(52, 211, 153, 0.5); transform: translateX(-3px);"></div>
+                            <div class="absolute top-20 sm:top-36 w-4 sm:w-6 h-5 sm:h-8 border-b border-l rounded-bl-md" style="border-color: rgba(52, 211, 153, 0.5); transform: translateX(-2px);"></div>
                             
                             <!-- Mouth -->
-                            <div class="absolute bottom-24 w-16 h-6 border-b-2 rounded-full flex justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
-                                <div class="w-1.5 h-1.5 rounded-full mt-5" style="background-color: #34d399;"></div>
+                            <div class="absolute bottom-11 sm:bottom-24 w-10 sm:w-16 h-4 sm:h-6 border-b-2 rounded-full flex justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
+                                <div class="w-1.5 h-1.5 rounded-full mt-2 sm:mt-5" style="background-color: #34d399;"></div>
                             </div>
                         </div>
                         
@@ -126,35 +127,35 @@
                 </div>
 
                 <!-- Bottom Metrics -->
-                <div class="absolute bottom-4 inset-x-0 flex justify-center z-50">
-                    <div class="backdrop-blur-md rounded-lg px-4 py-2 flex items-center font-mono tracking-widest shadow-lg" style="background-color: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.1); font-size: 11px;">
+                <div class="absolute bottom-2 sm:bottom-4 inset-x-0 flex justify-center z-20 pointer-events-none">
+                    <div class="backdrop-blur-md rounded-lg px-2.5 py-1 sm:px-4 sm:py-2 flex items-center font-mono tracking-widest shadow-lg text-[9px] sm:text-[11px]" style="background-color: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.15);">
                         <span id="nodes-status" style="color: #34d399;">MENCARI WAJAH...</span>
-                        <span class="mx-3 w-px h-3 bg-slate-600"></span>
+                        <span class="mx-1.5 sm:mx-3 w-px h-3 bg-slate-600"></span>
                         <span id="depth-status" class="text-white">--</span>
                     </div>
                 </div>
             </div>
 
             <!-- Checks -->
-            <div class="bg-white rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-                <div id="check-light" class="flex items-center text-sm font-semibold" style="color: #64748b; transition: color 0.3s;">
-                    <svg class="animate-spin w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #3b82f6; transition: color 0.3s;"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                    Pencahayaan Cukup
+            <div class="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-5 grid grid-cols-3 gap-1 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-4 shadow-xs sm:shadow-sm border border-slate-100">
+                <div id="check-light" class="flex flex-col sm:flex-row items-center justify-center sm:justify-start text-[10px] sm:text-sm font-semibold text-slate-500 transition-colors text-center sm:text-left py-1">
+                    <svg class="animate-spin w-4 h-4 sm:w-5 sm:h-5 mb-1 sm:mb-0 sm:mr-3 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <span class="leading-tight">Cahaya Cukup</span>
                 </div>
-                <div id="check-face" class="flex items-center text-sm font-semibold" style="color: #64748b; transition: color 0.3s;">
-                    <svg class="animate-spin w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #3b82f6; transition: color 0.3s;"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                    Wajah Dalam Bingkai
+                <div id="check-face" class="flex flex-col sm:flex-row items-center justify-center sm:justify-start text-[10px] sm:text-sm font-semibold text-slate-500 transition-colors text-center sm:text-left py-1 border-x sm:border-x-0 border-slate-100">
+                    <svg class="animate-spin w-4 h-4 sm:w-5 sm:h-5 mb-1 sm:mb-0 sm:mr-3 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <span class="leading-tight">Wajah Pas</span>
                 </div>
-                <div id="check-mask" class="flex items-center text-sm font-semibold" style="color: #64748b; transition: color 0.3s;">
-                    <svg class="animate-spin w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #3b82f6; transition: color 0.3s;"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                    <span class="leading-tight">Tanpa Masker / Kacamata</span>
+                <div id="check-mask" class="flex flex-col sm:flex-row items-center justify-center sm:justify-start text-[10px] sm:text-sm font-semibold text-slate-500 transition-colors text-center sm:text-left py-1">
+                    <svg class="animate-spin w-4 h-4 sm:w-5 sm:h-5 mb-1 sm:mb-0 sm:mr-3 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <span class="leading-tight">Tanpa Masker</span>
                 </div>
             </div>
 
             <!-- Action Button -->
-            <button id="btn-submit" class="w-full hover:bg-emerald-700 text-white font-bold py-4 rounded-xl shadow-md transition-all flex items-center justify-center text-[17px] group" style="background-color: #10a365;">
+            <button id="btn-submit" class="w-full hover:bg-emerald-700 text-white font-bold py-3 sm:py-4 px-4 rounded-xl sm:rounded-2xl shadow-md sm:shadow-lg transition-all flex items-center justify-center text-sm sm:text-[17px] group text-center cursor-pointer active:scale-[0.99]" style="background-color: #10a365;">
                 <!-- ID Badge Portrait Icon -->
-                <svg class="w-6 h-6 mr-3 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="stroke-width: 2px;">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 group-hover:scale-110 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="stroke-width: 2px;">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V8a2 2 0 00-2-2h-4m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path>
                 </svg>
                 <span id="btn-submit-text">Ambil Foto & Catat Kehadiran Masuk</span>
@@ -229,9 +230,9 @@
                         <div class="flex items-center justify-between text-xs">
                             <div class="flex items-center text-slate-500">
                                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                Jam Operasional:
+                                Shift Aktif:
                             </div>
-                            <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">{{ substr($setting->jam_masuk ?? '08:00', 0, 5) }} - {{ substr($setting->jam_pulang ?? '16:00', 0, 5) }} WIB</span>
+                            <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">Reguler Pagi ({{ substr($setting->jam_masuk ?? '08:00', 0, 5) }} - {{ substr($setting->jam_pulang ?? '16:00', 0, 5) }} WIB)</span>
                         </div>
                     </div>
 
@@ -256,12 +257,12 @@
 
     <!-- Metrik Performa Mingguan -->
     <div class="pt-6 border-t border-slate-200">
-        <div class="flex items-center justify-between mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
             <div>
-                <h3 class="text-lg font-bold text-slate-800">Metrik Performa & Rekapitulasi Presensi Mingguan</h3>
-                <p class="text-xs text-slate-500 mt-1">Kepatuhan kehadiran, ketepatan waktu, dan riwayat lokasi terverifikasi</p>
+                <h3 class="text-base sm:text-lg font-bold text-slate-800">Metrik Performa & Rekapitulasi Presensi Mingguan</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Kepatuhan kehadiran, ketepatan waktu, dan riwayat lokasi terverifikasi</p>
             </div>
-            <div class="bg-emerald-50 text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-full border border-emerald-100">
+            <div class="bg-emerald-50 text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-full border border-emerald-100 self-start sm:self-auto">
                 Bulan {{ \Carbon\Carbon::now()->translatedFormat('F Y') }}
             </div>
         </div>
@@ -319,14 +320,14 @@
         </div>
 
         <!-- History Card Wrapper -->
-        <div class="bg-white rounded-[24px] border border-slate-100 p-6 shadow-sm mb-6">
+        <div class="bg-white rounded-[24px] border border-slate-100 p-4 sm:p-6 shadow-sm mb-6">
             <!-- History Title -->
-            <div class="flex items-center justify-between mb-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-5 gap-2">
                 <h4 class="text-sm font-bold text-slate-800 flex items-center">
-                    <svg class="w-5 h-5 mr-2 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="stroke-width: 2.5px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <svg class="w-5 h-5 mr-2 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="stroke-width: 2.5px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     Riwayat Presensi 3 Hari Terakhir
                 </h4>
-                <span class="text-slate-500" style="font-size: 11px;">Data disinkronkan dengan server pusat HRIS</span>
+                <span class="text-slate-500 text-[11px]">Data disinkronkan dengan server pusat HRIS</span>
             </div>
 
             <!-- History List -->
@@ -353,7 +354,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="text-right">
+                    <div class="text-left sm:text-right">
                         @php
                             $durasi = "Belum Selesai";
                             if($att->clock_in_time && $att->clock_out_time) {
@@ -363,7 +364,7 @@
                                 $durasi = $diff->h . " Jam " . $diff->i . " Mnt";
                             }
                         @endphp
-                        <div class="bg-emerald-50 text-emerald-700 text-[11px] font-bold px-3 py-1.5 rounded-full border border-emerald-100/50">
+                        <div class="inline-block bg-emerald-50 text-emerald-700 text-[11px] font-bold px-3 py-1.5 rounded-full border border-emerald-100/50">
                             Durasi: {{ $durasi }}
                         </div>
                     </div>

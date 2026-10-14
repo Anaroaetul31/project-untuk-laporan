@@ -6,42 +6,42 @@
 
 
     <!-- Main Green Banner (Take Home Pay) -->
-    <div class="relative bg-[#11763e] rounded-2xl p-8 overflow-hidden shadow-lg mb-6">
+    <div class="relative bg-[#11763e] rounded-2xl p-5 sm:p-8 overflow-hidden shadow-lg mb-6">
         <!-- Animated Decorative Squares -->
-        <div class="banner-sq-1 absolute top-6 right-[340px] w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-2 absolute top-14 right-[240px] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-3 absolute bottom-6 right-[420px] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-4 absolute bottom-10 right-[180px] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-1 absolute top-6 right-[340px] w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none hidden sm:block"></div>
+        <div class="banner-sq-2 absolute top-14 right-[240px] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none hidden sm:block"></div>
+        <div class="banner-sq-3 absolute bottom-6 right-[420px] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none hidden sm:block"></div>
+        <div class="banner-sq-4 absolute bottom-10 right-[180px] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none hidden sm:block"></div>
         <!-- Animated Geometric Circles -->
         <div class="banner-circle-pulse absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-white/5 pointer-events-none"></div>
-        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none"></div>
+        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none hidden sm:block"></div>
         <div class="banner-circle-pulse absolute -bottom-48 left-1/4 w-[480px] h-[480px] rounded-full bg-black/5 pointer-events-none" style="animation-delay:3.5s"></div>
 
         <!-- Top Badge -->
-        <div class="relative z-10 mb-5">
-            <span class="bg-black/20 text-emerald-50 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
+        <div class="relative z-10 mb-4 sm:mb-5">
+            <span class="bg-black/25 text-emerald-50 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide inline-flex items-center whitespace-nowrap">
                 @if($currentPayroll)
-                    Siklus Penggajian &bull; {{ \Carbon\Carbon::parse($currentPayroll->period_start)->format('d M') }} - {{ \Carbon\Carbon::parse($currentPayroll->period_end)->format('d M Y') }}
+                    Siklus {{ \Carbon\Carbon::parse($currentPayroll->period_start)->format('d M') }} - {{ \Carbon\Carbon::parse($currentPayroll->period_end)->format('d M Y') }}
                 @else
-                    Siklus Penggajian &bull; {{ now()->startOfMonth()->format('d M') }} - {{ now()->endOfMonth()->format('d M Y') }}
+                    Siklus {{ now()->startOfMonth()->format('d M') }} - {{ now()->endOfMonth()->format('d M Y') }}
                 @endif
             </span>
         </div>
 
-        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full">
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 lg:gap-8 w-full">
             <!-- Left Side -->
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
-                <h1 class="text-3xl font-extrabold text-white mb-1.5 tracking-tight leading-tight">Gaji Bersih Diterima</h1>
-                <div class="text-emerald-50/70 text-[13px] font-normal mb-4">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white mb-1.5 tracking-tight leading-tight">Gaji Bersih Diterima</h1>
+                <div class="text-emerald-50/70 text-xs sm:text-[13px] font-normal mb-4">
                     Rincian penerimaan gaji Anda secara transparan &bull; {{ $setting->nama_kantor ?? 'CV Akses Digital' }}
                 </div>
                 
                 <div class="flex items-end text-white space-x-1.5 mb-4">
-                    <span class="text-2xl font-bold mb-1">Rp</span>
-                    <span class="text-5xl font-black tracking-tight leading-none">
+                    <span class="text-xl sm:text-2xl font-bold mb-1">Rp</span>
+                    <span class="text-3xl sm:text-5xl font-black tracking-tight leading-none">
                         {{ $currentPayroll ? number_format($currentPayroll->net_salary, 0, ',', '.') : '0' }}
                     </span>
-                    <span class="text-xl font-bold mb-0.5 text-emerald-400">,00</span>
+                    <span class="text-lg sm:text-xl font-bold mb-0.5 text-emerald-400">,00</span>
                 </div>
                 
                 <div class="flex flex-wrap items-center gap-4 text-[12px] text-emerald-100 font-medium">
@@ -75,24 +75,24 @@
             <button type="button" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-white rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
         </div>
         
-        <div class="flex items-center space-x-2 shrink-0 w-full md:w-auto justify-end">
-            <button type="button" onclick="showReceiptModal()" class="flex items-center space-x-2 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-800 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm cursor-pointer">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full md:w-auto justify-end">
+            <button type="button" onclick="showReceiptModal()" class="flex items-center justify-center space-x-2 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-800 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm cursor-pointer">
                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                <span>Pratinjau Ringkas</span>
+                <span>Pratinjau</span>
             </button>
-            <a href="{{ route('penggajian.cetak', $currentPayroll->id ?? '') }}" target="_blank" class="flex items-center space-x-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm cursor-pointer">
-                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                <span>Lihat Dokumen Resmi</span>
-            </a>
-            <a href="{{ route('penggajian.cetak', $currentPayroll->id ?? '') }}" target="_blank" class="flex items-center space-x-2 bg-[#11763e] hover:bg-[#0a4520] text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-900/20 cursor-pointer">
+            <button type="button" onclick="printSlipGaji()" class="flex items-center justify-center space-x-2 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-800 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm cursor-pointer">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span>Cetak Dokumen</span>
+            </button>
+            <button type="button" onclick="downloadPdfOfficial()" class="flex items-center justify-center space-x-2 bg-[#11763e] hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-colors shadow-md shadow-emerald-900/20 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                <span>Cetak / Unduh Slip PDF</span>
-            </a>
+                <span>Unduh Slip PDF Resmi</span>
+            </button>
         </div>
     </div>
 
     <!-- Ringkasan Presensi -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mt-6">
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm mt-6">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
             <div class="flex flex-col">
                 <div class="flex items-center space-x-2 mb-1">
@@ -107,9 +107,9 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-5">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4 lg:gap-5">
             <!-- Skor Kehadiran -->
-            <div class="metric-card p-4 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-row items-center gap-3 hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer group overflow-hidden">
+            <div class="metric-card col-span-2 lg:col-span-1 p-3.5 sm:p-4 bg-white border border-slate-100 rounded-xl shadow-sm flex flex-row items-center gap-3 hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer group overflow-hidden">
                 <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
                     <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                         <path class="text-slate-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4"/>
@@ -348,9 +348,6 @@
                                     <span class="text-[9px] font-bold uppercase">{{ $hist->status }}</span>
                                 </div>
                             </div>
-                            <a href="{{ route('penggajian.cetak', $hist->id) }}" target="_blank" class="p-2 text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors" title="Cetak / Unduh PDF">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                            </a>
                         </div>
                     </div>
                 @empty

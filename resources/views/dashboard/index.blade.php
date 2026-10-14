@@ -4,25 +4,26 @@
 <div class="space-y-6 pb-10">
     
     <!-- Welcome Banner / Dashboard Header -->
-    <div class="relative bg-[#11763e] rounded-2xl p-8 overflow-hidden shadow-lg mb-6">
+    <div class="relative bg-[#11763e] rounded-2xl p-5 sm:p-8 overflow-hidden shadow-lg mb-6">
         <!-- Animated Decorative Squares -->
-        <div class="banner-sq-1 absolute top-6 right-[340px] w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-2 absolute top-14 right-[240px] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-3 absolute bottom-6 right-[420px] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-4 absolute bottom-10 right-[180px] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-1 absolute top-6 right-[340px] w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none hidden sm:block"></div>
+        <div class="banner-sq-2 absolute top-14 right-[240px] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none hidden sm:block"></div>
+        <div class="banner-sq-3 absolute bottom-6 right-[420px] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none hidden sm:block"></div>
+        <div class="banner-sq-4 absolute bottom-10 right-[180px] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none hidden sm:block"></div>
         <!-- Animated Geometric Circles -->
         <div class="banner-circle-pulse absolute -top-40 -right-24 w-[600px] h-[600px] rounded-full bg-white/5 pointer-events-none"></div>
-        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none"></div>
+        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none hidden sm:block"></div>
         <div class="banner-circle-pulse absolute -bottom-56 left-1/4 w-[560px] h-[560px] rounded-full bg-black/5 pointer-events-none" style="animation-delay:3.5s"></div>
 
         <!-- Top Badge -->
-        <div class="relative z-10 mb-5">
-            <span class="bg-black/20 text-emerald-50 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
-                Tahun Operasional {{ now()->year }} &bull; Periode Semester {{ now()->month <= 6 ? 1 : 2 }}
+        <div class="relative z-10 mb-4 sm:mb-5">
+            <span class="bg-black/25 text-emerald-50 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide inline-flex items-center whitespace-nowrap">
+                <span class="sm:hidden">Semester {{ now()->month <= 6 ? 1 : 2 }} &bull; Th {{ now()->year }}</span>
+                <span class="hidden sm:inline">Tahun Operasional {{ now()->year }} &bull; Periode Semester {{ now()->month <= 6 ? 1 : 2 }}</span>
             </span>
         </div>
 
-        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full">
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 lg:gap-8 w-full">
             <!-- Left Side -->
             @php
                 $user = Auth::user();
@@ -51,14 +52,29 @@
                 $isLateNotice = !$isAlreadyClockedIn && $isPastJamMasuk;
             @endphp
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
-                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Selamat Pagi, {{ explode(' ', $name)[0] }}!</h1>
-                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-xl mb-1">
+                <h1 class="text-2xl sm:text-3xl lg:text-[32px] font-extrabold text-white mb-2 sm:mb-3 tracking-tight leading-tight">Selamat Pagi, {{ explode(' ', $name)[0] }}!</h1>
+                <div class="text-emerald-50/90 text-xs sm:text-[14px] font-normal leading-relaxed max-w-xl mb-1">
                     {{ $position }} &bull; Divisi {{ $department }} &bull; {{ $setting->nama_kantor ?? 'CV Akses Digital' }}
                 </div>
             </div>
 
-            <!-- Right Side (Single Clean Card) -->
-            <div class="shrink-0 flex flex-col space-y-4 w-full lg:w-[320px]">
+            <!-- Right Side (Compact on Mobile, Full Card on Desktop) -->
+            <!-- Mobile Compact Stat Pill (< lg) -->
+            <div class="lg:hidden w-full">
+                <div class="bg-black/20 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-white shadow-sm">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-[11px] font-medium text-emerald-100">Presensi Bulan Ini:</span>
+                    </div>
+                    <div class="text-xs font-bold flex items-center space-x-1.5">
+                        <span>{{ $daysPresent ?? 0 }}/{{ $totalWorkDaysInMonth ?? 22 }} Hari</span>
+                        <span class="text-[10px] bg-emerald-400/30 text-white px-2 py-0.5 rounded-full border border-emerald-300/30 font-extrabold">{{ $attendanceRate ?? 0 }}%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desktop Full Card (lg:block - exactly as originally designed for desktop) -->
+            <div class="hidden lg:block shrink-0 flex flex-col space-y-4 w-[320px]">
                 <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 shadow-sm">
                     <div class="flex justify-between items-start mb-3 gap-2">
                         <span class="text-[10px] font-bold text-emerald-100/90 uppercase tracking-wide leading-tight mt-0.5">Tingkat Kehadiran Bulan Ini</span>
@@ -84,104 +100,121 @@
     </div>
 
     <!-- 4 Key Metrics Cards -->
-    <div class="grid grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <!-- Card 1 -->
-        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
-            <div class="relative">
-                <div class="flex items-start mb-4">
-                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Kehadiran Bulan Ini</h3>
+        <div class="metric-card bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden flex flex-col justify-between h-full">
+            <div>
+                <div class="flex items-center justify-between mb-2 sm:mb-3">
+                    <h3 class="text-[11px] sm:text-xs font-bold text-slate-600 truncate group-hover:text-emerald-700 transition-colors">Kehadiran Bulan Ini</h3>
+                    <span class="text-[9px] sm:text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/80">{{ $attendanceRate ?? 0 }}%</span>
                 </div>
-                <div class="flex items-end mb-2">
-                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">{{ $attendanceRate ?? 0 }}%</span>
-                    <span class="text-xs font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-full mb-1 border border-slate-200">{{ $daysPresent ?? 0 }}/{{ $totalWorkDaysInMonth ?? 22 }} Hari</span>
+                <div class="flex items-baseline mb-2 flex-wrap gap-1">
+                    <span class="text-xl sm:text-3xl font-extrabold text-slate-800 leading-none group-hover:text-emerald-600 transition-colors">{{ $daysPresent ?? 0 }}</span>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-400">/ {{ $totalWorkDaysInMonth ?? 22 }} Hari</span>
                 </div>
-                <div class="w-full bg-slate-100 rounded-full h-1.5 mb-3 overflow-hidden">
+            </div>
+            <div>
+                <div class="w-full bg-slate-100 rounded-full h-1 sm:h-1.5 mb-2 sm:mb-2.5 overflow-hidden">
                     <div class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: {{ $attendanceRate ?? 0 }}%"></div>
                 </div>
-                <div class="flex justify-between text-[10px] font-medium">
-                    <div class="flex items-center text-slate-500">
-                        @if(($daysPresent ?? 0) > 0)
-                            <svg class="w-3 h-3 mr-1 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                            {{ $ontimeCount ?? 0 }} Tepat Waktu {{ ($lateCount ?? 0) > 0 ? '(' . $lateCount . ' Terlambat)' : '' }}
-                        @else
-                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Belum ada data
-                        @endif
-                    </div>
-                    <div class="text-emerald-600 font-bold">{{ $daysPresent ?? 0 }} Hari Masuk</div>
+                <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-medium text-slate-500">
+                    <span class="flex items-center truncate mr-1">
+                        <svg class="w-2.5 h-2.5 mr-1 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        {{ $ontimeCount ?? 0 }} Tepat
+                    </span>
+                    <span class="text-emerald-600 font-bold shrink-0">{{ $daysPresent ?? 0 }} Masuk</span>
                 </div>
             </div>
         </div>
 
         <!-- Card 2 -->
-        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
-            <div class="relative">
-                <div class="flex items-start mb-4">
-                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Sisa Hak Cuti Tahunan</h3>
+        <div class="metric-card bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden flex flex-col justify-between h-full">
+            <div>
+                <div class="flex items-center justify-between mb-2 sm:mb-3">
+                    <h3 class="text-[11px] sm:text-xs font-bold text-slate-600 truncate group-hover:text-emerald-700 transition-colors">Sisa Hak Cuti</h3>
+                    <span class="text-[9px] sm:text-[10px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200/80">{{ $remainingLeavePercentage }}%</span>
                 </div>
-                <div class="flex items-end mb-2">
-                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">{{ $remainingLeave }}</span>
-                    <span class="text-xs font-bold text-slate-400 mb-1">/ {{ $quota }} Hari Kerja</span>
+                <div class="flex items-baseline mb-2 flex-wrap gap-1">
+                    <span class="text-xl sm:text-3xl font-extrabold text-slate-800 leading-none group-hover:text-emerald-600 transition-colors">{{ $remainingLeave }}</span>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-400">/ {{ $quota }} Hari</span>
                 </div>
-                <div class="w-full bg-slate-100 rounded-full h-1.5 mb-3 overflow-hidden">
-                    <div class="bg-emerald-500 h-full rounded-full" style="width: {{ $remainingLeavePercentage }}%"></div>
+            </div>
+            <div>
+                <div class="w-full bg-slate-100 rounded-full h-1 sm:h-1.5 mb-2 sm:mb-2.5 overflow-hidden">
+                    <div class="bg-teal-500 h-full rounded-full transition-all duration-500" style="width: {{ $remainingLeavePercentage }}%"></div>
                 </div>
-                <div class="flex justify-between text-[10px] font-medium">
-                    <span class="text-slate-500">Terpakai: {{ $usedLeave }} Hari</span>
-                    <span class="text-emerald-600 font-bold">{{ $remainingLeavePercentage }}% Tersedia</span>
+                <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-medium text-slate-500">
+                    <span class="truncate mr-1">Pakai: {{ $usedLeave }} H</span>
+                    <span class="text-teal-600 font-bold shrink-0">{{ $remainingLeavePercentage }}% Sedia</span>
                 </div>
             </div>
         </div>
 
         <!-- Card 3 -->
-        <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden">
-            <div class="relative flex flex-col h-full">
-                <div class="flex items-start mb-4">
-                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Akumulasi Jam Kerja</h3>
+        <div class="metric-card bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden flex flex-col justify-between h-full">
+            <div>
+                @php
+                    $targetHours = 160;
+                    $hourPercentage = min(100, round((($totalHoursWorked ?? 0) / $targetHours) * 100));
+                @endphp
+                <div class="flex items-center justify-between mb-2 sm:mb-3">
+                    <h3 class="text-[11px] sm:text-xs font-bold text-slate-600 truncate group-hover:text-emerald-700 transition-colors">Akumulasi Jam Kerja</h3>
+                    <span class="text-[9px] sm:text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/80">{{ $hourPercentage }}%</span>
                 </div>
-                <div class="flex items-end mb-4">
-                    <span class="text-3xl font-bold text-slate-800 leading-none mr-2 group-hover:text-emerald-600 group-active:text-white transition-colors">{{ $totalHoursWorked ?? 0 }}</span>
-                    <span class="text-[10px] font-bold text-slate-400 leading-tight mb-0.5">Jam (Target 160<br>Jam)</span>
+                <div class="flex items-baseline mb-2 flex-wrap gap-1">
+                    <span class="text-xl sm:text-3xl font-extrabold text-slate-800 leading-none group-hover:text-emerald-600 transition-colors">{{ $totalHoursWorked ?? 0 }}</span>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-400">/ 160 Jam</span>
                 </div>
-                <div class="flex items-center text-[10px] font-bold text-slate-500 bg-slate-50 px-2.5 py-1.5 rounded-lg mt-auto border border-slate-200 group-hover:bg-slate-100 transition-colors">
-                    <svg class="w-3.5 h-3.5 mr-1 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span>{{ $daysPresent ?? 0 }} Hari hadir kerja ({{ round((($totalHoursWorked ?? 0) / 160) * 100) }}% target)</span>
+            </div>
+            <div>
+                <div class="w-full bg-slate-100 rounded-full h-1 sm:h-1.5 mb-2 sm:mb-2.5 overflow-hidden">
+                    <div class="bg-blue-500 h-full rounded-full transition-all duration-500" style="width: {{ $hourPercentage }}%"></div>
+                </div>
+                <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-medium text-slate-500">
+                    <span class="truncate mr-1">Target 160 Jam</span>
+                    <span class="text-blue-600 font-bold shrink-0">{{ $daysPresent ?? 0 }} Hari Hadir</span>
                 </div>
             </div>
         </div>
 
         <!-- Card 4 -->
-        <a href="{{ route('penggajian.index') }}" class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden block">
-            <div class="relative flex flex-col h-full">
-                <div class="flex items-start mb-3">
-                    <h3 class="text-xs font-bold text-slate-600 group-hover:text-emerald-700 group-active:text-white transition-colors">Take Home Pay Bersih</h3>
+        <a href="{{ route('penggajian.index') }}" class="metric-card bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden flex flex-col justify-between h-full block">
+            <div>
+                <div class="flex items-center justify-between mb-2 sm:mb-3">
+                    <h3 class="text-[11px] sm:text-xs font-bold text-slate-600 truncate group-hover:text-emerald-700 transition-colors">Take Home Pay</h3>
+                    <span class="text-[9px] sm:text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/80">
+                        @if($currentPayroll)
+                            {{ $currentPayroll->status === 'paid' ? 'Ditransfer' : 'Diproses' }}
+                        @elseif($employee && $employee->base_salary && $employee->base_salary > 0)
+                            Pokok
+                        @else
+                            Belum Ada
+                        @endif
+                    </span>
                 </div>
-                <div class="mb-4 mt-1">
+                <div class="flex items-baseline mb-2 flex-wrap gap-1">
                     @if($currentPayroll)
-                        <span class="text-2xl font-bold text-slate-800 font-mono tracking-tight group-hover:text-emerald-700 group-active:text-white transition-colors">
+                        <span class="text-lg sm:text-2xl font-black text-slate-800 font-mono tracking-tight truncate block group-hover:text-emerald-700 transition-colors">
                             Rp {{ number_format($currentPayroll->net_salary, 0, ',', '.') }}
                         </span>
                     @elseif($employee && $employee->base_salary && $employee->base_salary > 0)
-                        <span class="text-2xl font-bold text-slate-800 font-mono tracking-tight group-hover:text-emerald-700 group-active:text-white transition-colors">
+                        <span class="text-lg sm:text-2xl font-black text-slate-800 font-mono tracking-tight truncate block group-hover:text-emerald-700 transition-colors">
                             Rp {{ number_format($employee->base_salary, 0, ',', '.') }}
                         </span>
                     @else
-                        <span class="text-2xl font-bold text-slate-400 font-mono tracking-tight group-hover:text-emerald-700 group-active:text-white transition-colors">
+                        <span class="text-lg sm:text-2xl font-bold text-slate-400 font-mono tracking-tight truncate block group-hover:text-emerald-700 transition-colors">
                             Rp 0
                         </span>
                     @endif
                 </div>
-                <div class="flex items-center justify-between text-[10px] font-bold mt-auto border-t border-slate-100 pt-3">
-                    <div class="flex items-center text-slate-500 bg-slate-50 px-2 py-1 rounded">
-                        <svg class="w-3 h-3 mr-1 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        @if($currentPayroll)
-                            {{ $currentPayroll->status === 'paid' ? 'Sudah Ditransfer' : 'Diproses HRD' }}
-                        @elseif($employee && $employee->base_salary && $employee->base_salary > 0)
-                            Gaji Pokok
-                        @else
-                            Belum Ada Data Gaji
-                        @endif
-                    </div>
-                    <div class="text-slate-400 font-mono">{{ now()->translatedFormat('M Y') }}</div>
+            </div>
+            <div>
+                <div class="w-full bg-slate-100 rounded-full h-1 sm:h-1.5 mb-2 sm:mb-2.5 overflow-hidden">
+                    <div class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: {{ ($currentPayroll || ($employee && $employee->base_salary > 0)) ? '100%' : '20%' }}"></div>
+                </div>
+                <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-medium text-slate-500">
+                    <span class="text-emerald-600 font-bold truncate mr-1">Rincian Slip &rsaquo;</span>
+                    <span class="text-slate-400 font-mono shrink-0">{{ now()->translatedFormat('M Y') }}</span>
                 </div>
             </div>
         </a>
@@ -220,16 +253,16 @@
     </div>
 
     <!-- Live Attendance & Geofencing Section -->
-    <div class="flex gap-4">
+    <div class="flex flex-col lg:flex-row gap-4">
         <!-- Live Time & Check In Actions -->
-        <div class="flex-1 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div class="flex justify-between items-start mb-4">
+        <div class="flex-1 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
                 <div>
                     <div class="flex items-center space-x-2 text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Jam Kerja Kantor</span>
+                        <span>Status Shift Kerja</span>
                     </div>
-                    <h2 class="text-base font-bold text-slate-800">{{ $setting->nama_kantor ?? 'Kantor Utama' }}</h2>
+                    <h2 class="text-base font-bold text-slate-800">Shift Reguler Pagi ({{ $setting->nama_kantor ?? 'Kantor Utama' }})</h2>
                 </div>
                 <div class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg flex items-center space-x-2 text-[11px] font-medium text-slate-600">
                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -237,14 +270,14 @@
                 </div>
             </div>
 
-            <div class="border-t border-slate-100 py-6 flex items-center justify-between">
+            <div class="border-t border-slate-100 py-4 sm:py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide mb-1 flex items-center">
                         <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         Waktu Indonesia Barat (WIB)
                     </div>
                     <div class="flex items-baseline space-x-2">
-                        <span id="realtime-clock" class="text-5xl font-bold font-mono text-slate-800 tracking-tight">--:--:--</span>
+                        <span id="realtime-clock" class="text-3xl sm:text-5xl font-bold font-mono text-slate-800 tracking-tight">--:--:--</span>
                         <span class="text-sm font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">WIB</span>
                     </div>
                 </div>
@@ -260,14 +293,11 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                 <!-- Check In Box -->
-                @php
-                    $isLateClockedIn = $isAlreadyClockedIn && $todayAttendance->status === 'terlambat';
-                @endphp
-                <div id="checkin-box" class="border {{ $isLateClockedIn ? 'border-amber-300 bg-amber-50/40 ring-1 ring-amber-400/20' : ($isLateNotice ? 'border-amber-300 bg-amber-50/60 ring-2 ring-amber-400/20' : 'border-slate-200 bg-slate-50/50') }} rounded-xl p-4 transition-all">
+                <div id="checkin-box" class="border {{ $isLateNotice ? 'border-amber-300 bg-amber-50/60 ring-2 ring-amber-400/20' : 'border-slate-200 bg-slate-50/50' }} rounded-xl p-4 transition-all">
                     <div class="flex items-center space-x-2 text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-2">
-                        <div id="checkin-icon-bg" class="w-6 h-6 {{ ($isLateNotice || $isLateClockedIn) ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-600' }} rounded flex items-center justify-center transition-colors">
+                        <div id="checkin-icon-bg" class="w-6 h-6 {{ $isLateNotice ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-600' }} rounded flex items-center justify-center transition-colors">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
                         </div>
                         <span>Jam Masuk (Check-In)</span>
@@ -276,15 +306,10 @@
                         <span class="text-2xl font-bold text-slate-800">{{ $isAlreadyClockedIn ? substr($todayAttendance->clock_in_time, 0, 5) : '--:--' }}</span>
                         <span class="text-xs font-semibold text-slate-400">WIB</span>
                     </div>
-                    <div id="checkin-status-label" class="flex items-center text-[10px] font-medium {{ $isAlreadyClockedIn ? ($isLateClockedIn ? 'text-amber-700 font-semibold' : 'text-emerald-600 font-medium') : ($isLateNotice ? 'text-rose-600 font-bold' : 'text-slate-400') }}">
+                    <div id="checkin-status-label" class="flex items-center text-[10px] font-medium {{ $isAlreadyClockedIn ? 'text-emerald-600' : ($isLateNotice ? 'text-rose-600 font-bold' : 'text-slate-400') }}">
                         @if($isAlreadyClockedIn)
-                            @if($isLateClockedIn)
-                                <svg class="w-3.5 h-3.5 mr-1 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                                <span>Terlambat Masuk (Lewat {{ $jamMasukFmt }} WIB)</span>
-                            @else
-                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                <span>Tepat Waktu (Biometrik Valid)</span>
-                            @endif
+                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>{{ $todayAttendance->status === 'terlambat' ? 'Terlambat Masuk' : 'Tepat Waktu (Biometrik Valid)' }}</span>
                         @elseif($isLateNotice)
                             <svg class="w-3.5 h-3.5 mr-1 text-rose-600 shrink-0 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                             <span>Belum Absen (Lewat {{ $jamMasukFmt }} WIB)</span>
@@ -329,7 +354,7 @@
             </div>
 
             <!-- Actions -->
-            <div class="flex items-center space-x-3" id="clockout-actions-wrapper">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3" id="clockout-actions-wrapper">
                 @if(!$isAlreadyClockedIn)
                     <a href="{{ route('absensi') }}" class="flex-1 bg-gradient-to-r from-emerald-700 via-emerald-600 to-[#0e5c2b] hover:from-emerald-800 hover:to-[#0a4520] text-white font-bold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all shadow-lg shadow-emerald-900/20 {{ $isLateNotice ? 'ring-2 ring-amber-400/70 animate-pulse' : '' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
@@ -351,18 +376,20 @@
                         <span>Catat Jam Pulang (Terkunci)</span>
                     </button>
                 @endif
-                <a href="{{ route('absensi') }}" class="px-6 py-3.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold rounded-xl text-xs flex items-center justify-center space-x-2 transition-colors">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path></svg>
-                    <span>Verifikasi Wajah Ulang</span>
-                </a>
-                <button type="button" onclick="showLockedClockOutNotice('{{ $jamPulangFmt }}')" class="p-3.5 bg-white border border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-xl transition-colors" title="Informasi Jam Pulang">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                </button>
+                <div class="flex items-center space-x-2 w-full sm:w-auto">
+                    <a href="{{ route('absensi') }}" class="flex-1 sm:flex-initial px-4 sm:px-6 py-3 sm:py-3.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold rounded-xl text-xs flex items-center justify-center space-x-2 transition-colors">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path></svg>
+                        <span>Verifikasi Ulang</span>
+                    </a>
+                    <button type="button" onclick="showLockedClockOutNotice('{{ $jamPulangFmt }}')" class="p-3 sm:p-3.5 bg-white border border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-xl transition-colors shrink-0" title="Informasi Jam Pulang">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </button>
+                </div>
             </div>
         </div>
 
         <!-- Lokasi & Radius Presensi -->
-        <div class="w-[340px] shrink-0 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div class="w-full lg:w-[340px] shrink-0 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
                 <div class="flex justify-between items-center mb-4">
                     <div class="flex items-center">
@@ -426,61 +453,61 @@
     </div>
 
     <!-- Self Service Grid -->
-    <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-6">
-        <div class="flex justify-between items-center mb-5">
+    <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-4 sm:p-6">
+        <div class="flex justify-between items-center mb-4 sm:mb-5">
             <div>
                 <h3 class="text-sm font-bold text-slate-800">Pusat Layanan Karyawan</h3>
-                <p class="text-[11px] text-slate-500">Kelola berbagai kebutuhan administrasi dan operasional Anda dengan lebih cepat, mudah, dan transparan.</p>
+                <p class="text-[11px] text-slate-500 hidden sm:block">Kelola berbagai kebutuhan administrasi dan operasional Anda dengan lebih cepat, mudah, dan transparan.</p>
             </div>
-            <span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-3 py-1 rounded-full">5 Modul Terintegrasi</span>
+            <span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap">5 Modul</span>
         </div>
 
-        <div class="grid grid-cols-5 gap-4">
+        <div class="grid grid-cols-5 gap-1.5 sm:gap-4">
             <!-- Modul 1: Absensi -->
-            <a href="{{ route('absensi') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
-                <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            <a href="{{ route('absensi') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-2 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                 </div>
-                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Absensi & Deteksi Wajah</h4>
-                <p class="text-[9px] text-slate-400">Liveness Biometrik</p>
+                <h4 class="text-[10px] sm:text-[11px] font-bold text-slate-800 mb-0.5 sm:mb-1 truncate w-full">Absensi</h4>
+                <p class="text-[9px] text-slate-400 hidden sm:block">Liveness Biometrik</p>
             </a>
             <!-- Modul 2: Cuti -->
-            <a href="{{ route('cuti.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
-                <div class="w-10 h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            <a href="{{ route('cuti.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-2 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
-                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Pengajuan Cuti & Izin</h4>
-                <p class="text-[9px] text-slate-400">Sisa Kuota {{ $remainingLeave }} Hari</p>
+                <h4 class="text-[10px] sm:text-[11px] font-bold text-slate-800 mb-0.5 sm:mb-1 truncate w-full">Cuti</h4>
+                <p class="text-[9px] text-slate-400 hidden sm:block">Sisa {{ $remainingLeave }} Hari</p>
             </a>
             <!-- Modul 3: Pegawai -->
-            <a href="{{ route('pegawai.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
-                <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            <a href="{{ route('pegawai.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-2 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
                 </div>
-                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Data Pegawai</h4>
-                <p class="text-[9px] text-slate-400">{{ \App\Models\Employee::count() }} Rekan Terdaftar</p>
+                <h4 class="text-[10px] sm:text-[11px] font-bold text-slate-800 mb-0.5 sm:mb-1 truncate w-full">Pegawai</h4>
+                <p class="text-[9px] text-slate-400 hidden sm:block">{{ \App\Models\Employee::count() }} Rekan</p>
             </a>
             <!-- Modul 4: Penggajian -->
-            <a href="{{ route('penggajian.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
-                <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            <a href="{{ route('penggajian.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-2 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                 </div>
-                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Penggajian & Slip Gaji</h4>
-                <p class="text-[9px] text-slate-400">Unduh PDF Resmi</p>
+                <h4 class="text-[10px] sm:text-[11px] font-bold text-slate-800 mb-0.5 sm:mb-1 truncate w-full">Slip Gaji</h4>
+                <p class="text-[9px] text-slate-400 hidden sm:block">Unduh PDF</p>
             </a>
             <!-- Modul 5: Kalender -->
-            <a href="{{ route('kalender') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
-                <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            <a href="{{ route('kalender') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-2 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
-                <h4 class="text-[11px] font-bold text-slate-800 mb-1">Kalender & Jadwal Kerja</h4>
-                <p class="text-[9px] text-slate-400">Agenda & Hari Libur</p>
+                <h4 class="text-[10px] sm:text-[11px] font-bold text-slate-800 mb-0.5 sm:mb-1 truncate w-full">Kalender</h4>
+                <p class="text-[9px] text-slate-400 hidden sm:block">Jadwal Shift</p>
             </a>
         </div>
     </div>
 
     <!-- Bottom Section: Announcements & Activities -->
-    <div class="flex gap-4">
+    <div class="flex flex-col lg:flex-row gap-4">
         <!-- Pengumuman Resmi SDM -->
         <div class="flex-[3] bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col">
             <div class="flex justify-between items-center mb-6">

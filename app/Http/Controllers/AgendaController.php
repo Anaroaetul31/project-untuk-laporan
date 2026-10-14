@@ -42,10 +42,13 @@ class AgendaController extends Controller
             ->orderBy('waktu_mulai', 'asc')
             ->get();
 
-        // 2. Ambil Hari Libur Resmi Perusahaan dari Schedule
+        // 2. Ambil Hari Libur Resmi Perusahaan dari Schedule (Bukan jadwal akhir pekan biasa)
         $holidays = Schedule::where('is_holiday', true)
+            ->whereNotNull('shift_name')
+            ->where('shift_name', '!=', 'Akhir Pekan')
             ->whereBetween('date', [$startDate, $endDate])
-            ->get();
+            ->get()
+            ->unique('date');
 
         $items = [];
         $activeDates = [];
@@ -59,7 +62,7 @@ class AgendaController extends Controller
                 'type' => 'agenda',
                 'judul' => $a->judul,
                 'tanggal' => $dateStr,
-                'tanggal_formatted' => $a->tanggal->isoFormat('dddd, D MMMM Y'),
+                'tanggal_formatted' => $a->tanggal->locale('id')->isoFormat('dddd, D MMMM Y'),
                 'waktu' => $a->waktu_mulai ? substr($a->waktu_mulai, 0, 5) . ($a->waktu_selesai ? ' - ' . substr($a->waktu_selesai, 0, 5) . ' WIB' : ' WIB') : 'Sepanjang Hari',
                 'kategori' => $a->kategori,
                 'deskripsi' => $a->deskripsi,
@@ -76,7 +79,7 @@ class AgendaController extends Controller
                 'type' => 'libur',
                 'judul' => $h->shift_name ?? 'Libur Resmi',
                 'tanggal' => $hDate,
-                'tanggal_formatted' => Carbon::parse($h->date)->isoFormat('dddd, D MMMM Y'),
+                'tanggal_formatted' => Carbon::parse($h->date)->locale('id')->isoFormat('dddd, D MMMM Y'),
                 'waktu' => 'Libur Nasional',
                 'kategori' => 'libur',
                 'deskripsi' => 'Hari Libur Resmi / Cuti Bersama Perusahaan',
@@ -137,10 +140,13 @@ class AgendaController extends Controller
             ->orderBy('waktu_mulai', 'asc')
             ->get();
 
-        // 2. Ambil Hari Libur Resmi Perusahaan dari Schedule (jika ada)
+        // 2. Ambil Hari Libur Resmi Perusahaan dari Schedule (Bukan jadwal akhir pekan biasa)
         $holidays = Schedule::where('is_holiday', true)
+            ->whereNotNull('shift_name')
+            ->where('shift_name', '!=', 'Akhir Pekan')
             ->whereBetween('date', [$startDate, $endDate])
-            ->get();
+            ->get()
+            ->unique('date');
 
         $items = [];
         $activeDates = [];
@@ -153,7 +159,7 @@ class AgendaController extends Controller
                 'type' => 'agenda',
                 'judul' => $a->judul,
                 'tanggal' => $dateStr,
-                'tanggal_formatted' => $a->tanggal->isoFormat('dddd, D MMMM Y'),
+                'tanggal_formatted' => $a->tanggal->locale('id')->isoFormat('dddd, D MMMM Y'),
                 'waktu' => $a->waktu_mulai ? substr($a->waktu_mulai, 0, 5).($a->waktu_selesai ? ' - '.substr($a->waktu_selesai, 0, 5).' WIB' : ' WIB') : 'Sepanjang Hari',
                 'kategori' => $a->kategori,
                 'deskripsi' => $a->deskripsi,
@@ -169,7 +175,7 @@ class AgendaController extends Controller
                 'type' => 'libur',
                 'judul' => $h->shift_name ?? 'Libur Resmi',
                 'tanggal' => $hDate,
-                'tanggal_formatted' => Carbon::parse($h->date)->isoFormat('dddd, D MMMM Y'),
+                'tanggal_formatted' => Carbon::parse($h->date)->locale('id')->isoFormat('dddd, D MMMM Y'),
                 'waktu' => 'Libur Nasional',
                 'kategori' => 'libur',
                 'deskripsi' => 'Hari Libur Resmi / Cuti Bersama Perusahaan',

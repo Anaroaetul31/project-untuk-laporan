@@ -12,8 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('settings', function (Blueprint $table) {
-            $table->time('jam_masuk')->default('08:00:00')->after('radius_toleransi');
-            $table->time('jam_pulang')->default('17:00:00')->after('jam_masuk');
+            if (! Schema::hasColumn('settings', 'jam_masuk')) {
+                $table->time('jam_masuk')->default('08:00:00')->after('radius_toleransi');
+            }
+            if (! Schema::hasColumn('settings', 'jam_pulang')) {
+                $table->time('jam_pulang')->default('17:00:00')->after('jam_masuk');
+            }
         });
     }
 
