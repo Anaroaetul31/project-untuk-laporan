@@ -41,28 +41,29 @@
     @endif
 
     <!-- Banner -->
-    <div class="relative bg-[#11763e] rounded-2xl p-8 overflow-hidden shadow-lg mb-6">
+    <div class="relative bg-[#11763e] rounded-2xl p-5 sm:p-8 overflow-hidden shadow-lg mb-6">
         <!-- Animated Decorative Squares -->
-        <div class="banner-sq-1 absolute top-6 right-[340px] w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-2 absolute top-14 right-[240px] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-3 absolute bottom-6 right-[420px] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none"></div>
-        <div class="banner-sq-4 absolute bottom-10 right-[180px] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none"></div>
+        <div class="banner-sq-1 absolute top-6 right-[340px] w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none hidden sm:block"></div>
+        <div class="banner-sq-2 absolute top-14 right-[240px] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none hidden sm:block"></div>
+        <div class="banner-sq-3 absolute bottom-6 right-[420px] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none hidden sm:block"></div>
+        <div class="banner-sq-4 absolute bottom-10 right-[180px] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none hidden sm:block"></div>
         <!-- Animated Geometric Circles -->
         <div class="banner-circle-pulse absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-white/5 pointer-events-none"></div>
-        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none"></div>
+        <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none hidden sm:block"></div>
         <div class="banner-circle-pulse absolute -bottom-48 left-1/4 w-[480px] h-[480px] rounded-full bg-black/5 pointer-events-none" style="animation-delay:3.5s"></div>
 
         <!-- Top Badge -->
-        <div class="relative z-10 mb-5">
-            <span class="bg-black/20 text-emerald-50 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide">
-                Tahun Operasional 2025 &bull; Periode Semester 1
+        <div class="relative z-10 mb-4 sm:mb-5">
+            <span class="bg-black/25 text-emerald-50 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide inline-flex items-center whitespace-nowrap">
+                <span class="sm:hidden">Semester {{ now()->month <= 6 ? 1 : 2 }} &bull; Th {{ now()->year }}</span>
+                <span class="hidden sm:inline">Tahun Operasional {{ now()->year }} &bull; Periode Semester {{ now()->month <= 6 ? 1 : 2 }}</span>
             </span>
         </div>
 
-        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 w-full">
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 lg:gap-8 w-full">
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
-                <h1 class="text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Pengajuan Cuti & Dispensasi</h1>
-                <div class="text-emerald-50/90 text-[14px] font-normal leading-relaxed max-w-xl mb-7">
+                <h1 class="text-2xl sm:text-3xl lg:text-[32px] font-extrabold text-white mb-3 tracking-tight leading-tight">Pengajuan Cuti & Dispensasi</h1>
+                <div class="text-emerald-50/90 text-xs sm:text-[14px] font-normal leading-relaxed max-w-xl mb-4 sm:mb-7">
                     Ajukan cuti tahunan, izin sakit, dan dispensasi kerja dengan mudah.
                 </div>
             </div>
@@ -174,22 +175,22 @@
     </script>
 
     <!-- 4 Summary Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-6">
         <!-- Card 1: Hak Cuti -->
-        <div onclick="selectCutiCard(this)" class="cuti-card border rounded-2xl p-5 shadow-sm flex flex-col relative overflow-hidden">
-            <div class="flex justify-between items-start mb-4 relative z-10">
-                <div>
-                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Total Alokasi 2025</div>
-                    <div class="text-sm font-bold text-slate-800">Hak Cuti Tahunan</div>
+        <div onclick="selectCutiCard(this)" class="cuti-card border rounded-2xl p-3.5 sm:p-5 shadow-sm flex flex-col relative overflow-hidden">
+            <div class="flex justify-between items-start mb-2 sm:mb-4 relative z-10">
+                <div class="min-w-0 pr-1">
+                    <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 truncate">Total Alokasi 2025</div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">Hak Cuti Tahunan</div>
                 </div>
-                <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <div class="p-1.5 sm:p-2 bg-emerald-50 text-emerald-600 rounded-lg sm:rounded-xl shrink-0">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
             </div>
-            <div class="flex items-end space-x-3 mb-6 relative z-10">
-                <div class="text-4xl font-black text-slate-800 leading-none">12</div>
-                <div class="text-xs font-semibold text-slate-400 mb-1">Hari /<br>Thn</div>
-                <div class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-3 py-1.5 rounded-full mb-1 ml-auto text-center leading-tight">Standard<br>Penuh</div>
+            <div class="flex items-baseline space-x-1.5 sm:space-x-3 mb-3 sm:mb-6 relative z-10 flex-wrap">
+                <div class="text-2xl sm:text-4xl font-black text-slate-800 leading-none">12</div>
+                <div class="text-[10px] sm:text-xs font-semibold text-slate-400">Hari/Thn</div>
+                <div class="text-[9px] sm:text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 sm:px-3 sm:py-1.5 rounded-full ml-auto text-center leading-tight">Penuh</div>
             </div>
             <div class="mt-auto relative z-10">
                 <div class="h-1.5 w-full bg-emerald-600 rounded-full"></div>
@@ -197,20 +198,20 @@
         </div>
 
         <!-- Card 2: Cuti Terpakai -->
-        <div onclick="selectCutiCard(this)" class="cuti-card border rounded-2xl p-5 shadow-sm flex flex-col relative overflow-hidden">
-            <div class="flex justify-between items-start mb-4 relative z-10">
-                <div>
-                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Realisasi Cuti</div>
-                    <div class="text-sm font-bold text-slate-800">Cuti Terpakai</div>
+        <div onclick="selectCutiCard(this)" class="cuti-card border rounded-2xl p-3.5 sm:p-5 shadow-sm flex flex-col relative overflow-hidden">
+            <div class="flex justify-between items-start mb-2 sm:mb-4 relative z-10">
+                <div class="min-w-0 pr-1">
+                    <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 truncate">Realisasi Cuti</div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">Cuti Terpakai</div>
                 </div>
-                <div class="p-2 bg-amber-50 text-amber-600 rounded-xl">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <div class="p-1.5 sm:p-2 bg-amber-50 text-amber-600 rounded-lg sm:rounded-xl shrink-0">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
             </div>
-            <div class="flex items-end space-x-2 mb-6 relative z-10">
-                <div class="text-4xl font-black text-amber-500 leading-none">3</div>
-                <div class="text-xs font-bold text-slate-400 mb-1">Hari (25%)</div>
-                <div class="text-[10px] font-bold bg-amber-50 text-amber-700 px-2.5 py-1.5 rounded-full mb-1 ml-auto border border-amber-200/50">Disetujui HR</div>
+            <div class="flex items-baseline space-x-1.5 sm:space-x-2 mb-3 sm:mb-6 relative z-10 flex-wrap">
+                <div class="text-2xl sm:text-4xl font-black text-amber-500 leading-none">3</div>
+                <div class="text-[10px] sm:text-xs font-bold text-slate-400">Hari (25%)</div>
+                <div class="text-[9px] sm:text-[10px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 sm:px-2.5 sm:py-1.5 rounded-full ml-auto border border-amber-200/50">Disetujui</div>
             </div>
             <div class="mt-auto relative z-10">
                 <div class="h-1.5 w-full bg-slate-100 rounded-full flex">
@@ -220,82 +221,82 @@
         </div>
 
         <!-- Card 3: Sisa Kuota (Green Card) -->
-        <div onclick="selectCutiCard(this)" class="cuti-card active border rounded-2xl p-5 shadow-sm flex flex-col relative overflow-hidden">
+        <div onclick="selectCutiCard(this)" class="cuti-card active border rounded-2xl p-3.5 sm:p-5 shadow-sm flex flex-col relative overflow-hidden">
             <!-- Decoration -->
             <div class="card-decoration absolute -bottom-10 -right-10 w-32 h-32 bg-white rounded-full blur-2xl pointer-events-none"></div>
             
-            <div class="flex justify-between items-start mb-4 relative z-10">
-                <div>
-                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Saldo Siap Pakai</div>
-                    <div class="text-sm font-bold text-slate-800 leading-tight">Sisa Kuota<br>Aktif</div>
+            <div class="flex justify-between items-start mb-2 sm:mb-4 relative z-10">
+                <div class="min-w-0 pr-1">
+                    <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 truncate">Saldo Siap Pakai</div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-800 leading-tight truncate">Sisa Kuota Aktif</div>
                 </div>
-                <div class="text-[10px] font-bold bg-emerald-50 text-emerald-800 px-2 py-1 rounded-full flex items-center space-x-1 shadow-sm">
+                <div class="text-[9px] sm:text-[10px] font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 sm:py-1 rounded-full flex items-center space-x-1 shadow-sm shrink-0">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                     <span>Tersedia</span>
                 </div>
             </div>
-            <div class="flex items-end justify-between mb-4 mt-auto relative z-10">
-                <div class="flex items-end space-x-2">
-                    <div class="text-5xl font-black text-slate-800 leading-none">9</div>
-                    <div class="text-xs font-semibold text-slate-400 mb-1.5">Hari Kerja</div>
+            <div class="flex items-end justify-between mb-2 sm:mb-4 mt-auto relative z-10">
+                <div class="flex items-baseline space-x-1.5">
+                    <div class="text-3xl sm:text-5xl font-black text-slate-800 leading-none">9</div>
+                    <div class="text-[10px] sm:text-xs font-semibold text-slate-400">Hari Kerja</div>
                 </div>
                 <!-- Circular progress -->
-                <div class="relative w-11 h-11 flex items-center justify-center mr-1">
+                <div class="relative w-8 h-8 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
                     <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                         <path class="text-slate-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4"/>
                         <path class="text-emerald-500" stroke-dasharray="75, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
                     </svg>
-                    <div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-slate-800">75%</div>
+                    <div class="absolute inset-0 flex items-center justify-center text-[9px] sm:text-[10px] font-bold text-slate-800">75%</div>
                 </div>
             </div>
-            <div class="text-[9px] font-medium text-slate-400 relative z-10">
-                Berlaku hingga 31 Desember 2025
+            <div class="text-[9px] font-medium text-slate-400 relative z-10 truncate">
+                Berlaku s.d. 31 Des 2025
             </div>
         </div>
 
         <!-- Card 4: Izin Sakit -->
-        <div onclick="selectCutiCard(this)" class="cuti-card border rounded-2xl p-5 shadow-sm flex flex-col relative overflow-hidden">
-            <div class="flex justify-between items-start mb-4 relative z-10">
-                <div>
-                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Catatan Khusus <span class="text-indigo-400 ml-1">MEDIS</span></div>
-                    <div class="text-sm font-bold text-slate-800">Izin Sakit & Khusus</div>
+        <div onclick="selectCutiCard(this)" class="cuti-card border rounded-2xl p-3.5 sm:p-5 shadow-sm flex flex-col relative overflow-hidden">
+            <div class="flex justify-between items-start mb-2 sm:mb-4 relative z-10">
+                <div class="min-w-0 pr-1">
+                    <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 truncate">Catatan Khusus</div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">Izin Sakit & Khusus</div>
                 </div>
-                <div class="p-2 bg-indigo-50 text-indigo-500 rounded-xl">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-                </div>
-            </div>
-            <div class="flex items-end space-x-2 mb-4 relative z-10">
-                <div class="text-4xl font-black text-slate-800 leading-none">1</div>
-                <div class="text-xs font-semibold text-slate-400 mb-1 w-12 leading-tight">Hari<br>Terpakai</div>
-                <div class="text-[10px] font-bold bg-emerald-50 text-emerald-600 px-2 py-1 rounded-full mb-1 ml-auto border border-emerald-100 flex items-center space-x-1">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span>Dokter Valid</span>
+                <div class="p-1.5 sm:p-2 bg-indigo-50 text-indigo-500 rounded-lg sm:rounded-xl shrink-0">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
                 </div>
             </div>
-            <div class="mt-auto flex items-start space-x-1.5 text-[9px] text-slate-400 leading-tight relative z-10">
+            <div class="flex items-baseline space-x-1.5 sm:space-x-2 mb-2 sm:mb-4 relative z-10 flex-wrap">
+                <div class="text-2xl sm:text-4xl font-black text-slate-800 leading-none">1</div>
+                <div class="text-[10px] sm:text-xs font-semibold text-slate-400">Hari Terpakai</div>
+                <div class="text-[9px] sm:text-[10px] font-bold bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full ml-auto border border-emerald-100 flex items-center space-x-1">
+                    <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>Valid</span>
+                </div>
+            </div>
+            <div class="mt-auto flex items-start space-x-1 text-[9px] text-slate-400 leading-tight relative z-10 truncate">
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span>Kuota sakit terpisah dari cuti tahunan</span>
+                <span class="truncate">Kuota sakit terpisah</span>
             </div>
         </div>
     </div>
     <!-- Main Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Kiri: Formulir Pengajuan -->
-        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 relative overflow-hidden">
+        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 relative overflow-hidden">
 
             <div class="flex items-center space-x-4 mb-6">
                 <div class="p-2.5 bg-emerald-50 rounded-xl">
                     <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 </div>
                 <div>
-                    <h2 class="text-[17px] font-bold text-slate-800">Formulir Pengajuan Cuti</h2>
+                    <h2 class="text-base sm:text-[17px] font-bold text-slate-800">Formulir Pengajuan Cuti</h2>
                     <p class="text-xs text-slate-500 mt-0.5">Lengkapi data permohonan cuti beserta catatan serah terima tugas</p>
                 </div>
             </div>
 
             <hr class="border-slate-100 mb-6">
 
-            <form id="form-cuti" action="{{ route('cuti.store') }}" method="POST" enctype="multipart/form-data" class="space-y-8 pl-4">
+            <form id="form-cuti" action="{{ route('cuti.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6 sm:space-y-8 pl-0 sm:pl-4">
                 @csrf
 
                 <!-- Pegawai -->
@@ -319,7 +320,7 @@
                 <!-- Kategori Cuti -->
                 <div>
                     <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-3">Pilih Jenis Cuti <span class="text-red-500">*</span></label>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="kategori-container">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3" id="kategori-container">
                         @foreach ($kategori as $value => [$title, $subtitle, $icon])
                             @php $active = $oldJenis === $value; @endphp
                             <label class="kategori-card {{ $active ? 'border-[1.5px] border-emerald-500 bg-emerald-50/20 shadow-sm shadow-emerald-100/50' : 'border border-slate-200 hover:border-slate-300 bg-white' }} rounded-xl p-3 flex items-center space-x-3 cursor-pointer transition-all relative">

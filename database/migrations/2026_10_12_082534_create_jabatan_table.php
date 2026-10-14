@@ -11,17 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('jabatan', function (Blueprint $table) {
-            $table->id();
-            $table->string('nama_jabatan');
-            $table->string('kode_jabatan')->unique();
-            $table->string('divisi');
-            $table->enum('status', ['Aktif', 'Nonaktif'])->default('Aktif');
-            $table->text('deskripsi')->nullable();
-            $table->decimal('gaji_pokok', 15, 2)->default(0);
-            $table->decimal('tunjangan', 15, 2)->default(0);
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('jabatan')) {
+            Schema::create('jabatan', function (Blueprint $table) {
+                $table->id();
+                $table->string('nama_jabatan');
+                $table->string('kode_jabatan')->unique();
+                $table->string('divisi');
+                $table->enum('status', ['Aktif', 'Nonaktif'])->default('Aktif');
+                $table->text('deskripsi')->nullable();
+                $table->decimal('gaji_pokok', 15, 2)->default(0);
+                $table->decimal('tunjangan', 15, 2)->default(0);
+                $table->timestamps();
+            });
+        }
     }
 
     /**

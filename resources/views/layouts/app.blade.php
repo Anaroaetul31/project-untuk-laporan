@@ -98,31 +98,110 @@
             .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
             .lg\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+            .md\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         }
     </style>
 </head>
 <body class="text-slate-800 antialiased flex h-screen overflow-hidden">
 
+    <!-- Sidebar Backdrop for Mobile -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity duration-300"></div>
+
     <!-- Sidebar -->
     @include('layouts.sidebar')
 
     <!-- Main Content Wrapper -->
-    <div class="flex-1 flex flex-col h-screen overflow-hidden relative">
+    <div class="flex-1 flex flex-col h-screen min-w-0 overflow-hidden relative">
         <!-- Topbar -->
         @include('layouts.topbar')
 
         <!-- Main Content Area -->
-        <main class="flex-1 overflow-y-auto p-6 scroll-smooth">
+        <main class="flex-1 overflow-y-auto p-3.5 sm:p-6 pb-28 lg:pb-6 scroll-smooth">
             <div class="max-w-[1400px] mx-auto">
                 @yield('content')
             </div>
         </main>
+
+        <!-- Mobile App Bottom Navigation Bar (Docked Tab Bar: lg:hidden) -->
+        <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/90 z-40 px-3 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.06)] pb-[max(0.6rem,env(safe-area-inset-bottom))]">
+            <!-- 1. Beranda / Dashboard -->
+            <a href="{{ url('/dashboard') }}" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all {{ Request::is('dashboard') ? 'text-[#11763e] font-bold' : 'text-slate-400 hover:text-slate-600' }}">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                <span class="text-[10px] tracking-tight">Beranda</span>
+            </a>
+
+            <!-- 2. Pengajuan Cuti -->
+            <a href="{{ route('cuti.index') }}" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all {{ Request::is('cuti*') ? 'text-[#11763e] font-bold' : 'text-slate-400 hover:text-slate-600' }}">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span class="text-[10px] tracking-tight">Cuti</span>
+            </a>
+
+            <!-- 3. Tombol Utama Tengah: Presensi / Scan Wajah (Elevated FAB) -->
+            <a href="{{ route('absensi') }}" class="flex flex-col items-center justify-center -mt-6 group focus:outline-none">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-[#0c6a46] to-[#16a34a] text-white flex items-center justify-center shadow-lg shadow-emerald-900/35 ring-4 ring-white group-active:scale-95 transition-transform">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="stroke-width: 2.2px;">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </div>
+                <span class="text-[10px] font-bold mt-1 {{ Request::is('absensi') ? 'text-[#11763e]' : 'text-slate-600' }}">Presensi</span>
+            </a>
+
+            <!-- 4. Slip Gaji -->
+            <a href="{{ route('penggajian.index') }}" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all {{ Request::is('penggajian*') ? 'text-[#11763e] font-bold' : 'text-slate-400 hover:text-slate-600' }}">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                <span class="text-[10px] tracking-tight">Gaji</span>
+            </a>
+
+            <!-- 5. Menu Lainnya (Buka Drawer Sidebar) -->
+            <button type="button" id="mobileBottomMenuBtn" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all text-slate-400 hover:text-slate-600 focus:outline-none">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                <span class="text-[10px] tracking-tight">Menu</span>
+            </button>
+        </nav>
     </div>
 
-    <!-- SweetAlert2 Popup Notifications -->
+    <!-- SweetAlert2 Popup Notifications & Mobile Sidebar Controller -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            // Mobile Sidebar Drawer Controller
+            const appSidebar = document.getElementById('appSidebar');
+            const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+            const mobileSidebarToggle = document.getElementById('mobileSidebarToggle');
+            const mobileSidebarClose = document.getElementById('mobileSidebarClose');
+            const mobileBottomMenuBtn = document.getElementById('mobileBottomMenuBtn');
+
+            function openSidebarDrawer() {
+                if (appSidebar && sidebarBackdrop) {
+                    appSidebar.classList.remove('-translate-x-full');
+                    appSidebar.classList.add('translate-x-0');
+                    sidebarBackdrop.classList.remove('hidden');
+                }
+            }
+
+            function closeSidebarDrawer() {
+                if (appSidebar && sidebarBackdrop) {
+                    appSidebar.classList.remove('translate-x-0');
+                    appSidebar.classList.add('-translate-x-full');
+                    sidebarBackdrop.classList.add('hidden');
+                }
+            }
+
+            if (mobileSidebarToggle) mobileSidebarToggle.addEventListener('click', openSidebarDrawer);
+            if (mobileSidebarClose) mobileSidebarClose.addEventListener('click', closeSidebarDrawer);
+            if (mobileBottomMenuBtn) mobileBottomMenuBtn.addEventListener('click', openSidebarDrawer);
+            if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', closeSidebarDrawer);
+
+            if (appSidebar) {
+                appSidebar.querySelectorAll('a').forEach(function(link) {
+                    link.addEventListener('click', function() {
+                        if (window.innerWidth < 1024) {
+                            closeSidebarDrawer();
+                        }
+                    });
+                });
+            }
             @if(session('success'))
                 Swal.fire({
                     title: 'Berhasil!',

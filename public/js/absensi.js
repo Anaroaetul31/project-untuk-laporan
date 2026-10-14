@@ -15,29 +15,21 @@ document.addEventListener('DOMContentLoaded', async function() {
     const btnSubmitText = document.getElementById('btn-submit-text');
     let currentMode = 'masuk';
 
-    const activeBtnStyle = "flex: 1; display: flex; align-items: center; justify-content: center; background-color: #0c6a46; color: white; padding: 10px 24px; border-radius: 9999px; font-weight: bold; font-size: 14.5px; box-shadow: 0 4px 6px -1px rgba(12,106,70,0.2); transition: all 0.3s; cursor: pointer;";
-    const inactiveBtnStyle = "flex: 1; display: flex; align-items: center; justify-content: center; background-color: transparent; color: #475569; padding: 10px 24px; border-radius: 9999px; font-weight: bold; font-size: 14.5px; transition: all 0.3s; cursor: pointer;";
-    
-    const activeBadgeStyle = "background-color: #10b981; color: white; padding: 4px 10px; border-radius: 9999px; font-size: 10px; font-weight: 800; letter-spacing: 0.05em; margin-left: 12px; text-transform: uppercase;";
-    const inactiveBadgeStyle = "background-color: #e2e8f0; color: #475569; padding: 4px 10px; border-radius: 9999px; font-size: 10px; font-weight: 800; letter-spacing: 0.05em; margin-left: 12px; text-transform: uppercase;";
-
     function setTabState(isMasuk) {
         currentMode = isMasuk ? 'masuk' : 'pulang';
         
         if(tabMasuk) {
-            tabMasuk.style.cssText = isMasuk ? activeBtnStyle : inactiveBtnStyle;
+            tabMasuk.style.backgroundColor = isMasuk ? '#0c6a46' : 'transparent';
+            tabMasuk.style.color = isMasuk ? '#ffffff' : '#475569';
             const iconMasuk = tabMasuk.querySelector('svg');
-            if (iconMasuk) iconMasuk.style.color = isMasuk ? 'white' : '#64748b';
-            const badgeMasuk = tabMasuk.querySelector('span');
-            if (badgeMasuk) badgeMasuk.style.cssText = isMasuk ? activeBadgeStyle : inactiveBadgeStyle;
+            if (iconMasuk) iconMasuk.style.color = isMasuk ? '#ffffff' : '#64748b';
         }
 
         if(tabPulang) {
-            tabPulang.style.cssText = !isMasuk ? activeBtnStyle : inactiveBtnStyle;
+            tabPulang.style.backgroundColor = !isMasuk ? '#0c6a46' : 'transparent';
+            tabPulang.style.color = !isMasuk ? '#ffffff' : '#475569';
             const iconPulang = tabPulang.querySelector('svg');
-            if (iconPulang) iconPulang.style.color = !isMasuk ? 'white' : '#64748b';
-            const badgePulang = tabPulang.querySelector('span');
-            if (badgePulang) badgePulang.style.cssText = !isMasuk ? activeBadgeStyle : inactiveBadgeStyle;
+            if (iconPulang) iconPulang.style.color = !isMasuk ? '#ffffff' : '#64748b';
         }
 
         if (btnSubmitText) {
@@ -109,12 +101,12 @@ document.addEventListener('DOMContentLoaded', async function() {
         if (isValid) {
             el.style.color = '#1e293b';
             if(svg) {
-                svg.outerHTML = '<svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; transition: color 0.3s;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+                svg.outerHTML = '<svg class="w-4 h-4 sm:w-5 sm:h-5 mb-1 sm:mb-0 sm:mr-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; transition: color 0.3s;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
             }
         } else {
             el.style.color = '#ef4444';
             if(svg) {
-                svg.outerHTML = '<svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #ef4444; transition: color 0.3s;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>';
+                svg.outerHTML = '<svg class="w-4 h-4 sm:w-5 sm:h-5 mb-1 sm:mb-0 sm:mr-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #ef4444; transition: color 0.3s;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>';
             }
         }
     }
@@ -185,7 +177,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                         if (scannerBox) {
                             currentBoxX += (targetBoxX - currentBoxX) * 0.15; // Dibuat lebih responsif (dari 0.06)
                             currentBoxY += (targetBoxY - currentBoxY) * 0.15;
-                            scannerBox.style.transform = `translate(${currentBoxX}px, ${currentBoxY}px)`;
+                            scannerBox.style.transform = `translate(calc(-50% + ${currentBoxX}px), calc(-50% + ${currentBoxY}px))`;
                         }
                         requestAnimationFrame(animateBox);
                     }
