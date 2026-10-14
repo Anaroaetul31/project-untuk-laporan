@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\DivisiController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\JabatanController;
@@ -128,6 +129,7 @@ Route::middleware('auth')->controller(LeaveRequestController::class)->group(func
 });
 
 Route::get('/penggajian', [PayrollController::class, 'index'])->name('penggajian.index')->middleware('auth');
+Route::get('/penggajian/cetak/{id?}', [PayrollController::class, 'cetak'])->name('penggajian.cetak')->middleware('auth');
 
 Route::get('/kalender', [ScheduleController::class, 'index'])->middleware('auth')->name('kalender');
 Route::post('/kalender/sync', [ScheduleController::class, 'sync'])->middleware('auth')->name('kalender.sync');
@@ -249,9 +251,9 @@ Route::post('/absensi/store', function (Request $request) {
         if ($attendance) {
             return response()->json(['success' => false, 'message' => 'Anda sudah presensi masuk hari ini.']);
         }
-        $status = 'hadir'; // default, bisa dikasih logika keterlambatan
-        if ($time > date('H:i:s', strtotime($jamMasuk.' +30 minutes'))) {
-            $status = 'terlambat'; // contoh logika telat 30 menit
+        $status = 'hadir';
+        if ($time > $jamMasuk) {
+            $status = 'terlambat';
         }
 
         Attendance::create([
@@ -369,6 +371,13 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
     Route::delete('/jabatan/{id}', [JabatanController::class, 'destroy'])->name('hrd.jabatan.destroy');
     Route::get('/jabatan/export', [JabatanController::class, 'export'])->name('hrd.jabatan.export');
 
+    // Divisi CRUD & Export
+    Route::get('/divisi', [DivisiController::class, 'index'])->name('hrd.divisi');
+    Route::post('/divisi', [DivisiController::class, 'store'])->name('hrd.divisi.store');
+    Route::put('/divisi/{id}', [DivisiController::class, 'update'])->name('hrd.divisi.update');
+    Route::delete('/divisi/{id}', [DivisiController::class, 'destroy'])->name('hrd.divisi.destroy');
+    Route::get('/divisi/export', [DivisiController::class, 'export'])->name('hrd.divisi.export');
+
     // Rekap Absensi & Export Excel/PDF
     Route::get('/rekap-absensi', [RekapAbsensiController::class, 'index'])->name('hrd.rekap-absensi');
     Route::get('/rekap-absensi/export-excel', [RekapAbsensiController::class, 'exportExcel'])->name('hrd.rekap-absensi.export-excel');
@@ -456,3 +465,4 @@ Route::post('/pengaturan', function (Request $request) {
 })->middleware('auth')->name('pengaturan.store');
 
 Route::get('/bantuan', [HelpController::class, 'index'])->name('bantuan.index')->middleware('auth');
+Route::post('/bantuan/chat', [HelpController::class, 'chat'])->name('bantuan.chat')->middleware('auth');

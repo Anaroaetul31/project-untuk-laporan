@@ -65,20 +65,25 @@
                     <p class="text-xs text-slate-500 mt-1">Kelola dan berikan persetujuan untuk pengajuan cuti yang masuk.</p>
                 </div>
                 
-                <div class="flex items-center space-x-3 w-full md:w-auto">
+                <form id="filter-form-cuti" action="{{ route('cuti.kelola') }}" method="GET" class="flex items-center space-x-3 w-full md:w-auto">
                     <div class="relative flex-1 md:w-64">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                         </div>
-                        <input type="text" id="search-cuti" placeholder="Cari nama karyawan..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] outline-none block pl-9 pr-4 py-2.5 transition-colors">
+                        <input type="search" name="search" id="search-cuti" value="{{ request('search') }}" onsearch="if(!this.value) document.getElementById('filter-form-cuti').submit()" placeholder="Cari nama, NIP, alasan..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] outline-none block pl-9 pr-4 py-2.5 transition-colors">
                     </div>
-                    <select id="filter-status-cuti" class="bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] outline-none block px-4 py-2.5 cursor-pointer transition-colors">
+                    <select name="status" id="filter-status-cuti" onchange="document.getElementById('filter-form-cuti').submit()" class="bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] outline-none block px-4 py-2.5 cursor-pointer transition-colors">
                         <option value="">Semua Status</option>
-                        <option value="menunggu">Menunggu</option>
-                        <option value="disetujui">Disetujui</option>
-                        <option value="ditolak">Ditolak</option>
+                        <option value="menunggu" {{ request('status') === 'menunggu' ? 'selected' : '' }}>Menunggu</option>
+                        <option value="disetujui" {{ request('status') === 'disetujui' ? 'selected' : '' }}>Disetujui</option>
+                        <option value="ditolak" {{ request('status') === 'ditolak' ? 'selected' : '' }}>Ditolak</option>
                     </select>
-                </div>
+                    @if(request('search') || request('status'))
+                        <a href="{{ route('cuti.kelola') }}" class="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-xl transition-colors" title="Reset Pencarian">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </a>
+                    @endif
+                </form>
             </div>
             
             <div class="overflow-x-auto">
@@ -98,7 +103,7 @@
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-3">
                                     <div class="w-8 h-8 rounded-full bg-slate-200 overflow-hidden shrink-0">
-                                        <img src="https://ui-avatars.com/api/?name={{ urlencode($req->employee->full_name ?? '-') }}&background=0d9488&color=fff" class="w-full h-full object-cover">
+                                        <img src="{{ ($req->employee && $req->employee->photo) ? Storage::url($req->employee->photo) : ('https://ui-avatars.com/api/?name=' . urlencode($req->employee->full_name ?? '-') . '&background=0d9488&color=fff') }}" class="w-full h-full object-cover">
                                     </div>
                                     <div>
                                         <div class="font-bold text-slate-800">{{ $req->employee->full_name ?? '-' }}</div>
@@ -157,114 +162,152 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- Server-Side Pagination Links -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-medium">
+                <span>Menampilkan <strong>{{ $allRequests->firstItem() ?? 0 }}</strong> - <strong>{{ $allRequests->lastItem() ?? 0 }}</strong> dari <strong>{{ $allRequests->total() }}</strong> pengajuan cuti</span>
+                <div class="flex items-center space-x-1">
+                    {{ $allRequests->links('pagination::tailwind') }}
+                </div>
+            </div>
         </div>
 
-    <!-- Modal Detail Pengajuan Cuti -->
-    <div id="modalDetailCuti" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden transform transition-all my-8 animate-in fade-in zoom-in-95 duration-150">
-            <!-- Modal Header -->
-            <div class="px-6 py-5 bg-gradient-to-r from-slate-50 to-white border-b border-slate-100 flex items-center justify-between">
+    <!-- Modal Detail Pengajuan Cuti (Compact & Presisi Modern HRIS Design) -->
+    <div id="modalDetailCuti" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-200">
+        <div class="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden transform transition-all my-auto animate-in fade-in zoom-in-95 duration-150 flex flex-col">
+            
+            <!-- Modal Header Kompak & Rapi -->
+            <div class="px-5 py-4 bg-gradient-to-r from-emerald-50/70 via-white to-white border-b border-slate-100 flex items-center justify-between shrink-0">
                 <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100/80 text-[#11763e] flex items-center justify-center shadow-xs shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-slate-800">Detail Permohonan Cuti</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Kode: <span id="modalKode" class="font-mono font-semibold text-slate-600">-</span> &bull; Waktu Diajukan: <span id="modalWaktu" class="text-slate-600 font-medium">-</span></p>
+                        <h3 class="text-sm font-extrabold text-slate-800 tracking-tight leading-tight">Detail Permohonan Cuti</h3>
+                        <div class="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-1.5 font-medium">
+                            <span>Kode:</span>
+                            <span id="modalKode" class="font-mono font-bold text-slate-700 bg-slate-100 border border-slate-200/60 px-1.5 py-0.5 rounded text-[10px]">-</span>
+                            <span class="text-slate-300">&bull;</span>
+                            <span>Diajukan:</span>
+                            <span id="modalWaktu" class="text-slate-600 font-semibold">-</span>
+                        </div>
                     </div>
                 </div>
-                <div class="flex items-center space-x-3">
-                    <span id="modalStatusBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider bg-amber-100 text-amber-700">Menunggu</span>
-                    <button type="button" onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-600 hover:bg-slate-100 p-1.5 rounded-lg transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                <div class="flex items-center space-x-2 shrink-0">
+                    <span id="modalStatusBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200/80 shadow-xs">Menunggu</span>
+                    <button type="button" onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-700 hover:bg-slate-100 p-1.5 rounded-lg transition-colors cursor-pointer" title="Tutup Modal">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
             </div>
 
-            <!-- Modal Body (Isi lengkap form saat karyawan mengajukan cuti) -->
-            <div class="p-6 space-y-5 max-h-[72vh] overflow-y-auto">
-                <!-- Data Karyawan -->
-                <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-100 flex items-center justify-between">
-                    <div class="flex items-center space-x-3.5">
-                        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm shrink-0 border border-emerald-200" id="modalAvatar">
+            <!-- Modal Body Kompak & Pas (Tidak Terlalu Longgar) -->
+            <div class="p-5 space-y-3.5 max-h-[72vh] overflow-y-auto">
+                <!-- Card Data Karyawan -->
+                <div class="p-3.5 bg-gradient-to-r from-slate-50 via-slate-50/80 to-emerald-50/20 rounded-xl border border-slate-200/70 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-[#0e5c2b] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs" id="modalAvatar">
                             DP
                         </div>
                         <div>
-                            <h4 class="text-sm font-bold text-slate-800" id="modalNama">-</h4>
-                            <div class="text-xs text-slate-500 mt-0.5">
-                                <span id="modalJabatan">-</span> &bull; NIP: <span id="modalNip" class="font-mono font-medium">-</span>
+                            <h4 class="text-xs font-extrabold text-slate-900 leading-tight" id="modalNama">-</h4>
+                            <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5 font-medium">
+                                <span id="modalJabatan" class="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded text-[10px]">-</span>
+                                <span class="text-slate-300">&bull;</span>
+                                <span class="text-slate-400">NIP:</span>
+                                <span id="modalNip" class="font-mono text-slate-700 font-semibold text-[11px]">-</span>
                             </div>
                         </div>
                     </div>
-                    <div class="text-right">
-                        <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Total Durasi</span>
-                        <div class="text-lg font-black text-emerald-700" id="modalJumlahHari">0 Hari</div>
+                    <div class="text-right pl-4 border-l border-slate-200">
+                        <span class="text-[9px] uppercase font-bold text-slate-400 tracking-wider block">Total Durasi</span>
+                        <div class="text-lg font-black text-emerald-700 leading-tight mt-0.5" id="modalJumlahHari">0 Hari</div>
                     </div>
                 </div>
 
-                <!-- Informasi Cuti & Rentang Waktu -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="p-3.5 bg-white rounded-xl border border-slate-200">
-                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Kategori & Rincian Cuti</div>
-                        <div class="text-[13px] font-bold text-slate-800" id="modalJenis">-</div>
-                        <div class="text-xs text-slate-500 mt-0.5">Rincian: <span id="modalKeterangan" class="font-medium text-slate-700">-</span></div>
-                    </div>
-
-                    <div class="p-3.5 bg-white rounded-xl border border-slate-200">
-                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Rentang Tanggal Cuti</div>
-                        <div class="text-[13px] font-bold text-slate-800">
-                            <span id="modalTanggalMulai">-</span> s/d <span id="modalTanggalSelesai">-</span>
+                <!-- Grid Informasi Cuti & Rentang Waktu -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-xs">
+                        <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Kategori &amp; Rincian</div>
+                        <div class="text-xs font-bold text-slate-800" id="modalJenis">-</div>
+                        <div class="text-[11px] text-slate-600 mt-1 flex items-center gap-1">
+                            <span class="text-slate-400">Rincian:</span>
+                            <span id="modalKeterangan" class="font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/60 px-1.5 py-0.5 rounded text-[10px]">-</span>
                         </div>
-                        <div class="text-xs text-emerald-600 font-medium mt-0.5">Hari Kerja (Sabtu &amp; Minggu tidak dihitung)</div>
+                    </div>
+
+                    <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-xs">
+                        <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Rentang Tanggal Cuti</div>
+                        <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                            <span id="modalTanggalMulai">-</span>
+                            <span class="text-slate-400 font-normal">&rarr;</span>
+                            <span id="modalTanggalSelesai">-</span>
+                        </div>
+                        <div class="text-[10px] text-emerald-600 font-medium mt-1 flex items-center gap-1">
+                            <svg class="w-3 h-3 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Hari Kerja (Weekend diabaikan)</span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Alasan Cuti & Catatan Serah Terima Tugas -->
-                <div class="p-4 bg-white rounded-xl border border-slate-200">
-                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Alasan Cuti &amp; Catatan Serah Terima Tugas</div>
-                    <div class="text-xs text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 p-3.5 rounded-lg border border-slate-100 font-normal" id="modalAlasan">-</div>
+                <!-- Alasan Cuti -->
+                <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-xs space-y-1.5">
+                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Alasan Cuti &amp; Catatan Serah Terima Tugas</div>
+                    <div class="text-xs text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50/80 p-2.5 rounded-lg border border-slate-100 font-normal" id="modalAlasan">-</div>
                 </div>
 
-                <!-- Berkas Pendukung / Surat Keterangan -->
-                <div class="p-4 bg-white rounded-xl border border-slate-200">
-                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Berkas Pendukung / Surat Dokter</div>
-                    <div id="modalLampiranContainer">
+                <!-- Berkas Pendukung -->
+                <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-xs space-y-1.5">
+                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Berkas Pendukung / Surat Dokter</div>
+                    <div id="modalLampiranContainer" class="pt-0.5">
                         <!-- Populated via JS -->
                     </div>
                 </div>
 
-                <!-- Catatan Verifikasi HRD (Opsional) -->
-                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/80">
-                    <label for="modalCatatanPersetujuan" class="block text-[11px] font-bold text-slate-700 mb-1.5">Catatan Verifikasi HRD (Opsional):</label>
-                    <textarea id="modalCatatanPersetujuan" rows="2" placeholder="Tuliskan catatan verifikasi persetujuan atau alasan penolakan bila diperlukan..." class="w-full bg-white border border-slate-200 text-slate-700 text-xs rounded-xl p-3 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-colors resize-none"></textarea>
+                <!-- Catatan Verifikasi HRD (Hanya bila status masih menunggu) -->
+                <div id="modalCatatanSection" class="p-3 bg-slate-50/90 rounded-xl border border-slate-200/90 space-y-1.5">
+                    <label for="modalCatatanPersetujuan" class="block text-[11px] font-bold text-slate-700">Catatan Verifikasi HRD (Opsional):</label>
+                    <textarea id="modalCatatanPersetujuan" rows="2" placeholder="Tuliskan catatan verifikasi persetujuan atau alasan penolakan bila diperlukan..." class="w-full bg-white border border-slate-200 text-slate-700 text-xs rounded-lg p-2.5 focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-colors resize-none shadow-xs"></textarea>
                 </div>
             </div>
 
-            <!-- Modal Footer: Tombol Aksi Setuju & Tolak -->
-            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <button type="button" onclick="closeDetailModal()" class="w-full sm:w-auto px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition-colors shadow-sm">
-                    Tutup
-                </button>
-                <div class="flex items-center space-x-2.5 w-full sm:w-auto justify-end">
-                    <!-- Form Tolak -->
-                    <form id="modalRejectForm" method="POST" onsubmit="return handleModalSubmit('tolak')">
-                        @csrf @method('PATCH')
-                        <input type="hidden" name="catatan_persetujuan" class="modalHiddenCatatan">
-                        <button type="submit" class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold px-4 py-2 rounded-xl shadow-sm transition-colors flex items-center space-x-1.5 cursor-pointer">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                            <span>Tolak Pengajuan</span>
-                        </button>
-                    </form>
+            <!-- Modal Footer: Aksi yang Kompak, Rapi dan Presisi -->
+            <div class="px-5 py-3 bg-slate-50/90 border-t border-slate-200/80 flex items-center justify-between gap-3 shrink-0 rounded-b-2xl">
+                <div>
+                    <!-- Tombol Tutup Sekunder bila ada tombol aksi di kanan -->
+                    <button type="button" id="modalBtnTutupKiri" onclick="closeDetailModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition-all shadow-xs cursor-pointer">
+                        Tutup
+                    </button>
+                </div>
+                
+                <div class="flex items-center space-x-2 justify-end">
+                    <!-- Tombol Tutup Utama bila permohonan sudah selesai/tidak ada aksi -->
+                    <button type="button" id="modalBtnTutupKanan" onclick="closeDetailModal()" class="hidden px-5 py-2 text-xs font-bold text-white bg-[#11763e] hover:bg-[#0a4520] active:scale-95 rounded-xl transition-all shadow-xs cursor-pointer">
+                        Tutup
+                    </button>
 
-                    <!-- Form Setujui -->
-                    <form id="modalApproveForm" method="POST" onsubmit="return handleModalSubmit('setujui')">
-                        @csrf @method('PATCH')
-                        <input type="hidden" name="catatan_persetujuan" class="modalHiddenCatatan">
-                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-5 py-2 rounded-xl shadow-sm transition-colors flex items-center space-x-1.5 cursor-pointer">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                            <span>Setujui Pengajuan</span>
-                        </button>
-                    </form>
+                    <!-- Container Tombol Aksi Persetujuan -->
+                    <div id="modalActionButtons" class="flex items-center space-x-2">
+                        <!-- Form Tolak -->
+                        <form id="modalRejectForm" method="POST" onsubmit="return handleModalSubmit('tolak')">
+                            @csrf @method('PATCH')
+                            <input type="hidden" name="catatan_persetujuan" class="modalHiddenCatatan">
+                            <button type="submit" class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 hover:border-rose-300 text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition-colors flex items-center space-x-1.5 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                <span>Tolak Pengajuan</span>
+                            </button>
+                        </form>
+
+                        <!-- Form Setujui -->
+                        <form id="modalApproveForm" method="POST" onsubmit="return handleModalSubmit('setujui')">
+                            @csrf @method('PATCH')
+                            <input type="hidden" name="catatan_persetujuan" class="modalHiddenCatatan">
+                            <button type="submit" class="bg-[#11763e] hover:bg-[#0a4520] active:scale-95 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs transition-all flex items-center space-x-1.5 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                                <span>Setujui Pengajuan</span>
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -274,32 +317,6 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const searchInput = document.getElementById('search-cuti');
-        const filterSelect = document.getElementById('filter-status-cuti');
-        const rows = document.querySelectorAll('.cuti-row');
-
-        function applyFilters() {
-            const query = searchInput.value.toLowerCase().trim();
-            const status = filterSelect.value.toLowerCase().trim();
-
-            rows.forEach(row => {
-                const name = (row.dataset.name || '').toLowerCase();
-                const rowStatus = (row.dataset.status || '').toLowerCase();
-
-                const matchQuery = !query || name.includes(query);
-                const matchStatus = !status || rowStatus === status;
-
-                if (matchQuery && matchStatus) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
-            });
-        }
-
-        if (searchInput) searchInput.addEventListener('input', applyFilters);
-        if (filterSelect) filterSelect.addEventListener('change', applyFilters);
-
         // Modal backdrop and escape key listeners
         const modal = document.getElementById('modalDetailCuti');
         if (modal) {
@@ -309,11 +326,29 @@
                 }
             });
         }
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                closeDetailModal();
+        // Pencarian otomatis (live search) saat mengetik & reset otomatis saat dikosongkan
+        const searchInput = document.getElementById('search-cuti');
+        const form = document.getElementById('filter-form-cuti');
+        let debounceTimer = null;
+
+        if (searchInput && form) {
+            if (searchInput.value) {
+                searchInput.focus();
+                const len = searchInput.value.length;
+                searchInput.setSelectionRange(len, len);
             }
-        });
+
+            searchInput.addEventListener('input', function() {
+                clearTimeout(debounceTimer);
+                if (this.value.trim() === '') {
+                    form.submit();
+                    return;
+                }
+                debounceTimer = setTimeout(function() {
+                    form.submit();
+                }, 400);
+            });
+        }
     });
 
     function openDetailModal(btn) {
@@ -340,18 +375,35 @@
         }
         document.getElementById('modalAvatar').textContent = initials;
 
-        // Status badge
+        // Status badge & tombol footer
         const badge = document.getElementById('modalStatusBadge');
+        const actionButtons = document.getElementById('modalActionButtons');
+        const catatanSection = document.getElementById('modalCatatanSection');
+        const btnTutupKiri = document.getElementById('modalBtnTutupKiri');
+        const btnTutupKanan = document.getElementById('modalBtnTutupKanan');
         const status = (d.status || '').toLowerCase();
+
         if (status === 'disetujui') {
-            badge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider bg-emerald-100 text-emerald-700';
+            badge.className = 'text-[11px] font-bold px-3.5 py-1.5 rounded-full uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200/80 shadow-xs';
             badge.textContent = 'Disetujui';
+            if (actionButtons) actionButtons.classList.add('hidden');
+            if (catatanSection) catatanSection.classList.add('hidden');
+            if (btnTutupKiri) btnTutupKiri.classList.add('hidden');
+            if (btnTutupKanan) btnTutupKanan.classList.remove('hidden');
         } else if (status === 'ditolak') {
-            badge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider bg-rose-100 text-rose-700';
+            badge.className = 'text-[11px] font-bold px-3.5 py-1.5 rounded-full uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-200/80 shadow-xs';
             badge.textContent = 'Ditolak';
+            if (actionButtons) actionButtons.classList.add('hidden');
+            if (catatanSection) catatanSection.classList.add('hidden');
+            if (btnTutupKiri) btnTutupKiri.classList.add('hidden');
+            if (btnTutupKanan) btnTutupKanan.classList.remove('hidden');
         } else {
-            badge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider bg-amber-100 text-amber-700';
+            badge.className = 'text-[11px] font-bold px-3.5 py-1.5 rounded-full uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200/80 shadow-xs';
             badge.textContent = 'Menunggu';
+            if (actionButtons) actionButtons.classList.remove('hidden');
+            if (catatanSection) catatanSection.classList.remove('hidden');
+            if (btnTutupKiri) btnTutupKiri.classList.remove('hidden');
+            if (btnTutupKanan) btnTutupKanan.classList.add('hidden');
         }
 
         // Lampiran
@@ -388,9 +440,50 @@
         document.querySelectorAll('.modalHiddenCatatan').forEach(el => el.value = catatan);
 
         if (action === 'tolak') {
-            return confirm('Yakin ingin MENOLAK permohonan cuti ini?');
+            Swal.fire({
+                title: 'Tolak Permohonan Cuti?',
+                text: 'Permohonan cuti ini akan ditandai sebagai Ditolak.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e11d48',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Ya, Tolak',
+                cancelButtonText: 'Batal',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'rounded-2xl',
+                    confirmButton: 'rounded-xl font-bold px-5 py-2.5 text-xs',
+                    cancelButton: 'rounded-xl font-bold px-5 py-2.5 text-xs'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('modalRejectForm').submit();
+                }
+            });
+            return false;
         }
-        return confirm('Yakin ingin MENYETUJUI permohonan cuti ini?');
+
+        Swal.fire({
+            title: 'Setujui Permohonan Cuti?',
+            text: 'Pengajuan cuti karyawan akan disahkan dan kuota cuti akan disesuaikan.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#11763e',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Ya, Setujui',
+            cancelButtonText: 'Batal',
+            reverseButtons: true,
+            customClass: {
+                popup: 'rounded-2xl',
+                confirmButton: 'rounded-xl font-bold px-5 py-2.5 text-xs',
+                cancelButton: 'rounded-xl font-bold px-5 py-2.5 text-xs'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('modalApproveForm').submit();
+            }
+        });
+        return false;
     }
 </script>
 @endpush

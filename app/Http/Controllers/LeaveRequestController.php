@@ -53,7 +53,7 @@ class LeaveRequestController extends Controller
         ));
     }
 
-    public function kelola()
+    public function kelola(Request $request)
     {
         $currentEmployee = Employee::where('email', Auth::user()->email)->first();
         $isAdmin = $currentEmployee && in_array($currentEmployee->role, ['admin', 'super_admin']);
@@ -62,7 +62,26 @@ class LeaveRequestController extends Controller
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
-        $allRequests = LeaveRequest::with('employee')->latest()->get();
+        $query = LeaveRequest::with('employee');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('kode_pengajuan', 'like', "%{$search}%")
+                    ->orWhere('alasan', 'like', "%{$search}%")
+                    ->orWhereHas('employee', function ($eq) use ($search) {
+                        $eq->where('full_name', 'like', "%{$search}%")
+                            ->orWhere('employee_code', 'like', "%{$search}%")
+                            ->orWhere('position', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $allRequests = $query->latest()->paginate(10)->appends($request->query());
 
         return view('cuti.kelola', compact('allRequests', 'isAdmin', 'currentEmployee'));
     }

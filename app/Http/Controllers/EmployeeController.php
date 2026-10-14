@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Divisi;
 use App\Models\Employee;
 use App\Models\Jabatan;
 use App\Models\User;
@@ -34,24 +35,34 @@ class EmployeeController extends Controller
             $query->where('status', $request->status);
         }
 
-        $employees = $query->orderBy('created_at', 'desc')->get();
+        $totalEmployees = Employee::count();
+        $totalWfo = Employee::where('office_id', '!=', 3)->count();
+        $totalWfh = Employee::where('office_id', 3)->count();
+        $totalCuti = Employee::where('status', 'Cuti')->count();
 
-        return view('pegawai.index', compact('employees'));
+        $employees = $query->orderBy('created_at', 'desc')->paginate(10)->appends($request->query());
+        $divisis = Divisi::where('status', 'aktif')->orderBy('nama_divisi')->get();
+        $jabatans = Jabatan::where('status', 'aktif')->orderBy('nama_jabatan')->get();
+        $departments = Employee::whereNotNull('department')->where('department', '!=', '')->distinct()->pluck('department');
+
+        return view('pegawai.index', compact('employees', 'divisis', 'jabatans', 'totalEmployees', 'totalWfo', 'totalWfh', 'totalCuti', 'departments'));
     }
 
     public function create()
     {
         $jabatans = Jabatan::where('status', 'aktif')->orderBy('nama_jabatan')->get();
+        $divisis = Divisi::where('status', 'aktif')->orderBy('nama_divisi')->get();
 
-        return view('pegawai.create', compact('jabatans'));
+        return view('pegawai.create', compact('jabatans', 'divisis'));
     }
 
     public function edit($id)
     {
         $employee = Employee::findOrFail($id);
         $jabatans = Jabatan::where('status', 'aktif')->orderBy('nama_jabatan')->get();
+        $divisis = Divisi::where('status', 'aktif')->orderBy('nama_divisi')->get();
 
-        return view('pegawai.edit', compact('employee', 'jabatans'));
+        return view('pegawai.edit', compact('employee', 'jabatans', 'divisis'));
     }
 
     public function store(Request $request)
@@ -167,7 +178,7 @@ class EmployeeController extends Controller
             'position' => 'required|string|max:255',
             'department' => 'required|string|max:255',
             'status' => 'required|string',
-            'office_id' => 'required|integer',
+            'office_id' => 'nullable|integer',
             'join_date' => 'nullable|date',
             'annual_leave_quota' => 'nullable|integer|min:0|max:60',
         ], [
@@ -179,6 +190,7 @@ class EmployeeController extends Controller
             'department.required' => 'Divisi wajib dipilih.',
         ]);
 
+        $validated['office_id'] = $request->input('office_id', 1);
         $validated['annual_leave_quota'] = $validated['annual_leave_quota'] ?? 12;
 
         return $validated;

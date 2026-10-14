@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Divisi;
 use App\Models\Employee;
 use App\Models\Jabatan;
 use Illuminate\Http\Request;
@@ -100,7 +101,11 @@ class JabatanController extends Controller
             $query->where('status', $request->status);
         }
 
-        $jabatans = $query->orderBy('nama_jabatan', 'asc')->get();
+        if ($request->filled('divisi')) {
+            $query->where('divisi', $request->divisi);
+        }
+
+        $jabatans = $query->orderBy('nama_jabatan', 'asc')->paginate(10)->appends($request->query());
 
         // Hitung jumlah pegawai per jabatan
         $employeeCounts = Employee::selectRaw('position, count(*) as count')
@@ -115,8 +120,9 @@ class JabatanController extends Controller
         $totalJabatan = Jabatan::count();
         $totalAktif = Jabatan::where('status', 'aktif')->count();
         $totalPegawai = Employee::count();
+        $divisis = Divisi::where('status', 'aktif')->orderBy('nama_divisi', 'asc')->get();
 
-        return view('hrd.jabatan', compact('jabatans', 'totalJabatan', 'totalAktif', 'totalPegawai'));
+        return view('hrd.jabatan', compact('jabatans', 'totalJabatan', 'totalAktif', 'totalPegawai', 'divisis'));
     }
 
     /**
@@ -124,9 +130,15 @@ class JabatanController extends Controller
      */
     public function store(Request $request)
     {
+        if ($request->has('gaji_pokok')) {
+            $cleaned = preg_replace('/[^0-9]/', '', (string) $request->gaji_pokok);
+            $request->merge(['gaji_pokok' => $cleaned !== '' ? $cleaned : 0]);
+        }
+
         $validated = $request->validate([
             'nama_jabatan' => 'required|string|max:100',
             'kode_jabatan' => 'required|string|max:50|unique:jabatan,kode_jabatan',
+            'divisi' => 'required|string|max:100',
             'gaji_pokok' => 'nullable|numeric|min:0',
             'status' => 'required|in:aktif,nonaktif',
             'deskripsi' => 'nullable|string|max:500',
@@ -134,6 +146,7 @@ class JabatanController extends Controller
             'nama_jabatan.required' => 'Nama jabatan wajib diisi.',
             'kode_jabatan.required' => 'Kode jabatan wajib diisi.',
             'kode_jabatan.unique' => 'Kode jabatan ini sudah terdaftar.',
+            'divisi.required' => 'Divisi wajib dipilih.',
             'status.required' => 'Status jabatan wajib dipilih.',
         ]);
 
@@ -151,9 +164,15 @@ class JabatanController extends Controller
     {
         $jabatan = Jabatan::findOrFail($id);
 
+        if ($request->has('gaji_pokok')) {
+            $cleaned = preg_replace('/[^0-9]/', '', (string) $request->gaji_pokok);
+            $request->merge(['gaji_pokok' => $cleaned !== '' ? $cleaned : 0]);
+        }
+
         $validated = $request->validate([
             'nama_jabatan' => 'required|string|max:100',
             'kode_jabatan' => 'required|string|max:50|unique:jabatan,kode_jabatan,'.$jabatan->id,
+            'divisi' => 'required|string|max:100',
             'gaji_pokok' => 'nullable|numeric|min:0',
             'status' => 'required|in:aktif,nonaktif',
             'deskripsi' => 'nullable|string|max:500',
@@ -161,6 +180,7 @@ class JabatanController extends Controller
             'nama_jabatan.required' => 'Nama jabatan wajib diisi.',
             'kode_jabatan.required' => 'Kode jabatan wajib diisi.',
             'kode_jabatan.unique' => 'Kode jabatan ini sudah digunakan jabatan lain.',
+            'divisi.required' => 'Divisi wajib dipilih.',
             'status.required' => 'Status jabatan wajib dipilih.',
         ]);
 
@@ -221,7 +241,7 @@ class JabatanController extends Controller
             // UTF-8 BOM untuk Microsoft Excel agar terbaca rapi
             fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
 
-            fputcsv($file, ['No', 'Nama Jabatan', 'Kode Jabatan', 'Estimasi Gaji Pokok (Rp)', 'Status', 'Jumlah Pegawai', 'Deskripsi']);
+            fputcsv($file, ['No', 'Nama Jabatan', 'Kode Jabatan', 'Divisi', 'Estimasi Gaji Pokok (Rp)', 'Status', 'Jumlah Pegawai', 'Deskripsi']);
 
             $no = 1;
             foreach ($jabatans as $item) {
@@ -229,6 +249,7 @@ class JabatanController extends Controller
                     $no++,
                     $item->nama_jabatan,
                     $item->kode_jabatan,
+                    $item->divisi ?? '-',
                     number_format($item->gaji_pokok, 0, ',', '.'),
                     ucfirst($item->status),
                     $employeeCounts[$item->nama_jabatan] ?? 0,

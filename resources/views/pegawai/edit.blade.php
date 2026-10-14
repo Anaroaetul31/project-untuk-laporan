@@ -29,15 +29,13 @@
                     <div>
                         <label class="block text-[13px] font-bold text-slate-700 mb-2">Jabatan <span class="text-rose-500">*</span></label>
                         @if(isset($jabatans) && $jabatans->count() > 0)
-                            <select name="position" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
+                            <select id="select-position" name="position" onchange="autoSelectDivisi(this)" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
+                                <option value="" disabled {{ empty($employee->position) ? 'selected' : '' }}>Pilih Jabatan</option>
                                 @foreach($jabatans as $jb)
-                                    <option value="{{ $jb->nama_jabatan }}" {{ $employee->position == $jb->nama_jabatan ? 'selected' : '' }}>
+                                    <option value="{{ $jb->nama_jabatan }}" data-divisi="{{ $jb->divisi }}" {{ $employee->position == $jb->nama_jabatan ? 'selected' : '' }}>
                                         {{ $jb->nama_jabatan }} ({{ $jb->kode_jabatan }})
                                     </option>
                                 @endforeach
-                                @if(!$jabatans->pluck('nama_jabatan')->contains($employee->position))
-                                    <option value="{{ $employee->position }}" selected>{{ $employee->position }}</option>
-                                @endif
                             </select>
                         @else
                             <input type="text" name="position" value="{{ $employee->position }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none" required>
@@ -47,13 +45,18 @@
                     <!-- Divisi -->
                     <div>
                         <label class="block text-[13px] font-bold text-slate-700 mb-2">Divisi <span class="text-rose-500">*</span></label>
-                        <select name="department" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
-                            <option value="Teknologi Informasi" {{ $employee->department == 'Teknologi Informasi' ? 'selected' : '' }}>Teknologi Informasi</option>
-                            <option value="Sumber Daya Manusia" {{ $employee->department == 'Sumber Daya Manusia' ? 'selected' : '' }}>Sumber Daya Manusia</option>
-                            <option value="Pemasaran" {{ $employee->department == 'Pemasaran' ? 'selected' : '' }}>Pemasaran</option>
-                            <option value="Finansial" {{ $employee->department == 'Finansial' ? 'selected' : '' }}>Finansial</option>
-                            <option value="Operasional" {{ $employee->department == 'Operasional' ? 'selected' : '' }}>Operasional</option>
-                        </select>
+                        @if(isset($divisis) && $divisis->count() > 0)
+                            <select id="select-department" name="department" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
+                                <option value="" disabled {{ empty($employee->department) ? 'selected' : '' }}>Pilih Divisi</option>
+                                @foreach($divisis as $div)
+                                    <option value="{{ $div->nama_divisi }}" {{ $employee->department == $div->nama_divisi ? 'selected' : '' }}>
+                                        {{ $div->nama_divisi }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        @else
+                            <input type="text" name="department" value="{{ $employee->department }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none" required>
+                        @endif
                     </div>
 
                     <!-- Nomor HP -->
@@ -74,16 +77,6 @@
                             <option value="Pegawai Tetap" {{ $employee->status == 'Pegawai Tetap' ? 'selected' : '' }}>Pegawai Tetap</option>
                             <option value="Pegawai Kontrak" {{ $employee->status == 'Pegawai Kontrak' ? 'selected' : '' }}>Pegawai Kontrak</option>
                             <option value="Magang" {{ $employee->status == 'Magang' ? 'selected' : '' }}>Magang</option>
-                        </select>
-                    </div>
-                    
-                    <!-- Lokasi Kerja -->
-                    <div>
-                        <label class="block text-[13px] font-bold text-slate-700 mb-2">Lokasi Kerja <span class="text-rose-500">*</span></label>
-                        <select name="office_id" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
-                            <option value="1" {{ $employee->office_id == 1 ? 'selected' : '' }}>Kantor Pusat</option>
-                            <option value="2" {{ $employee->office_id == 2 ? 'selected' : '' }}>Cabang Sudirman</option>
-                            <option value="3" {{ $employee->office_id == 3 ? 'selected' : '' }}>Kerja Jarak Jauh (WFH)</option>
                         </select>
                     </div>
 
@@ -458,6 +451,20 @@
             });
         }
     })();
+
+    function autoSelectDivisi(selectElem) {
+        const selectedOpt = selectElem.options[selectElem.selectedIndex];
+        const targetDivisi = selectedOpt ? selectedOpt.getAttribute('data-divisi') : '';
+        const deptSelect = document.getElementById('select-department');
+        if (deptSelect && targetDivisi) {
+            for (let i = 0; i < deptSelect.options.length; i++) {
+                if (deptSelect.options[i].value === targetDivisi) {
+                    deptSelect.selectedIndex = i;
+                    break;
+                }
+            }
+        }
+    }
 </script>
 @endpush
 @endsection

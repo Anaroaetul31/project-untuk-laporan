@@ -36,8 +36,12 @@
                 <h3 class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">ADMINISTRASI HRD</h3>
                 <nav class="space-y-1">
                     <!-- Gunakan if(auth()->user()->role == 'hrd') atau @role('hrd') nanti di sini -->
-                    <a href="{{ route('hrd.jabatan') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('hrd/jabatan') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
-                        <svg class="w-4 h-4 {{ Request::is('hrd/jabatan') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    <a href="{{ route('hrd.divisi') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('hrd/divisi*') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
+                        <svg class="w-4 h-4 {{ Request::is('hrd/divisi*') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        <span>Data Divisi</span>
+                    </a>
+                    <a href="{{ route('hrd.jabatan') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('hrd/jabatan*') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
+                        <svg class="w-4 h-4 {{ Request::is('hrd/jabatan*') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                         <span>Data Jabatan</span>
                     </a>
                     <a href="{{ route('pegawai.index') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('pegawai') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
@@ -90,18 +94,21 @@
         <div class="flex items-center justify-between px-2 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors group">
             @php
                 $user = Auth::user();
-                $employee = \App\Models\Employee::where('email', $user->email)->first();
+                $employee = $user ? \App\Models\Employee::where('email', $user->email)->first() : null;
                 $name = $employee ? $employee->full_name : ($user->nama ?? 'User');
                 $id = $employee ? $employee->employee_code : 'Admin';
+                $avatarUrl = ($employee && $employee->photo)
+                    ? Storage::url($employee->photo)
+                    : ('https://ui-avatars.com/api/?name=' . urlencode($name) . '&background=E2E8F0&color=475569');
             @endphp
             <div class="flex items-center space-x-3">
-                <div class="relative">
-                    <img src="https://ui-avatars.com/api/?name={{ urlencode($name) }}&background=E2E8F0&color=475569" alt="{{ $name }}" class="w-9 h-9 rounded-full border border-slate-200">
+                <div class="relative shrink-0">
+                    <img src="{{ $avatarUrl }}" alt="{{ $name }}" class="w-9 h-9 rounded-full object-cover border border-slate-200">
                     <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full"></div>
                 </div>
-                <div>
-                    <h4 class="text-[13px] font-semibold text-slate-800 leading-none mb-1">{{ $name }}</h4>
-                    <p class="text-[11px] text-slate-500 leading-none">ID: {{ $id }}</p>
+                <div class="min-w-0">
+                    <h4 class="text-[13px] font-semibold text-slate-800 leading-none mb-1 truncate">{{ $name }}</h4>
+                    <p class="text-[11px] text-slate-500 leading-none truncate">ID: {{ $id }}</p>
                 </div>
             </div>
             <form method="POST" action="{{ route('logout') }}">

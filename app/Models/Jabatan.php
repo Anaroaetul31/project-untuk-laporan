@@ -14,6 +14,7 @@ class Jabatan extends Model
     protected $fillable = [
         'nama_jabatan',
         'kode_jabatan',
+        'divisi',
         'gaji_pokok',
         'status',
         'deskripsi',
@@ -22,6 +23,14 @@ class Jabatan extends Model
     protected $casts = [
         'gaji_pokok' => 'decimal:2',
     ];
+
+    /**
+     * Relasi ke divisi
+     */
+    public function divisiDetail()
+    {
+        return $this->belongsTo(Divisi::class, 'divisi', 'nama_divisi');
+    }
 
     /**
      * Relasi ke pegawai dengan jabatan ini

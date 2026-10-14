@@ -15,7 +15,14 @@
         'lainnya' => ['Izin Lainnya', 'Keperluan Lain', 'M14 5l7 7m0 0l-7 7m7-7H3'],
     ];
 @endphp
-<div class="space-y-6 pb-10">
+<div class="space-y-6 pb-10 overflow-x-hidden max-w-full">
+    <style>
+        select, option {
+            max-width: 100%;
+            word-wrap: break-word;
+            white-space: normal;
+        }
+    </style>
     
 
 
@@ -139,6 +146,97 @@
             element.classList.add('active');
         }
 
+        function toggleJenisCutiDropdown() {
+            const menu = document.getElementById('custom-jenis-cuti-menu');
+            const arrow = document.getElementById('custom-jenis-cuti-arrow');
+            if (!menu) return;
+            const isOpen = !menu.classList.contains('hidden');
+            if (isOpen) {
+                menu.classList.add('hidden');
+                if (arrow) arrow.style.transform = 'rotate(0deg)';
+            } else {
+                menu.classList.remove('hidden');
+                if (arrow) arrow.style.transform = 'rotate(180deg)';
+                // Close other dropdown
+                const pMenu = document.getElementById('custom-pegawai-menu');
+                const pArrow = document.getElementById('custom-pegawai-arrow');
+                if (pMenu) pMenu.classList.add('hidden');
+                if (pArrow) pArrow.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function selectCustomJenis(jenis, label) {
+            const hiddenJenis = document.getElementById('jenis_cuti_hidden');
+            const hiddenKet = document.getElementById('keterangan_jenis');
+            const selectedText = document.getElementById('custom-jenis-cuti-selected');
+            const ketAturan = document.getElementById('keterangan-aturan');
+
+            if (hiddenJenis) hiddenJenis.value = jenis;
+            if (hiddenKet) hiddenKet.value = label;
+            if (selectedText) selectedText.textContent = label;
+
+            if (ketAturan) {
+                if (jenis === 'tahunan') {
+                    ketAturan.textContent = 'Mengurangi kuota cuti tahunan.';
+                } else if (jenis === 'sakit') {
+                    ketAturan.textContent = 'Tidak mengurangi kuota cuti tahunan (Wajib surat dokter).';
+                } else if (jenis === 'menikah') {
+                    ketAturan.textContent = 'Izin khusus pernikahan (Wajib bukti/undangan resmi).';
+                } else {
+                    ketAturan.textContent = 'Izin keperluan lainnya.';
+                }
+            }
+
+            // Close menu
+            toggleJenisCutiDropdown();
+        }
+
+        function togglePegawaiDropdown() {
+            const menu = document.getElementById('custom-pegawai-menu');
+            const arrow = document.getElementById('custom-pegawai-arrow');
+            if (!menu) return;
+            const isOpen = !menu.classList.contains('hidden');
+            if (isOpen) {
+                menu.classList.add('hidden');
+                if (arrow) arrow.style.transform = 'rotate(0deg)';
+            } else {
+                menu.classList.remove('hidden');
+                if (arrow) arrow.style.transform = 'rotate(180deg)';
+                // Close other dropdown
+                const jMenu = document.getElementById('custom-jenis-cuti-menu');
+                const jArrow = document.getElementById('custom-jenis-cuti-arrow');
+                if (jMenu) jMenu.classList.add('hidden');
+                if (jArrow) jArrow.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function selectCustomPegawai(id, label) {
+            const hiddenEmp = document.getElementById('employee_id_hidden');
+            const selectedText = document.getElementById('custom-pegawai-selected');
+            if (hiddenEmp) hiddenEmp.value = id;
+            if (selectedText) selectedText.textContent = label;
+            togglePegawaiDropdown();
+        }
+
+        // Close dropdown when clicked outside
+        document.addEventListener('click', function(e) {
+            const wrapper = document.getElementById('custom-jenis-cuti-wrapper');
+            const menu = document.getElementById('custom-jenis-cuti-menu');
+            const arrow = document.getElementById('custom-jenis-cuti-arrow');
+            if (wrapper && !wrapper.contains(e.target) && menu && !menu.classList.contains('hidden')) {
+                menu.classList.add('hidden');
+                if (arrow) arrow.style.transform = 'rotate(0deg)';
+            }
+
+            const pWrapper = document.getElementById('custom-pegawai-wrapper');
+            const pMenu = document.getElementById('custom-pegawai-menu');
+            const pArrow = document.getElementById('custom-pegawai-arrow');
+            if (pWrapper && !pWrapper.contains(e.target) && pMenu && !pMenu.classList.contains('hidden')) {
+                pMenu.classList.add('hidden');
+                if (pArrow) pArrow.style.transform = 'rotate(0deg)';
+            }
+        });
+
         document.addEventListener('DOMContentLoaded', function() {
             const filterBtns = document.querySelectorAll('.filter-btn');
             const rows = document.querySelectorAll('.riwayat-row');
@@ -171,6 +269,221 @@
                     if(emptyMsg) emptyMsg.style.display = visibleCount === 0 ? 'block' : 'none';
                 });
             });
+
+            // Sync kategori-card click with radio and active styling
+            const kategoriCards = document.querySelectorAll('.kategori-card');
+            kategoriCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    kategoriCards.forEach(c => {
+                        c.classList.remove('border-[1.5px]', 'border-emerald-500', 'bg-emerald-50/20', 'shadow-sm', 'shadow-emerald-100/50');
+                        c.classList.add('border', 'border-slate-200', 'bg-white');
+                        const icon = c.querySelector('.kategori-icon-wrap');
+                        if (icon) { icon.classList.remove('bg-emerald-100', 'text-emerald-600'); icon.classList.add('bg-slate-50', 'text-slate-400'); }
+                        const title = c.querySelector('.kategori-title');
+                        if (title) { title.classList.remove('text-emerald-800'); title.classList.add('text-slate-700'); }
+                        const sub = c.querySelector('.kategori-subtitle');
+                        if (sub) { sub.classList.remove('text-emerald-600', 'font-semibold'); sub.classList.add('text-slate-400', 'font-normal'); }
+                        const check = c.querySelector('.kategori-check');
+                        if (check) { check.classList.add('hidden'); check.classList.remove('block'); }
+                    });
+
+                    this.classList.add('border-[1.5px]', 'border-emerald-500', 'bg-emerald-50/20', 'shadow-sm', 'shadow-emerald-100/50');
+                    this.classList.remove('border', 'border-slate-200', 'bg-white');
+                    const icon = this.querySelector('.kategori-icon-wrap');
+                    if (icon) { icon.classList.add('bg-emerald-100', 'text-emerald-600'); icon.classList.remove('bg-slate-50', 'text-slate-400'); }
+                    const title = this.querySelector('.kategori-title');
+                    if (title) { title.classList.add('text-emerald-800'); title.classList.remove('text-slate-700'); }
+                    const sub = this.querySelector('.kategori-subtitle');
+                    if (sub) { sub.classList.add('text-emerald-600', 'font-semibold'); sub.classList.remove('text-slate-400', 'font-normal'); }
+                    const check = this.querySelector('.kategori-check');
+                    if (check) { check.classList.remove('hidden'); check.classList.add('block'); }
+
+                    const radio = this.querySelector('input[type="radio"]');
+                    if (radio) {
+                        radio.checked = true;
+                        const ketSelect = document.getElementById('keterangan_jenis');
+                        if (ketSelect) {
+                            if (radio.value === 'tahunan') ketSelect.value = 'Tahunan';
+                            else if (radio.value === 'sakit') ketSelect.value = 'Sakit';
+                            else if (radio.value === 'menikah') ketSelect.value = 'Menikah';
+                            else if (radio.value === 'lainnya') ketSelect.value = 'Lainnya';
+                            ketSelect.dispatchEvent(new Event('change'));
+                        }
+                    }
+                });
+            });
+
+            // ================= FILE UPLOAD HANDLING (DROPZONE & PREVIEW) =================
+            const dropzone = document.getElementById('dropzone');
+            const fileInput = document.getElementById('lampiran');
+            const previewCard = document.getElementById('file-preview-card');
+            const fileNameEl = document.getElementById('file-name');
+            const fileSizeEl = document.getElementById('file-size');
+            const btnRemoveFile = document.getElementById('btn-remove-file');
+            const btnChangeFile = document.getElementById('btn-change-file');
+            const formCuti = document.getElementById('form-cuti');
+            const btnReset = document.getElementById('btn-reset');
+
+            function formatFileSize(bytes) {
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+                return (bytes / 1048576).toFixed(2) + ' MB';
+            }
+
+            function resetFileInput() {
+                if (fileInput) fileInput.value = '';
+                if (previewCard) previewCard.classList.add('hidden');
+                if (dropzone) dropzone.classList.remove('hidden');
+            }
+
+            function handleFiles(files) {
+                if (!files || files.length === 0) return;
+                const file = files[0];
+
+                // Validasi ukuran (maksimal 5MB)
+                const maxSize = 5 * 1024 * 1024;
+                if (file.size > maxSize) {
+                    alert('Ukuran berkas melebihi 5 MB. Silakan pilih berkas yang lebih kecil.');
+                    resetFileInput();
+                    return;
+                }
+
+                // Validasi format file
+                const allowedExtensions = ['pdf', 'png', 'jpg', 'jpeg'];
+                const fileExt = file.name.split('.').pop().toLowerCase();
+                if (!allowedExtensions.includes(fileExt)) {
+                    alert('Format berkas tidak didukung. Harap unggah berkas berekstensi PDF, PNG, JPG, atau JPEG.');
+                    resetFileInput();
+                    return;
+                }
+
+                // Tampilkan preview info berkas
+                if (fileNameEl) fileNameEl.textContent = file.name;
+                if (fileSizeEl) fileSizeEl.textContent = formatFileSize(file.size);
+                if (dropzone) dropzone.classList.add('hidden');
+                if (previewCard) previewCard.classList.remove('hidden');
+            }
+
+            if (dropzone && fileInput) {
+                // Klik pada dropzone membuka file explorer
+                dropzone.addEventListener('click', () => {
+                    fileInput.click();
+                });
+
+                // Drag & drop event
+                ['dragenter', 'dragover'].forEach(eventName => {
+                    dropzone.addEventListener(eventName, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dropzone.classList.add('border-emerald-500', 'bg-emerald-50/50');
+                    });
+                });
+
+                ['dragleave', 'drop'].forEach(eventName => {
+                    dropzone.addEventListener(eventName, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dropzone.classList.remove('border-emerald-500', 'bg-emerald-50/50');
+                    });
+                });
+
+                dropzone.addEventListener('drop', (e) => {
+                    const dt = e.dataTransfer;
+                    if (dt && dt.files && dt.files.length > 0) {
+                        fileInput.files = dt.files;
+                        handleFiles(dt.files);
+                    }
+                });
+            }
+
+            if (fileInput) {
+                fileInput.addEventListener('change', function() {
+                    if (this.files && this.files.length > 0) {
+                        handleFiles(this.files);
+                    } else {
+                        resetFileInput();
+                    }
+                });
+            }
+
+            if (btnChangeFile && fileInput) {
+                btnChangeFile.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    fileInput.click();
+                });
+            }
+
+            if (btnRemoveFile) {
+                btnRemoveFile.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    resetFileInput();
+                });
+            }
+
+            if (btnReset) {
+                btnReset.addEventListener('click', () => {
+                    setTimeout(resetFileInput, 50);
+                });
+            }
+
+            // ================= KALKULASI HARI KERJA & HITUNG KARAKTER =================
+            const tglMulai = document.getElementById('tanggal_mulai');
+            const tglSelesai = document.getElementById('tanggal_selesai');
+            const durasiTotal = document.getElementById('durasi-total');
+            const durasiDetail = document.getElementById('durasi-detail');
+
+            function hitungHariKerja(d1, d2) {
+                let start = new Date(d1);
+                let end = new Date(d2);
+                if (start > end) return 0;
+
+                let count = 0;
+                let cur = new Date(start);
+                while (cur <= end) {
+                    const dayOfWeek = cur.getDay();
+                    if (dayOfWeek !== 0 && dayOfWeek !== 6) { // Bukan Minggu (0) dan bukan Sabtu (6)
+                        count++;
+                    }
+                    cur.setDate(cur.getDate() + 1);
+                }
+                return count;
+            }
+
+            function updateDurasi() {
+                if (!tglMulai || !tglSelesai || !durasiTotal || !durasiDetail) return;
+                const v1 = tglMulai.value;
+                const v2 = tglSelesai.value;
+
+                if (v1 && v2) {
+                    if (new Date(v1) > new Date(v2)) {
+                        durasiTotal.textContent = '0 Hari Kerja';
+                        durasiDetail.textContent = 'Tanggal mulai tidak boleh melebihi tanggal selesai';
+                        durasiDetail.classList.add('text-rose-600');
+                        durasiDetail.classList.remove('text-emerald-600');
+                    } else {
+                        const days = hitungHariKerja(v1, v2);
+                        durasiTotal.textContent = days + ' Hari Kerja';
+                        durasiDetail.textContent = 'Masa cuti dari ' + v1 + ' s.d ' + v2;
+                        durasiDetail.classList.remove('text-rose-600');
+                        durasiDetail.classList.add('text-emerald-600');
+                    }
+                }
+            }
+
+            if (tglMulai) tglMulai.addEventListener('change', updateDurasi);
+            if (tglSelesai) tglSelesai.addEventListener('change', updateDurasi);
+            updateDurasi();
+
+            // Hitung karakter alasan
+            const textareaAlasan = document.getElementById('alasan');
+            const alasanCount = document.getElementById('alasan-count');
+            if (textareaAlasan && alasanCount) {
+                function updateAlasanCount() {
+                    alasanCount.textContent = textareaAlasan.value.length;
+                }
+                textareaAlasan.addEventListener('input', updateAlasanCount);
+                updateAlasanCount();
+            }
         });
     </script>
 
@@ -299,60 +612,88 @@
             <form id="form-cuti" action="{{ route('cuti.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6 sm:space-y-8 pl-0 sm:pl-4">
                 @csrf
 
-                <!-- Pegawai -->
-                <div>
-                    <label for="employee_id" class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-3">Nama Pegawai <span class="text-red-500">*</span></label>
-                    <select id="employee_id" name="employee_id" required class="w-full bg-white border border-slate-200 text-slate-700 text-[13px] font-medium rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block p-3.5 cursor-pointer shadow-sm">
-                        <option value="">— Pilih pegawai —</option>
-                        @foreach ($employees as $emp)
-                            <option value="{{ $emp->id }}"
-                                data-sisa="{{ $emp->remainingAnnualLeave() }}"
-                                @selected(old('employee_id', $currentEmployee?->id) == $emp->id)>
-                                {{ $emp->full_name }} — {{ $emp->position }} ({{ $emp->employee_code }})
-                            </option>
-                        @endforeach
-                    </select>
+                <!-- Pegawai (Custom In-Card Dropdown) -->
+                <div class="w-full min-w-0 relative">
+                    <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-3">Nama Pegawai <span class="text-red-500">*</span></label>
+                    <input type="hidden" name="employee_id" id="employee_id_hidden" value="{{ old('employee_id', $currentEmployee?->id) }}" required>
+                    
+                    <div class="relative w-full" id="custom-pegawai-wrapper">
+                        <!-- Custom Select Trigger Button -->
+                        <button type="button" id="custom-pegawai-btn" onclick="togglePegawaiDropdown()" class="w-full bg-white border border-slate-200 text-slate-700 text-[13px] font-medium rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 p-3.5 flex items-center justify-between shadow-sm text-left transition-all">
+                            <span id="custom-pegawai-selected" class="truncate font-medium text-slate-800">
+                                @php
+                                    $selectedEmp = $employees->firstWhere('id', old('employee_id', $currentEmployee?->id));
+                                @endphp
+                                {{ $selectedEmp ? $selectedEmp->full_name . ' — ' . $selectedEmp->position : '— Pilih pegawai —' }}
+                            </span>
+                            <svg class="w-4 h-4 text-slate-400 shrink-0 ml-2 transition-transform duration-200" id="custom-pegawai-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+
+                        <!-- Custom Dropdown Menu (Strictly within container) -->
+                        <div id="custom-pegawai-menu" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-30 max-h-56 overflow-y-auto py-1.5 divide-y divide-slate-50">
+                            @foreach ($employees as $emp)
+                                <div onclick="selectCustomPegawai('{{ $emp->id }}', '{{ addslashes($emp->full_name . ' — ' . $emp->position) }}')" class="px-4 py-2.5 hover:bg-emerald-50/70 hover:text-emerald-700 text-slate-700 text-[13px] font-medium cursor-pointer transition-colors flex items-center justify-between">
+                                    <span class="truncate pr-2">{{ $emp->full_name }} — {{ $emp->position }}</span>
+                                    <span class="text-[10px] text-emerald-600 font-bold shrink-0">{{ $emp->remainingAnnualLeave() }} Cuti</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
                     @if ($employees->isEmpty())
                         <p class="text-[11px] text-amber-600 mt-2 font-medium">Belum ada data pegawai. Silakan tambahkan pegawai terlebih dahulu di menu <a href="{{ route('pegawai.index') }}" class="underline font-bold">Data Pegawai</a>.</p>
                     @endif
                 </div>
 
-                <!-- Kategori Cuti -->
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-3">Pilih Jenis Cuti <span class="text-red-500">*</span></label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3" id="kategori-container">
-                        @foreach ($kategori as $value => [$title, $subtitle, $icon])
-                            @php $active = $oldJenis === $value; @endphp
-                            <label class="kategori-card {{ $active ? 'border-[1.5px] border-emerald-500 bg-emerald-50/20 shadow-sm shadow-emerald-100/50' : 'border border-slate-200 hover:border-slate-300 bg-white' }} rounded-xl p-3 flex items-center space-x-3 cursor-pointer transition-all relative">
-                                <input type="radio" name="jenis_cuti" value="{{ $value }}" class="hidden" @checked($active)>
-                                <div class="w-8 h-8 rounded-lg {{ $active ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-50 text-slate-400' }} flex items-center justify-center shrink-0 transition-colors kategori-icon-wrap">
-                                    <svg class="kategori-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $icon }}"></path></svg>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <div class="kategori-title text-xs font-bold {{ $active ? 'text-emerald-800' : 'text-slate-700' }} truncate transition-colors">{{ $title }}</div>
-                                    <div class="kategori-subtitle text-[10px] {{ $active ? 'text-emerald-600 font-semibold' : 'text-slate-400 font-normal' }} truncate transition-colors">{{ $subtitle }}</div>
-                                </div>
-                                <div class="kategori-check {{ $active ? 'block' : 'hidden' }} text-emerald-600 shrink-0">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                                </div>
-                            </label>
-                        @endforeach
-                    </div>
-                </div>
+                <!-- Pilih Jenis Cuti (Custom In-Card Dropdown) -->
+                <div class="w-full min-w-0 border border-slate-200 rounded-xl p-4 sm:p-5 bg-slate-50/30 relative">
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-2">Pilih Jenis Cuti <span class="text-red-500">*</span></label>
+                    <input type="hidden" name="jenis_cuti" id="jenis_cuti_hidden" value="{{ old('jenis_cuti', 'tahunan') }}">
+                    <input type="hidden" name="keterangan_jenis" id="keterangan_jenis" value="{{ old('keterangan_jenis', 'Cuti Tahunan') }}">
+                    
+                    <div class="relative w-full" id="custom-jenis-cuti-wrapper">
+                        <!-- Custom Select Trigger Button -->
+                        <button type="button" id="custom-jenis-cuti-btn" onclick="toggleJenisCutiDropdown()" class="w-full bg-white border border-slate-200 text-slate-700 text-[13px] font-medium rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 p-3.5 flex items-center justify-between shadow-sm text-left transition-all">
+                            <span id="custom-jenis-cuti-selected" class="truncate font-medium text-slate-800">
+                                @php
+                                    $currentKet = old('keterangan_jenis', 'Cuti Tahunan');
+                                    if(old('jenis_cuti') == 'sakit') $currentKet = 'Izin Sakit';
+                                    elseif(old('jenis_cuti') == 'menikah') $currentKet = 'Cuti Menikah';
+                                @endphp
+                                {{ $currentKet }}
+                            </span>
+                            <svg class="w-4 h-4 text-slate-400 shrink-0 ml-2 transition-transform duration-200" id="custom-jenis-cuti-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
 
-                <!-- Detail Cuti -->
-                <div class="border border-slate-200 rounded-xl p-5 bg-slate-50/30">
-                    <label for="keterangan_jenis" class="block text-[11px] text-slate-500 mb-2 font-medium">Rincian Jenis Cuti</label>
-                    <select id="keterangan_jenis" name="keterangan_jenis" data-old="{{ old('keterangan_jenis') }}" class="w-full bg-white border border-slate-200 text-slate-700 text-[13px] font-medium rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block p-3.5 cursor-pointer mb-3 shadow-sm">
-                        <option value="">— Pilih Rincian Cuti —</option>
-                        <option value="Tahunan" @selected(old('keterangan_jenis') == 'Tahunan')>Cuti Tahunan</option>
-                        <option value="Sakit" @selected(old('keterangan_jenis') == 'Sakit')>Izin Sakit</option>
-                        <option value="Menikah" @selected(old('keterangan_jenis') == 'Menikah')>Cuti Menikah</option>
-                        <option value="Melahirkan" @selected(old('keterangan_jenis') == 'Melahirkan')>Cuti Melahirkan</option>
-                        <option value="Urusan Keluarga" @selected(old('keterangan_jenis') == 'Urusan Keluarga')>Urusan Keluarga (Penting/Mendesak)</option>
-                        <option value="Lainnya" @selected(old('keterangan_jenis') == 'Lainnya')>Lainnya (Tuliskan di alasan)</option>
-                    </select>
-                    <div class="flex items-center text-[11px] text-slate-500 font-medium">
+                        <!-- Custom Dropdown Menu (Strictly within container) -->
+                        <div id="custom-jenis-cuti-menu" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-30 max-h-56 overflow-y-auto py-1.5 divide-y divide-slate-50">
+                            <div onclick="selectCustomJenis('tahunan', 'Cuti Tahunan')" class="px-4 py-2.5 hover:bg-emerald-50/70 hover:text-emerald-700 text-slate-700 text-[13px] font-medium cursor-pointer transition-colors flex items-center justify-between">
+                                <span>Cuti Tahunan</span>
+                                <span class="text-[10px] text-slate-400">Potong cuti</span>
+                            </div>
+                            <div onclick="selectCustomJenis('sakit', 'Izin Sakit')" class="px-4 py-2.5 hover:bg-emerald-50/70 hover:text-emerald-700 text-slate-700 text-[13px] font-medium cursor-pointer transition-colors flex items-center justify-between">
+                                <span>Izin Sakit</span>
+                                <span class="text-[10px] text-slate-400">Surat dokter</span>
+                            </div>
+                            <div onclick="selectCustomJenis('menikah', 'Cuti Menikah')" class="px-4 py-2.5 hover:bg-emerald-50/70 hover:text-emerald-700 text-slate-700 text-[13px] font-medium cursor-pointer transition-colors flex items-center justify-between">
+                                <span>Cuti Menikah</span>
+                                <span class="text-[10px] text-slate-400">Pernikahan</span>
+                            </div>
+                            <div onclick="selectCustomJenis('lainnya', 'Cuti Melahirkan')" class="px-4 py-2.5 hover:bg-emerald-50/70 hover:text-emerald-700 text-slate-700 text-[13px] font-medium cursor-pointer transition-colors flex items-center justify-between">
+                                <span>Cuti Melahirkan</span>
+                                <span class="text-[10px] text-slate-400">Melahirkan</span>
+                            </div>
+                            <div onclick="selectCustomJenis('lainnya', 'Urusan Keluarga')" class="px-4 py-2.5 hover:bg-emerald-50/70 hover:text-emerald-700 text-slate-700 text-[13px] font-medium cursor-pointer transition-colors flex items-center justify-between">
+                                <span>Urusan Keluarga</span>
+                                <span class="text-[10px] text-slate-400">Keperluan mendesak</span>
+                            </div>
+                            <div onclick="selectCustomJenis('lainnya', 'Izin Lainnya')" class="px-4 py-2.5 hover:bg-emerald-50/70 hover:text-emerald-700 text-slate-700 text-[13px] font-medium cursor-pointer transition-colors flex items-center justify-between">
+                                <span>Izin Lainnya</span>
+                                <span class="text-[10px] text-slate-400">Lainnya</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center text-[11px] text-slate-500 font-medium mt-3">
                         <div class="w-4 h-4 rounded-full border border-emerald-500 flex items-center justify-center mr-2 text-emerald-500 shrink-0">
                             <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
                         </div>
@@ -407,14 +748,47 @@
                         <span class="text-emerald-500 text-[10px] font-bold">Wajib untuk Cuti Menikah / Sakit</span>
                     </div>
 
-                    <label for="lampiran" id="dropzone" class="border-2 border-dashed border-slate-200 rounded-xl p-8 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-slate-50 hover:border-emerald-300 transition-colors cursor-pointer">
-                        <div class="bg-white p-3 rounded-full shadow-sm border border-slate-100 mb-3">
-                            <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                    <div class="relative">
+                        <!-- Dropzone Default Box -->
+                        <div id="dropzone" class="border-2 border-dashed border-slate-200 rounded-xl p-7 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-slate-50 hover:border-emerald-400 transition-all cursor-pointer group">
+                            <div class="bg-white p-3 rounded-full shadow-sm border border-slate-100 mb-3 group-hover:scale-110 group-hover:border-emerald-200 transition-all">
+                                <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                            </div>
+                            <p class="text-[12px] text-slate-600 font-medium mb-1" id="dropzone-label">Tarik dan letakkan berkas di sini, atau <span class="text-emerald-600 font-bold group-hover:underline">Pilih Berkas</span></p>
+                            <p class="text-[10px] text-slate-400">Format yang didukung: PDF, PNG, JPG, JPEG (Maksimal 5 MB)</p>
                         </div>
-                        <p class="text-[12px] text-slate-600 font-medium mb-1" id="lampiran-text">Tarik dan letakkan berkas di sini, atau <span class="text-emerald-600 font-bold">Pilih Berkas</span></p>
-                        <p class="text-[10px] text-slate-400">Format yang didukung: PDF, PNG, JPG (Maksimal 5 MB)</p>
-                        <input type="file" id="lampiran" name="lampiran" accept=".pdf,.png,.jpg,.jpeg" class="hidden">
-                    </label>
+
+                        <!-- File Selected Preview Card (Hidden by default) -->
+                        <div id="file-preview-card" class="hidden border border-emerald-200 bg-emerald-50/40 rounded-xl p-4 flex items-center justify-between">
+                            <div class="flex items-center space-x-3 min-w-0">
+                                <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <p id="file-name" class="text-[12px] font-bold text-slate-800 truncate">nama_berkas.pdf</p>
+                                    <div class="flex items-center space-x-2 text-[10px] text-slate-500">
+                                        <span id="file-size">0 KB</span>
+                                        <span>•</span>
+                                        <span class="text-emerald-600 font-semibold flex items-center">
+                                            <svg class="w-3 h-3 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                                            Siap Terlampir
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2 shrink-0 ml-3">
+                                <button type="button" id="btn-change-file" class="px-3 py-1.5 text-[11px] font-bold text-emerald-700 bg-white border border-emerald-200 hover:bg-emerald-50 rounded-lg transition-colors">
+                                    Ganti
+                                </button>
+                                <button type="button" id="btn-remove-file" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Hapus Berkas">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Real File Input (Hidden) -->
+                        <input type="file" id="lampiran" name="lampiran" accept=".pdf,.png,.jpg,.jpeg,image/png,image/jpeg,application/pdf" class="hidden">
+                    </div>
                 </div>
 
                 <!-- Tombol -->
