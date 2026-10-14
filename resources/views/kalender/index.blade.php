@@ -202,46 +202,87 @@
                 @endif
             </div>
 
-            <!-- Calendar Grid (Responsif Horizontal Scroll di Layar HP agar Tanggal & Acara Tidak Gepeng/Terpotong) -->
-            <div class="overflow-x-auto -mx-3.5 sm:mx-0 px-3.5 sm:px-0 scrollbar-thin">
-                <div id="view-bulan" class="cal-view flex-1 flex flex-col border border-slate-200 rounded-xl overflow-hidden text-sm min-w-[720px] md:min-w-full bg-white">
-                    <!-- Days Header -->
-                    <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-[10px] tracking-widest uppercase py-3 text-slate-500">
-                        <div class="text-rose-500">MIN</div>
-                        <div>SEN</div>
-                        <div>SEL</div>
-                        <div>RAB</div>
-                        <div>KAM</div>
-                        <div>JUM</div>
-                        <div class="text-rose-500">SAB</div>
-                    </div>
+            <!-- Calendar Grid (Bulan) -->
+            <div id="view-bulan" class="cal-view flex-1 flex flex-col border border-slate-200 rounded-xl overflow-hidden text-sm w-full bg-white">
+                <!-- Days Header -->
+                <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-[9px] sm:text-[10px] tracking-wider sm:tracking-widest uppercase py-2 sm:py-3 text-slate-500">
+                    <div class="text-rose-500">MIN</div>
+                    <div>SEN</div>
+                    <div>SEL</div>
+                    <div>RAB</div>
+                    <div>KAM</div>
+                    <div>JUM</div>
+                    <div class="text-rose-500">SAB</div>
+                </div>
 
-                    <!-- Grid Cells -->
-                    <div class="grid grid-cols-7 flex-1 bg-slate-200 gap-px">
-                        @foreach($calendar as $day)
-                        @php
-                            $isToday = $day['is_today'];
-                            $isCurrentMonth = $day['is_current_month'];
-                            $bgColor = $isCurrentMonth ? 'bg-white' : 'bg-slate-50';
-                            $textColor = $isCurrentMonth ? 'text-slate-700' : 'text-slate-400';
-                            if ($day['date']->isSunday()) {
-                                $textColor = $isCurrentMonth ? 'text-rose-500' : 'text-rose-300';
-                            }
-                            if ($day['holidays']->count() > 0) {
-                                $bgColor = 'bg-rose-50/30';
-                            }
-                            if ($isToday) {
-                                $bgColor = 'bg-emerald-50/30 border-2 border-emerald-400 relative z-10 shadow-sm';
-                            }
-                        @endphp
-                        <div class="{{ $bgColor }} min-h-[96px] p-2 flex flex-col">
-                            <span class="{{ $textColor }} font-bold text-xs m-0.5 flex justify-between items-center">
-                                <span>{{ $day['date']->format('j') }}</span>
-                                @if($isToday)
-                                    <span class="text-[8px] bg-[#11763e] text-white px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">HARI INI</span>
-                                @endif
+                <!-- Grid Cells -->
+                <div class="grid grid-cols-7 flex-1 bg-slate-200 gap-px">
+                    @foreach($calendar as $day)
+                    @php
+                        $isToday = $day['is_today'];
+                        $isCurrentMonth = $day['is_current_month'];
+                        $bgColor = $isCurrentMonth ? 'bg-white' : 'bg-slate-50';
+                        $textColor = $isCurrentMonth ? 'text-slate-700' : 'text-slate-400';
+                        if ($day['date']->isSunday()) {
+                            $textColor = $isCurrentMonth ? 'text-rose-500' : 'text-rose-300';
+                        }
+                        if ($day['holidays']->count() > 0) {
+                            $bgColor = 'bg-rose-50/30';
+                        }
+                        if ($isToday) {
+                            $bgColor = 'bg-emerald-50/40 ring-1 sm:ring-2 ring-emerald-500 relative z-10 shadow-xs';
+                        }
+                    @endphp
+                    <div class="cal-day-cell {{ $bgColor }} min-h-[48px] sm:min-h-[96px] p-1 sm:p-2 flex flex-col justify-between sm:justify-start transition-all cursor-pointer select-none"
+                         data-date="{{ $day['date']->toDateString() }}"
+                         data-date-title="{{ $day['date']->locale('id')->translatedFormat('l, d F Y') }}"
+                         data-is-today="{{ $isToday ? '1' : '0' }}"
+                         onclick="handleDayClick(this)">
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="{{ $textColor }} font-bold text-[11px] sm:text-xs {{ $isToday ? 'w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] mx-auto sm:mx-0 sm:w-auto sm:h-auto sm:bg-transparent sm:text-emerald-700 sm:font-bold' : 'w-full text-center sm:text-left' }}">
+                                {{ $day['date']->format('j') }}
                             </span>
+                            @if($isToday)
+                                <span class="text-[8px] bg-[#11763e] text-white px-1.5 py-0.5 rounded font-bold uppercase tracking-wider hidden sm:inline-block">HARI INI</span>
+                            @endif
+                        </div>
+                        
+                        <!-- Mobile Event Indicator Dots (< sm) -->
+                        <div class="flex sm:hidden items-center justify-center gap-0.5 mt-1 flex-wrap">
+                            @if(!empty($day['agendas']))
+                                @foreach($day['agendas'] as $agenda)
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" title="{{ $agenda->judul }}"></span>
+                                @endforeach
+                            @endif
+
+                            @foreach($day['holidays'] as $holiday)
+                            <span class="calendar-event-item w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" 
+                                  data-category="libur-nasional" 
+                                  title="{{ $holiday->shift_name ?? 'Libur' }}"></span>
+                            @endforeach
                             
+                            @foreach($day['leaves'] as $leave)
+                            @php
+                                $mCatSlug = match($leave->jenis_cuti) {
+                                    'tahunan' => 'cuti-tahunan',
+                                    'sakit' => 'izin-sakit',
+                                    default => 'cuti-lainnya',
+                                };
+                                $mDotColor = match($leave->jenis_cuti) {
+                                    'tahunan' => 'bg-emerald-500',
+                                    'sakit' => 'bg-amber-500',
+                                    default => 'bg-sky-500',
+                                };
+                            @endphp
+                            <span class="calendar-event-item w-1.5 h-1.5 rounded-full {{ $mDotColor }} shrink-0" 
+                                  data-category="{{ $mCatSlug }}" 
+                                  title="{{ $leave->employee->full_name ?? 'Karyawan' }}"></span>
+                            @endforeach
+                        </div>
+
+                        <!-- Desktop Event Pills (>= sm, 100% Intact Desktop View) -->
+                        <div class="hidden sm:block space-y-1 mt-1">
                             @if(!empty($day['agendas']))
                                 @foreach($day['agendas'] as $agenda)
                                 <div class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold p-1 rounded mt-1 leading-tight text-center truncate" title="{{ $agenda->judul }} ({{ $agenda->kategori }})">
@@ -278,36 +319,107 @@
                             </div>
                             @endforeach
                         </div>
-                        @endforeach
+
+                        <!-- Hidden Event Data for Mobile Click -->
+                        <div class="cal-day-events-data hidden">
+                            @if(!empty($day['agendas']))
+                                @foreach($day['agendas'] as $agenda)
+                                <div data-type="agenda" 
+                                     data-title="{{ $agenda->judul }}" 
+                                     data-time="{{ $agenda->waktu_mulai ? substr($agenda->waktu_mulai, 0, 5) . ($agenda->waktu_selesai ? ' - ' . substr($agenda->waktu_selesai, 0, 5) : '') : 'Sepanjang Hari' }}" 
+                                     data-badge="{{ $agenda->kategori ?? 'Agenda' }}" 
+                                     data-desc="{{ $agenda->deskripsi ?? '' }}"></div>
+                                @endforeach
+                            @endif
+                            @foreach($day['holidays'] as $holiday)
+                            <div data-type="holiday" 
+                                 data-title="{{ $holiday->shift_name ?? 'Hari Libur' }}" 
+                                 data-badge="Libur" 
+                                 data-desc="Hari Libur Resmi / Operasional"></div>
+                            @endforeach
+                            @foreach($day['leaves'] as $leave)
+                            <div data-type="leave" 
+                                 data-title="{{ $leave->employee->full_name ?? 'Karyawan' }}" 
+                                 data-badge="{{ $leave->jenis_label }}" 
+                                 data-kind="{{ $leave->jenis_cuti }}"
+                                 data-desc="{{ $leave->employee->department ?? 'Staf' }}"></div>
+                            @endforeach
+                        </div>
                     </div>
+                    @endforeach
                 </div>
             </div>
 
-            <!-- View Minggu (Responsif Horizontal Scroll di Layar HP) -->
-            <div class="overflow-x-auto -mx-3.5 sm:mx-0 px-3.5 sm:px-0 scrollbar-thin">
-                <div id="view-minggu" class="cal-view hidden flex-1 flex flex-col border border-slate-200 rounded-xl overflow-hidden text-sm min-w-[720px] md:min-w-full bg-white">
-                    <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-[10px] tracking-widest uppercase py-3 text-slate-500">
-                        <div class="text-rose-500">MIN</div><div>SEN</div><div>SEL</div><div>RAB</div><div>KAM</div><div>JUM</div><div class="text-rose-500">SAB</div>
+            <!-- Detail Acara Tanggal Terpilih (Khusus Layar Mobile agar Rapi & Terbaca) -->
+            <div id="mobile-day-detail-panel" class="sm:hidden mt-3 bg-slate-50 border border-slate-200/80 rounded-xl p-3 shadow-2xs">
+                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200/80">
+                    <div class="flex items-center space-x-1.5 min-w-0 pr-2">
+                        <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <span class="text-xs font-bold text-slate-800 truncate" id="mobile-detail-date">Agenda Hari Ini</span>
                     </div>
-                    <div class="grid grid-cols-7 flex-1 bg-slate-200 gap-px min-h-[300px]">
-                        @php 
-                            $todayIndex = collect($calendar)->search(fn($day) => $day['is_today']);
-                            if($todayIndex === false) { $todayIndex = 0; }
-                            $startIndex = $todayIndex - ($todayIndex % 7);
-                            $weekDays = array_slice($calendar, $startIndex, 7); 
-                        @endphp
-                        @foreach($weekDays as $day)
-                        @php
-                            $isToday = $day['is_today'];
-                            $bgColor = $isToday ? 'bg-emerald-50/30 border-2 border-emerald-400 relative z-10 shadow-sm' : 'bg-white';
-                        @endphp
-                        <div class="{{ $bgColor }} p-2 flex flex-col">
-                            <span class="text-slate-700 font-bold mb-2 flex justify-between items-center">
+                    <span class="text-[10px] text-slate-400 font-medium shrink-0">Klik tanggal untuk cek detail</span>
+                </div>
+                <div id="mobile-detail-list" class="space-y-1.5">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- View Minggu -->
+            <div id="view-minggu" class="cal-view hidden flex-1 flex flex-col border border-slate-200 rounded-xl overflow-hidden text-sm w-full bg-white">
+                <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-[9px] sm:text-[10px] tracking-wider sm:tracking-widest uppercase py-2 sm:py-3 text-slate-500">
+                    <div class="text-rose-500">MIN</div><div>SEN</div><div>SEL</div><div>RAB</div><div>KAM</div><div>JUM</div><div class="text-rose-500">SAB</div>
+                </div>
+                <div class="grid grid-cols-7 flex-1 bg-slate-200 gap-px min-h-[120px] sm:min-h-[300px]">
+                    @php 
+                        $todayIndex = collect($calendar)->search(fn($day) => $day['is_today']);
+                        if($todayIndex === false) { $todayIndex = 0; }
+                        $startIndex = $todayIndex - ($todayIndex % 7);
+                        $weekDays = array_slice($calendar, $startIndex, 7); 
+                    @endphp
+                    @foreach($weekDays as $day)
+                    @php
+                        $isToday = $day['is_today'];
+                        $bgColor = $isToday ? 'bg-emerald-50/30 border-2 border-emerald-400 relative z-10 shadow-sm' : 'bg-white';
+                    @endphp
+                    <div class="{{ $bgColor }} p-1 sm:p-2 flex flex-col">
+                        <div class="flex items-center justify-between mb-1 sm:mb-2">
+                            <span class="text-slate-700 font-bold text-[11px] sm:text-sm {{ $isToday ? 'w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] mx-auto sm:mx-0 sm:w-auto sm:h-auto sm:bg-transparent sm:text-emerald-700' : 'w-full text-center sm:text-left' }}">
                                 {{ $day['date']->format('j') }}
-                                @if($isToday)
-                                    <span class="text-[8px] bg-emerald-600 text-white px-1.5 py-0.5 rounded uppercase tracking-wider">HARI INI</span>
-                                @endif
                             </span>
+                            @if($isToday)
+                                <span class="text-[8px] bg-emerald-600 text-white px-1.5 py-0.5 rounded uppercase tracking-wider font-bold hidden sm:inline-block">HARI INI</span>
+                            @endif
+                        </div>
+
+                        <!-- Mobile Indicator Dots in Week View (< sm) -->
+                        <div class="flex sm:hidden items-center justify-center gap-0.5 mt-0.5 flex-wrap">
+                            @if(!empty($day['agendas']))
+                                @foreach($day['agendas'] as $agenda)
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" title="{{ $agenda->judul }}"></span>
+                                @endforeach
+                            @endif
+                            @foreach($day['holidays'] as $holiday)
+                            <span class="calendar-event-item w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" data-category="libur-nasional" title="{{ $holiday->shift_name ?? 'Libur' }}"></span>
+                            @endforeach
+                            @foreach($day['leaves'] as $leave)
+                            @php
+                                $mCatSlug = match($leave->jenis_cuti) {
+                                    'tahunan' => 'cuti-tahunan',
+                                    'sakit' => 'izin-sakit',
+                                    default => 'cuti-lainnya',
+                                };
+                                $mDotColor = match($leave->jenis_cuti) {
+                                    'tahunan' => 'bg-emerald-500',
+                                    'sakit' => 'bg-amber-500',
+                                    default => 'bg-sky-500',
+                                };
+                            @endphp
+                            <span class="calendar-event-item w-1.5 h-1.5 rounded-full {{ $mDotColor }} shrink-0" data-category="{{ $mCatSlug }}" title="{{ $leave->employee->full_name ?? 'Karyawan' }}"></span>
+                            @endforeach
+                        </div>
+
+                        <!-- Desktop Event Pills in Week View (>= sm) -->
+                        <div class="hidden sm:block space-y-1">
                             @if(!empty($day['agendas']))
                                 @foreach($day['agendas'] as $agenda)
                                 <div class="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold p-1 rounded mb-1 truncate" title="{{ $agenda->judul }} ({{ $agenda->kategori }})">📅 {{ $agenda->judul }}</div>
@@ -340,8 +452,8 @@
                             </div>
                             @endforeach
                         </div>
-                        @endforeach
                     </div>
+                    @endforeach
                 </div>
             </div>
 
@@ -1242,10 +1354,90 @@
         }
     }
 
+    function handleDayClick(cell) {
+        if (!cell) return;
+
+        // Highlight selected cell on mobile
+        document.querySelectorAll('.cal-day-cell').forEach(c => {
+            c.classList.remove('ring-2', 'ring-emerald-500', 'bg-emerald-50/70', 'z-20');
+        });
+        cell.classList.add('ring-2', 'ring-emerald-500', 'bg-emerald-50/70', 'z-20');
+
+        const dateTitle = cell.getAttribute('data-date-title') || 'Agenda Tanggal';
+        const dateLabel = document.getElementById('mobile-detail-date');
+        if (dateLabel) dateLabel.textContent = dateTitle;
+
+        const eventsContainer = cell.querySelector('.cal-day-events-data');
+        const listContainer = document.getElementById('mobile-detail-list');
+        if (!listContainer) return;
+
+        listContainer.innerHTML = '';
+
+        if (!eventsContainer || eventsContainer.children.length === 0) {
+            listContainer.innerHTML = `
+                <div class="text-center py-2.5 text-slate-400 text-xs">
+                    <span>Tidak ada agenda, libur, atau cuti pada tanggal ini.</span>
+                </div>
+            `;
+            return;
+        }
+
+        Array.from(eventsContainer.children).forEach(item => {
+            const type = item.getAttribute('data-type');
+            const title = item.getAttribute('data-title');
+            const badge = item.getAttribute('data-badge');
+            const time = item.getAttribute('data-time') || '';
+            const desc = item.getAttribute('data-desc') || '';
+            const kind = item.getAttribute('data-kind') || '';
+
+            let badgeBg = 'bg-slate-100 text-slate-700 border-slate-200';
+            let icon = '📅';
+
+            if (type === 'agenda') {
+                badgeBg = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                icon = '📌';
+            } else if (type === 'holiday') {
+                badgeBg = 'bg-rose-100 text-rose-800 border-rose-200';
+                icon = '🏖️';
+            } else if (type === 'leave') {
+                if (kind === 'sakit') {
+                    badgeBg = 'bg-amber-100 text-amber-800 border-amber-200';
+                    icon = '💊';
+                } else if (kind === 'tahunan') {
+                    badgeBg = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                    icon = '🌴';
+                } else {
+                    badgeBg = 'bg-sky-100 text-sky-800 border-sky-200';
+                    icon = '📋';
+                }
+            }
+
+            const div = document.createElement('div');
+            div.className = 'flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200/70 shadow-2xs text-xs';
+            div.innerHTML = `
+                <div class="flex items-center space-x-2 min-w-0 pr-2">
+                    <span class="text-sm shrink-0">${icon}</span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-slate-800 truncate">${title}</div>
+                        ${desc || time ? `<div class="text-[10px] text-slate-500 truncate">${time ? time + (desc ? ' • ' + desc : '') : desc}</div>` : ''}
+                    </div>
+                </div>
+                <span class="shrink-0 text-[9px] font-bold px-2 py-0.5 rounded-full border ${badgeBg}">${badge}</span>
+            `;
+            listContainer.appendChild(div);
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         const modal = document.getElementById('managerAgendaModal');
         if (modal && modal.parentElement !== document.body) {
             document.body.appendChild(modal);
+        }
+
+        // Auto-select today on mobile
+        const todayCell = document.querySelector('.cal-day-cell[data-is-today="1"]') || document.querySelector('.cal-day-cell');
+        if (todayCell) {
+            handleDayClick(todayCell);
         }
     });
 
