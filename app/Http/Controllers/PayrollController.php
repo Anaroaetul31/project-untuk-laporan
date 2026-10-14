@@ -15,30 +15,48 @@ class PayrollController extends Controller
     /**
      * Tampilan Slip Gaji Karyawan (Pengguna yang login)
      */
-    public function index()
+    public function index(Request $request)
     {
         $employee = Employee::where('email', Auth::user()->email)->first();
+
+        // Tentukan bulan yang dipilih dari URL query. Jika tidak ada parameter month, selalu kembali ke bulan saat ini (default).
+        $monthParam = $request->query('month');
+
+        try {
+            $selectedDate = $monthParam ? Carbon::createFromFormat('Y-m', $monthParam)->startOfMonth() : Carbon::now()->startOfMonth();
+        } catch (\Exception $e) {
+            $selectedDate = Carbon::now()->startOfMonth();
+        }
+
+        $prevMonth = $selectedDate->copy()->subMonth()->format('Y-m');
+        $nextMonth = $selectedDate->copy()->addMonth()->format('Y-m');
 
         $currentPayroll = null;
         $payrollHistory = collect();
         $daysPresent = 0;
         $lateCount = 0;
+        $ontimeCount = 0;
         $totalWorkDays = 22;
         $attendanceScore = 0;
         $usedLeave = 0;
         $remainingLeave = 12;
 
         if ($employee) {
+            $startOfMonth = $selectedDate->copy()->startOfMonth()->toDateString();
+            $endOfMonth = $selectedDate->copy()->endOfMonth()->toDateString();
+
+            // Coba ambil payroll yang periode_end atau period_start-nya berada di bulan ini
             $currentPayroll = Payroll::where('employee_id', $employee->id)
+                ->where(function ($q) use ($startOfMonth, $endOfMonth) {
+                    $q->whereBetween('period_end', [$startOfMonth, $endOfMonth])
+                      ->orWhereBetween('period_start', [$startOfMonth, $endOfMonth]);
+                })
                 ->orderBy('period_end', 'desc')
                 ->first();
 
             $payrollHistory = Payroll::where('employee_id', $employee->id)
                 ->orderBy('period_end', 'desc')
                 ->get();
-
-            $startOfMonth = Carbon::now()->startOfMonth()->toDateString();
-            $endOfMonth = Carbon::now()->endOfMonth()->toDateString();
 
             $monthlyAttendances = Attendance::where('employee_id', $employee->id)
                 ->whereBetween('date', [$startOfMonth, $endOfMonth])
@@ -48,9 +66,9 @@ class PayrollController extends Controller
             $lateCount = $monthlyAttendances->where('status', 'terlambat')->count();
             $ontimeCount = $monthlyAttendances->where('status', 'hadir')->count();
 
-            $totalWorkDays = Carbon::now()->startOfMonth()->diffInDaysFiltered(function (Carbon $date) {
+            $totalWorkDays = $selectedDate->copy()->startOfMonth()->diffInDaysFiltered(function (Carbon $date) {
                 return ! $date->isWeekend();
-            }, Carbon::now()->endOfMonth()) ?: 22;
+            }, $selectedDate->copy()->endOfMonth()) ?: 22;
 
             $attendanceScore = $totalWorkDays > 0 ? round(($daysPresent / $totalWorkDays) * 100) : 0;
 
@@ -70,11 +88,15 @@ class PayrollController extends Controller
             'payrollHistory',
             'daysPresent',
             'lateCount',
+            'ontimeCount',
             'totalWorkDays',
             'attendanceScore',
             'usedLeave',
             'remainingLeave',
-            'setting'
+            'setting',
+            'selectedDate',
+            'prevMonth',
+            'nextMonth'
         ));
     }
 

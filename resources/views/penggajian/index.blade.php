@@ -23,7 +23,7 @@
                 @if($currentPayroll)
                     Siklus {{ \Carbon\Carbon::parse($currentPayroll->period_start)->format('d M') }} - {{ \Carbon\Carbon::parse($currentPayroll->period_end)->format('d M Y') }}
                 @else
-                    Siklus {{ now()->startOfMonth()->format('d M') }} - {{ now()->endOfMonth()->format('d M Y') }}
+                    Siklus {{ $selectedDate->copy()->startOfMonth()->format('d M') }} - {{ $selectedDate->copy()->endOfMonth()->format('d M Y') }}
                 @endif
             </span>
         </div>
@@ -51,7 +51,7 @@
                             @if($currentPayroll)
                                 Periode: {{ \Carbon\Carbon::parse($currentPayroll->period_start)->format('d M') }} - {{ \Carbon\Carbon::parse($currentPayroll->period_end)->format('d M Y') }} &bull; Status: {{ ucfirst($currentPayroll->status) }}
                             @else
-                                Belum Ada Data Penggajian Bulan Ini ({{ now()->translatedFormat('F Y') }})
+                                Belum Ada Data Penggajian Bulan Ini ({{ $selectedDate->translatedFormat('F Y') }})
                             @endif
                         </span>
                     </div>
@@ -67,12 +67,16 @@
     <!-- Control Bar -->
     <div class="bg-white border border-slate-200 rounded-2xl p-2 flex flex-col md:flex-row justify-between items-center shadow-sm gap-4 mt-6 print:hidden">
         <div class="flex items-center bg-slate-50 rounded-xl p-1 w-full md:w-auto justify-between md:justify-start">
-            <button type="button" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-white rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
+            <a href="{{ route('penggajian.index', ['month' => $prevMonth]) }}" title="Bulan Sebelumnya" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-white rounded-lg transition-colors cursor-pointer flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            </a>
             <div class="px-6 text-center">
-                <div class="text-[13px] font-extrabold text-slate-800 leading-tight">{{ now()->translatedFormat('F Y') }}</div>
-                <div class="text-[9px] font-medium text-slate-500">Siklus: {{ now()->startOfMonth()->format('d M') }} - {{ now()->endOfMonth()->format('d M Y') }}</div>
+                <div class="text-[13px] font-extrabold text-slate-800 leading-tight">{{ $selectedDate->translatedFormat('F Y') }}</div>
+                <div class="text-[9px] font-medium text-slate-500">Siklus: {{ $selectedDate->copy()->startOfMonth()->format('d M') }} - {{ $selectedDate->copy()->endOfMonth()->format('d M Y') }}</div>
             </div>
-            <button type="button" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-white rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
+            <a href="{{ route('penggajian.index', ['month' => $nextMonth]) }}" title="Bulan Berikutnya" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-white rounded-lg transition-colors cursor-pointer flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+            </a>
         </div>
         
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full md:w-auto justify-end">
@@ -99,7 +103,7 @@
                     <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
                     <h3 class="text-[15px] font-bold text-slate-800">Ringkasan Presensi & Rekapitulasi Kerja Karyawan</h3>
                 </div>
-                <p class="text-[11px] text-slate-500 md:ml-6">Data kehadiran tervalidasi &bull; Periode {{ now()->startOfMonth()->format('d M') }} - {{ now()->endOfMonth()->format('d M Y') }}</p>
+                <p class="text-[11px] text-slate-500 md:ml-6">Data kehadiran tervalidasi &bull; Periode {{ $selectedDate->copy()->startOfMonth()->format('d M') }} - {{ $selectedDate->copy()->endOfMonth()->format('d M Y') }}</p>
             </div>
             <div class="bg-slate-50 text-slate-500 px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center space-x-1.5 border border-slate-200 mt-4 md:mt-0">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -419,6 +423,13 @@
 </style>
 
 <script>
+    // Bersihkan query string ?month=... dari URL browser tanpa reload
+    // Sehingga jika pengguna menekan Refresh (F5), halaman langsung kembali ke bulan saat ini (default)
+    if (window.location.search.includes('month=')) {
+        const cleanUrl = window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+    }
+
     // Active state for metric cards
     document.querySelectorAll('.metric-card').forEach(card => {
         card.addEventListener('click', function() {
@@ -433,7 +444,7 @@
         position: "{{ $employee->position ?? '-' }}",
         department: "{{ $employee->department ?? '-' }}",
         company: "{{ $setting->nama_kantor ?? 'CV Akses Digital' }}",
-        period: "{{ $currentPayroll ? \Carbon\Carbon::parse($currentPayroll->period_start)->format('d M') . ' - ' . \Carbon\Carbon::parse($currentPayroll->period_end)->format('d M Y') : now()->startOfMonth()->format('d M') . ' - ' . now()->endOfMonth()->format('d M Y') }}",
+        period: "{{ $currentPayroll ? \Carbon\Carbon::parse($currentPayroll->period_start)->format('d M') . ' - ' . \Carbon\Carbon::parse($currentPayroll->period_end)->format('d M Y') : $selectedDate->copy()->startOfMonth()->format('d M') . ' - ' . $selectedDate->copy()->endOfMonth()->format('d M Y') }}",
         basicSalary: "{{ $currentPayroll ? number_format($currentPayroll->basic_salary, 0, ',', '.') : '0' }}",
         allowances: "{{ $currentPayroll ? number_format($currentPayroll->allowances, 0, ',', '.') : '0' }}",
         deductions: "{{ $currentPayroll ? number_format($currentPayroll->deductions, 0, ',', '.') : '0' }}",
