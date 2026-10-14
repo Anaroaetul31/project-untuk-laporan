@@ -294,17 +294,21 @@
                     <!-- 3. Footer: Tombol Aksi Excel -->
                     <div class="pt-2.5 flex items-center justify-end">
                         @if($absen->employee)
+                            @php
+                                $absenMonthStart = \Carbon\Carbon::parse($absen->date)->startOfMonth()->toDateString();
+                                $absenMonthEnd = \Carbon\Carbon::parse($absen->date)->endOfMonth()->toDateString();
+                            @endphp
                             <a href="{{ route('hrd.rekap-absensi.export-excel', [
                                 'employee_id' => $absen->employee_id,
-                                'start_date' => $startDate,
-                                'end_date' => $endDate
+                                'start_date' => $absenMonthStart,
+                                'end_date' => $absenMonthEnd
                             ]) }}" 
                                class="w-full inline-flex items-center justify-center space-x-1.5 px-3 py-2 bg-emerald-50 hover:bg-[#11763e] text-emerald-700 hover:text-white rounded-xl text-xs font-bold transition-all border border-emerald-200/80 shadow-2xs group cursor-pointer"
-                               title="Unduh Rekap Excel {{ $absen->employee->full_name }}">
+                               title="Unduh Rekap Bulanan Excel {{ $absen->employee->full_name }}">
                                 <svg class="w-3.5 h-3.5 text-emerald-600 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                                 </svg>
-                                <span>Unduh Rekap Excel Pegawai</span>
+                                <span>Unduh Rekap Bulanan Excel</span>
                             </a>
                         @else
                             <span class="text-slate-300 text-xs">-</span>
@@ -400,13 +404,17 @@
                             </td>
                             <td class="px-6 py-4 text-center">
                                 @if($absen->employee)
+                                    @php
+                                        $absenMonthStart = \Carbon\Carbon::parse($absen->date)->startOfMonth()->toDateString();
+                                        $absenMonthEnd = \Carbon\Carbon::parse($absen->date)->endOfMonth()->toDateString();
+                                    @endphp
                                     <a href="{{ route('hrd.rekap-absensi.export-excel', [
                                         'employee_id' => $absen->employee_id,
-                                        'start_date' => $startDate,
-                                        'end_date' => $endDate
+                                        'start_date' => $absenMonthStart,
+                                        'end_date' => $absenMonthEnd
                                     ]) }}" 
                                        class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-[#11763e] text-emerald-700 hover:text-white rounded-lg text-[11px] font-bold transition-all border border-emerald-200/80 hover:border-emerald-700 shadow-xs group cursor-pointer"
-                                       title="Unduh Rekap Excel {{ $absen->employee->full_name }}">
+                                       title="Unduh Rekap Excel 1 Bulan ({{ \Carbon\Carbon::parse($absen->date)->translatedFormat('F Y') }}) - {{ $absen->employee->full_name }}">
                                         <svg class="w-3.5 h-3.5 text-emerald-600 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                                         </svg>
@@ -436,14 +444,8 @@
         
         <div class="p-3.5 sm:p-4 border-t border-slate-100 bg-slate-50/50 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-medium">
             <span class="text-[11px] sm:text-xs text-center md:text-left">Menampilkan <strong>{{ $attendances->firstItem() ?? 0 }}</strong> - <strong>{{ $attendances->lastItem() ?? 0 }}</strong> dari <strong>{{ $attendances->total() }}</strong> catatan presensi pada periode terpilih.</span>
-            <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-                <div class="flex items-center space-x-1">
-                    {{ $attendances->links('pagination::tailwind') }}
-                </div>
-                <a href="{{ route('hrd.rekap-absensi.export-excel') }}?{{ $exportParams }}" class="w-full sm:w-auto inline-flex items-center justify-center px-3 py-2 sm:py-1.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl sm:rounded-lg text-slate-700 font-semibold shadow-sm transition-colors text-xs shrink-0">
-                    <svg class="w-3.5 h-3.5 mr-1.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                    Unduh Format Spreadsheet (.CSV)
-                </a>
+            <div class="flex items-center space-x-1">
+                {{ $attendances->links('pagination::tailwind') }}
             </div>
         </div>
     </div>

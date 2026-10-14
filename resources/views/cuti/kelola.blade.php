@@ -177,51 +177,51 @@
         <div class="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden transform transition-all my-auto animate-in fade-in zoom-in-95 duration-150 flex flex-col">
             
             <!-- Modal Header Kompak & Rapi -->
-            <div class="px-5 py-4 bg-gradient-to-r from-emerald-50/70 via-white to-white border-b border-slate-100 flex items-center justify-between shrink-0">
-                <div class="flex items-center space-x-3">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-100/80 text-[#11763e] flex items-center justify-center shadow-xs shrink-0">
+            <div class="px-4 py-3.5 sm:px-5 sm:py-4 bg-gradient-to-r from-emerald-50/70 via-white to-white border-b border-slate-100 flex items-start sm:items-center justify-between gap-3 shrink-0">
+                <div class="flex items-start sm:items-center space-x-2.5 sm:space-x-3 min-w-0">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-100/80 text-[#11763e] flex items-center justify-center shadow-xs shrink-0 mt-0.5 sm:mt-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     </div>
-                    <div>
-                        <h3 class="text-sm font-extrabold text-slate-800 tracking-tight leading-tight">Detail Permohonan Cuti</h3>
-                        <div class="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-1.5 font-medium">
-                            <span>Kode:</span>
-                            <span id="modalKode" class="font-mono font-bold text-slate-700 bg-slate-100 border border-slate-200/60 px-1.5 py-0.5 rounded text-[10px]">-</span>
-                            <span class="text-slate-300">&bull;</span>
-                            <span>Diajukan:</span>
-                            <span id="modalWaktu" class="text-slate-600 font-semibold">-</span>
+                    <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 tracking-tight leading-tight">Detail Permohonan Cuti</h3>
+                        <div class="text-[10px] sm:text-[11px] text-slate-400 mt-1 sm:mt-0.5 flex flex-wrap items-center gap-1 sm:gap-1.5 font-medium">
+                            <span class="text-slate-400">Kode:</span>
+                            <span id="modalKode" class="font-mono font-bold text-slate-700 bg-slate-100 border border-slate-200/60 px-1.5 py-0.5 rounded text-[9px] sm:text-[10px]">-</span>
+                            <span class="text-slate-300 hidden sm:inline">&bull;</span>
+                            <span class="text-slate-400 ml-1 sm:ml-0">Diajukan:</span>
+                            <span id="modalWaktu" class="text-slate-600 font-semibold truncate">-</span>
                         </div>
                     </div>
                 </div>
-                <div class="flex items-center space-x-2 shrink-0">
-                    <span id="modalStatusBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200/80 shadow-xs">Menunggu</span>
-                    <button type="button" onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-700 hover:bg-slate-100 p-1.5 rounded-lg transition-colors cursor-pointer" title="Tutup Modal">
+                <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+                    <span id="modalStatusBadge" class="text-[9px] sm:text-[10px] font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200/80 shadow-xs whitespace-nowrap">Menunggu</span>
+                    <button type="button" onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-700 hover:bg-slate-100 p-1 sm:p-1.5 rounded-lg transition-colors cursor-pointer" title="Tutup Modal">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
             </div>
 
             <!-- Modal Body Kompak & Pas (Tidak Terlalu Longgar) -->
-            <div class="p-5 space-y-3.5 max-h-[72vh] overflow-y-auto">
+            <div class="p-3.5 sm:p-5 space-y-3 sm:space-y-3.5 max-h-[75vh] sm:max-h-[72vh] overflow-y-auto">
                 <!-- Card Data Karyawan -->
-                <div class="p-3.5 bg-gradient-to-r from-slate-50 via-slate-50/80 to-emerald-50/20 rounded-xl border border-slate-200/70 flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-[#0e5c2b] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs" id="modalAvatar">
+                <div class="p-3 sm:p-3.5 bg-gradient-to-r from-slate-50 via-slate-50/80 to-emerald-50/20 rounded-xl border border-slate-200/70 flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-[#0e5c2b] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs" id="modalAvatar">
                             DP
                         </div>
-                        <div>
-                            <h4 class="text-xs font-extrabold text-slate-900 leading-tight" id="modalNama">-</h4>
-                            <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5 font-medium">
-                                <span id="modalJabatan" class="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded text-[10px]">-</span>
-                                <span class="text-slate-300">&bull;</span>
-                                <span class="text-slate-400">NIP:</span>
-                                <span id="modalNip" class="font-mono text-slate-700 font-semibold text-[11px]">-</span>
+                        <div class="min-w-0">
+                            <h4 class="text-xs sm:text-xs font-extrabold text-slate-900 leading-tight truncate" id="modalNama">-</h4>
+                            <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1 flex flex-wrap items-center gap-1 sm:gap-1.5 font-medium">
+                                <span id="modalJabatan" class="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] whitespace-nowrap">-</span>
+                                <span class="text-slate-300 hidden sm:inline">&bull;</span>
+                                <span class="text-slate-400 ml-1 sm:ml-0">NIP:</span>
+                                <span id="modalNip" class="font-mono text-slate-700 font-semibold text-[10px] sm:text-[11px] whitespace-nowrap">-</span>
                             </div>
                         </div>
                     </div>
-                    <div class="text-right pl-4 border-l border-slate-200">
-                        <span class="text-[9px] uppercase font-bold text-slate-400 tracking-wider block">Total Durasi</span>
-                        <div class="text-lg font-black text-emerald-700 leading-tight mt-0.5" id="modalJumlahHari">0 Hari</div>
+                    <div class="text-right pl-3 sm:pl-4 border-l border-slate-200 shrink-0">
+                        <span class="text-[8px] sm:text-[9px] uppercase font-bold text-slate-400 tracking-wider block whitespace-nowrap">Total Durasi</span>
+                        <div class="text-base sm:text-lg font-black text-emerald-700 leading-tight mt-0.5 whitespace-nowrap" id="modalJumlahHari">0 Hari</div>
                     </div>
                 </div>
 
@@ -272,17 +272,17 @@
             </div>
 
             <!-- Modal Footer: Aksi yang Kompak, Rapi dan Presisi -->
-            <div class="px-5 py-3 bg-slate-50/90 border-t border-slate-200/80 flex items-center justify-between gap-3 shrink-0 rounded-b-2xl">
+            <div class="px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50/90 border-t border-slate-200/80 flex items-center justify-between gap-2.5 sm:gap-3 shrink-0 rounded-b-2xl">
                 <div>
                     <!-- Tombol Tutup Sekunder bila ada tombol aksi di kanan -->
-                    <button type="button" id="modalBtnTutupKiri" onclick="closeDetailModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition-all shadow-xs cursor-pointer">
+                    <button type="button" id="modalBtnTutupKiri" onclick="closeDetailModal()" class="px-3.5 py-2 sm:px-4 sm:py-2 text-xs font-bold text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition-all shadow-xs cursor-pointer">
                         Tutup
                     </button>
                 </div>
                 
                 <div class="flex items-center space-x-2 justify-end">
                     <!-- Tombol Tutup Utama bila permohonan sudah selesai/tidak ada aksi -->
-                    <button type="button" id="modalBtnTutupKanan" onclick="closeDetailModal()" class="hidden px-5 py-2 text-xs font-bold text-white bg-[#11763e] hover:bg-[#0a4520] active:scale-95 rounded-xl transition-all shadow-xs cursor-pointer">
+                    <button type="button" id="modalBtnTutupKanan" onclick="closeDetailModal()" class="hidden px-4 py-2 sm:px-5 sm:py-2 text-xs font-bold text-white bg-[#11763e] hover:bg-[#0a4520] active:scale-95 rounded-xl transition-all shadow-xs cursor-pointer">
                         Tutup
                     </button>
 
@@ -292,9 +292,9 @@
                         <form id="modalRejectForm" method="POST" onsubmit="return handleModalSubmit('tolak')">
                             @csrf @method('PATCH')
                             <input type="hidden" name="catatan_persetujuan" class="modalHiddenCatatan">
-                            <button type="submit" class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 hover:border-rose-300 text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition-colors flex items-center space-x-1.5 cursor-pointer">
+                            <button type="submit" class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 hover:border-rose-300 text-xs font-bold px-3 py-2 sm:px-3.5 sm:py-2 rounded-xl shadow-xs transition-colors flex items-center space-x-1 sm:space-x-1.5 cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                <span>Tolak Pengajuan</span>
+                                <span>Tolak</span>
                             </button>
                         </form>
 
@@ -302,9 +302,9 @@
                         <form id="modalApproveForm" method="POST" onsubmit="return handleModalSubmit('setujui')">
                             @csrf @method('PATCH')
                             <input type="hidden" name="catatan_persetujuan" class="modalHiddenCatatan">
-                            <button type="submit" class="bg-[#11763e] hover:bg-[#0a4520] active:scale-95 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs transition-all flex items-center space-x-1.5 cursor-pointer">
+                            <button type="submit" class="bg-[#11763e] hover:bg-[#0a4520] active:scale-95 text-white text-xs font-bold px-3.5 py-2 sm:px-4 sm:py-2 rounded-xl shadow-xs transition-all flex items-center space-x-1 sm:space-x-1.5 cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                                <span>Setujui Pengajuan</span>
+                                <span>Setujui</span>
                             </button>
                         </form>
                     </div>
