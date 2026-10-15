@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Agenda;
 use App\Models\Employee;
+use App\Models\LeaveRequest;
 use App\Models\Schedule;
 use App\Models\Setting;
 use Carbon\Carbon;
@@ -42,13 +43,38 @@ class AgendaController extends Controller
             ->orderBy('waktu_mulai', 'asc')
             ->get();
 
-        // 2. Ambil Hari Libur Resmi Perusahaan dari Schedule (Bukan jadwal akhir pekan biasa)
-        $holidays = Schedule::where('is_holiday', true)
+        // 2. Ambil Hari Libur Resmi Perusahaan dari Schedule & Hari Libur Nasional Resmi Indonesia
+        $dbHolidays = Schedule::where('is_holiday', true)
             ->whereNotNull('shift_name')
             ->where('shift_name', '!=', 'Akhir Pekan')
             ->whereBetween('date', [$startDate, $endDate])
-            ->get()
-            ->unique('date');
+            ->get();
+
+        $allNationalHolidays = ScheduleController::getIndonesianHolidays($year);
+        $mergedHolidays = collect();
+
+        foreach ($dbHolidays as $dbh) {
+            $mergedHolidays->push([
+                'id' => 'h-'.$dbh->id,
+                'name' => $dbh->shift_name ?? 'Libur Resmi',
+                'date' => Carbon::parse($dbh->date)->format('Y-m-d'),
+            ]);
+        }
+
+        foreach ($allNationalHolidays as $hDate => $hName) {
+            if ($hDate >= $startDate && $hDate <= $endDate) {
+                $alreadyExists = $mergedHolidays->first(function ($item) use ($hDate) {
+                    return $item['date'] === $hDate;
+                });
+                if (! $alreadyExists) {
+                    $mergedHolidays->push([
+                        'id' => 'nat-'.$hDate,
+                        'name' => $hName,
+                        'date' => $hDate,
+                    ]);
+                }
+            }
+        }
 
         $items = [];
         $activeDates = [];
@@ -63,23 +89,23 @@ class AgendaController extends Controller
                 'judul' => $a->judul,
                 'tanggal' => $dateStr,
                 'tanggal_formatted' => $a->tanggal->locale('id')->isoFormat('dddd, D MMMM Y'),
-                'waktu' => $a->waktu_mulai ? substr($a->waktu_mulai, 0, 5) . ($a->waktu_selesai ? ' - ' . substr($a->waktu_selesai, 0, 5) . ' WIB' : ' WIB') : 'Sepanjang Hari',
+                'waktu' => $a->waktu_mulai ? substr($a->waktu_mulai, 0, 5).($a->waktu_selesai ? ' - '.substr($a->waktu_selesai, 0, 5).' WIB' : ' WIB') : 'Sepanjang Hari',
                 'kategori' => $a->kategori,
                 'deskripsi' => $a->deskripsi,
                 'created_by' => $a->created_by ?? 'Manajer',
             ];
         }
 
-        foreach ($holidays as $h) {
-            $hDate = Carbon::parse($h->date)->format('Y-m-d');
+        foreach ($mergedHolidays as $h) {
+            $hDate = $h['date'];
             $activeDates[] = $hDate;
             $holidayDates[] = $hDate;
             $items[] = [
-                'id' => 'h-' . $h->id,
+                'id' => $h['id'],
                 'type' => 'libur',
-                'judul' => $h->shift_name ?? 'Libur Resmi',
+                'judul' => $h['name'],
                 'tanggal' => $hDate,
-                'tanggal_formatted' => Carbon::parse($h->date)->locale('id')->isoFormat('dddd, D MMMM Y'),
+                'tanggal_formatted' => Carbon::parse($hDate)->locale('id')->isoFormat('dddd, D MMMM Y'),
                 'waktu' => 'Libur Nasional',
                 'kategori' => 'libur',
                 'deskripsi' => 'Hari Libur Resmi / Cuti Bersama Perusahaan',
@@ -87,12 +113,55 @@ class AgendaController extends Controller
             ];
         }
 
+        // 3. Ambil Karyawan Cuti & Izin yang Telah Disetujui (Approved)
+        $leaves = LeaveRequest::with('employee')
+            ->where('status', 'disetujui')
+            ->where(function ($q) use ($startDate, $endDate) {
+                $q->whereBetween('tanggal_mulai', [$startDate, $endDate])
+                    ->orWhereBetween('tanggal_selesai', [$startDate, $endDate])
+                    ->orWhere(function ($sub) use ($startDate, $endDate) {
+                        $sub->where('tanggal_mulai', '<=', $startDate)
+                            ->where('tanggal_selesai', '>=', $endDate);
+                    });
+            })
+            ->get();
+
+        foreach ($leaves as $leave) {
+            $empName = $leave->employee->full_name ?? 'Karyawan';
+            $cat = match ($leave->jenis_cuti) {
+                'sakit' => 'izin-sakit',
+                'tahunan' => 'cuti-tahunan',
+                default => 'cuti-lainnya',
+            };
+
+            $start = Carbon::parse(max($leave->tanggal_mulai->toDateString(), $startDate));
+            $end = Carbon::parse(min($leave->tanggal_selesai->toDateString(), $endDate));
+
+            $curr = $start->copy();
+            while ($curr <= $end) {
+                $dStr = $curr->toDateString();
+                $activeDates[] = $dStr;
+                $items[] = [
+                    'id' => 'leave-'.$leave->id.'-'.$dStr,
+                    'type' => 'cuti',
+                    'judul' => $empName.' ('.$leave->jenis_label.')',
+                    'tanggal' => $dStr,
+                    'tanggal_formatted' => $curr->locale('id')->isoFormat('dddd, D MMMM Y'),
+                    'waktu' => $leave->jenis_label,
+                    'kategori' => $cat,
+                    'deskripsi' => $leave->alasan ? 'Alasan: '.$leave->alasan : 'Cuti/Izin Disetujui',
+                    'created_by' => $leave->employee->department ?? 'Staf Perusahaan',
+                ];
+                $curr->addDay();
+            }
+        }
+
         usort($items, function ($a, $b) {
             return strcmp($a['tanggal'], $b['tanggal']);
         });
 
         $totalAgendaBulanIni = $agendas->count();
-        $totalLiburBulanIni = $holidays->count();
+        $totalLiburBulanIni = $mergedHolidays->count();
         $totalSemuaEvent = count($items);
 
         $todayStr = Carbon::today()->toDateString();
@@ -112,7 +181,7 @@ class AgendaController extends Controller
             'nextMonth',
             'items',
             'agendas',
-            'holidays',
+            'mergedHolidays',
             'activeDates',
             'holidayDates',
             'totalAgendaBulanIni',
@@ -124,7 +193,7 @@ class AgendaController extends Controller
     }
 
     /**
-     * Mendapatkan agenda perusahaan untuk kalender mini (Hanya agenda & hari libur, TANPA data cuti pegawai)
+     * Mendapatkan data kalender mini (Agenda, Hari Libur Nasional, serta Cuti & Izin Pegawai)
      */
     public function getMonthly(Request $request)
     {
@@ -140,16 +209,55 @@ class AgendaController extends Controller
             ->orderBy('waktu_mulai', 'asc')
             ->get();
 
-        // 2. Ambil Hari Libur Resmi Perusahaan dari Schedule (Bukan jadwal akhir pekan biasa)
-        $holidays = Schedule::where('is_holiday', true)
+        // 2. Ambil Hari Libur Resmi Perusahaan dari Schedule & Libur Nasional Indonesia
+        $dbHolidays = Schedule::where('is_holiday', true)
             ->whereNotNull('shift_name')
             ->where('shift_name', '!=', 'Akhir Pekan')
             ->whereBetween('date', [$startDate, $endDate])
-            ->get()
-            ->unique('date');
+            ->get();
+
+        $allNationalHolidays = ScheduleController::getIndonesianHolidays($year);
+        $mergedHolidays = collect();
+
+        foreach ($dbHolidays as $dbh) {
+            $mergedHolidays->push([
+                'id' => 'h-'.$dbh->id,
+                'name' => $dbh->shift_name ?? 'Libur Resmi',
+                'date' => Carbon::parse($dbh->date)->format('Y-m-d'),
+            ]);
+        }
+
+        foreach ($allNationalHolidays as $hDate => $hName) {
+            if ($hDate >= $startDate && $hDate <= $endDate) {
+                $alreadyExists = $mergedHolidays->first(function ($item) use ($hDate) {
+                    return $item['date'] === $hDate;
+                });
+                if (! $alreadyExists) {
+                    $mergedHolidays->push([
+                        'id' => 'nat-'.$hDate,
+                        'name' => $hName,
+                        'date' => $hDate,
+                    ]);
+                }
+            }
+        }
+
+        // 3. Ambil Karyawan Cuti & Izin yang Telah Disetujui (Approved)
+        $leaves = LeaveRequest::with('employee')
+            ->where('status', 'disetujui')
+            ->where(function ($q) use ($startDate, $endDate) {
+                $q->whereBetween('tanggal_mulai', [$startDate, $endDate])
+                    ->orWhereBetween('tanggal_selesai', [$startDate, $endDate])
+                    ->orWhere(function ($sub) use ($startDate, $endDate) {
+                        $sub->where('tanggal_mulai', '<=', $startDate)
+                            ->where('tanggal_selesai', '>=', $endDate);
+                    });
+            })
+            ->get();
 
         $items = [];
         $activeDates = [];
+        $holidayDates = [];
 
         foreach ($agendas as $a) {
             $dateStr = $a->tanggal->format('Y-m-d');
@@ -167,20 +275,51 @@ class AgendaController extends Controller
             ];
         }
 
-        foreach ($holidays as $h) {
-            $hDate = Carbon::parse($h->date)->format('Y-m-d');
+        foreach ($mergedHolidays as $h) {
+            $hDate = $h['date'];
             $activeDates[] = $hDate;
+            $holidayDates[] = $hDate;
             $items[] = [
-                'id' => 'h-'.$h->id,
+                'id' => $h['id'],
                 'type' => 'libur',
-                'judul' => $h->shift_name ?? 'Libur Resmi',
+                'judul' => $h['name'],
                 'tanggal' => $hDate,
-                'tanggal_formatted' => Carbon::parse($h->date)->locale('id')->isoFormat('dddd, D MMMM Y'),
+                'tanggal_formatted' => Carbon::parse($hDate)->locale('id')->isoFormat('dddd, D MMMM Y'),
                 'waktu' => 'Libur Nasional',
                 'kategori' => 'libur',
                 'deskripsi' => 'Hari Libur Resmi / Cuti Bersama Perusahaan',
                 'created_by' => 'Sistem HRD',
             ];
+        }
+
+        foreach ($leaves as $leave) {
+            $empName = $leave->employee->full_name ?? 'Karyawan';
+            $cat = match ($leave->jenis_cuti) {
+                'sakit' => 'izin-sakit',
+                'tahunan' => 'cuti-tahunan',
+                default => 'cuti-lainnya',
+            };
+
+            $start = Carbon::parse(max($leave->tanggal_mulai->toDateString(), $startDate));
+            $end = Carbon::parse(min($leave->tanggal_selesai->toDateString(), $endDate));
+
+            $curr = $start->copy();
+            while ($curr <= $end) {
+                $dStr = $curr->toDateString();
+                $activeDates[] = $dStr;
+                $items[] = [
+                    'id' => 'leave-'.$leave->id.'-'.$dStr,
+                    'type' => 'cuti',
+                    'judul' => $empName.' ('.$leave->jenis_label.')',
+                    'tanggal' => $dStr,
+                    'tanggal_formatted' => $curr->locale('id')->isoFormat('dddd, D MMMM Y'),
+                    'waktu' => $leave->jenis_label,
+                    'kategori' => $cat,
+                    'deskripsi' => $leave->alasan ? 'Alasan: '.$leave->alasan : 'Cuti/Izin Disetujui',
+                    'created_by' => $leave->employee->department ?? 'Staf Perusahaan',
+                ];
+                $curr->addDay();
+            }
         }
 
         // Urutkan item berdasarkan tanggal

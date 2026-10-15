@@ -75,4 +75,23 @@ class LeaveRequest extends Model
     {
         return self::STATUS[$this->status] ?? ucfirst($this->status);
     }
+
+    /**
+     * Get list of file attachment paths.
+     *
+     * @return array<int, string>
+     */
+    public function getLampiranListAttribute(): array
+    {
+        if (empty($this->lampiran)) {
+            return [];
+        }
+
+        $decoded = json_decode($this->lampiran, true);
+        if (is_array($decoded)) {
+            return $decoded;
+        }
+
+        return [$this->lampiran];
+    }
 }

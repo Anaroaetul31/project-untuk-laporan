@@ -313,16 +313,16 @@
                 });
             });
 
-            // ================= FILE UPLOAD HANDLING (DROPZONE & PREVIEW) =================
+            // ================= MULTI FILE UPLOAD HANDLING =================
             const dropzone = document.getElementById('dropzone');
             const fileInput = document.getElementById('lampiran');
-            const previewCard = document.getElementById('file-preview-card');
-            const fileNameEl = document.getElementById('file-name');
-            const fileSizeEl = document.getElementById('file-size');
-            const btnRemoveFile = document.getElementById('btn-remove-file');
-            const btnChangeFile = document.getElementById('btn-change-file');
-            const formCuti = document.getElementById('form-cuti');
+            const fileListContainer = document.getElementById('file-list-container');
+            const fileItemsList = document.getElementById('file-items-list');
+            const fileCountLabel = document.getElementById('file-count-label');
+            const btnAddMore = document.getElementById('btn-add-more-file');
             const btnReset = document.getElementById('btn-reset');
+
+            let dtFiles = new DataTransfer();
 
             function formatFileSize(bytes) {
                 if (bytes < 1024) return bytes + ' B';
@@ -330,47 +330,111 @@
                 return (bytes / 1048576).toFixed(2) + ' MB';
             }
 
-            function resetFileInput() {
-                if (fileInput) fileInput.value = '';
-                if (previewCard) previewCard.classList.add('hidden');
-                if (dropzone) dropzone.classList.remove('hidden');
+            function updateFileUI() {
+                if (!fileInput || !fileListContainer || !fileItemsList) return;
+                
+                // Sync to real input
+                fileInput.files = dtFiles.files;
+                const count = dtFiles.files.length;
+
+                if (count === 0) {
+                    fileListContainer.classList.add('hidden');
+                    fileItemsList.innerHTML = '';
+                    if (dropzone) dropzone.classList.remove('hidden');
+                    return;
+                }
+
+                if (fileCountLabel) {
+                    fileCountLabel.textContent = `${count} Berkas Terpilih`;
+                }
+
+                fileItemsList.innerHTML = '';
+                Array.from(dtFiles.files).forEach((file, index) => {
+                    const isPdf = file.name.toLowerCase().endsWith('.pdf');
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'border border-emerald-200 bg-emerald-50/40 rounded-xl p-3 sm:p-3.5 flex items-center justify-between transition-all hover:bg-emerald-50/70';
+                    itemDiv.innerHTML = `
+                        <div class="flex items-center space-x-3 min-w-0">
+                            <div class="w-9 h-9 rounded-lg ${isPdf ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'} flex items-center justify-center shrink-0">
+                                ${isPdf 
+                                    ? '<svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>'
+                                    : '<svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>'
+                                }
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[12px] font-bold text-slate-800 truncate">${file.name}</p>
+                                <div class="flex items-center space-x-2 text-[10px] text-slate-500">
+                                    <span>${formatFileSize(file.size)}</span>
+                                    <span>•</span>
+                                    <span class="text-emerald-600 font-semibold flex items-center">
+                                        <svg class="w-3 h-3 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                                        Siap Terlampir
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-remove-single p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors ml-2 shrink-0" data-index="${index}" title="Hapus Berkas">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    `;
+                    fileItemsList.appendChild(itemDiv);
+                });
+
+                fileListContainer.classList.remove('hidden');
+
+                // Attach remove events
+                fileItemsList.querySelectorAll('.btn-remove-single').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const idx = parseInt(this.getAttribute('data-index'));
+                        const newDt = new DataTransfer();
+                        Array.from(dtFiles.files).forEach((f, i) => {
+                            if (i !== idx) newDt.items.add(f);
+                        });
+                        dtFiles = newDt;
+                        updateFileUI();
+                    });
+                });
             }
 
             function handleFiles(files) {
                 if (!files || files.length === 0) return;
-                const file = files[0];
-
-                // Validasi ukuran (maksimal 5MB)
-                const maxSize = 5 * 1024 * 1024;
-                if (file.size > maxSize) {
-                    alert('Ukuran berkas melebihi 5 MB. Silakan pilih berkas yang lebih kecil.');
-                    resetFileInput();
-                    return;
-                }
-
-                // Validasi format file
                 const allowedExtensions = ['pdf', 'png', 'jpg', 'jpeg'];
-                const fileExt = file.name.split('.').pop().toLowerCase();
-                if (!allowedExtensions.includes(fileExt)) {
-                    alert('Format berkas tidak didukung. Harap unggah berkas berekstensi PDF, PNG, JPG, atau JPEG.');
-                    resetFileInput();
-                    return;
-                }
+                const maxSize = 5 * 1024 * 1024;
 
-                // Tampilkan preview info berkas
-                if (fileNameEl) fileNameEl.textContent = file.name;
-                if (fileSizeEl) fileSizeEl.textContent = formatFileSize(file.size);
-                if (dropzone) dropzone.classList.add('hidden');
-                if (previewCard) previewCard.classList.remove('hidden');
+                Array.from(files).forEach(file => {
+                    const ext = file.name.split('.').pop().toLowerCase();
+                    if (!allowedExtensions.includes(ext)) {
+                        alert(`Berkas "${file.name}" tidak didukung. Format harus PDF, PNG, JPG, atau JPEG.`);
+                        return;
+                    }
+                    if (file.size > maxSize) {
+                        alert(`Berkas "${file.name}" melebihi ukuran maksimal 5 MB.`);
+                        return;
+                    }
+
+                    // Cek duplikasi nama & ukuran
+                    let exists = false;
+                    for (let i = 0; i < dtFiles.items.length; i++) {
+                        const existing = dtFiles.files[i];
+                        if (existing.name === file.name && existing.size === file.size) {
+                            exists = true;
+                            break;
+                        }
+                    }
+                    if (!exists) {
+                        dtFiles.items.add(file);
+                    }
+                });
+
+                updateFileUI();
             }
 
             if (dropzone && fileInput) {
-                // Klik pada dropzone membuka file explorer
                 dropzone.addEventListener('click', () => {
                     fileInput.click();
                 });
 
-                // Drag & drop event
                 ['dragenter', 'dragover'].forEach(eventName => {
                     dropzone.addEventListener(eventName, (e) => {
                         e.preventDefault();
@@ -390,9 +454,15 @@
                 dropzone.addEventListener('drop', (e) => {
                     const dt = e.dataTransfer;
                     if (dt && dt.files && dt.files.length > 0) {
-                        fileInput.files = dt.files;
                         handleFiles(dt.files);
                     }
+                });
+            }
+
+            if (btnAddMore && fileInput) {
+                btnAddMore.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    fileInput.click();
                 });
             }
 
@@ -400,29 +470,15 @@
                 fileInput.addEventListener('change', function() {
                     if (this.files && this.files.length > 0) {
                         handleFiles(this.files);
-                    } else {
-                        resetFileInput();
                     }
-                });
-            }
-
-            if (btnChangeFile && fileInput) {
-                btnChangeFile.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    fileInput.click();
-                });
-            }
-
-            if (btnRemoveFile) {
-                btnRemoveFile.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    resetFileInput();
                 });
             }
 
             if (btnReset) {
                 btnReset.addEventListener('click', () => {
-                    setTimeout(resetFileInput, 50);
+                    dtFiles = new DataTransfer();
+                    if (fileInput) fileInput.value = '';
+                    updateFileUI();
                 });
             }
 
@@ -625,35 +681,28 @@
             <form id="form-cuti" action="{{ route('cuti.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6 sm:space-y-8 pl-0 sm:pl-4">
                 @csrf
 
-                <!-- Pegawai (Custom In-Card Dropdown) -->
-                <div class="w-full min-w-0 relative">
+                <!-- Pegawai (Otomatis Sesuai Akun Login) -->
+                <div class="w-full min-w-0">
                     <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-3">Nama Pegawai <span class="text-red-500">*</span></label>
-                    <input type="hidden" name="employee_id" id="employee_id_hidden" value="{{ old('employee_id', $currentEmployee?->id) }}" required>
+                    <input type="hidden" name="employee_id" id="employee_id_hidden" value="{{ $currentEmployee?->id }}" required>
                     
-                    <div class="relative w-full" id="custom-pegawai-wrapper">
-                        <!-- Custom Select Trigger Button -->
-                        <button type="button" id="custom-pegawai-btn" onclick="togglePegawaiDropdown()" class="w-full bg-white border border-slate-200 text-slate-700 text-[13px] font-medium rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 p-3.5 flex items-center justify-between shadow-sm text-left transition-all">
-                            <span id="custom-pegawai-selected" class="truncate font-medium text-slate-800">
-                                @php
-                                    $selectedEmp = $employees->firstWhere('id', old('employee_id', $currentEmployee?->id));
-                                @endphp
-                                {{ $selectedEmp ? $selectedEmp->full_name . ' — ' . $selectedEmp->position : '— Pilih pegawai —' }}
-                            </span>
-                            <svg class="w-4 h-4 text-slate-400 shrink-0 ml-2 transition-transform duration-200" id="custom-pegawai-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                        </button>
-
-                        <!-- Custom Dropdown Menu (Strictly within container) -->
-                        <div id="custom-pegawai-menu" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-30 max-h-56 overflow-y-auto py-1.5 divide-y divide-slate-50">
-                            @foreach ($employees as $emp)
-                                <div onclick="selectCustomPegawai('{{ $emp->id }}', '{{ addslashes($emp->full_name . ' — ' . $emp->position) }}')" class="px-4 py-2.5 hover:bg-emerald-50/70 hover:text-emerald-700 text-slate-700 text-[13px] font-medium cursor-pointer transition-colors flex items-center justify-between">
-                                    <span class="truncate pr-2">{{ $emp->full_name }} — {{ $emp->position }}</span>
-                                    <span class="text-[10px] text-emerald-600 font-bold shrink-0">{{ $emp->remainingAnnualLeave() }} Cuti</span>
-                                </div>
-                            @endforeach
+                    <div class="w-full bg-slate-50/80 border border-slate-200 text-slate-700 text-[13px] font-medium rounded-xl p-3.5 flex items-center justify-between shadow-xs">
+                        <div class="flex items-center space-x-3 truncate">
+                            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">
+                                {{ strtoupper(substr($currentEmployee ? $currentEmployee->full_name : (Auth::user()->nama ?? 'U'), 0, 1)) }}
+                            </div>
+                            <div class="truncate">
+                                <span class="font-bold text-slate-800">{{ $currentEmployee ? $currentEmployee->full_name : (Auth::user()->nama ?? 'User') }}</span>
+                                <span class="text-slate-400 font-normal"> — {{ $currentEmployee ? $currentEmployee->position : 'Pegawai' }}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2 shrink-0 ml-2">
+                            <span class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 font-bold px-2 py-0.5 rounded-md">Akun Aktif</span>
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
                         </div>
                     </div>
-                    @if ($employees->isEmpty())
-                        <p class="text-[11px] text-amber-600 mt-2 font-medium">Belum ada data pegawai. Silakan tambahkan pegawai terlebih dahulu di menu <a href="{{ route('pegawai.index') }}" class="underline font-bold">Data Pegawai</a>.</p>
+                    @if (!$currentEmployee)
+                        <p class="text-[11px] text-amber-600 mt-2 font-medium">Perhatian: Akun Anda belum tertaut dengan data pegawai di sistem. Silakan hubungi Administrator HRD.</p>
                     @endif
                 </div>
 
@@ -761,46 +810,32 @@
                         <span class="text-emerald-500 text-[10px] font-bold">Wajib untuk Cuti Menikah / Sakit</span>
                     </div>
 
-                    <div class="relative">
+                    <div class="space-y-3">
                         <!-- Dropzone Default Box -->
-                        <div id="dropzone" class="border-2 border-dashed border-slate-200 rounded-xl p-7 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-slate-50 hover:border-emerald-400 transition-all cursor-pointer group">
+                        <div id="dropzone" class="border-2 border-dashed border-slate-200 rounded-xl p-6 sm:p-7 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-slate-50 hover:border-emerald-400 transition-all cursor-pointer group">
                             <div class="bg-white p-3 rounded-full shadow-sm border border-slate-100 mb-3 group-hover:scale-110 group-hover:border-emerald-200 transition-all">
                                 <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
                             </div>
                             <p class="text-[12px] text-slate-600 font-medium mb-1" id="dropzone-label">Tarik dan letakkan berkas di sini, atau <span class="text-emerald-600 font-bold group-hover:underline">Pilih Berkas</span></p>
-                            <p class="text-[10px] text-slate-400">Format yang didukung: PDF, PNG, JPG, JPEG (Maksimal 5 MB)</p>
+                            <p class="text-[10px] text-slate-400">Bisa pilih lebih dari 1 file • Format: PDF, PNG, JPG, JPEG (Maks. 5 MB per berkas)</p>
                         </div>
 
-                        <!-- File Selected Preview Card (Hidden by default) -->
-                        <div id="file-preview-card" class="hidden border border-emerald-200 bg-emerald-50/40 rounded-xl p-4 flex items-center justify-between">
-                            <div class="flex items-center space-x-3 min-w-0">
-                                <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                </div>
-                                <div class="min-w-0">
-                                    <p id="file-name" class="text-[12px] font-bold text-slate-800 truncate">nama_berkas.pdf</p>
-                                    <div class="flex items-center space-x-2 text-[10px] text-slate-500">
-                                        <span id="file-size">0 KB</span>
-                                        <span>•</span>
-                                        <span class="text-emerald-600 font-semibold flex items-center">
-                                            <svg class="w-3 h-3 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                                            Siap Terlampir
-                                        </span>
-                                    </div>
-                                </div>
+                        <!-- File Selected List Container -->
+                        <div id="file-list-container" class="hidden space-y-2">
+                            <div class="flex items-center justify-between px-1">
+                                <span class="text-[11px] font-bold text-slate-700" id="file-count-label">0 Berkas Dipilih</span>
+                                <button type="button" id="btn-add-more-file" class="text-[11px] font-bold text-emerald-600 hover:text-emerald-700 flex items-center space-x-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                    <span>Tambah Berkas</span>
+                                </button>
                             </div>
-                            <div class="flex items-center space-x-2 shrink-0 ml-3">
-                                <button type="button" id="btn-change-file" class="px-3 py-1.5 text-[11px] font-bold text-emerald-700 bg-white border border-emerald-200 hover:bg-emerald-50 rounded-lg transition-colors">
-                                    Ganti
-                                </button>
-                                <button type="button" id="btn-remove-file" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Hapus Berkas">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                </button>
+                            <div id="file-items-list" class="space-y-2">
+                                <!-- Populated dynamically by JS -->
                             </div>
                         </div>
 
-                        <!-- Real File Input (Hidden) -->
-                        <input type="file" id="lampiran" name="lampiran" accept=".pdf,.png,.jpg,.jpeg,image/png,image/jpeg,application/pdf" class="hidden">
+                        <!-- Real File Input (Hidden, supports multiple) -->
+                        <input type="file" id="lampiran" name="lampiran[]" multiple accept=".pdf,.png,.jpg,.jpeg,image/png,image/jpeg,application/pdf" class="hidden">
                     </div>
                 </div>
 
@@ -1008,10 +1043,14 @@
                                         <div class="text-[9px] font-bold capitalize">Hari</div>
                                     </div>
                                     
-                                    @if ($item->lampiran)
-                                    <a href="{{ asset('storage/' . $item->lampiran) }}" target="_blank" class="p-1.5 border border-slate-200 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 hover:border-emerald-200 transition-colors">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                                    </a>
+                                    @if (!empty($item->lampiran_list))
+                                        <div class="flex items-center space-x-1">
+                                            @foreach ($item->lampiran_list as $fIdx => $filePath)
+                                                <a href="{{ asset('storage/' . $filePath) }}" target="_blank" title="Berkas {{ $fIdx + 1 }}" class="p-1.5 border border-slate-200 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 hover:border-emerald-200 transition-colors">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                                </a>
+                                            @endforeach
+                                        </div>
                                     @endif
                                     
                                     <!-- Status pill -->

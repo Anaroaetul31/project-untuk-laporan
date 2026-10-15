@@ -84,13 +84,9 @@
         </div>
         
         <div class="flex items-center gap-2.5 w-full sm:w-auto shrink-0 pt-2 sm:pt-0 border-t border-slate-100 sm:border-0">
-            <button type="button" id="btn-cek-aktivitas" class="flex-1 sm:flex-initial bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-colors text-center cursor-pointer flex items-center justify-center space-x-1.5 shadow-2xs">
+            <button type="button" id="btn-cek-aktivitas" class="w-full sm:w-auto bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-colors text-center cursor-pointer flex items-center justify-center space-x-1.5 shadow-2xs">
                 <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 <span>Cek Aktivitas</span>
-            </button>
-            <button type="button" id="btn-perbarui-wajah-top" class="flex-1 sm:flex-initial bg-[#11763e] hover:bg-[#0a4520] active:scale-98 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition-all text-center cursor-pointer flex items-center justify-center space-x-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V6a2 2 0 012-2h2M4 16v2a2 2 0 002 2h2m10-16h2a2 2 0 012 2v2m-4 14h2a2 2 0 002-2v-2M9 9h.01M15 9h.01M9 15c.8 1 2 1.5 3 1.5s2.2-.5 3-1.5"></path></svg>
-                <span>Perbarui Wajah</span>
             </button>
         </div>
     </div>

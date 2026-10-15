@@ -84,6 +84,11 @@ class LeaveRequestController extends Controller
 
     public function store(Request $request)
     {
+        $currentEmployee = Employee::where('email', Auth::user()?->email)->first();
+        if ($currentEmployee && ! $request->filled('employee_id')) {
+            $request->merge(['employee_id' => $currentEmployee->id]);
+        }
+
         $validated = $request->validate([
             'employee_id' => ['required', 'exists:pegawai,id'],
             'jenis_cuti' => ['required', Rule::in(array_keys(LeaveRequest::JENIS))],
@@ -93,8 +98,9 @@ class LeaveRequestController extends Controller
             'alasan' => ['required', 'string', 'max:500'],
             'lampiran' => [
                 Rule::requiredIf(in_array($request->jenis_cuti, ['menikah', 'sakit'])),
-                'nullable', 'file', 'mimes:pdf,png,jpg,jpeg', 'max:5120',
+                'nullable',
             ],
+            'lampiran.*' => ['file', 'mimes:pdf,png,jpg,jpeg', 'max:5120'],
         ], [
             'employee_id.required' => 'Silakan pilih pegawai yang mengajukan cuti.',
             'jenis_cuti.required' => 'Silakan pilih kategori cuti.',
@@ -105,8 +111,8 @@ class LeaveRequestController extends Controller
             'alasan.required' => 'Alasan cuti wajib diisi.',
             'alasan.max' => 'Alasan cuti maksimal 500 karakter.',
             'lampiran.required' => 'Berkas pendukung wajib dilampirkan untuk cuti menikah atau sakit.',
-            'lampiran.mimes' => 'Berkas harus berformat PDF, PNG, atau JPG.',
-            'lampiran.max' => 'Ukuran berkas maksimal 5 MB.',
+            'lampiran.*.mimes' => 'Setiap berkas harus berformat PDF, PNG, atau JPG.',
+            'lampiran.*.max' => 'Ukuran setiap berkas maksimal 5 MB.',
         ]);
 
         $days = $this->countWorkingDays($validated['tanggal_mulai'], $validated['tanggal_selesai']);
@@ -123,9 +129,19 @@ class LeaveRequestController extends Controller
             ]);
         }
 
-        $path = $request->hasFile('lampiran')
-            ? $request->file('lampiran')->store('lampiran-cuti', 'public')
-            : null;
+        $uploadedPaths = [];
+        if ($request->hasFile('lampiran')) {
+            $files = is_array($request->file('lampiran')) ? $request->file('lampiran') : [$request->file('lampiran')];
+            foreach ($files as $file) {
+                if ($file && $file->isValid()) {
+                    $uploadedPaths[] = $file->store('lampiran-cuti', 'public');
+                }
+            }
+        }
+
+        $lampiranValue = count($uploadedPaths) === 1
+            ? $uploadedPaths[0]
+            : (count($uploadedPaths) > 1 ? json_encode($uploadedPaths) : null);
 
         LeaveRequest::create([
             'kode_pengajuan' => $this->generateCode(),
@@ -137,7 +153,7 @@ class LeaveRequestController extends Controller
             'tanggal_selesai' => $validated['tanggal_selesai'],
             'jumlah_hari' => $days,
             'alasan' => $validated['alasan'],
-            'lampiran' => $path,
+            'lampiran' => $lampiranValue,
             'status' => 'menunggu',
             'diproses_oleh' => null,
             'diproses_pada' => null,
@@ -176,7 +192,9 @@ class LeaveRequestController extends Controller
         }
 
         if ($leave->lampiran) {
-            Storage::disk('public')->delete($leave->lampiran);
+            foreach ($leave->lampiran_list as $filePath) {
+                Storage::disk('public')->delete($filePath);
+            }
         }
 
         $leave->delete();

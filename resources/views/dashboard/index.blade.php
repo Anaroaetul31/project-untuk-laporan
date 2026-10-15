@@ -462,46 +462,46 @@
             <span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap">5 Modul</span>
         </div>
 
-        <div class="grid grid-cols-5 gap-1.5 sm:gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3.5">
             <!-- Modul 1: Absensi -->
-            <a href="{{ route('absensi') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-2 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            <a href="{{ route('absensi') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-3 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+                <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2 sm:mb-2.5 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                 </div>
-                <h4 class="text-[10px] sm:text-[11px] font-bold text-slate-800 mb-0.5 sm:mb-1 truncate w-full">Absensi</h4>
-                <p class="text-[9px] text-slate-400 hidden sm:block">Liveness Biometrik</p>
+                <h4 class="text-xs sm:text-[13px] font-bold text-slate-800 mb-0.5 whitespace-nowrap">Absensi</h4>
+                <p class="text-[10px] text-slate-400">Liveness Biometrik</p>
             </a>
             <!-- Modul 2: Cuti -->
-            <a href="{{ route('cuti.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-2 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            <a href="{{ route('cuti.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-3 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+                <div class="w-10 h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mb-2 sm:mb-2.5 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
-                <h4 class="text-[10px] sm:text-[11px] font-bold text-slate-800 mb-0.5 sm:mb-1 truncate w-full">Cuti</h4>
-                <p class="text-[9px] text-slate-400 hidden sm:block">Sisa {{ $remainingLeave }} Hari</p>
+                <h4 class="text-xs sm:text-[13px] font-bold text-slate-800 mb-0.5 whitespace-nowrap">Cuti & Izin</h4>
+                <p class="text-[10px] text-slate-400">Sisa {{ $remainingLeave }} Hari</p>
             </a>
             <!-- Modul 3: Pegawai -->
-            <a href="{{ route('pegawai.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-2 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            <a href="{{ route('pegawai.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-3 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+                <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-2 sm:mb-2.5 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
                 </div>
-                <h4 class="text-[10px] sm:text-[11px] font-bold text-slate-800 mb-0.5 sm:mb-1 truncate w-full">Pegawai</h4>
-                <p class="text-[9px] text-slate-400 hidden sm:block">{{ \App\Models\Employee::count() }} Rekan</p>
+                <h4 class="text-xs sm:text-[13px] font-bold text-slate-800 mb-0.5 whitespace-nowrap">Pegawai</h4>
+                <p class="text-[10px] text-slate-400">{{ \App\Models\Employee::count() }} Rekan</p>
             </a>
             <!-- Modul 4: Penggajian -->
-            <a href="{{ route('penggajian.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-2 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            <a href="{{ route('penggajian.index') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-3 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+                <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mb-2 sm:mb-2.5 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                 </div>
-                <h4 class="text-[10px] sm:text-[11px] font-bold text-slate-800 mb-0.5 sm:mb-1 truncate w-full">Slip Gaji</h4>
-                <p class="text-[9px] text-slate-400 hidden sm:block">Unduh PDF</p>
+                <h4 class="text-xs sm:text-[13px] font-bold text-slate-800 mb-0.5 whitespace-nowrap">Slip Gaji</h4>
+                <p class="text-[10px] text-slate-400">Unduh PDF</p>
             </a>
             <!-- Modul 5: Kalender -->
-            <a href="{{ route('kalender') }}" class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-2 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            <a href="{{ route('kalender') }}" class="col-span-2 sm:col-span-1 bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md hover:shadow-emerald-900/5 active:scale-[0.97] active:bg-emerald-50 active:border-emerald-300 cursor-pointer p-3 sm:p-4 rounded-xl flex flex-col items-center justify-center text-center transition-all group">
+                <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2 sm:mb-2.5 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
-                <h4 class="text-[10px] sm:text-[11px] font-bold text-slate-800 mb-0.5 sm:mb-1 truncate w-full">Kalender</h4>
-                <p class="text-[9px] text-slate-400 hidden sm:block">Jadwal Shift</p>
+                <h4 class="text-xs sm:text-[13px] font-bold text-slate-800 mb-0.5 whitespace-nowrap">Kalender</h4>
+                <p class="text-[10px] text-slate-400">Jadwal Shift</p>
             </a>
         </div>
     </div>

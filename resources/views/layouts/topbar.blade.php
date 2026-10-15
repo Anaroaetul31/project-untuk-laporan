@@ -338,6 +338,8 @@
             const isToday = isCurrentMonthToday && d === todayDate;
             const isSelected = selectedFilterDate === dateStr;
             const hasEvent = cachedActiveDates.includes(dateStr);
+            const holidayItem = cachedAgendas.find(a => a.tanggal === dateStr && a.type === 'libur');
+            const isHoliday = !!holidayItem;
 
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -347,17 +349,43 @@
                 btn.className += ' bg-emerald-600 text-white font-bold shadow-sm';
             } else if (isToday) {
                 btn.className += ' text-emerald-700 bg-emerald-50 border border-emerald-400 font-black shadow-xs';
+            } else if (isHoliday) {
+                btn.className += ' text-rose-600 bg-rose-50/80 hover:bg-rose-100 font-bold';
+                btn.title = holidayItem.judul;
             } else if (isWeekend) {
                 btn.className += ' text-rose-500 hover:bg-rose-50/70 font-semibold';
             } else {
                 btn.className += ' text-slate-700 hover:bg-slate-100 font-medium';
             }
 
+            let dotColor = 'bg-transparent';
+            if (hasEvent) {
+                if (isSelected) {
+                    dotColor = 'bg-white';
+                } else if (isHoliday) {
+                    dotColor = 'bg-rose-500';
+                } else {
+                    const dayEvents = cachedAgendas.filter(a => a.tanggal === dateStr);
+                    const hasSakit = dayEvents.some(a => a.kategori === 'izin-sakit');
+                    const hasLainnya = dayEvents.some(a => a.kategori === 'cuti-lainnya');
+                    const hasTahunan = dayEvents.some(a => a.kategori === 'cuti-tahunan');
+                    if (hasSakit) {
+                        dotColor = 'bg-amber-500';
+                    } else if (hasLainnya) {
+                        dotColor = 'bg-sky-500';
+                    } else if (hasTahunan) {
+                        dotColor = 'bg-emerald-500';
+                    } else {
+                        dotColor = 'bg-emerald-500';
+                    }
+                }
+            }
+
             // Always render number and a dedicated dot container
             // This ensures every single number has the exact same baseline alignment across all cells!
             btn.innerHTML = `
                 <span class="leading-none select-none">${d}</span>
-                <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${hasEvent ? (isSelected ? 'bg-white' : 'bg-emerald-500') : 'bg-transparent'}"></span>
+                <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${dotColor}"></span>
             `;
 
             btn.addEventListener('click', function(e) {
@@ -459,6 +487,9 @@
             if (item.kategori === 'kegiatan') badgeBg = 'bg-emerald-100 text-emerald-700';
             if (item.kategori === 'deadline') badgeBg = 'bg-amber-100 text-amber-700';
             if (item.kategori === 'libur') badgeBg = 'bg-rose-100 text-rose-700';
+            if (item.kategori === 'cuti-tahunan') badgeBg = 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+            if (item.kategori === 'izin-sakit') badgeBg = 'bg-amber-100 text-amber-800 border border-amber-200';
+            if (item.kategori === 'cuti-lainnya') badgeBg = 'bg-sky-100 text-sky-800 border border-sky-200';
 
             let displayDate = item.tanggal_formatted;
             if (item.tanggal_formatted && item.tanggal_formatted.includes(',')) {

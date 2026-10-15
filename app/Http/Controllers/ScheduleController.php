@@ -32,12 +32,6 @@ class ScheduleController extends Controller
 
         $totalCutiIzin = $cutiTahunanCount + $izinSakitCount;
 
-        $liburCount = Schedule::where('is_holiday', true)
-            ->whereMonth('date', $now->month)
-            ->whereYear('date', $now->year)
-            ->distinct('date')
-            ->count('date');
-
         $shiftCount = Schedule::whereDate('date', $now->toDateString())
             ->where('is_holiday', false)
             ->whereNotNull('shift_name')
@@ -82,6 +76,31 @@ class ScheduleController extends Controller
         $holidays = Schedule::where('is_holiday', true)
             ->whereBetween('date', [$startCalendar, $endCalendar])
             ->get();
+
+        // Selalu sertakan Hari Libur Nasional & Cuti Bersama Resmi Indonesia secara dinamis
+        $yearsToFetch = array_unique([$startCalendar->year, $endCalendar->year, $now->year]);
+        $allNationalHolidays = [];
+        foreach ($yearsToFetch as $y) {
+            $allNationalHolidays = array_merge($allNationalHolidays, self::getIndonesianHolidays($y));
+        }
+
+        // Tambahkan ke koleksi $holidays jika belum ada di database untuk rentang kalender aktif
+        $existingHolidayDates = $holidays->pluck('date')->map(function ($d) {
+            return Carbon::parse($d)->toDateString();
+        })->toArray();
+
+        foreach ($allNationalHolidays as $hDate => $hName) {
+            if ($hDate >= $startCalendar->toDateString() && $hDate <= $endCalendar->toDateString()) {
+                if (! in_array($hDate, $existingHolidayDates)) {
+                    $virtualHoliday = new Schedule([
+                        'date' => $hDate,
+                        'shift_name' => $hName,
+                        'is_holiday' => true,
+                    ]);
+                    $holidays->push($virtualHoliday);
+                }
+            }
+        }
 
         $companyAgendas = Agenda::whereBetween('tanggal', [$startCalendar->toDateString(), $endCalendar->toDateString()])
             ->orderBy('tanggal', 'asc')
@@ -129,11 +148,35 @@ class ScheduleController extends Controller
             ->get();
 
         // 4. Sidebars: Libur & Agenda Mendatang
-        $upcomingHolidays = Schedule::where('is_holiday', true)
+        $dbUpcomingHolidays = Schedule::where('is_holiday', true)
             ->whereDate('date', '>=', $now)
+            ->where('shift_name', '!=', 'Akhir Pekan')
             ->orderBy('date', 'asc')
-            ->take(3)
             ->get();
+
+        $upcomingList = collect();
+        foreach ($dbUpcomingHolidays as $dbh) {
+            $upcomingList->push($dbh);
+        }
+
+        foreach ($allNationalHolidays as $natDate => $natName) {
+            if ($natDate >= $now->toDateString()) {
+                $alreadyInUpcoming = $upcomingList->first(function ($item) use ($natDate) {
+                    return Carbon::parse($item->date)->toDateString() === $natDate;
+                });
+                if (! $alreadyInUpcoming) {
+                    $upcomingList->push(new Schedule([
+                        'date' => $natDate,
+                        'shift_name' => $natName,
+                        'is_holiday' => true,
+                    ]));
+                }
+            }
+        }
+
+        $upcomingHolidays = $upcomingList->sortBy(function ($item) {
+            return Carbon::parse($item->date)->timestamp;
+        })->take(5);
 
         $upcomingAgendas = Agenda::whereDate('tanggal', '>=', $now->toDateString())
             ->orderBy('tanggal', 'asc')
@@ -170,12 +213,21 @@ class ScheduleController extends Controller
             ->paginate(5)
             ->appends($request->query());
 
-        // 6. Hitung Data Riil untuk Tombol Filter Kategori di Kalender
+        // 6. Hitung Data Riil untuk Tombol Filter Kategori & Info Card di Kalender
         $filterCutiTahunan = $leaves->where('jenis_cuti', 'tahunan')->count();
         $filterIzinSakit = $leaves->where('jenis_cuti', 'sakit')->count();
         $filterCutiLainnya = $leaves->whereNotIn('jenis_cuti', ['tahunan', 'sakit'])->count();
-        $filterLibur = $holidays->count();
+        $filterLibur = $holidays->filter(function ($h) {
+            return $h->shift_name !== 'Akhir Pekan';
+        })->count();
         $filterSemua = $filterCutiTahunan + $filterIzinSakit + $filterCutiLainnya + $filterLibur;
+
+        // Hitung total hari libur nasional resmi di bulan yang sedang ditampilkan
+        $liburCount = $holidays->filter(function ($h) use ($now) {
+            return $h->shift_name !== 'Akhir Pekan' && Carbon::parse($h->date)->month === $now->month && Carbon::parse($h->date)->year === $now->year;
+        })->unique(function ($h) {
+            return Carbon::parse($h->date)->toDateString();
+        })->count();
 
         return view('kalender.index', compact(
             'totalCutiIzin', 'cutiTahunanCount', 'izinSakitCount',
@@ -184,6 +236,45 @@ class ScheduleController extends Controller
             'filterSemua', 'filterCutiTahunan', 'filterIzinSakit', 'filterCutiLainnya', 'filterLibur',
             'rekapStatus', 'rekapSearch'
         ));
+    }
+
+    /**
+     * Daftar Hari Libur Nasional & Cuti Bersama Resmi Indonesia
+     *
+     * @return array<string, string>
+     */
+    public static function getIndonesianHolidays(int $year): array
+    {
+        // Hari libur nasional & cuti bersama resmi Indonesia
+        return [
+            // Januari
+            "{$year}-01-01" => 'Tahun Baru Masehi',
+            "{$year}-01-16" => 'Isra Mikraj Nabi Muhammad SAW',
+            "{$year}-01-29" => 'Tahun Baru Imlek 2577 Kongzili',
+            // Maret
+            "{$year}-03-19" => 'Hari Suci Nyepi (Tahun Baru Saka 1948)',
+            "{$year}-03-20" => 'Hari Raya Idul Fitri 1447 H (Hari ke-1)',
+            "{$year}-03-21" => 'Hari Raya Idul Fitri 1447 H (Hari ke-2)',
+            "{$year}-03-23" => 'Cuti Bersama Idul Fitri 1447 H',
+            "{$year}-03-24" => 'Cuti Bersama Idul Fitri 1447 H',
+            // April
+            "{$year}-04-03" => 'Wafat Isa Almasih (Jumat Agung)',
+            "{$year}-04-05" => 'Hari Kebangkitan Isa Almasih (Paskah)',
+            // Mei
+            "{$year}-05-01" => 'Hari Buruh Internasional',
+            "{$year}-05-14" => 'Kenaikan Isa Almasih',
+            "{$year}-05-27" => 'Hari Raya Idul Adha 1447 H',
+            "{$year}-05-31" => 'Hari Raya Waisak 2570 BE',
+            // Juni
+            "{$year}-06-01" => 'Hari Lahir Pancasila',
+            "{$year}-06-16" => 'Tahun Baru Islam 1448 H',
+            // Agustus
+            "{$year}-08-17" => 'Hari Kemerdekaan Republik Indonesia',
+            "{$year}-08-25" => 'Maulid Nabi Muhammad SAW',
+            // Desember
+            "{$year}-12-25" => 'Hari Raya Natal',
+            "{$year}-12-26" => 'Cuti Bersama Hari Raya Natal',
+        ];
     }
 
     /**
@@ -196,8 +287,8 @@ class ScheduleController extends Controller
         $startDate = Carbon::createFromDate($year, $month, 1)->startOfMonth();
         $endDate = $startDate->copy()->endOfMonth();
 
-        // Ambil pegawai pertama sebagai representasi jadwal kantor / atau semua pegawai
-        $employees = Employee::where('status', 'aktif')->get();
+        // Ambil semua pegawai aktif atau default 1 pegawai
+        $employees = Employee::where('status', 'Pegawai Tetap')->orWhere('status', 'aktif')->get();
         if ($employees->isEmpty()) {
             $employees = Employee::take(1)->get();
         }
@@ -208,23 +299,8 @@ class ScheduleController extends Controller
 
         $targetEmployeeId = $employees->first()->id;
 
-        // Daftar Hari Libur Nasional & Cuti Bersama Indonesia (Contoh Data Referensi)
-        $nationalHolidays = [
-            "{$year}-01-01" => 'Tahun Baru Masehi',
-            "{$year}-01-29" => 'Tahun Baru Imlek',
-            "{$year}-03-29" => 'Hari Suci Nyepi',
-            "{$year}-03-31" => 'Hari Raya Idul Fitri',
-            "{$year}-04-01" => 'Cuti Bersama Idul Fitri',
-            "{$year}-05-01" => 'Hari Buruh Internasional',
-            "{$year}-05-12" => 'Hari Raya Waisak',
-            "{$year}-05-29" => 'Kenaikan Isa Almasih',
-            "{$year}-06-01" => 'Hari Lahir Pancasila',
-            "{$year}-06-07" => 'Hari Raya Idul Adha',
-            "{$year}-06-27" => 'Tahun Baru Islam 1447 H',
-            "{$year}-08-17" => 'Hari Kemerdekaan RI',
-            "{$year}-09-05" => 'Maulid Nabi Muhammad SAW',
-            "{$year}-12-25" => 'Hari Raya Natal',
-        ];
+        // Daftar Hari Libur Nasional & Cuti Bersama Resmi Indonesia
+        $nationalHolidays = self::getIndonesianHolidays($year);
 
         $current = $startDate->copy();
         $syncedCount = 0;
@@ -232,7 +308,8 @@ class ScheduleController extends Controller
         while ($current <= $endDate) {
             $dateStr = $current->toDateString();
             $isWeekend = $current->isWeekend();
-            $isHoliday = isset($nationalHolidays[$dateStr]) || $isWeekend;
+            $isNationalHoliday = isset($nationalHolidays[$dateStr]);
+            $isHoliday = $isNationalHoliday || $isWeekend;
             $holidayName = $nationalHolidays[$dateStr] ?? ($isWeekend ? 'Akhir Pekan' : null);
 
             Schedule::updateOrCreate(
@@ -253,6 +330,6 @@ class ScheduleController extends Controller
 
         $monthName = $startDate->locale('id')->translatedFormat('F Y');
 
-        return back()->with('success', "Sinkronisasi kalender dan jadwal kerja periode {$monthName} berhasil ({$syncedCount} hari diperbarui).");
+        return back()->with('success', "Sinkronisasi kalender dan jadwal kerja periode {$monthName} berhasil ({$syncedCount} hari diperbarui sesuai Hari Libur Nasional Indonesia).");
     }
 }

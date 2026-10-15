@@ -144,7 +144,7 @@
                                     data-alasan="{{ e($req->alasan) }}"
                                     data-status="{{ $req->status }}"
                                     data-status-label="{{ $req->status_label }}"
-                                    data-lampiran="{{ $req->lampiran ? asset('storage/' . $req->lampiran) : '' }}"
+                                    data-lampiran="{{ json_encode(array_map(fn($f) => asset('storage/' . $f), $req->lampiran_list)) }}"
                                     data-created="{{ $req->created_at ? $req->created_at->format('d M Y, H:i') . ' WIB' : '-' }}"
                                     data-approve-url="{{ route('cuti.approve', $req) }}"
                                     data-reject-url="{{ route('cuti.reject', $req) }}"
@@ -406,15 +406,30 @@
             if (btnTutupKanan) btnTutupKanan.classList.add('hidden');
         }
 
-        // Lampiran
+        // Lampiran (Mendukung 1 atau banyak berkas)
         const lampiranContainer = document.getElementById('modalLampiranContainer');
+        let fileUrls = [];
         if (d.lampiran && d.lampiran.trim() !== '') {
+            try {
+                const parsed = JSON.parse(d.lampiran);
+                if (Array.isArray(parsed)) fileUrls = parsed;
+                else if (typeof parsed === 'string') fileUrls = [parsed];
+            } catch (err) {
+                fileUrls = [d.lampiran];
+            }
+        }
+
+        if (fileUrls.length > 0) {
             lampiranContainer.innerHTML = `
-                <a href="${d.lampiran}" target="_blank" class="inline-flex items-center space-x-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-2 rounded-xl transition-colors shadow-sm">
-                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
-                    <span>Buka / Unduh Berkas Lampiran</span>
-                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                </a>
+                <div class="flex flex-wrap gap-2">
+                    ${fileUrls.map((url, idx) => `
+                        <a href="${url}" target="_blank" class="inline-flex items-center space-x-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-2 rounded-xl transition-colors shadow-xs">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                            <span>${fileUrls.length > 1 ? `Berkas ${idx + 1}` : 'Buka / Unduh Berkas'}</span>
+                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </a>
+                    `).join('')}
+                </div>
             `;
         } else {
             lampiranContainer.innerHTML = `
