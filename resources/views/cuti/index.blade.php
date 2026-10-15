@@ -454,6 +454,13 @@
                 const v1 = tglMulai.value;
                 const v2 = tglSelesai.value;
 
+                if (v1) {
+                    tglSelesai.min = v1;
+                    if (v2 && v2 < v1) {
+                        tglSelesai.value = v1;
+                    }
+                }
+
                 if (v1 && v2) {
                     if (new Date(v1) > new Date(v2)) {
                         durasiTotal.textContent = '0 Hari Kerja';
@@ -470,8 +477,14 @@
                 }
             }
 
-            if (tglMulai) tglMulai.addEventListener('change', updateDurasi);
-            if (tglSelesai) tglSelesai.addEventListener('change', updateDurasi);
+            if (tglMulai) {
+                tglMulai.addEventListener('change', updateDurasi);
+                tglMulai.addEventListener('input', updateDurasi);
+            }
+            if (tglSelesai) {
+                tglSelesai.addEventListener('change', updateDurasi);
+                tglSelesai.addEventListener('input', updateDurasi);
+            }
             updateDurasi();
 
             // Hitung karakter alasan
@@ -707,11 +720,11 @@
                     <div class="grid grid-cols-2 gap-4 mb-4">
                         <div>
                             <label for="tanggal_mulai" class="block text-[11px] text-slate-500 mb-2 font-medium">Tanggal Mulai Cuti</label>
-                            <input type="date" id="tanggal_mulai" name="tanggal_mulai" value="{{ old('tanggal_mulai') }}" required class="w-full bg-white border border-slate-200 text-slate-700 text-sm rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block p-3.5 pl-4 transition-colors font-medium">
+                            <input type="date" id="tanggal_mulai" name="tanggal_mulai" value="{{ old('tanggal_mulai') }}" min="{{ now()->addDay()->format('Y-m-d') }}" required class="w-full bg-white border border-slate-200 text-slate-700 text-sm rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block p-3.5 pl-4 transition-colors font-medium">
                         </div>
                         <div>
                             <label for="tanggal_selesai" class="block text-[11px] text-slate-500 mb-2 font-medium">Tanggal Selesai Cuti</label>
-                            <input type="date" id="tanggal_selesai" name="tanggal_selesai" value="{{ old('tanggal_selesai') }}" required class="w-full bg-white border border-slate-200 text-slate-700 text-sm rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block p-3.5 pl-4 transition-colors font-medium">
+                            <input type="date" id="tanggal_selesai" name="tanggal_selesai" value="{{ old('tanggal_selesai') }}" min="{{ now()->addDay()->format('Y-m-d') }}" required class="w-full bg-white border border-slate-200 text-slate-700 text-sm rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block p-3.5 pl-4 transition-colors font-medium">
                         </div>
                     </div>
 

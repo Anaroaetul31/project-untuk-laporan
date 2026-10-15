@@ -88,7 +88,7 @@ class LeaveRequestController extends Controller
             'employee_id' => ['required', 'exists:pegawai,id'],
             'jenis_cuti' => ['required', Rule::in(array_keys(LeaveRequest::JENIS))],
             'keterangan_jenis' => ['nullable', 'string', 'max:255'],
-            'tanggal_mulai' => ['required', 'date'],
+            'tanggal_mulai' => ['required', 'date', 'after:today'],
             'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
             'alasan' => ['required', 'string', 'max:500'],
             'lampiran' => [
@@ -99,6 +99,7 @@ class LeaveRequestController extends Controller
             'employee_id.required' => 'Silakan pilih pegawai yang mengajukan cuti.',
             'jenis_cuti.required' => 'Silakan pilih kategori cuti.',
             'tanggal_mulai.required' => 'Tanggal mulai cuti wajib diisi.',
+            'tanggal_mulai.after' => 'Pengajuan cuti/izin tidak dapat dilakukan untuk hari ini atau tanggal sebelumnya (minimal mulai besok).',
             'tanggal_selesai.required' => 'Tanggal selesai cuti wajib diisi.',
             'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
             'alasan.required' => 'Alasan cuti wajib diisi.',
