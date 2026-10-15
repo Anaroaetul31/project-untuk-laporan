@@ -1013,6 +1013,8 @@
 <script src="https://unpkg.com/face-api.js@0.22.2/dist/face-api.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+
     // Fungsi Toast diubah menjadi Popup Modal Centered
     window.showToast = function(message, type = 'success') {
         const backdrop = document.createElement('div');
@@ -1056,7 +1058,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // Fungsionalitas Switch Toggles & Preferensi Notifikasi / Presensi
     // ==========================================
     const prefToggles = document.querySelectorAll('.toggle-switch-custom');
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
 
     const prefTitles = {
         'jam_masuk': 'Pengingat Jam Masuk & Pulang',
@@ -1889,7 +1890,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // ==========================================
     // Fungsionalitas Nyata Autentikasi Dua Faktor (2FA)
     // ==========================================
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
     const btn2FaReset = document.getElementById('btn-2fa-reset');
     const btn2FaBackup = document.getElementById('btn-2fa-backup');
     const btnWaChange = document.getElementById('btn-wa-change');
