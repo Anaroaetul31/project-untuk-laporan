@@ -229,22 +229,22 @@
                 </button>
 
                 <div class="space-y-4">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between cursor-pointer pref-row" data-pref-target="toggle-presensi-otomatis">
                         <div>
-                            <div class="text-[11px] font-bold text-slate-800">Presensi Wajah Otomatis</div>
-                            <div class="text-[10px] text-slate-500">Absen instan saat berada di radius kantor.</div>
+                            <div class="text-[11px] font-bold text-slate-800 select-none">Presensi Wajah Otomatis</div>
+                            <div class="text-[10px] text-slate-500 select-none">Absen instan saat berada di radius kantor.</div>
                         </div>
-                        <div id="toggle-presensi-otomatis" data-pref="presensi_otomatis" class="w-9 h-5 {{ ($preferences['presensi_otomatis'] ?? true) ? 'bg-emerald-600' : 'bg-slate-300' }} rounded-full relative cursor-pointer shadow-inner toggle-btn transition-colors duration-200">
-                            <div class="absolute {{ ($preferences['presensi_otomatis'] ?? true) ? 'right-0.5' : 'left-0.5' }} top-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-all duration-300"></div>
+                        <div id="toggle-presensi-otomatis" data-pref="presensi_otomatis" class="toggle-switch-custom {{ ($preferences['presensi_otomatis'] ?? true) ? 'is-active' : '' }}" role="switch" aria-checked="{{ ($preferences['presensi_otomatis'] ?? true) ? 'true' : 'false' }}">
+                            <div class="toggle-switch-circle"></div>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between cursor-pointer pref-row" data-pref-target="toggle-anti-spoofing">
                         <div>
-                            <div class="text-[11px] font-bold text-slate-800">Anti-Spoofing 3D Liveness</div>
-                            <div class="text-[10px] text-slate-500">Cegah manipulasi foto, layar, atau rekaman.</div>
+                            <div class="text-[11px] font-bold text-slate-800 select-none">Anti-Spoofing 3D Liveness</div>
+                            <div class="text-[10px] text-slate-500 select-none">Cegah manipulasi foto, layar, atau rekaman.</div>
                         </div>
-                        <div id="toggle-anti-spoofing" data-pref="anti_spoofing" class="w-9 h-5 {{ ($preferences['anti_spoofing'] ?? true) ? 'bg-emerald-600' : 'bg-slate-300' }} rounded-full relative cursor-pointer shadow-inner toggle-btn transition-colors duration-200">
-                            <div class="absolute {{ ($preferences['anti_spoofing'] ?? true) ? 'right-0.5' : 'left-0.5' }} top-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-all duration-300"></div>
+                        <div id="toggle-anti-spoofing" data-pref="anti_spoofing" class="toggle-switch-custom {{ ($preferences['anti_spoofing'] ?? true) ? 'is-active' : '' }}" role="switch" aria-checked="{{ ($preferences['anti_spoofing'] ?? true) ? 'true' : 'false' }}">
+                            <div class="toggle-switch-circle"></div>
                         </div>
                     </div>
                 </div>
@@ -346,34 +346,34 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-slate-50 border border-slate-100 p-4 rounded-xl hover:border-emerald-200 transition-colors">
+            <div class="bg-slate-50 border border-slate-100 p-4 rounded-xl hover:border-emerald-200 transition-colors cursor-pointer pref-card" data-pref-target="toggle-jam-masuk">
                 <div class="flex justify-between items-start mb-2">
-                    <h4 class="text-[12px] font-bold text-slate-800 max-w-[130px]">Pengingat Jam Masuk & Pulang</h4>
-                    <div id="toggle-jam-masuk" data-pref="jam_masuk" class="w-9 h-5 {{ ($preferences['jam_masuk'] ?? true) ? 'bg-emerald-600' : 'bg-slate-300' }} rounded-full relative cursor-pointer shadow-inner shrink-0 toggle-btn transition-colors duration-200">
-                        <div class="absolute {{ ($preferences['jam_masuk'] ?? true) ? 'right-0.5' : 'left-0.5' }} top-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-all duration-300"></div>
+                    <h4 class="text-[12px] font-bold text-slate-800 max-w-[130px] select-none">Pengingat Jam Masuk & Pulang</h4>
+                    <div id="toggle-jam-masuk" data-pref="jam_masuk" class="toggle-switch-custom {{ ($preferences['jam_masuk'] ?? true) ? 'is-active' : '' }}" role="switch" aria-checked="{{ ($preferences['jam_masuk'] ?? true) ? 'true' : 'false' }}">
+                        <div class="toggle-switch-circle"></div>
                     </div>
                 </div>
-                <p class="text-[10px] text-slate-500 leading-relaxed">Kirim push notification dan email 15 menit sebelum shift dimulai.</p>
+                <p class="text-[10px] text-slate-500 leading-relaxed select-none">Kirim push notification dan email 15 menit sebelum shift dimulai.</p>
             </div>
             
-            <div class="bg-slate-50 border border-slate-100 p-4 rounded-xl hover:border-emerald-200 transition-colors">
+            <div class="bg-slate-50 border border-slate-100 p-4 rounded-xl hover:border-emerald-200 transition-colors cursor-pointer pref-card" data-pref-target="toggle-cuti-izin">
                 <div class="flex justify-between items-start mb-2">
-                    <h4 class="text-[12px] font-bold text-slate-800 max-w-[130px]">Persetujuan Cuti & Izin</h4>
-                    <div id="toggle-cuti-izin" data-pref="cuti_izin" class="w-9 h-5 {{ ($preferences['cuti_izin'] ?? true) ? 'bg-emerald-600' : 'bg-slate-300' }} rounded-full relative cursor-pointer shadow-inner shrink-0 toggle-btn transition-colors duration-200">
-                        <div class="absolute {{ ($preferences['cuti_izin'] ?? true) ? 'right-0.5' : 'left-0.5' }} top-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-all duration-300"></div>
+                    <h4 class="text-[12px] font-bold text-slate-800 max-w-[130px] select-none">Persetujuan Cuti & Izin</h4>
+                    <div id="toggle-cuti-izin" data-pref="cuti_izin" class="toggle-switch-custom {{ ($preferences['cuti_izin'] ?? true) ? 'is-active' : '' }}" role="switch" aria-checked="{{ ($preferences['cuti_izin'] ?? true) ? 'true' : 'false' }}">
+                        <div class="toggle-switch-circle"></div>
                     </div>
                 </div>
-                <p class="text-[10px] text-slate-500 leading-relaxed">Update realtime status pengajuan saat disetujui atau ditolak HR/Lead.</p>
+                <p class="text-[10px] text-slate-500 leading-relaxed select-none">Update realtime status pengajuan saat disetujui atau ditolak HR/Lead.</p>
             </div>
             
-            <div class="bg-slate-50 border border-slate-100 p-4 rounded-xl hover:border-emerald-200 transition-colors">
+            <div class="bg-slate-50 border border-slate-100 p-4 rounded-xl hover:border-emerald-200 transition-colors cursor-pointer pref-card" data-pref-target="toggle-slip-gaji">
                 <div class="flex justify-between items-start mb-2">
-                    <h4 class="text-[12px] font-bold text-slate-800 max-w-[130px]">Slip Gaji Bulanan Siap Unduh</h4>
-                    <div id="toggle-slip-gaji" data-pref="slip_gaji" class="w-9 h-5 {{ ($preferences['slip_gaji'] ?? true) ? 'bg-emerald-600' : 'bg-slate-300' }} rounded-full relative cursor-pointer shadow-inner shrink-0 toggle-btn transition-colors duration-200">
-                        <div class="absolute {{ ($preferences['slip_gaji'] ?? true) ? 'right-0.5' : 'left-0.5' }} top-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-all duration-300"></div>
+                    <h4 class="text-[12px] font-bold text-slate-800 max-w-[130px] select-none">Slip Gaji Bulanan Siap Unduh</h4>
+                    <div id="toggle-slip-gaji" data-pref="slip_gaji" class="toggle-switch-custom {{ ($preferences['slip_gaji'] ?? true) ? 'is-active' : '' }}" role="switch" aria-checked="{{ ($preferences['slip_gaji'] ?? true) ? 'true' : 'false' }}">
+                        <div class="toggle-switch-circle"></div>
                     </div>
                 </div>
-                <p class="text-[10px] text-slate-500 leading-relaxed">Notifikasi terenkripsi ketika dokumen payroll bulanan dirilis tim finance.</p>
+                <p class="text-[10px] text-slate-500 leading-relaxed select-none">Notifikasi terenkripsi ketika dokumen payroll bulanan dirilis tim finance.</p>
             </div>
         </div>
     </div>
@@ -797,6 +797,45 @@
 </div>
 
 <style>
+/* ── Robust Custom Toggle Switch Styles ── */
+.toggle-switch-custom {
+    width: 38px !important;
+    height: 22px !important;
+    background-color: #cbd5e1 !important; /* slate-300 when inactive */
+    border-radius: 9999px !important;
+    position: relative !important;
+    cursor: pointer !important;
+    transition: background-color 0.22s ease, box-shadow 0.22s ease !important;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08) !important;
+    flex-shrink: 0 !important;
+    display: inline-block !important;
+    user-select: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+.toggle-switch-custom.is-active {
+    background-color: #10b981 !important; /* emerald-500 when active */
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(16, 185, 129, 0.2) !important;
+}
+
+.toggle-switch-custom .toggle-switch-circle {
+    position: absolute !important;
+    top: 2px !important;
+    left: 2px !important;
+    width: 18px !important;
+    height: 18px !important;
+    background-color: #ffffff !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    pointer-events: none !important;
+    transform: translateX(0px) !important;
+}
+
+.toggle-switch-custom.is-active .toggle-switch-circle {
+    transform: translateX(16px) !important;
+}
+
 /* CSS Khusus Modal Scan Wajah Biometrik */
 .face-modal-backdrop {
     position: fixed;
@@ -1016,7 +1055,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // ==========================================
     // Fungsionalitas Switch Toggles & Preferensi Notifikasi / Presensi
     // ==========================================
-    const prefToggles = document.querySelectorAll('.toggle-btn[data-pref]');
+    const prefToggles = document.querySelectorAll('.toggle-switch-custom');
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
 
     const prefTitles = {
@@ -1027,22 +1066,40 @@ document.addEventListener('DOMContentLoaded', function() {
         'anti_spoofing': 'Anti-Spoofing 3D Liveness'
     };
 
+    function showMiniToast(message) {
+        let container = document.getElementById('mini-toast-notification');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'mini-toast-notification';
+            container.style.cssText = 'position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:8px; pointer-events:none;';
+            document.body.appendChild(container);
+        }
+
+        const toast = document.createElement('div');
+        toast.style.cssText = 'background:#1e293b; color:#ffffff; padding:10px 16px; border-radius:12px; font-size:12px; font-weight:600; box-shadow:0 10px 25px -5px rgba(0,0,0,0.3); opacity:0; transform:translateY(10px); transition:all 0.25s ease; display:flex; align-items:center; gap:8px;';
+        toast.innerHTML = `<svg style="width:16px; height:16px; color:#10b981; flex-shrink:0;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> <span>${message}</span>`;
+        
+        container.appendChild(toast);
+        requestAnimationFrame(() => {
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateY(0)';
+        });
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(10px)';
+            setTimeout(() => toast.remove(), 250);
+        }, 2200);
+    }
+
     function setToggleState(toggleEl, isActive) {
-        const dot = toggleEl.querySelector('div');
+        if (!toggleEl) return;
         if (isActive) {
-            toggleEl.classList.remove('bg-slate-300');
-            toggleEl.classList.add('bg-emerald-600');
-            if (dot) {
-                dot.classList.remove('left-0.5');
-                dot.classList.add('right-0.5');
-            }
+            toggleEl.classList.add('is-active');
+            toggleEl.setAttribute('aria-checked', 'true');
         } else {
-            toggleEl.classList.remove('bg-emerald-600');
-            toggleEl.classList.add('bg-slate-300');
-            if (dot) {
-                dot.classList.remove('right-0.5');
-                dot.classList.add('left-0.5');
-            }
+            toggleEl.classList.remove('is-active');
+            toggleEl.setAttribute('aria-checked', 'false');
         }
     }
 
@@ -1051,7 +1108,7 @@ document.addEventListener('DOMContentLoaded', function() {
         prefToggles.forEach(toggle => {
             const prefKey = toggle.getAttribute('data-pref');
             if (prefKey) {
-                prefs[prefKey] = toggle.classList.contains('bg-emerald-600');
+                prefs[prefKey] = toggle.classList.contains('is-active');
             }
         });
         return prefs;
@@ -1074,7 +1131,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // Save preferences to backend & localStorage
     async function savePreferencesToServer(prefs, showSuccessToast = false) {
         try {
-            // Save to localStorage for instant hydration
             localStorage.setItem('user_notification_preferences', JSON.stringify(prefs));
 
             const response = await fetch("{{ route('pengaturan-akun.update-preferences') }}", {
@@ -1100,21 +1156,40 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Click on individual toggle switch
+    // Toggle click handler function
+    function handleToggleClick(toggleEl) {
+        if (!toggleEl) return;
+        const isCurrentlyActive = toggleEl.classList.contains('is-active');
+        const nextState = !isCurrentlyActive;
+        setToggleState(toggleEl, nextState);
+
+        const prefKey = toggleEl.getAttribute('data-pref');
+        const title = prefTitles[prefKey] || 'Pengaturan';
+        const statusMsg = nextState ? 'diaktifkan' : 'dinonaktifkan';
+
+        const allPrefs = getAllCurrentPreferences();
+        savePreferencesToServer(allPrefs, false);
+
+        showMiniToast(`${title} telah ${statusMsg}.`);
+    }
+
+    // Bind click to each toggle switch
     prefToggles.forEach(toggle => {
-        toggle.addEventListener('click', function() {
-            const isCurrentlyActive = this.classList.contains('bg-emerald-600');
-            const nextState = !isCurrentlyActive;
-            setToggleState(this, nextState);
+        toggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            handleToggleClick(this);
+        });
+    });
 
-            const prefKey = this.getAttribute('data-pref');
-            const title = prefTitles[prefKey] || 'Pengaturan';
-            const statusMsg = nextState ? 'diaktifkan' : 'dinonaktifkan';
-
-            const allPrefs = getAllCurrentPreferences();
-            savePreferencesToServer(allPrefs, false);
-
-            showToast(`${title} telah ${statusMsg}.`, 'success');
+    // Also bind click to card / row for convenience
+    document.querySelectorAll('.pref-card, .pref-row').forEach(container => {
+        container.addEventListener('click', function(e) {
+            if (e.target.closest('.toggle-switch-custom')) return;
+            const targetId = this.getAttribute('data-pref-target');
+            if (targetId) {
+                const switchEl = document.getElementById(targetId);
+                if (switchEl) handleToggleClick(switchEl);
+            }
         });
     });
 
@@ -1130,7 +1205,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const allPrefs = getAllCurrentPreferences();
             savePreferencesToServer(allPrefs, false);
-            showToast('Preferensi notifikasi & presensi berhasil dikembalikan ke standar perusahaan!', 'success');
+            showMiniToast('Semua preferensi dikembalikan ke standar perusahaan.');
         });
     }
 
