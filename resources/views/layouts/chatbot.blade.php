@@ -1,8 +1,8 @@
 <!-- Floating Chatbot Widget HRIS Virtual Assistant -->
-<div id="hris-chatbot-widget" class="print:hidden select-none fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 sm:z-[999999]" style="font-family: 'Inter', sans-serif;">
+<div id="hris-chatbot-widget" class="print:hidden select-none fixed bottom-[88px] lg:bottom-6 right-3.5 sm:right-6 z-50 lg:z-[999999]" style="font-family: 'Inter', sans-serif;">
 
     <!-- Chat Window Container (Posisikan tegak lurus di atas tombol bulat, tidak tenggelam ke bawah layar) -->
-    <div id="chatbot-window" style="display: none; position: fixed; max-width: calc(100vw - 32px); height: 480px; max-height: calc(100vh - 140px); z-index: 999999;" class="bottom-36 sm:bottom-24 right-4 sm:right-6 w-[360px] sm:w-[380px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 flex-col overflow-hidden">
+    <div id="chatbot-window" style="display: none; position: fixed; max-width: calc(100vw - 28px); height: 480px; max-height: calc(100vh - 180px); z-index: 999999;" class="bottom-[148px] lg:bottom-24 right-3.5 sm:right-6 w-[360px] sm:w-[380px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 flex-col overflow-hidden">
         
         <!-- Chat Header Rapi, Hijau Elegan, Tidak Terpotong -->
         <div class="bg-[#11763e] px-4 py-3 text-white flex items-center justify-between shrink-0 shadow-sm">
@@ -79,8 +79,8 @@
 
     <!-- Tombol Launcher Mengambang -->
     <div class="flex items-center space-x-2.5 justify-end">
-        <!-- Floating Tooltip / Invitation Bubble (Tampil di sm: ke atas agar tidak menumpuk di atas tombol Presensi HP) -->
-        <button type="button" id="chatbot-badge-prompt" onclick="toggleChatbot()" class="hidden sm:flex items-center gap-2 bg-white text-slate-700 hover:text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-full shadow-md border border-slate-200/90 hover:border-emerald-300 hover:shadow-lg transition-all duration-300 cursor-pointer">
+        <!-- Floating Tooltip / Invitation Bubble (Tampil di desktop lg: ke atas agar tidak menumpuk di atas tombol Presensi HP) -->
+        <button type="button" id="chatbot-badge-prompt" onclick="toggleChatbot()" class="hidden lg:flex items-center gap-2 bg-white text-slate-700 hover:text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-full shadow-md border border-slate-200/90 hover:border-emerald-300 hover:shadow-lg transition-all duration-300 cursor-pointer">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>Bantuan Presensi & HRIS</span>
             <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
