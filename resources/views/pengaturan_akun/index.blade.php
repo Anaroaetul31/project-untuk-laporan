@@ -41,25 +41,49 @@
         </div>
     </div>
 
+    @php
+        $hasRegisteredFace = $employee && !empty($employee->face_descriptor);
+        $has2Fa = $user->hasTwoFactorEnabled();
+        
+        $securityScore = 40;
+        if ($has2Fa) $securityScore += 30;
+        if ($hasRegisteredFace) $securityScore += 30;
+
+        if ($securityScore >= 90) {
+            $scoreBadgeText = 'Sangat Baik';
+            $scoreBadgeClass = 'bg-emerald-50 text-emerald-600 border-emerald-200';
+        } elseif ($securityScore >= 70) {
+            $scoreBadgeText = 'Baik';
+            $scoreBadgeClass = 'bg-teal-50 text-teal-600 border-teal-200';
+        } else {
+            $scoreBadgeText = 'Perlu Ditingkatkan';
+            $scoreBadgeClass = 'bg-amber-50 text-amber-600 border-amber-200';
+        }
+    @endphp
+
     <!-- Skor Keamanan Card -->
     <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div class="w-full md:w-auto">
             <div class="flex flex-wrap items-center gap-2 mb-1">
                 <div class="flex items-center min-w-0">
                     <svg class="w-5 h-5 text-emerald-600 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                    <h2 class="text-base sm:text-xl font-bold text-slate-800 tracking-tight">Keamanan Akun: 92%</h2>
+                    <h2 id="security-score-title" class="text-base sm:text-xl font-bold text-slate-800 tracking-tight">Keamanan Akun: {{ $securityScore }}%</h2>
                 </div>
-                <span class="bg-emerald-50 text-emerald-600 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">Sangat Baik</span>
+                <span id="security-score-badge" class="{{ $scoreBadgeClass }} border text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">{{ $scoreBadgeText }}</span>
             </div>
-            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">Login aman aktif &bull; Wajah terdaftar &bull; Diperbarui 12 hari lalu</p>
+            <p id="security-score-desc" class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                {{ $has2Fa ? 'Login aman aktif (2FA)' : '2FA nonaktif' }} &bull; {{ $hasRegisteredFace ? 'Wajah terdaftar' : 'Wajah belum terdaftar' }} &bull; Diperbarui {{ $user->updated_at ? $user->updated_at->diffForHumans() : 'baru saja' }}
+            </p>
         </div>
         
         <div class="flex items-center gap-2.5 w-full sm:w-auto shrink-0 pt-2 sm:pt-0 border-t border-slate-100 sm:border-0">
-            <button class="flex-1 sm:flex-initial bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-colors text-center cursor-pointer">
-                Cek Aktivitas
+            <button type="button" id="btn-cek-aktivitas" class="flex-1 sm:flex-initial bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-colors text-center cursor-pointer flex items-center justify-center space-x-1.5 shadow-2xs">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span>Cek Aktivitas</span>
             </button>
-            <button class="flex-1 sm:flex-initial bg-[#11763e] hover:bg-[#0a4520] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition-colors text-center cursor-pointer">
-                Perbarui Wajah
+            <button type="button" id="btn-perbarui-wajah-top" class="flex-1 sm:flex-initial bg-[#11763e] hover:bg-[#0a4520] active:scale-98 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition-all text-center cursor-pointer flex items-center justify-center space-x-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V6a2 2 0 012-2h2M4 16v2a2 2 0 002 2h2m10-16h2a2 2 0 012 2v2m-4 14h2a2 2 0 002-2v-2M9 9h.01M15 9h.01M9 15c.8 1 2 1.5 3 1.5s2.2-.5 3-1.5"></path></svg>
+                <span>Perbarui Wajah</span>
             </button>
         </div>
     </div>
@@ -644,6 +668,124 @@
     </div>
 </div>
 
+<!-- Modal Cek Aktivitas Keamanan Akun -->
+<div id="modal-activity-log" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm opacity-0 transition-opacity duration-300 px-4" style="display: none; z-index: 1000; align-items: center; justify-content: center;">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-7 transform scale-95 transition-transform duration-300 mx-auto w-full max-w-lg max-h-[92vh] overflow-y-auto" id="modal-activity-log-content">
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 shrink-0 border border-emerald-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                </div>
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800">Aktivitas & Status Keamanan</h3>
+                    <p class="text-[11px] text-slate-500">Pemantauan kesehatan proteksi akun & sesi aktif</p>
+                </div>
+            </div>
+            <button type="button" id="btn-close-activity-modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors cursor-pointer" title="Tutup">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Ringkasan Proteksi -->
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 mb-5">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-700">Skor Keamanan Keseluruhan</span>
+                <span id="modal-activity-score-badge" class="{{ $scoreBadgeClass }} border text-[11px] font-bold px-2.5 py-0.5 rounded-full">{{ $securityScore }}% &bull; {{ $scoreBadgeText }}</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden mb-2">
+                <div id="modal-activity-progress" class="bg-emerald-600 h-2 rounded-full transition-all duration-500" style="width: {{ $securityScore }}%;"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-snug">Skor dihitung dari kata sandi terenkripsi (40%), autentikasi dua faktor (30%), dan biometrik wajah terverifikasi (30%).</p>
+        </div>
+
+        <!-- Daftar Status Proteksi Akun -->
+        <div class="space-y-3 mb-5">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Pemeriksaan Komponen</h4>
+
+            <!-- 1. Two Factor -->
+            <div class="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-white hover:bg-slate-50/70 transition-colors">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">Autentikasi Dua Faktor (2FA)</div>
+                        <div class="text-[10px] text-slate-500">Google Authenticator / TOTP App</div>
+                    </div>
+                </div>
+                <span id="modal-activity-2fa-status" class="{{ $has2Fa ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200' }} border text-[10px] font-bold px-2 py-0.5 rounded-md">
+                    {{ $has2Fa ? 'Aktif' : 'Nonaktif' }}
+                </span>
+            </div>
+
+            <!-- 2. Biometrik Wajah -->
+            <div class="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-white hover:bg-slate-50/70 transition-colors">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V6a2 2 0 012-2h2M4 16v2a2 2 0 002 2h2m10-16h2a2 2 0 012 2v2m-4 14h2a2 2 0 002-2v-2M9 9h.01M15 9h.01M9 15c.8 1 2 1.5 3 1.5s2.2-.5 3-1.5"></path></svg>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">Biometrik Wajah Liveness</div>
+                        <div class="text-[10px] text-slate-500">Kamera presensi anti titip absen</div>
+                    </div>
+                </div>
+                <span id="modal-activity-face-status" class="{{ $hasRegisteredFace ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200' }} border text-[10px] font-bold px-2 py-0.5 rounded-md">
+                    {{ $hasRegisteredFace ? 'Terdaftar' : 'Belum Ada' }}
+                </span>
+            </div>
+
+            <!-- 3. Kata Sandi -->
+            <div class="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-white hover:bg-slate-50/70 transition-colors">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">Proteksi Kata Sandi</div>
+                        <div class="text-[10px] text-slate-500">Enkripsi hash Bcrypt standar industri</div>
+                    </div>
+                </div>
+                <span class="bg-emerald-50 text-emerald-700 border-emerald-200 border text-[10px] font-bold px-2 py-0.5 rounded-md">
+                    Aman
+                </span>
+            </div>
+        </div>
+
+        <!-- Sesi Aktif Saat Ini -->
+        <div class="mb-5">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Sesi Login Perangkat Saat Ini</h4>
+            <div class="p-3.5 rounded-xl border border-emerald-200/80 bg-emerald-50/30 flex items-start justify-between">
+                <div class="flex space-x-3">
+                    <div class="w-8 h-8 rounded-lg bg-white border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span id="modal-activity-device-name" class="text-xs font-bold text-slate-800">Mendeteksi...</span>
+                            <span class="text-[9px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded">Aktif Sekarang</span>
+                        </div>
+                        <p id="modal-activity-device-info" class="text-[11px] text-slate-500 mt-0.5">Memuat browser & lokasi...</p>
+                        <p class="text-[10px] text-slate-400 mt-1">Terakhir aktif: Baru saja &bull; IP: {{ request()->ip() }}</p>
+                    </div>
+                </div>
+                <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse mt-1 shrink-0"></div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-4 border-t border-slate-100">
+            <button type="button" id="btn-goto-session" class="w-full sm:w-auto text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline flex items-center justify-center sm:justify-start space-x-1 cursor-pointer py-1.5">
+                <span>Kelola & Lihat Sesi Perangkat</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+            <button type="button" id="btn-close-activity" class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 text-xs font-bold rounded-xl transition-colors cursor-pointer">
+                Tutup
+            </button>
+        </div>
+    </div>
+</div>
+
 <style>
 /* CSS Khusus Modal Scan Wajah Biometrik */
 .face-modal-backdrop {
@@ -1181,6 +1323,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     btnText.textContent = 'Daftarkan Ulang Scan Wajah';
                 }
 
+                currentHasFace = true;
+                if (typeof refreshSecurityScoreCard === 'function') {
+                    refreshSecurityScoreCard();
+                }
+
                 Swal.fire({
                     title: 'Biometrik Berhasil Didaftarkan!',
                     html: `<div class="p-2 text-center">
@@ -1422,6 +1569,8 @@ document.addEventListener('DOMContentLoaded', function() {
         if (ua.indexOf("Edge") !== -1) browser = "Microsoft Edge";
         
         currentDeviceName.textContent = os;
+        const modalDeviceName = document.getElementById('modal-activity-device-name');
+        if (modalDeviceName) modalDeviceName.textContent = os;
         
         // Fetch IP Geolocation untuk lokasi akurat
         fetch('https://get.geojs.io/v1/ip/geo.json')
@@ -1429,6 +1578,8 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(data => {
                 let realLocation = data.city ? `${data.city}, ${data.country}` : data.country;
                 currentDeviceInfo.textContent = `${browser} • ${realLocation} (IP: {{ request()->ip() }})`;
+                const modalDeviceInfo = document.getElementById('modal-activity-device-info');
+                if (modalDeviceInfo) modalDeviceInfo.textContent = currentDeviceInfo.textContent;
             })
             .catch(e => {
                 // Fallback ke timezone jika gagal
@@ -1440,6 +1591,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 } catch(err) {}
                 currentDeviceInfo.textContent = `${browser} • ${location} (IP: {{ request()->ip() }})`;
+                const modalDeviceInfo = document.getElementById('modal-activity-device-info');
+                if (modalDeviceInfo) modalDeviceInfo.textContent = currentDeviceInfo.textContent;
             });
     }
 
@@ -1566,8 +1719,73 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 280);
     }
 
+    // Dynamic Security Score State & Recalculation
+    let currentHas2Fa = {{ $has2Fa ? 'true' : 'false' }};
+    let currentHasFace = {{ $hasRegisteredFace ? 'true' : 'false' }};
+
+    function refreshSecurityScoreCard() {
+        const scoreTitle = document.getElementById('security-score-title');
+        const scoreBadge = document.getElementById('security-score-badge');
+        const scoreDesc = document.getElementById('security-score-desc');
+
+        let score = 40; // Kata sandi terenkripsi
+        if (currentHas2Fa) score += 30;
+        if (currentHasFace) score += 30;
+
+        if (scoreTitle) scoreTitle.textContent = `Keamanan Akun: ${score}%`;
+
+        let badgeText = 'Perlu Ditingkatkan';
+        let badgeClass = 'bg-amber-50 text-amber-600 border-amber-200';
+
+        if (score >= 90) {
+            badgeText = 'Sangat Baik';
+            badgeClass = 'bg-emerald-50 text-emerald-600 border-emerald-200';
+        } else if (score >= 70) {
+            badgeText = 'Baik';
+            badgeClass = 'bg-teal-50 text-teal-600 border-teal-200';
+        }
+
+        if (scoreBadge) {
+            scoreBadge.textContent = badgeText;
+            scoreBadge.className = `${badgeClass} border text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap`;
+        }
+
+        if (scoreDesc) {
+            const twoFaStr = currentHas2Fa ? 'Login aman aktif (2FA)' : '2FA nonaktif';
+            const faceStr = currentHasFace ? 'Wajah terdaftar' : 'Wajah belum terdaftar';
+            scoreDesc.innerHTML = `${twoFaStr} &bull; ${faceStr} &bull; Diperbarui baru saja`;
+        }
+
+        // Update modal activity components if present
+        const modalScoreBadge = document.getElementById('modal-activity-score-badge');
+        const modalProgress = document.getElementById('modal-activity-progress');
+        const modal2FaStatus = document.getElementById('modal-activity-2fa-status');
+        const modalFaceStatus = document.getElementById('modal-activity-face-status');
+
+        if (modalScoreBadge) {
+            modalScoreBadge.textContent = `${score}% • ${badgeText}`;
+            modalScoreBadge.className = `${badgeClass} border text-[11px] font-bold px-2.5 py-0.5 rounded-full`;
+        }
+        if (modalProgress) {
+            modalProgress.style.width = `${score}%`;
+        }
+        if (modal2FaStatus) {
+            modal2FaStatus.textContent = currentHas2Fa ? 'Aktif' : 'Nonaktif';
+            modal2FaStatus.className = currentHas2Fa 
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 border text-[10px] font-bold px-2 py-0.5 rounded-md' 
+                : 'bg-slate-100 text-slate-600 border-slate-200 border text-[10px] font-bold px-2 py-0.5 rounded-md';
+        }
+        if (modalFaceStatus) {
+            modalFaceStatus.textContent = currentHasFace ? 'Terdaftar' : 'Belum Ada';
+            modalFaceStatus.className = currentHasFace 
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 border text-[10px] font-bold px-2 py-0.5 rounded-md' 
+                : 'bg-amber-50 text-amber-700 border-amber-200 border text-[10px] font-bold px-2 py-0.5 rounded-md';
+        }
+    }
+
     // Update 2FA UI state
     function update2FaUIActive(isActive) {
+        currentHas2Fa = !!isActive;
         if (isActive) {
             badge2FaStatus?.classList.replace('text-slate-500', 'text-emerald-600');
             badge2FaStatus?.classList.replace('border-slate-200', 'border-emerald-200');
@@ -1581,6 +1799,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (text2FaStatus) text2FaStatus.textContent = 'Nonaktif';
             if (btn2FaReset) btn2FaReset.textContent = 'Aktifkan';
         }
+        refreshSecurityScoreCard();
     }
 
     // 1. Setup / Reset 2FA Modal Flow
@@ -1902,7 +2121,72 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // ==========================================
+    // 4. Skor Keamanan Actions: Cek Aktivitas & Perbarui Wajah
+    // ==========================================
+    const btnPerbaruiWajahTop = document.getElementById('btn-perbarui-wajah-top');
+    if (btnPerbaruiWajahTop) {
+        btnPerbaruiWajahTop.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (typeof openScanModal === 'function') {
+                openScanModal();
+            } else if (btnScanWajah) {
+                btnScanWajah.click();
+            }
+        });
+    }
 
+    const btnCekAktivitas = document.getElementById('btn-cek-aktivitas');
+    const modalActivity = document.getElementById('modal-activity-log');
+    const modalActivityContent = document.getElementById('modal-activity-log-content');
+    const btnCloseActivity = document.getElementById('btn-close-activity');
+    const btnCloseActivityModal = document.getElementById('btn-close-activity-modal');
+    const btnGotoSession = document.getElementById('btn-goto-session');
+
+    if (btnCekAktivitas && modalActivity && modalActivityContent) {
+        btnCekAktivitas.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            // Sync current device detection info to modal
+            const modalDevName = document.getElementById('modal-activity-device-name');
+            const modalDevInfo = document.getElementById('modal-activity-device-info');
+            if (modalDevName && currentDeviceName && currentDeviceName.textContent !== 'Mendeteksi Perangkat...') {
+                modalDevName.textContent = currentDeviceName.textContent;
+            }
+            if (modalDevInfo && currentDeviceInfo && currentDeviceInfo.textContent !== 'Mendeteksi Browser & Lokasi...') {
+                modalDevInfo.textContent = currentDeviceInfo.textContent;
+            }
+
+            refreshSecurityScoreCard();
+            openModalWithAnim(modalActivity, modalActivityContent);
+        });
+
+        const closeActivityModal = () => closeModalWithAnim(modalActivity, modalActivityContent);
+
+        btnCloseActivity?.addEventListener('click', closeActivityModal);
+        btnCloseActivityModal?.addEventListener('click', closeActivityModal);
+
+        modalActivity.addEventListener('click', function (e) {
+            if (e.target === modalActivity) {
+                closeActivityModal();
+            }
+        });
+
+        btnGotoSession?.addEventListener('click', function (e) {
+            e.preventDefault();
+            closeActivityModal();
+            const sectionSesi = document.getElementById('section-sesi');
+            if (sectionSesi) {
+                setTimeout(() => {
+                    sectionSesi.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    sectionSesi.classList.add('ring-2', 'ring-emerald-500', 'transition-all');
+                    setTimeout(() => {
+                        sectionSesi.classList.remove('ring-2', 'ring-emerald-500');
+                    }, 2500);
+                }, 300);
+            }
+        });
+    }
 
 });
 </script>
