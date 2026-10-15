@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['nama', 'email', 'kata_sandi', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at', 'two_factor_wa_phone'])]
+#[Fillable(['nama', 'email', 'kata_sandi', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at', 'two_factor_wa_phone', 'notification_preferences'])]
 #[Hidden(['kata_sandi', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
@@ -117,5 +117,26 @@ class User extends Authenticatable
         }
 
         return '+62 ' . $digits;
+    }
+
+    /**
+     * Get user notification & attendance preferences.
+     */
+    public function getNotificationPreferences(): array
+    {
+        $defaults = [
+            'jam_masuk' => true,
+            'cuti_izin' => true,
+            'slip_gaji' => true,
+            'presensi_otomatis' => true,
+            'anti_spoofing' => true,
+        ];
+
+        if (empty($this->notification_preferences)) {
+            return $defaults;
+        }
+
+        $decoded = json_decode($this->notification_preferences, true);
+        return is_array($decoded) ? array_merge($defaults, $decoded) : $defaults;
     }
 }

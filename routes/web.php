@@ -386,9 +386,33 @@ Route::get('/pengaturan', function () {
 Route::get('/pengaturan-akun', function () {
     $user = auth()->user();
     $employee = Employee::where('email', $user->email)->first();
+    $preferences = $user->getNotificationPreferences();
 
-    return view('pengaturan_akun.index', compact('user', 'employee'));
+    return view('pengaturan_akun.index', compact('user', 'employee', 'preferences'));
 })->middleware('auth')->name('pengaturan-akun');
+
+Route::post('/pengaturan-akun/update-preferences', function (Request $request) {
+    $user = auth()->user();
+
+    $currentPrefs = $user->getNotificationPreferences();
+
+    $updatedPrefs = [
+        'jam_masuk' => $request->has('jam_masuk') ? filter_var($request->input('jam_masuk'), FILTER_VALIDATE_BOOLEAN) : ($currentPrefs['jam_masuk'] ?? true),
+        'cuti_izin' => $request->has('cuti_izin') ? filter_var($request->input('cuti_izin'), FILTER_VALIDATE_BOOLEAN) : ($currentPrefs['cuti_izin'] ?? true),
+        'slip_gaji' => $request->has('slip_gaji') ? filter_var($request->input('slip_gaji'), FILTER_VALIDATE_BOOLEAN) : ($currentPrefs['slip_gaji'] ?? true),
+        'presensi_otomatis' => $request->has('presensi_otomatis') ? filter_var($request->input('presensi_otomatis'), FILTER_VALIDATE_BOOLEAN) : ($currentPrefs['presensi_otomatis'] ?? true),
+        'anti_spoofing' => $request->has('anti_spoofing') ? filter_var($request->input('anti_spoofing'), FILTER_VALIDATE_BOOLEAN) : ($currentPrefs['anti_spoofing'] ?? true),
+    ];
+
+    $user->notification_preferences = json_encode($updatedPrefs);
+    $user->save();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Preferensi notifikasi & presensi berhasil disimpan.',
+        'preferences' => $updatedPrefs,
+    ]);
+})->middleware('auth')->name('pengaturan-akun.update-preferences');
 
 Route::post('/pengaturan-akun/update-profil', function (Request $request) {
     $user = auth()->user();
