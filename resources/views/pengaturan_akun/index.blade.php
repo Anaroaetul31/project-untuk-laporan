@@ -163,13 +163,13 @@
                     </div>
                 </div>
 
-                <form action="{{ route('pengaturan-akun.update-password') }}" method="POST" class="space-y-4">
+                <form id="form-update-password" action="{{ route('pengaturan-akun.update-password') }}" method="POST" class="space-y-4">
                     @csrf
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Sandi Lama</label>
                         <div class="relative">
                             <input id="current-password" name="current_password" type="password" placeholder="Masukkan sandi saat ini" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all pr-10" required>
-                            <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 toggle-password-btn" data-target="current-password">
+                            <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 toggle-password-btn cursor-pointer" data-target="current-password" title="Lihat kata sandi">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                             </button>
                         </div>
@@ -178,15 +178,15 @@
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Sandi Baru</label>
                         <div class="relative">
                             <input id="new-password" name="new_password" type="password" placeholder="Masukkan sandi baru (min 6 karakter)" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all pr-10" required>
-                            <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 toggle-password-btn" data-target="new-password">
+                            <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 toggle-password-btn cursor-pointer" data-target="new-password" title="Lihat kata sandi">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                             </button>
                         </div>
                     </div>
 
                     <div class="flex justify-end pt-4 border-t border-slate-100 sm:border-0">
-                        <button type="submit" class="w-full sm:w-auto bg-[#11763e] hover:bg-[#0a4520] text-white font-bold text-[12px] px-6 py-2.5 rounded-xl transition-colors shadow-sm cursor-pointer text-center">
-                            Perbarui Kata Sandi
+                        <button type="submit" id="btn-submit-password" class="w-full sm:w-auto bg-[#11763e] hover:bg-[#0a4520] text-white font-bold text-[12px] px-6 py-2.5 rounded-xl transition-all shadow-sm cursor-pointer text-center inline-flex items-center justify-center gap-2">
+                            <span>Perbarui Kata Sandi</span>
                         </button>
                     </div>
                 </form>
@@ -1645,115 +1645,164 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Fungsionalitas Cek Kekuatan Kata Sandi Baru
-    const newPasswordInput = document.getElementById('new-password');
-    const confirmPasswordInput = document.getElementById('confirm-password');
-    const strengthText = document.getElementById('password-strength-text');
-    const bars = [
-        document.getElementById('strength-bar-1'),
-        document.getElementById('strength-bar-2'),
-        document.getElementById('strength-bar-3'),
-        document.getElementById('strength-bar-4')
-    ];
-    const criterias = {
-        length: { el: document.getElementById('criteria-length'), regex: /.{8,}/ },
-        case: { el: document.getElementById('criteria-case'), regex: /(?=.*[a-z])(?=.*[A-Z])/ },
-        number: { el: document.getElementById('criteria-number'), regex: /(?=.*\d)/ },
-        symbol: { el: document.getElementById('criteria-symbol'), regex: /(?=.*[@$!%*?&_#])/ }
-    };
+    // Fungsionalitas Form Ubah Kata Sandi (AJAX dengan Feedback SweetAlert2)
+    const formUpdatePassword = document.getElementById('form-update-password');
+    if (formUpdatePassword) {
+        formUpdatePassword.addEventListener('submit', async function(e) {
+            e.preventDefault();
 
-    if(newPasswordInput) {
-        newPasswordInput.addEventListener('input', function() {
-            const val = this.value;
-            let strength = 0;
+            const currentPasswordInput = document.getElementById('current-password');
+            const newPasswordInput = document.getElementById('new-password');
+            const submitBtn = document.getElementById('btn-submit-password');
 
-            if(val.length === 0) {
-                strengthText.textContent = 'Menunggu Input...';
-                strengthText.className = 'text-[11px] font-bold text-slate-400';
-            }
+            const currentPassword = currentPasswordInput ? currentPasswordInput.value.trim() : '';
+            const newPassword = newPasswordInput ? newPasswordInput.value.trim() : '';
 
-            for(const key in criterias) {
-                const isValid = criterias[key].regex.test(val);
-                if(isValid) {
-                    strength++;
-                    criterias[key].el.classList.replace('text-slate-400', 'text-emerald-600');
-                    criterias[key].el.classList.replace('text-red-500', 'text-emerald-600');
-                } else {
-                    if (val.length > 0) {
-                        criterias[key].el.classList.replace('text-slate-400', 'text-red-500');
-                        criterias[key].el.classList.replace('text-emerald-600', 'text-red-500');
-                    } else {
-                        criterias[key].el.classList.replace('text-red-500', 'text-slate-400');
-                        criterias[key].el.classList.replace('text-emerald-600', 'text-slate-400');
+            // Validasi di sisi klien
+            if (!currentPassword) {
+                Swal.fire({
+                    title: 'Peringatan',
+                    text: 'Silakan masukkan sandi saat ini.',
+                    icon: 'warning',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Mengerti',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
                     }
-                }
-            }
-
-            // Update Bars
-            bars.forEach((bar, index) => {
-                bar.className = 'h-1.5 flex-1 rounded-full transition-colors ' + 
-                    (index < strength ? 
-                        (strength <= 2 ? 'bg-amber-500' : (strength === 3 ? 'bg-blue-500' : 'bg-emerald-500')) 
-                    : 'bg-slate-200');
-            });
-
-            // Update Text
-            if(val.length > 0) {
-                if(strength <= 1) {
-                    strengthText.textContent = 'Sangat Lemah (25%)';
-                    strengthText.className = 'text-[11px] font-bold text-red-500';
-                } else if(strength === 2) {
-                    strengthText.textContent = 'Cukup Lemah (50%)';
-                    strengthText.className = 'text-[11px] font-bold text-amber-500';
-                } else if(strength === 3) {
-                    strengthText.textContent = 'Kuat (75%)';
-                    strengthText.className = 'text-[11px] font-bold text-blue-500';
-                } else if(strength === 4) {
-                    strengthText.textContent = 'Sangat Kuat (100%)';
-                    strengthText.className = 'text-[11px] font-bold text-emerald-600';
-                }
-            }
-        });
-    }
-
-    // Fungsionalitas Tombol Perbarui Kata Sandi
-    const btnUpdatePassword = document.getElementById('btn-update-password');
-    if(btnUpdatePassword) {
-        btnUpdatePassword.addEventListener('click', function() {
-            if(!newPasswordInput.value || !confirmPasswordInput.value) {
-                showToast('Silakan lengkapi kata sandi baru Anda terlebih dahulu.', 'error');
-                return;
-            }
-            if(newPasswordInput.value !== confirmPasswordInput.value) {
-                showToast('Konfirmasi kata sandi tidak cocok dengan kata sandi baru!', 'error');
-                return;
-            }
-            
-            // Cek apakah strength = 4
-            let isValid = true;
-            for(const key in criterias) {
-                if(!criterias[key].regex.test(newPasswordInput.value)) {
-                    isValid = false;
-                }
-            }
-            if(!isValid) {
-                showToast('Kata sandi baru belum memenuhi semua kriteria keamanan korporat!', 'error');
+                });
+                if (currentPasswordInput) currentPasswordInput.focus();
                 return;
             }
 
-            // Loading state
-            const originalText = this.innerHTML;
-            this.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> <span>Menyimpan...</span>';
-            
-            setTimeout(() => {
-                showToast('Kata Sandi Korporat berhasil diperbarui! Sesi di perangkat lain tetap dipertahankan.', 'success');
-                this.innerHTML = originalText;
-                
-                // Reset inputs
-                newPasswordInput.value = '';
-                confirmPasswordInput.value = '';
-                newPasswordInput.dispatchEvent(new Event('input')); // Reset indicator
-            }, 1000);
+            if (!newPassword) {
+                Swal.fire({
+                    title: 'Peringatan',
+                    text: 'Silakan masukkan sandi baru.',
+                    icon: 'warning',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Mengerti',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                    }
+                });
+                if (newPasswordInput) newPasswordInput.focus();
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                Swal.fire({
+                    title: 'Peringatan',
+                    text: 'Kata sandi baru minimal 6 karakter.',
+                    icon: 'warning',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Mengerti',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                    }
+                });
+                if (newPasswordInput) newPasswordInput.focus();
+                return;
+            }
+
+            if (currentPassword === newPassword) {
+                Swal.fire({
+                    title: 'Peringatan',
+                    text: 'Kata sandi baru tidak boleh sama dengan kata sandi saat ini.',
+                    icon: 'warning',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Mengerti',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                    }
+                });
+                if (newPasswordInput) newPasswordInput.focus();
+                return;
+            }
+
+            // Status Loading
+            const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `
+                    <svg class="w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Memproses...</span>
+                `;
+            }
+
+            try {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 
+                                  formUpdatePassword.querySelector('input[name="_token"]')?.value;
+
+                const response = await fetch(formUpdatePassword.action, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({
+                        current_password: currentPassword,
+                        new_password: newPassword
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    Swal.fire({
+                        title: 'Berhasil!',
+                        text: data.message || 'Kata sandi berhasil diperbarui.',
+                        icon: 'success',
+                        confirmButtonColor: '#11763e',
+                        confirmButtonText: 'Selesai',
+                        customClass: {
+                            popup: 'rounded-2xl',
+                            confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                        }
+                    });
+
+                    // Reset field form
+                    formUpdatePassword.reset();
+                } else {
+                    Swal.fire({
+                        title: 'Gagal',
+                        text: data.message || 'Terjadi kesalahan saat memperbarui kata sandi.',
+                        icon: 'error',
+                        confirmButtonColor: '#11763e',
+                        confirmButtonText: 'Tutup',
+                        customClass: {
+                            popup: 'rounded-2xl',
+                            confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                        }
+                    });
+                }
+            } catch (err) {
+                console.error('Update password error:', err);
+                Swal.fire({
+                    title: 'Kesalahan Sistem',
+                    text: 'Tidak dapat terhubung ke server. Silakan coba beberapa saat lagi.',
+                    icon: 'error',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Tutup',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                    }
+                });
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHtml;
+                }
+            }
         });
     }
 

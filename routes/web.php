@@ -19,6 +19,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Validator;
 
 Route::get('/', function () {
     return view('login.index');
@@ -433,15 +434,45 @@ Route::post('/pengaturan-akun/update-profil', function (Request $request) {
 })->middleware('auth')->name('pengaturan-akun.update-profil');
 
 Route::post('/pengaturan-akun/update-password', function (Request $request) {
-    $request->validate([
+    $validator = Validator::make($request->all(), [
         'current_password' => 'required',
         'new_password' => 'required|min:6',
+    ], [
+        'current_password.required' => 'Kata sandi saat ini wajib diisi.',
+        'new_password.required' => 'Kata sandi baru wajib diisi.',
+        'new_password.min' => 'Kata sandi baru minimal 6 karakter.',
     ]);
+
+    if ($validator->fails()) {
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first()
+            ], 422);
+        }
+        return back()->withErrors($validator)->with('error', $validator->errors()->first());
+    }
 
     $user = auth()->user();
 
     if (! Hash::check($request->current_password, $user->kata_sandi)) {
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kata sandi saat ini tidak cocok.'
+            ], 422);
+        }
         return back()->with('error', 'Kata sandi saat ini tidak cocok.');
+    }
+
+    if (Hash::check($request->new_password, $user->kata_sandi)) {
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kata sandi baru tidak boleh sama dengan kata sandi saat ini.'
+            ], 422);
+        }
+        return back()->with('error', 'Kata sandi baru tidak boleh sama dengan kata sandi saat ini.');
     }
 
     $newHashed = Hash::make($request->new_password);
@@ -453,6 +484,13 @@ Route::post('/pengaturan-akun/update-password', function (Request $request) {
     if ($employee) {
         $employee->password = $newHashed;
         $employee->save();
+    }
+
+    if ($request->expectsJson() || $request->ajax()) {
+        return response()->json([
+            'success' => true,
+            'message' => 'Kata sandi berhasil diperbarui.'
+        ]);
     }
 
     return back()->with('success', 'Kata sandi berhasil diperbarui.');
