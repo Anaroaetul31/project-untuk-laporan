@@ -130,21 +130,50 @@
                 </div>
 
                 <!-- Notice Banner: Belum Mendaftarkan Wajah Biometrik -->
-                <div id="face-unregistered-banner" class="{{ $hasRegisteredFace ? 'hidden' : '' }} absolute top-2.5 sm:top-4 inset-x-2.5 sm:inset-x-6 z-30 transition-all duration-300">
-                    <div class="backdrop-blur-md bg-amber-950/90 border border-amber-500/60 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 shadow-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 text-white">
-                        <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
-                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div id="face-unregistered-banner" class="{{ $hasRegisteredFace ? 'hidden' : '' }} absolute top-2.5 sm:top-4 inset-x-2.5 sm:inset-x-5 z-30 transition-all duration-300">
+                    <div class="relative overflow-hidden backdrop-blur-xl bg-slate-900/90 border border-amber-500/30 rounded-2xl p-3 sm:p-4 shadow-[0_12px_36px_rgba(0,0,0,0.55)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-white ring-1 ring-white/10">
+                        <!-- Ambient gradient glow accent -->
+                        <div class="absolute -top-10 -left-10 w-32 h-32 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="absolute -bottom-10 -right-10 w-32 h-32 bg-orange-500/15 rounded-full blur-2xl pointer-events-none"></div>
+
+                        <div class="relative flex items-center space-x-3 min-w-0">
+                            <!-- Premium Glowing Icon -->
+                            <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-400/20 via-amber-500/15 to-orange-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(245,158,11,0.25)]">
+                                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span class="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+                                </span>
                             </div>
+
                             <div class="min-w-0">
-                                <div class="text-[11px] sm:text-xs font-black text-amber-300 uppercase tracking-wider">Wajah Belum Terdaftar</div>
-                                <div class="text-[10px] sm:text-[11.5px] text-amber-100/95 font-medium">Daftarkan biometrik wajah akun <strong>{{ $employee ? $employee->full_name : '' }}</strong> agar bisa absen.</div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-[11px] sm:text-xs font-black tracking-wider uppercase bg-gradient-to-r from-amber-300 to-amber-100 bg-clip-text text-transparent">
+                                        Wajah Belum Terdaftar
+                                    </span>
+                                    <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 uppercase tracking-widest hidden sm:inline-block">
+                                        Perlu Tindakan
+                                    </span>
+                                </div>
+                                <div class="text-[11px] sm:text-xs text-slate-300 font-medium leading-relaxed mt-0.5">
+                                    Daftarkan biometrik wajah akun <strong class="text-white font-semibold underline decoration-amber-400/50 underline-offset-2">{{ $employee ? $employee->full_name : '' }}</strong> agar sistem dapat memvalidasi kehadiran Anda.
+                                </div>
                             </div>
                         </div>
-                        <button type="button" id="btn-register-face" class="w-full sm:w-auto px-3.5 py-1.5 sm:py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-extrabold text-[11px] sm:text-xs transition-colors shrink-0 shadow-md cursor-pointer flex items-center justify-center space-x-1.5">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                            <span>Daftarkan Wajah Saya</span>
-                        </button>
+
+                        <!-- Action Button with glowing gradient -->
+                        <div class="relative shrink-0 flex items-center w-full sm:w-auto">
+                            <button type="button" id="btn-register-face" class="group relative w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-4 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-orange-400 hover:from-amber-400 hover:to-orange-300 text-slate-950 font-black text-xs shadow-[0_4px_16px_rgba(245,158,11,0.35)] hover:shadow-[0_6px_20px_rgba(245,158,11,0.5)] active:scale-95 transition-all duration-200 cursor-pointer overflow-hidden">
+                                <div class="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                                <svg class="w-4 h-4 text-slate-950 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                <span class="tracking-wide">Daftarkan Wajah Saya</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
                 
@@ -521,10 +550,9 @@
     will-change: transform;
     top: 50%;
     left: 50%;
-    width: 180px;
-    height: 180px;
-    margin-top: -90px;
-    margin-left: -90px;
+    width: 190px;
+    height: 190px;
+    transform: translate(-50%, -50%);
     opacity: 0.5;
     transition: opacity 0.3s ease;
 }
@@ -590,10 +618,8 @@
 /* ── Face Scanner Box (Desktop: sm >= 640px) ── */
 @media (min-width: 640px) {
     #face-scanner-box {
-        width: 320px;
-        height: 320px;
-        margin-top: -160px;
-        margin-left: -160px;
+        width: 300px;
+        height: 300px;
     }
 
     .scanner-corner {
@@ -697,9 +723,9 @@
 
 /* Shake Animation when blocked/ngeyel */
 @keyframes shakeBox {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    20%, 60% { transform: translate3d(-10px, 0, 0); }
-    40%, 80% { transform: translate3d(10px, 0, 0); }
+    0%, 100% { margin-left: 0; }
+    20%, 60% { margin-left: -10px; }
+    40%, 80% { margin-left: 10px; }
 }
 .scanner-shake {
     animation: shakeBox 0.5s ease-in-out !important;
