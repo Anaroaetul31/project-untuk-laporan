@@ -160,6 +160,7 @@ Route::get('/absensi', function () {
 
     $employee = Employee::where('email', auth()->user()->email)->first();
     $attendances = collect();
+    $todayAttendance = null;
     $metrics = [
         'tingkat_kehadiran' => 0,
         'tepat_waktu' => true,
@@ -169,6 +170,10 @@ Route::get('/absensi', function () {
     ];
 
     if ($employee) {
+        $todayAttendance = Attendance::where('employee_id', $employee->id)
+            ->where('date', Carbon::today()->toDateString())
+            ->first();
+
         $attendances = Attendance::where('employee_id', $employee->id)
             ->orderBy('date', 'desc')
             ->take(3)
@@ -228,7 +233,7 @@ Route::get('/absensi', function () {
 
     $preferences = auth()->user() ? auth()->user()->getNotificationPreferences() : [];
 
-    return view('absensi.index', compact('pengaturan_absensi', 'employee', 'attendances', 'metrics', 'preferences'));
+    return view('absensi.index', compact('pengaturan_absensi', 'employee', 'attendances', 'metrics', 'preferences', 'todayAttendance'));
 })->middleware('auth')->name('absensi');
 
 Route::post('/absensi/register-face', function (Request $request) {
@@ -328,7 +333,12 @@ Route::post('/absensi/store', function (Request $request) {
             return response()->json(['success' => false, 'message' => "Belum waktunya absen masuk! Absen masuk baru bisa dilakukan mulai jam {$jamMasukFormatted}."]);
         }
         if ($attendance) {
-            return response()->json(['success' => false, 'message' => 'Anda sudah presensi masuk hari ini.']);
+            $clockInFormatted = date('H:i', strtotime($attendance->clock_in_time));
+            return response()->json([
+                'success' => false, 
+                'already_clocked_in' => true,
+                'message' => "Anda sudah melakukan presensi masuk hari ini pada pukul {$clockInFormatted} WIB."
+            ]);
         }
         $status = 'hadir';
         if ($time > $jamMasuk) {
@@ -346,7 +356,12 @@ Route::post('/absensi/store', function (Request $request) {
             'status' => $status,
         ]);
 
-        return response()->json(['success' => true, 'message' => 'Presensi masuk berhasil dicatat.']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Presensi masuk berhasil dicatat.',
+            'status' => $status,
+            'clock_in_time' => substr($time, 0, 5),
+        ]);
     } else {
         if ($time < $jamPulang) {
             $jamPulangFormatted = date('H:i', strtotime($jamPulang));
@@ -357,7 +372,12 @@ Route::post('/absensi/store', function (Request $request) {
             return response()->json(['success' => false, 'message' => 'Anda belum presensi masuk hari ini.']);
         }
         if ($attendance->clock_out_time) {
-            return response()->json(['success' => false, 'message' => 'Anda sudah presensi pulang hari ini.']);
+            $clockOutFormatted = date('H:i', strtotime($attendance->clock_out_time));
+            return response()->json([
+                'success' => false, 
+                'already_clocked_out' => true,
+                'message' => "Anda sudah melakukan presensi pulang hari ini pada pukul {$clockOutFormatted} WIB."
+            ]);
         }
         $attendance->update([
             'clock_out_time' => $time,
@@ -367,7 +387,11 @@ Route::post('/absensi/store', function (Request $request) {
             'clock_out_photo_url' => $attendancePhotoUrl ?: $attendance->clock_out_photo_url,
         ]);
 
-        return response()->json(['success' => true, 'message' => 'Presensi pulang berhasil dicatat.']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Presensi pulang berhasil dicatat.',
+            'clock_out_time' => substr($time, 0, 5),
+        ]);
     }
 
 })->middleware('auth');

@@ -9,6 +9,18 @@
         'presensi_otomatis' => true,
         'anti_spoofing' => true,
     ]);
+
+    $clockInTime = ($todayAttendance && $todayAttendance->clock_in_time) ? substr($todayAttendance->clock_in_time, 0, 5) : null;
+    $clockOutTime = ($todayAttendance && $todayAttendance->clock_out_time) ? substr($todayAttendance->clock_out_time, 0, 5) : null;
+    $hasClockedIn = !empty($clockInTime);
+    $hasClockedOut = !empty($clockOutTime);
+    $todayAttendanceData = $todayAttendance ? [
+        'id' => $todayAttendance->id,
+        'date' => $todayAttendance->date,
+        'clock_in_time' => $todayAttendance->clock_in_time,
+        'clock_out_time' => $todayAttendance->clock_out_time,
+        'status' => $todayAttendance->status,
+    ] : null;
 @endphp
 <div class="space-y-4 sm:space-y-6">
     <!-- Banner -->
@@ -35,7 +47,7 @@
                 <div class="flex flex-row items-center justify-between sm:justify-start gap-2 sm:gap-6">
                     <!-- Time -->
                     <div class="flex items-baseline space-x-1.5 sm:space-x-4">
-                        <h1 class="font-extrabold tracking-tight text-white leading-none text-2xl sm:text-6xl md:text-7xl lg:text-[80px]" id="live-clock" style="font-feature-settings: 'tnum';">08:48:43</h1>
+                        <h1 class="font-extrabold tracking-tight text-white leading-none text-2xl sm:text-6xl md:text-7xl lg:text-[80px]" id="live-clock" style="font-feature-settings: 'tnum';">{{ \Carbon\Carbon::now()->format('H:i:s') }}</h1>
                         <span class="font-bold px-1.5 py-0.5 sm:px-4 sm:py-2 rounded sm:rounded-xl border bg-black/20 text-emerald-100 border-white/10 text-[10px] sm:text-base lg:text-[20px]">WIB</span>
                     </div>
 
@@ -95,21 +107,69 @@
                 </div>
             </div>
 
+            <!-- Notification / Status Banner jika sudah absen -->
+            <div id="attendance-status-banner-container">
+            @if($hasClockedIn && !$hasClockedOut)
+                <div class="bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-emerald-500/15 border border-emerald-500/40 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between text-slate-800 shadow-xs animate-in fade-in duration-300">
+                    <div class="flex items-center space-x-3 min-w-0">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-xs sm:text-sm font-extrabold text-emerald-950">Presensi Masuk Berhasil</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $todayAttendance->status == 'hadir' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-amber-100 text-amber-800 border border-amber-200' }}">
+                                    {{ $todayAttendance->status == 'hadir' ? 'Tepat Waktu' : 'Terlambat' }}
+                                </span>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-slate-600 truncate mt-0.5">
+                                Tercatat pukul <strong>{{ $clockInTime }} WIB</strong>. Anda tinggal melakukan presensi pulang saat jam kerja berakhir.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="shrink-0 ml-2 hidden sm:block">
+                        <span class="inline-flex items-center text-[10px] font-bold text-emerald-700 bg-white/90 border border-emerald-200 px-2.5 py-1 rounded-xl shadow-xs">
+                            Shift Aktif
+                        </span>
+                    </div>
+                </div>
+            @elseif($hasClockedIn && $hasClockedOut)
+                <div class="bg-gradient-to-r from-emerald-600/15 via-teal-600/10 to-emerald-600/15 border border-emerald-500/40 rounded-2xl p-3 sm:p-4 flex items-center justify-between text-slate-800 shadow-xs animate-in fade-in duration-300">
+                    <div class="flex items-center space-x-3 min-w-0">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="text-xs sm:text-sm font-extrabold text-emerald-950">Presensi Hari Ini Telah Lengkap!</h4>
+                            <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5">
+                                Masuk: <strong>{{ $clockInTime }} WIB</strong> &bull; Pulang: <strong>{{ $clockOutTime }} WIB</strong>. Terima kasih atas kerja keras Anda hari ini!
+                            </p>
+                        </div>
+                    </div>
+                    <div class="shrink-0 ml-2">
+                        <span class="text-[10px] sm:text-xs font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-xl shadow-xs">
+                            Selesai
+                        </span>
+                    </div>
+                </div>
+            @endif
+            </div>
+
             <!-- Tabs in a container -->
             <div class="flex items-center bg-white rounded-full p-1 sm:p-1.5 gap-1.5 shadow-xs border border-slate-100 w-full">
-                <button id="tab-masuk" style="background-color: #0c6a46; color: #ffffff;" class="flex-1 flex items-center justify-center py-2 sm:py-2.5 px-3 sm:px-4 rounded-full font-bold text-xs sm:text-[13.5px] shadow-sm transition-all cursor-pointer">
+                <button id="tab-masuk" style="{{ $hasClockedIn ? 'background-color: transparent; color: #475569;' : 'background-color: #0c6a46; color: #ffffff;' }}" class="flex-1 flex items-center justify-center py-2 sm:py-2.5 px-3 sm:px-4 rounded-full font-bold text-xs sm:text-[13.5px] shadow-sm transition-all cursor-pointer">
                     <!-- Login icon -->
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px] mr-1.5 sm:mr-2 text-white" style="stroke-width: 2.2px;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px] mr-1.5 sm:mr-2 {{ $hasClockedIn ? 'text-slate-400' : 'text-white' }}" style="stroke-width: 2.2px;">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-7m5-7H3m8-4l4 4l-4 4"></path>
                     </svg>
-                    Presensi Masuk
+                    Presensi Masuk {{ $hasClockedIn ? '✓' : '' }}
                 </button>
-                <button id="tab-pulang" style="background-color: transparent; color: #475569;" class="flex-1 flex items-center justify-center py-2 sm:py-2.5 px-3 sm:px-4 rounded-full font-bold text-xs sm:text-[13.5px] transition-all cursor-pointer">
+                <button id="tab-pulang" style="{{ ($hasClockedIn && !$hasClockedOut) ? 'background-color: #0c6a46; color: #ffffff;' : 'background-color: transparent; color: #475569;' }}" class="flex-1 flex items-center justify-center py-2 sm:py-2.5 px-3 sm:px-4 rounded-full font-bold text-xs sm:text-[13.5px] transition-all cursor-pointer">
                     <!-- Logout icon -->
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px] mr-1.5 sm:mr-2 text-slate-400" style="stroke-width: 2.2px;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-4 h-4 sm:w-[18px] sm:h-[18px] mr-1.5 sm:mr-2 {{ ($hasClockedIn && !$hasClockedOut) ? 'text-white' : 'text-slate-400' }}" style="stroke-width: 2.2px;">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 5h-7a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h7m-1-7h10m-4-4l4 4l-4 4"></path>
                     </svg>
-                    Presensi Pulang
+                    Presensi Pulang {{ $hasClockedOut ? '✓' : '' }}
                 </button>
             </div>
 
@@ -469,7 +529,7 @@
             </div>
 
             <!-- History List -->
-            <div class="space-y-4">
+            <div id="attendance-history-list" class="space-y-4">
                 @forelse($attendances as $att)
                 @php
                     $durasi = "Belum Selesai";
@@ -778,11 +838,11 @@
 }
 </style>
 
-<!-- Leaflet Setup for small minimap -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://unpkg.com/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<!-- Local Vendor Libraries for Instant Offline Loading (No External CDN Latency) -->
+<link rel="stylesheet" href="{{ asset('vendor/leaflet.css') }}" />
+<script src="{{ asset('vendor/leaflet.js') }}"></script>
+<script src="{{ asset('vendor/sweetalert2.all.min.js') }}"></script>
+<script src="{{ asset('vendor/face-api.min.js') }}"></script>
 
 <!-- Biometric Information Bridge -->
 <script>
@@ -792,11 +852,12 @@
         photoUrl: @json($registeredPhotoUrl),
         descriptor: @json($registeredDescriptor),
         hasRegisteredFace: {{ $hasRegisteredFace ? 'true' : 'false' }},
-        preferences: @json($userPreferences)
+        preferences: @json($userPreferences),
+        todayAttendance: @json($todayAttendanceData)
     };
 </script>
 
 <!-- Aplikasi Utama JS -->
-<script src="{{ asset('js/absensi.js?v=optimized_' . time()) }}"></script>
+<script src="{{ asset('js/absensi.js?v=optimized_' . (file_exists(public_path('js/absensi.js')) ? filemtime(public_path('js/absensi.js')) : time())) }}"></script>
 
 @endsection

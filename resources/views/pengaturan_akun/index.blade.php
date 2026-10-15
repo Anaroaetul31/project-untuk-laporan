@@ -1242,7 +1242,14 @@ document.addEventListener('DOMContentLoaded', function() {
             this.innerHTML = '<svg class="w-4 h-4 animate-spin inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg><span>Menyimpan...</span>';
 
             const allPrefs = getAllCurrentPreferences();
-            await savePreferencesToServer(allPrefs, true);
+            await savePreferencesToServer(allPrefs, false);
+
+            const formUpdateProfil = document.getElementById('form-update-profil');
+            if (formUpdateProfil) {
+                formUpdateProfil.requestSubmit();
+            } else {
+                showToast('Perubahan berhasil disimpan!', 'success');
+            }
 
             this.disabled = false;
             this.innerHTML = originalHtml;
@@ -1252,6 +1259,10 @@ document.addEventListener('DOMContentLoaded', function() {
     if (btnHeaderBatal) {
         btnHeaderBatal.addEventListener('click', function(e) {
             e.preventDefault();
+            const formUpdateProfil = document.getElementById('form-update-profil');
+            if (formUpdateProfil) {
+                formUpdateProfil.reset();
+            }
             window.location.reload();
         });
     }
@@ -1954,19 +1965,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     submitBtn.innerHTML = originalBtnHtml;
                 }
             }
-        });
-    }
-
-    // Tombol Header "Simpan Perubahan" & "Batal" delegasi ke form update profil jika ada
-    if (btnHeaderSimpan && formUpdateProfil) {
-        btnHeaderSimpan.addEventListener('click', function() {
-            formUpdateProfil.requestSubmit();
-        });
-    }
-
-    if (btnHeaderBatal && formUpdateProfil) {
-        btnHeaderBatal.addEventListener('click', function() {
-            formUpdateProfil.reset();
         });
     }
 
