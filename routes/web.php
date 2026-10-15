@@ -418,16 +418,49 @@ Route::post('/pengaturan-akun/update-preferences', function (Request $request) {
 })->middleware('auth')->name('pengaturan-akun.update-preferences');
 
 Route::post('/pengaturan-akun/update-profil', function (Request $request) {
-    $user = auth()->user();
-    $employee = Employee::where('email', $user->email)->first();
-
-    $request->validate([
+    $validator = Validator::make($request->all(), [
+        'full_name' => 'required|string|min:3|max:100',
         'phone_number' => 'nullable|string|max:20',
+    ], [
+        'full_name.required' => 'Nama lengkap wajib diisi.',
+        'full_name.min' => 'Nama lengkap minimal 3 karakter.',
+        'full_name.max' => 'Nama lengkap maksimal 100 karakter.',
+        'phone_number.max' => 'Nomor handphone maksimal 20 karakter.',
     ]);
 
+    if ($validator->fails()) {
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first()
+            ], 422);
+        }
+        return back()->withErrors($validator)->with('error', $validator->errors()->first());
+    }
+
+    $user = auth()->user();
+    $user->nama = $request->full_name;
+    if ($request->filled('phone_number') && empty($user->two_factor_wa_phone)) {
+        $user->two_factor_wa_phone = $request->phone_number;
+    }
+    $user->save();
+
+    $employee = Employee::where('email', $user->email)->first();
     if ($employee) {
+        $employee->full_name = $request->full_name;
         $employee->phone_number = $request->phone_number;
         $employee->save();
+    }
+
+    if ($request->expectsJson() || $request->ajax()) {
+        return response()->json([
+            'success' => true,
+            'message' => 'Profil pegawai berhasil diperbarui.',
+            'data' => [
+                'full_name' => $user->nama,
+                'phone_number' => $employee?->phone_number ?? $request->phone_number,
+            ]
+        ]);
     }
 
     return back()->with('success', 'Profil pegawai berhasil diperbarui.');

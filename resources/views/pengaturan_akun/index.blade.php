@@ -123,30 +123,48 @@
                     </div>
                 @endif
 
-                <form action="{{ route('pengaturan-akun.update-profil') }}" method="POST" class="space-y-4">
+                <form id="form-update-profil" action="{{ route('pengaturan-akun.update-profil') }}" method="POST" class="space-y-4">
                     @csrf
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Nama Lengkap</label>
-                            <input type="text" value="{{ $employee->full_name ?? ($user->nama ?? 'Pengguna') }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+                                <span>Nama Lengkap</span>
+                                <span class="text-[10px] text-emerald-600 font-semibold">Dapat Diubah</span>
+                            </label>
+                            <input type="text" id="profile-full-name" name="full_name" value="{{ old('full_name', $employee->full_name ?? ($user->nama ?? 'Pengguna')) }}" placeholder="Masukkan nama lengkap" class="w-full px-4 py-2.5 sm:py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all" required>
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-700 mb-1.5">ID Karyawan</label>
-                            <input type="text" value="{{ $employee->employee_code ?? 'ADM-001' }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+                                <span>ID Karyawan</span>
+                                <span class="text-[10px] text-slate-400 font-medium inline-flex items-center gap-1">
+                                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                    Terkunci Sistem
+                                </span>
+                            </label>
+                            <input type="text" value="{{ $employee->employee_code ?? 'ADM-001' }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-500 text-[13px] font-medium focus:outline-none cursor-not-allowed select-none" readonly title="ID Karyawan dikelola secara terpusat oleh sistem">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Email Perusahaan</label>
-                        <input type="email" value="{{ $user->email ?? '' }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none" readonly>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+                            <span>Email Perusahaan</span>
+                            <span class="text-[10px] text-slate-400 font-medium inline-flex items-center gap-1">
+                                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                Akun Utama
+                            </span>
+                        </label>
+                        <input type="email" value="{{ $user->email ?? '' }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-500 text-[13px] font-medium focus:outline-none cursor-not-allowed select-none" readonly title="Email perusahaan digunakan sebagai kredensial login resmi">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Nomor Handphone</label>
-                        <input type="text" name="phone_number" value="{{ $employee->phone_number ?? '' }}" placeholder="+62 8..." class="w-full px-4 py-2.5 sm:py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+                            <span>Nomor Handphone</span>
+                            <span class="text-[10px] text-emerald-600 font-semibold">Dapat Diubah</span>
+                        </label>
+                        <input type="text" id="profile-phone-number" name="phone_number" value="{{ old('phone_number', $employee->phone_number ?? '') }}" placeholder="+62 8..." class="w-full px-4 py-2.5 sm:py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
                     </div>
 
                     <div class="flex justify-end pt-4 sm:pt-5 border-t border-slate-100 sm:border-0">
-                        <button type="submit" class="w-full sm:w-auto bg-[#11763e] hover:bg-[#0a4520] text-white font-bold text-[12px] px-6 py-2.5 rounded-xl transition-colors shadow-sm cursor-pointer text-center">
-                            Simpan Profil
+                        <button type="submit" id="btn-submit-profile" class="w-full sm:w-auto bg-[#11763e] hover:bg-[#0a4520] text-white font-bold text-[12px] px-6 py-2.5 rounded-xl transition-all shadow-sm cursor-pointer text-center inline-flex items-center justify-center gap-2">
+                            <span>Simpan Profil</span>
                         </button>
                     </div>
                 </form>
@@ -1802,6 +1820,156 @@ document.addEventListener('DOMContentLoaded', function() {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = originalBtnHtml;
                 }
+            }
+        });
+    }
+
+    // Fungsionalitas Form Profil Pegawai (AJAX dengan SweetAlert2)
+    const formUpdateProfil = document.getElementById('form-update-profil');
+    if (formUpdateProfil) {
+        formUpdateProfil.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const fullNameInput = document.getElementById('profile-full-name');
+            const phoneNumberInput = document.getElementById('profile-phone-number');
+            const submitBtn = document.getElementById('btn-submit-profile');
+
+            const fullName = fullNameInput ? fullNameInput.value.trim() : '';
+            const phoneNumber = phoneNumberInput ? phoneNumberInput.value.trim() : '';
+
+            if (!fullName) {
+                Swal.fire({
+                    title: 'Peringatan',
+                    text: 'Silakan masukkan nama lengkap Anda.',
+                    icon: 'warning',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Mengerti',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                    }
+                });
+                if (fullNameInput) fullNameInput.focus();
+                return;
+            }
+
+            if (fullName.length < 3) {
+                Swal.fire({
+                    title: 'Peringatan',
+                    text: 'Nama lengkap minimal 3 karakter.',
+                    icon: 'warning',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Mengerti',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                    }
+                });
+                if (fullNameInput) fullNameInput.focus();
+                return;
+            }
+
+            // Status Loading
+            const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `
+                    <svg class="w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Menyimpan...</span>
+                `;
+            }
+
+            try {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 
+                                  formUpdateProfil.querySelector('input[name="_token"]')?.value;
+
+                const response = await fetch(formUpdateProfil.action, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({
+                        full_name: fullName,
+                        phone_number: phoneNumber
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    Swal.fire({
+                        title: 'Berhasil!',
+                        text: data.message || 'Profil pegawai berhasil diperbarui.',
+                        icon: 'success',
+                        confirmButtonColor: '#11763e',
+                        confirmButtonText: 'Selesai',
+                        customClass: {
+                            popup: 'rounded-2xl',
+                            confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                        }
+                    });
+
+                    // Update nama pada elemen header/topbar/sidebar jika ada
+                    document.querySelectorAll('.profile-display-name').forEach(el => {
+                        el.textContent = fullName;
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Gagal',
+                        text: data.message || 'Terjadi kesalahan saat memperbarui profil.',
+                        icon: 'error',
+                        confirmButtonColor: '#11763e',
+                        confirmButtonText: 'Tutup',
+                        customClass: {
+                            popup: 'rounded-2xl',
+                            confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                        }
+                    });
+                }
+            } catch (err) {
+                console.error('Update profile error:', err);
+                Swal.fire({
+                    title: 'Kesalahan Sistem',
+                    text: 'Tidak dapat terhubung ke server. Silakan coba beberapa saat lagi.',
+                    icon: 'error',
+                    confirmButtonColor: '#11763e',
+                    confirmButtonText: 'Tutup',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl font-bold px-5 py-2.5'
+                    }
+                });
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHtml;
+                }
+            }
+        });
+    }
+
+    // Tombol Header "Simpan Perubahan" (#btn-header-simpan)
+    const btnHeaderSimpan = document.getElementById('btn-header-simpan');
+    if (btnHeaderSimpan) {
+        btnHeaderSimpan.addEventListener('click', function() {
+            if (formUpdateProfil) {
+                formUpdateProfil.requestSubmit();
+            }
+        });
+    }
+
+    // Tombol Header "Batal" (#btn-header-batal)
+    const btnHeaderBatal = document.getElementById('btn-header-batal');
+    if (btnHeaderBatal) {
+        btnHeaderBatal.addEventListener('click', function() {
+            if (formUpdateProfil) {
+                formUpdateProfil.reset();
             }
         });
     }
