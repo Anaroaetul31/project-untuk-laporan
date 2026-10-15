@@ -148,7 +148,9 @@
                                 Akun Utama
                             </span>
                         </label>
-                        <input type="email" value="{{ $user->email ?? '' }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-500 text-[13px] font-medium focus:outline-none cursor-not-allowed select-none" readonly title="Email perusahaan digunakan sebagai kredensial login resmi">
+                        <div class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-500 text-[13px] font-medium select-none cursor-not-allowed">
+                            {{ $user->email ?? '' }}
+                        </div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5 flex items-center justify-between">
@@ -177,12 +179,16 @@
                     </div>
                 </div>
 
-                <form id="form-update-password" action="{{ route('pengaturan-akun.update-password') }}" method="POST" class="space-y-4">
+                <form id="form-update-password" action="{{ route('pengaturan-akun.update-password') }}" method="POST" autocomplete="off" class="space-y-4">
                     @csrf
+                    <!-- Fake dummy inputs to neutralize Chromium browser autofill trap -->
+                    <input style="position:fixed;top:-10000px;left:-10000px;opacity:0;pointer-events:none;" type="text" name="fake_username_trap" tabindex="-1" autocomplete="off">
+                    <input style="position:fixed;top:-10000px;left:-10000px;opacity:0;pointer-events:none;" type="password" name="fake_password_trap" tabindex="-1" autocomplete="off">
+
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Sandi Lama</label>
                         <div class="relative">
-                            <input id="current-password" name="current_password" type="password" autocomplete="new-password" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" placeholder="Masukkan sandi saat ini" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all pr-10" required>
+                            <input id="current-password" name="current_password" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="Masukkan sandi saat ini" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all pr-10" required>
                             <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 toggle-password-btn cursor-pointer" data-target="current-password" title="Lihat kata sandi">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                             </button>
@@ -191,7 +197,7 @@
                     <div>
                         <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Sandi Baru</label>
                         <div class="relative">
-                            <input id="new-password" name="new_password" type="password" autocomplete="new-password" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" placeholder="Masukkan sandi baru (min 6 karakter)" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all pr-10" required>
+                            <input id="new-password" name="new_password" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="Masukkan sandi baru (min 6 karakter)" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-800 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all pr-10" required>
                             <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 toggle-password-btn cursor-pointer" data-target="new-password" title="Lihat kata sandi">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                             </button>
