@@ -266,9 +266,9 @@
                             <p class="text-[11px] text-slate-500">Lapisan keamanan wajib untuk login lintas perangkat kerja.</p>
                         </div>
                     </div>
-                    <div class="flex items-center space-x-1.5 bg-white border border-slate-200 text-emerald-600 text-[10px] font-bold px-2.5 py-1 rounded-md shadow-sm">
-                        <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
-                        <span>Aktif</span>
+                    <div id="badge-2fa-status" class="flex items-center space-x-1.5 bg-white border {{ $user->hasTwoFactorEnabled() ? 'border-slate-200 text-emerald-600' : 'border-slate-200 text-slate-500' }} text-[10px] font-bold px-2.5 py-1 rounded-md shadow-sm">
+                        <div id="dot-2fa-status" class="w-1.5 h-1.5 {{ $user->hasTwoFactorEnabled() ? 'bg-emerald-500' : 'bg-slate-400' }} rounded-full"></div>
+                        <span id="text-2fa-status">{{ $user->hasTwoFactorEnabled() ? 'Aktif' : 'Nonaktif' }}</span>
                     </div>
                 </div>
 
@@ -279,17 +279,19 @@
                             <p class="text-[10px] text-slate-500">Google/Microsoft Authenticator</p>
                         </div>
                         <div class="flex space-x-2 shrink-0">
-                            <button id="btn-2fa-reset" type="button" class="px-3 py-1.5 bg-white border border-slate-200 text-slate-700 text-[10px] font-bold rounded-lg hover:bg-slate-50 transition-colors">Reset</button>
-                            <button id="btn-2fa-backup" type="button" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-lg hover:bg-emerald-100 transition-colors">Cadangan</button>
+                            <button id="btn-2fa-reset" type="button" class="px-3 py-1.5 bg-white border border-slate-200 text-slate-700 text-[10px] font-bold rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">
+                                {{ $user->hasTwoFactorEnabled() ? 'Reset' : 'Aktifkan' }}
+                            </button>
+                            <button id="btn-2fa-backup" type="button" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-lg hover:bg-emerald-100 transition-colors cursor-pointer">Cadangan</button>
                         </div>
                     </div>
 
                     <div class="flex items-center justify-between">
                         <div>
                             <h4 class="text-[12px] font-bold text-slate-800">Nomor WhatsApp Darurat</h4>
-                            <p id="wa-number-text" class="text-[10px] text-slate-500">+62 812-****-8890</p>
+                            <p id="wa-number-text" class="text-[10px] text-slate-500">{{ $user->getMaskedWaNumber() }}</p>
                         </div>
-                        <button id="btn-wa-change" type="button" class="text-emerald-600 hover:text-emerald-700 text-[11px] font-bold transition-colors">Ubah</button>
+                        <button id="btn-wa-change" type="button" class="text-emerald-600 hover:text-emerald-700 text-[11px] font-bold transition-colors cursor-pointer">Ubah</button>
                     </div>
                 </div>
             </div>
@@ -466,20 +468,178 @@
     </div>
 </div>
 
+<!-- Modal Konfigurasi 2FA Authenticator -->
+<div id="modal-2fa-setup" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm opacity-0 transition-opacity duration-300 px-4" style="display: none; z-index: 1000; align-items: center; justify-content: center;">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-7 transform scale-95 transition-transform duration-300 mx-auto w-full max-w-md max-h-[92vh] overflow-y-auto" id="modal-2fa-setup-content">
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center shrink-0 border border-emerald-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800">Konfigurasi Authenticator (2FA)</h3>
+                    <p class="text-[11px] text-slate-500">Google / Microsoft Authenticator</p>
+                </div>
+            </div>
+            <button type="button" id="btn-close-2fa-modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="space-y-4 text-left">
+            <div>
+                <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+                    <span class="font-bold text-slate-800">Langkah 1:</span> Pindai QR code ini di ponsel Anda menggunakan aplikasi Google Authenticator atau Microsoft Authenticator:
+                </p>
+                <!-- QR Code Box -->
+                <div class="flex flex-col items-center justify-center p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <div id="2fa-qr-loading" class="w-44 h-44 flex items-center justify-center text-slate-400">
+                        <svg class="w-8 h-8 animate-spin text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    </div>
+                    <img id="2fa-qr-img" src="" alt="QR Code 2FA" class="w-44 h-44 rounded-xl shadow-xs border border-white hidden bg-white p-2">
+                    <p class="text-[10px] text-slate-400 mt-2 text-center">Buka Google Authenticator &gt; Tambah (+) &gt; Scan QR code</p>
+                </div>
+            </div>
+
+            <!-- Manual Secret Key -->
+            <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Atau masukkan kode rahasia secara manual:</label>
+                <div class="flex items-center space-x-2">
+                    <div class="flex-1 bg-slate-100/80 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 tracking-wider select-all overflow-x-auto" id="2fa-secret-key-display">
+                        Memuat...
+                    </div>
+                    <button type="button" id="btn-copy-secret" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold rounded-xl transition-colors shrink-0 cursor-pointer flex items-center space-x-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <span id="copy-secret-text">Salin</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2 Verification -->
+            <div class="pt-2">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1.5">
+                    <span class="font-bold text-slate-800">Langkah 2:</span> Masukkan 6 digit kode dari aplikasi:
+                </label>
+                <input 
+                    type="text" 
+                    id="2fa-setup-code-input" 
+                    maxlength="6" 
+                    inputmode="numeric" 
+                    placeholder="000 000" 
+                    class="w-full px-4 py-2.5 text-center font-mono tracking-[0.3em] font-bold text-lg bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all placeholder:tracking-normal placeholder:font-sans placeholder:text-slate-300"
+                >
+                <p id="2fa-setup-error" class="text-[11px] text-rose-600 font-semibold mt-1.5 hidden flex items-center">
+                    <svg class="w-3.5 h-3.5 mr-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="2fa-setup-error-text">Kode tidak valid</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="flex justify-end space-x-2 pt-5 mt-5 border-t border-slate-100">
+            <button type="button" id="btn-cancel-2fa-setup" class="px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
+                Batal
+            </button>
+            <button type="button" id="btn-confirm-2fa-setup" class="px-5 py-2.5 bg-[#11763e] hover:bg-[#0a4520] text-white text-xs font-bold rounded-xl transition-colors shadow-sm cursor-pointer flex items-center space-x-1.5">
+                <span id="btn-confirm-2fa-text">Verifikasi &amp; Simpan</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Kode Cadangan (Backup Codes) -->
+<div id="modal-2fa-backup" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm opacity-0 transition-opacity duration-300 px-4" style="display: none; z-index: 1000; align-items: center; justify-content: center;">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-7 transform scale-95 transition-transform duration-300 mx-auto w-full max-w-lg max-h-[92vh] overflow-y-auto" id="modal-2fa-backup-content">
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center shrink-0 border border-emerald-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800">Kode Cadangan 2FA</h3>
+                    <p class="text-[11px] text-slate-500">Kunci pemulihan darurat jika perangkat hilang</p>
+                </div>
+            </div>
+            <button type="button" id="btn-close-backup-modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <div class="space-y-4 text-left">
+            <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3.5 text-xs text-amber-800 flex items-start space-x-2.5">
+                <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div class="leading-relaxed">
+                    Setiap kode hanya dapat digunakan <span class="font-bold">SATU KALI</span> untuk login. Simpan daftar kode ini di tempat yang aman dan jangan dibagikan kepada siapa pun.
+                </div>
+            </div>
+
+            <!-- Codes Grid -->
+            <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-2">Daftar Kode Aktif:</label>
+                <div id="backup-codes-grid" class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                    <!-- Populated dynamically via JS -->
+                    <div class="col-span-2 py-4 text-center text-xs text-slate-400">Memuat kode cadangan...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-5 mt-5 border-t border-slate-100">
+            <button type="button" id="btn-regenerate-codes" class="w-full sm:w-auto text-xs text-slate-500 hover:text-rose-600 font-semibold px-2 py-1.5 transition-colors cursor-pointer text-center">
+                Buat Ulang Kode Baru
+            </button>
+            <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
+                <button type="button" id="btn-copy-all-codes" class="flex-1 sm:flex-initial px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center justify-center space-x-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    <span>Salin Semua</span>
+                </button>
+                <a href="{{ route('2fa.download-recovery-codes') }}" id="btn-download-codes" class="flex-1 sm:flex-initial px-3.5 py-2 bg-[#11763e] hover:bg-[#0a4520] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center justify-center space-x-1.5 shadow-sm text-center">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span>Unduh .txt</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Custom Prompt Modal for WhatsApp -->
 <div id="wa-prompt-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm opacity-0 transition-opacity duration-300 px-4" style="display: none; z-index: 1000; align-items: center; justify-content: center;">
-    <div class="bg-white rounded-2xl shadow-2xl p-6 transform scale-95 transition-transform duration-300 mx-auto w-full" style="max-width: 400px;" id="wa-prompt-content">
-        <div class="flex items-center space-x-3 mb-4">
-            <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+    <div class="bg-white rounded-2xl shadow-2xl p-6 transform scale-95 transition-transform duration-300 mx-auto w-full" style="max-width: 420px;" id="wa-prompt-content">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 shrink-0 border border-emerald-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-slate-800">Ubah Nomor WhatsApp</h3>
+                    <p class="text-[11px] text-slate-500">Nomor darurat untuk pemulihan akun</p>
+                </div>
             </div>
-            <h3 class="text-sm font-bold text-slate-800">Ubah Nomor WhatsApp</h3>
+            <button type="button" id="btn-close-wa-modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
         </div>
-        <p class="text-xs text-slate-500 mb-4">Masukkan nomor WhatsApp baru Anda (contoh: 08123456789). Kami akan mengirimkan OTP untuk verifikasi.</p>
-        <input type="text" id="wa-input-field" placeholder="08..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all mb-5">
-        <div class="flex justify-end space-x-2">
-            <button type="button" id="btn-wa-cancel" class="px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100 rounded-lg transition-colors">Batal</button>
-            <button type="button" id="btn-wa-confirm" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors shadow-sm">Kirim OTP</button>
+
+        <p class="text-xs text-slate-500 mb-3">Masukkan nomor WhatsApp aktif Anda. Nomor ini tersimpan dengan aman untuk keperluan otentikasi darurat.</p>
+        
+        <div class="mb-4">
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Nomor Handphone / WhatsApp</label>
+            <input type="text" id="wa-input-field" value="{{ $employee->phone_number ?? ($user->two_factor_wa_phone ?? '') }}" placeholder="Contoh: 081234567890" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
+            <p id="wa-error-text" class="text-[11px] text-rose-600 font-semibold mt-1 hidden"></p>
+        </div>
+
+        <div class="flex justify-end space-x-2 pt-3 border-t border-slate-100">
+            <button type="button" id="btn-wa-cancel" class="px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">Batal</button>
+            <button type="button" id="btn-wa-confirm" class="px-5 py-2.5 bg-[#11763e] hover:bg-[#0a4520] text-white text-xs font-bold rounded-xl transition-colors shadow-sm cursor-pointer flex items-center space-x-1.5">
+                <span id="btn-wa-confirm-text">Simpan Nomor</span>
+            </button>
         </div>
     </div>
 </div>
@@ -1364,93 +1524,380 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Fungsionalitas Tombol 2FA
+    // ==========================================
+    // Fungsionalitas Nyata Autentikasi Dua Faktor (2FA)
+    // ==========================================
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
     const btn2FaReset = document.getElementById('btn-2fa-reset');
     const btn2FaBackup = document.getElementById('btn-2fa-backup');
     const btnWaChange = document.getElementById('btn-wa-change');
     const waNumberText = document.getElementById('wa-number-text');
+    const badge2FaStatus = document.getElementById('badge-2fa-status');
+    const dot2FaStatus = document.getElementById('dot-2fa-status');
+    const text2FaStatus = document.getElementById('text-2fa-status');
 
+    // Modals
+    const modalSetup = document.getElementById('modal-2fa-setup');
+    const modalSetupContent = document.getElementById('modal-2fa-setup-content');
+    const modalBackup = document.getElementById('modal-2fa-backup');
+    const modalBackupContent = document.getElementById('modal-2fa-backup-content');
+    const modalWa = document.getElementById('wa-prompt-modal');
+    const modalWaContent = document.getElementById('wa-prompt-content');
+
+    let currentSetupSecret = '';
+    let currentBackupCodes = [];
+
+    function openModalWithAnim(modalEl, contentEl) {
+        if (!modalEl || !contentEl) return;
+        modalEl.style.display = 'flex';
+        setTimeout(() => {
+            modalEl.classList.remove('opacity-0');
+            contentEl.classList.remove('scale-95');
+        }, 10);
+    }
+
+    function closeModalWithAnim(modalEl, contentEl, onClosed) {
+        if (!modalEl || !contentEl) return;
+        modalEl.classList.add('opacity-0');
+        contentEl.classList.add('scale-95');
+        setTimeout(() => {
+            modalEl.style.display = 'none';
+            if (onClosed) onClosed();
+        }, 280);
+    }
+
+    // Update 2FA UI state
+    function update2FaUIActive(isActive) {
+        if (isActive) {
+            badge2FaStatus?.classList.replace('text-slate-500', 'text-emerald-600');
+            badge2FaStatus?.classList.replace('border-slate-200', 'border-emerald-200');
+            dot2FaStatus?.classList.replace('bg-slate-400', 'bg-emerald-500');
+            if (text2FaStatus) text2FaStatus.textContent = 'Aktif';
+            if (btn2FaReset) btn2FaReset.textContent = 'Reset';
+        } else {
+            badge2FaStatus?.classList.replace('text-emerald-600', 'text-slate-500');
+            badge2FaStatus?.classList.replace('border-emerald-200', 'border-slate-200');
+            dot2FaStatus?.classList.replace('bg-emerald-500', 'bg-slate-400');
+            if (text2FaStatus) text2FaStatus.textContent = 'Nonaktif';
+            if (btn2FaReset) btn2FaReset.textContent = 'Aktifkan';
+        }
+    }
+
+    // 1. Setup / Reset 2FA Modal Flow
     if (btn2FaReset) {
-        btn2FaReset.addEventListener('click', function() {
-            if (this.disabled) return;
-            this.disabled = true;
-            const originalText = this.textContent;
-            this.innerHTML = '<svg class="w-3 h-3 animate-spin inline-block mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> Proses...';
-            setTimeout(() => {
-                showToast('Tautan QR Code baru untuk Google Authenticator telah dikirimkan ke email korporat Anda.', 'success');
-                this.innerHTML = 'Konfigurasi Ulang';
-                this.disabled = false;
-            }, 600);
+        const qrLoading = document.getElementById('2fa-qr-loading');
+        const qrImg = document.getElementById('2fa-qr-img');
+        const secretKeyDisplay = document.getElementById('2fa-secret-key-display');
+        const setupCodeInput = document.getElementById('2fa-setup-code-input');
+        const setupError = document.getElementById('2fa-setup-error');
+        const setupErrorText = document.getElementById('2fa-setup-error-text');
+        const btnConfirmSetup = document.getElementById('btn-confirm-2fa-setup');
+        const btnConfirmSetupText = document.getElementById('btn-confirm-2fa-text');
+        const btnCancelSetup = document.getElementById('btn-cancel-2fa-setup');
+        const btnCloseSetup = document.getElementById('btn-close-2fa-modal');
+        const btnCopySecret = document.getElementById('btn-copy-secret');
+        const copySecretText = document.getElementById('copy-secret-text');
+
+        btn2FaReset.addEventListener('click', async function () {
+            if (btn2FaReset.disabled) return;
+            btn2FaReset.disabled = true;
+            const originalHTML = btn2FaReset.innerHTML;
+            btn2FaReset.innerHTML = '<svg class="w-3 h-3 animate-spin inline-block mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> Memuat...';
+
+            // Reset inputs
+            setupCodeInput.value = '';
+            setupError.classList.add('hidden');
+            qrLoading.classList.remove('hidden');
+            qrImg.classList.add('hidden');
+            secretKeyDisplay.textContent = 'Memuat kode rahasia...';
+
+            openModalWithAnim(modalSetup, modalSetupContent);
+
+            try {
+                const response = await fetch("{{ route('2fa.setup') }}", {
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    currentSetupSecret = data.secret;
+                    secretKeyDisplay.textContent = data.secret.match(/.{1,4}/g)?.join(' ') || data.secret;
+                    qrImg.src = data.qr_code;
+                    qrImg.onload = () => {
+                        qrLoading.classList.add('hidden');
+                        qrImg.classList.remove('hidden');
+                    };
+                    setTimeout(() => setupCodeInput.focus(), 300);
+                } else {
+                    showToast(data.message || 'Gagal memuat konfigurasi 2FA.', 'error');
+                    closeModalWithAnim(modalSetup, modalSetupContent);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Terjadi kesalahan jaringan saat memuat 2FA.', 'error');
+                closeModalWithAnim(modalSetup, modalSetupContent);
+            } finally {
+                btn2FaReset.innerHTML = originalHTML;
+                btn2FaReset.disabled = false;
+            }
+        });
+
+        const closeSetup = () => closeModalWithAnim(modalSetup, modalSetupContent);
+        btnCancelSetup?.addEventListener('click', closeSetup);
+        btnCloseSetup?.addEventListener('click', closeSetup);
+
+        // Copy Secret button
+        btnCopySecret?.addEventListener('click', function () {
+            if (!currentSetupSecret) return;
+            navigator.clipboard.writeText(currentSetupSecret).then(() => {
+                copySecretText.textContent = 'Tersalin!';
+                btnCopySecret.classList.replace('text-emerald-700', 'text-emerald-900');
+                showToast('Kunci rahasia 2FA berhasil disalin ke clipboard!', 'success');
+                setTimeout(() => {
+                    copySecretText.textContent = 'Salin';
+                    btnCopySecret.classList.replace('text-emerald-900', 'text-emerald-700');
+                }, 2000);
+            });
+        });
+
+        // Submit TOTP Verification
+        async function submitTotpVerification() {
+            const code = setupCodeInput.value.replace(/\D/g, '');
+            if (code.length !== 6) {
+                setupErrorText.textContent = 'Harap masukkan 6 digit angka kode verifikasi.';
+                setupError.classList.remove('hidden');
+                setupCodeInput.focus();
+                return;
+            }
+
+            setupError.classList.add('hidden');
+            btnConfirmSetup.disabled = true;
+            btnConfirmSetupText.textContent = 'Memverifikasi...';
+
+            try {
+                const response = await fetch("{{ route('2fa.confirm') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({
+                        code: code,
+                        secret: currentSetupSecret
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    closeSetup();
+                    update2FaUIActive(true);
+                    showToast(data.message || '2FA berhasil diaktifkan!', 'success');
+
+                    // If recovery codes returned, open recovery codes modal
+                    if (data.recovery_codes && data.recovery_codes.length) {
+                        currentBackupCodes = data.recovery_codes;
+                        renderBackupCodes(data.recovery_codes);
+                        setTimeout(() => openModalWithAnim(modalBackup, modalBackupContent), 350);
+                    }
+                } else {
+                    setupErrorText.textContent = data.message || 'Kode verifikasi tidak cocok. Coba lagi.';
+                    setupError.classList.remove('hidden');
+                    setupCodeInput.select();
+                }
+            } catch (err) {
+                console.error(err);
+                setupErrorText.textContent = 'Terjadi kesalahan sistem. Silakan coba kembali.';
+                setupError.classList.remove('hidden');
+            } finally {
+                btnConfirmSetup.disabled = false;
+                btnConfirmSetupText.textContent = 'Verifikasi & Simpan';
+            }
+        }
+
+        btnConfirmSetup?.addEventListener('click', submitTotpVerification);
+        setupCodeInput?.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                submitTotpVerification();
+            }
+        });
+    }
+
+    // 2. Backup Codes (Cadangan) Modal Flow
+    function renderBackupCodes(codes) {
+        const grid = document.getElementById('backup-codes-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        if (!codes || codes.length === 0) {
+            grid.innerHTML = '<div class="col-span-2 py-4 text-center text-xs text-slate-400">Belum ada kode cadangan.</div>';
+            return;
+        }
+
+        codes.forEach((code, idx) => {
+            const badge = document.createElement('div');
+            badge.className = 'flex items-center justify-between bg-white border border-slate-200/90 rounded-lg px-3 py-2 text-xs font-mono font-bold text-slate-800 shadow-2xs hover:border-emerald-300 transition-colors select-all';
+            badge.innerHTML = `
+                <span class="text-[10px] text-slate-400 font-sans mr-2 font-normal">${idx + 1}.</span>
+                <span class="tracking-wider text-slate-700">${code}</span>
+            `;
+            grid.appendChild(badge);
         });
     }
 
     if (btn2FaBackup) {
-        btn2FaBackup.addEventListener('click', function() {
-            if (this.disabled) return;
-            this.disabled = true;
-            const originalHTML = this.innerHTML;
-            this.innerHTML = '<svg class="w-3 h-3 animate-spin inline-block mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> <span>Membuat...</span>';
-            setTimeout(() => {
-                showToast('10 Kode Cadangan berhasil dibuat! File terunduh otomatis.', 'success');
-                this.innerHTML = originalHTML;
-                this.disabled = false;
-            }, 600);
+        const btnCloseBackup = document.getElementById('btn-close-backup-modal');
+        const btnCopyAllCodes = document.getElementById('btn-copy-all-codes');
+        const btnRegenerateCodes = document.getElementById('btn-regenerate-codes');
+
+        btn2FaBackup.addEventListener('click', async function () {
+            if (btn2FaBackup.disabled) return;
+            btn2FaBackup.disabled = true;
+            const originalHTML = btn2FaBackup.innerHTML;
+            btn2FaBackup.innerHTML = '<svg class="w-3 h-3 animate-spin inline-block mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> <span>Memuat...</span>';
+
+            openModalWithAnim(modalBackup, modalBackupContent);
+
+            try {
+                const response = await fetch("{{ route('2fa.recovery-codes') }}", {
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    currentBackupCodes = data.recovery_codes || [];
+                    renderBackupCodes(currentBackupCodes);
+                } else {
+                    showToast(data.message || 'Gagal memuat kode cadangan.', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Terjadi kesalahan jaringan saat memuat kode cadangan.', 'error');
+            } finally {
+                btn2FaBackup.innerHTML = originalHTML;
+                btn2FaBackup.disabled = false;
+            }
+        });
+
+        const closeBackup = () => closeModalWithAnim(modalBackup, modalBackupContent);
+        btnCloseBackup?.addEventListener('click', closeBackup);
+
+        // Copy all codes
+        btnCopyAllCodes?.addEventListener('click', function () {
+            if (!currentBackupCodes || currentBackupCodes.length === 0) return;
+            const textToCopy = "KODE CADANGAN 2FA - CV AKSES DIGITAL\n" + currentBackupCodes.map((c, i) => `${i + 1}. ${c}`).join('\n');
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                showToast('Semua kode cadangan berhasil disalin!', 'success');
+            });
+        });
+
+        // Regenerate codes
+        btnRegenerateCodes?.addEventListener('click', async function () {
+            if (!confirm('Apakah Anda yakin ingin membuat ulang kode cadangan? Kode cadangan lama tidak akan berlaku lagi.')) {
+                return;
+            }
+
+            btnRegenerateCodes.disabled = true;
+            btnRegenerateCodes.textContent = 'Membuat ulang...';
+
+            try {
+                const response = await fetch("{{ route('2fa.regenerate-recovery-codes') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    currentBackupCodes = data.recovery_codes || [];
+                    renderBackupCodes(currentBackupCodes);
+                    showToast(data.message || 'Kode cadangan baru berhasil dibuat!', 'success');
+                } else {
+                    showToast(data.message || 'Gagal membuat ulang kode.', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Terjadi kesalahan jaringan.', 'error');
+            } finally {
+                btnRegenerateCodes.disabled = false;
+                btnRegenerateCodes.textContent = 'Buat Ulang Kode Baru';
+            }
         });
     }
 
+    // 3. Emergency WhatsApp Number Flow
     if (btnWaChange && waNumberText) {
-        const modal = document.getElementById('wa-prompt-modal');
-        const modalContent = document.getElementById('wa-prompt-content');
         const inputField = document.getElementById('wa-input-field');
         const btnCancel = document.getElementById('btn-wa-cancel');
+        const btnCloseWa = document.getElementById('btn-close-wa-modal');
         const btnConfirm = document.getElementById('btn-wa-confirm');
+        const btnConfirmText = document.getElementById('btn-wa-confirm-text');
+        const waErrorText = document.getElementById('wa-error-text');
 
-        const openModal = () => {
-            modal.style.display = 'flex';
-            inputField.value = '';
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-                modalContent.classList.remove('scale-95');
+        const openWaModal = () => {
+            waErrorText?.classList.add('hidden');
+            openModalWithAnim(modalWa, modalWaContent);
+            setTimeout(() => inputField?.focus(), 250);
+        };
+
+        const closeWaModal = () => closeModalWithAnim(modalWa, modalWaContent);
+
+        btnWaChange.addEventListener('click', openWaModal);
+        btnCancel?.addEventListener('click', closeWaModal);
+        btnCloseWa?.addEventListener('click', closeWaModal);
+
+        btnConfirm?.addEventListener('click', async function () {
+            const newNumber = inputField.value.trim();
+            if (!newNumber || newNumber.length < 8) {
+                waErrorText.textContent = 'Masukkan nomor WhatsApp yang valid (minimal 8 digit).';
+                waErrorText.classList.remove('hidden');
                 inputField.focus();
-            }, 10);
-        };
+                return;
+            }
 
-        const closeModal = () => {
-            modal.classList.add('opacity-0');
-            modalContent.classList.add('scale-95');
-            setTimeout(() => {
-                modal.style.display = 'none';
-            }, 300);
-        };
+            waErrorText.classList.add('hidden');
+            btnConfirm.disabled = true;
+            btnConfirmText.textContent = 'Menyimpan...';
 
-        btnWaChange.addEventListener('click', openModal);
-        btnCancel.addEventListener('click', closeModal);
-        
-        btnConfirm.addEventListener('click', function() {
-            const newNumber = inputField.value;
-            if (newNumber && newNumber.trim() !== '') {
-                closeModal();
-                
-                const originalText = btnWaChange.textContent;
-                btnWaChange.textContent = 'Memproses...';
-                
-                setTimeout(() => {
-                    showToast(`Kode OTP telah dikirimkan ke WhatsApp ${newNumber}.`, 'success');
-                    
-                    let formatted = '+62 ' + newNumber.replace(/^0/, '');
-                    if (formatted.length > 10) {
-                        const start = formatted.substring(0, 7);
-                        const end = formatted.substring(formatted.length - 4);
-                        formatted = `${start}-****-${end}`;
-                    }
-                    waNumberText.textContent = formatted + ' (Menunggu Verifikasi)';
-                    waNumberText.classList.replace('text-slate-500', 'text-amber-500');
-                    
-                    btnWaChange.textContent = originalText;
-                }, 1000);
-            } else {
-                inputField.classList.add('ring-red-500', 'border-red-500');
-                setTimeout(() => inputField.classList.remove('ring-red-500', 'border-red-500'), 2000);
+            try {
+                const response = await fetch("{{ route('2fa.update-wa') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({ phone_number: newNumber })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    closeWaModal();
+                    waNumberText.textContent = data.masked;
+                    showToast(data.message || 'Nomor WhatsApp darurat berhasil diperbarui!', 'success');
+                } else {
+                    waErrorText.textContent = data.message || 'Gagal memperbarui nomor WhatsApp.';
+                    waErrorText.classList.remove('hidden');
+                }
+            } catch (err) {
+                console.error(err);
+                waErrorText.textContent = 'Terjadi kesalahan jaringan saat menyimpan nomor.';
+                waErrorText.classList.remove('hidden');
+            } finally {
+                btnConfirm.disabled = false;
+                btnConfirmText.textContent = 'Simpan Nomor';
+            }
+        });
+
+        inputField?.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                btnConfirm.click();
             }
         });
     }
