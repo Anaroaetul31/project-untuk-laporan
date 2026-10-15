@@ -5,6 +5,10 @@
     $registeredPhotoUrl = ($employee && $employee->photo) ? Storage::url($employee->photo) : null;
     $registeredDescriptor = ($employee && $employee->face_descriptor) ? json_decode($employee->face_descriptor) : null;
     $hasRegisteredFace = (!empty($registeredDescriptor) || !empty($registeredPhotoUrl));
+    $userPreferences = $preferences ?? (auth()->check() ? auth()->user()->getNotificationPreferences() : [
+        'presensi_otomatis' => true,
+        'anti_spoofing' => true,
+    ]);
 @endphp
 <div class="space-y-4 sm:space-y-6">
     <!-- Banner -->
@@ -65,19 +69,30 @@
         <!-- Left Column: Camera -->
         <div class="lg:col-span-2 space-y-3 sm:space-y-4">
             <!-- Account Info Header -->
-            <div class="flex items-center justify-between px-2 pt-0.5 text-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between px-2 pt-0.5 text-xs gap-2">
                 <div class="flex items-center space-x-2 text-slate-600 font-semibold truncate">
                     <span class="w-2.5 h-2.5 rounded-full {{ $hasRegisteredFace ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500' }}"></span>
                     <span class="truncate">Akun Presensi: <strong class="text-slate-800">{{ $employee ? $employee->full_name : 'Pegawai' }}</strong></span>
-                    <span class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full {{ $hasRegisteredFace ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }} font-bold">
+                    <span class="hidden md:inline-block text-[11px] px-2 py-0.5 rounded-full {{ $hasRegisteredFace ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }} font-bold">
                         {{ $hasRegisteredFace ? 'Biometrik Terdaftar' : 'Belum Terdaftar' }}
                     </span>
                 </div>
-                @if($hasRegisteredFace)
-                    <button type="button" id="btn-re-register-face" class="text-[11px] font-bold text-slate-500 hover:text-emerald-700 underline transition-colors cursor-pointer shrink-0">
-                        Perbarui Wajah
-                    </button>
-                @endif
+                <div class="flex items-center space-x-2 shrink-0">
+                    <!-- Badges Status Fitur Biometrik -->
+                    <a href="{{ route('pengaturan-akun') }}#section-biometrik" title="Klik untuk ubah di Pengaturan Akun" class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors {{ ($userPreferences['presensi_otomatis'] ?? true) ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200' }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ ($userPreferences['presensi_otomatis'] ?? true) ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400' }}"></span>
+                        <span>Auto-Absen: {{ ($userPreferences['presensi_otomatis'] ?? true) ? 'ON' : 'OFF' }}</span>
+                    </a>
+                    <a href="{{ route('pengaturan-akun') }}#section-biometrik" title="Klik untuk ubah di Pengaturan Akun" class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors {{ ($userPreferences['anti_spoofing'] ?? true) ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200' }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ ($userPreferences['anti_spoofing'] ?? true) ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
+                        <span>Anti-Spoofing: {{ ($userPreferences['anti_spoofing'] ?? true) ? 'ON' : 'OFF' }}</span>
+                    </a>
+                    @if($hasRegisteredFace)
+                        <button type="button" id="btn-re-register-face" class="text-[11px] font-bold text-slate-500 hover:text-emerald-700 underline transition-colors cursor-pointer shrink-0 ml-1">
+                            Perbarui Wajah
+                        </button>
+                    @endif
+                </div>
             </div>
 
             <!-- Tabs in a container -->
@@ -104,6 +119,33 @@
                 <div id="camera-overlay" class="absolute inset-0 bg-slate-900 flex flex-col items-center justify-center text-white z-30 transition-opacity duration-500">
                     <svg class="animate-spin h-8 w-8 sm:h-10 sm:w-10 mb-3 sm:mb-4 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                     <p class="font-bold tracking-widest text-xs sm:text-sm text-emerald-400">MENYIAPKAN KAMERA & BIOMETRIK...</p>
+                </div>
+
+                <!-- Anti-Spoofing 3D Liveness Status HUD -->
+                <div id="liveness-hud" class="absolute top-3 left-3 z-20 flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md transition-all duration-300 {{ ($userPreferences['anti_spoofing'] ?? true) ? 'bg-slate-900/85 text-amber-300 border border-amber-400/40 shadow-lg' : 'bg-slate-900/60 text-slate-400 border border-white/10' }}">
+                    <span id="liveness-dot" class="w-2 h-2 rounded-full {{ ($userPreferences['anti_spoofing'] ?? true) ? 'bg-amber-400 animate-ping' : 'bg-slate-500' }}"></span>
+                    <span id="liveness-text">{{ ($userPreferences['anti_spoofing'] ?? true) ? 'Anti-Spoofing: Menunggu Kedipan...' : 'Anti-Spoofing: Nonaktif' }}</span>
+                </div>
+
+                <!-- Presensi Wajah Otomatis Instant Countdown Overlay -->
+                <div id="auto-presensi-overlay" class="hidden absolute inset-0 z-35 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm transition-all duration-300">
+                    <div class="bg-slate-900/95 border border-emerald-500/70 rounded-2xl p-5 shadow-[0_20px_50px_rgba(0,0,0,0.8)] flex flex-col items-center text-white max-w-xs w-full ring-2 ring-emerald-500/30 text-center animate-pulse-gentle">
+                        <div class="relative w-16 h-16 mb-2 flex items-center justify-center">
+                            <svg class="w-16 h-16 transform -rotate-90" viewBox="0 0 36 36">
+                                <path class="text-slate-800" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path id="auto-countdown-ring" class="text-emerald-400 transition-all duration-1000 ease-linear" stroke-dasharray="100, 100" stroke-dashoffset="0" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <span id="auto-countdown-num" class="absolute font-black text-2xl text-emerald-300 font-mono">3</span>
+                        </div>
+                        <div class="text-xs font-black text-emerald-400 uppercase tracking-wider mb-1 flex items-center space-x-1">
+                            <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
+                            <span>Presensi Otomatis Aktif</span>
+                        </div>
+                        <p class="text-[11px] text-slate-300 mb-4 leading-snug">Wajah sesuai & dalam radius kantor.<br>Mencatat kehadiran dalam sekejap...</p>
+                        <button type="button" id="btn-cancel-autopresensi" class="w-full py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold border border-slate-700 transition cursor-pointer">
+                            Batalkan Otomatis
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Alert Banner: Wajah Tidak Dikenali / Bukan Pemilik Akun -->
@@ -229,18 +271,22 @@
             </div>
 
             <!-- Checks -->
-            <div class="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-5 grid grid-cols-3 gap-1 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-4 shadow-xs sm:shadow-sm border border-slate-100">
-                <div id="check-light" class="flex flex-col sm:flex-row items-center justify-center sm:justify-start text-[10px] sm:text-sm font-semibold text-slate-500 transition-colors text-center sm:text-left py-1">
-                    <svg class="animate-spin w-4 h-4 sm:w-5 sm:h-5 mb-1 sm:mb-0 sm:mr-3 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            <div class="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 grid grid-cols-2 sm:grid-cols-4 gap-2 shadow-xs sm:shadow-sm border border-slate-100">
+                <div id="check-light" class="flex items-center justify-center sm:justify-start text-[11px] sm:text-xs font-semibold text-slate-500 transition-colors py-1">
+                    <svg class="animate-spin w-4 h-4 mr-2 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                     <span class="leading-tight">Cahaya Cukup</span>
                 </div>
-                <div id="check-face" class="flex flex-col sm:flex-row items-center justify-center sm:justify-start text-[10px] sm:text-sm font-semibold text-slate-500 transition-colors text-center sm:text-left py-1 border-x sm:border-x-0 border-slate-100">
-                    <svg class="animate-spin w-4 h-4 sm:w-5 sm:h-5 mb-1 sm:mb-0 sm:mr-3 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                <div id="check-face" class="flex items-center justify-center sm:justify-start text-[11px] sm:text-xs font-semibold text-slate-500 transition-colors py-1">
+                    <svg class="animate-spin w-4 h-4 mr-2 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                     <span class="leading-tight">Wajah Pas</span>
                 </div>
-                <div id="check-mask" class="flex flex-col sm:flex-row items-center justify-center sm:justify-start text-[10px] sm:text-sm font-semibold text-slate-500 transition-colors text-center sm:text-left py-1">
-                    <svg class="animate-spin w-4 h-4 sm:w-5 sm:h-5 mb-1 sm:mb-0 sm:mr-3 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                <div id="check-mask" class="flex items-center justify-center sm:justify-start text-[11px] sm:text-xs font-semibold text-slate-500 transition-colors py-1">
+                    <svg class="animate-spin w-4 h-4 mr-2 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                     <span class="leading-tight">Tanpa Masker</span>
+                </div>
+                <div id="check-liveness" class="flex items-center justify-center sm:justify-start text-[11px] sm:text-xs font-semibold text-slate-500 transition-colors py-1">
+                    <svg class="w-4 h-4 mr-2 shrink-0 text-amber-500 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    <span class="leading-tight">Liveness 3D</span>
                 </div>
             </div>
 
@@ -745,7 +791,8 @@
         name: @json($employee ? $employee->full_name : 'Pegawai'),
         photoUrl: @json($registeredPhotoUrl),
         descriptor: @json($registeredDescriptor),
-        hasRegisteredFace: {{ $hasRegisteredFace ? 'true' : 'false' }}
+        hasRegisteredFace: {{ $hasRegisteredFace ? 'true' : 'false' }},
+        preferences: @json($userPreferences)
     };
 </script>
 

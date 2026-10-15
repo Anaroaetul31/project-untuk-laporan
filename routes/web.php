@@ -225,7 +225,9 @@ Route::get('/absensi', function () {
         }
     }
 
-    return view('absensi.index', compact('pengaturan_absensi', 'employee', 'attendances', 'metrics'));
+    $preferences = auth()->user() ? auth()->user()->getNotificationPreferences() : [];
+
+    return view('absensi.index', compact('pengaturan_absensi', 'employee', 'attendances', 'metrics', 'preferences'));
 })->middleware('auth')->name('absensi');
 
 Route::post('/absensi/register-face', function (Request $request) {
