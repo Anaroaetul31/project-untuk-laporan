@@ -10,6 +10,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\RekapAbsensiController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\TwoFactorController;
 use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\Payroll;
@@ -24,6 +25,9 @@ Route::get('/', function () {
 })->name('login');
 
 Route::post('/login', [LoginController::class, 'authenticate']);
+Route::get('/login/2fa', [LoginController::class, 'showTwoFactorForm'])->name('login.2fa');
+Route::post('/login/2fa', [LoginController::class, 'verifyTwoFactor'])->name('login.2fa.verify');
+Route::post('/login/2fa/cancel', [LoginController::class, 'cancelTwoFactor'])->name('login.2fa.cancel');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 Route::get('/dashboard', function () {
@@ -427,6 +431,17 @@ Route::post('/pengaturan-akun/update-password', function (Request $request) {
 
     return back()->with('success', 'Kata sandi berhasil diperbarui.');
 })->middleware('auth')->name('pengaturan-akun.update-password');
+
+// 2FA Routes
+Route::prefix('pengaturan-akun/2fa')->middleware('auth')->group(function () {
+    Route::get('/setup', [TwoFactorController::class, 'setup'])->name('2fa.setup');
+    Route::post('/confirm', [TwoFactorController::class, 'confirm'])->name('2fa.confirm');
+    Route::get('/recovery-codes', [TwoFactorController::class, 'recoveryCodes'])->name('2fa.recovery-codes');
+    Route::post('/regenerate-recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes'])->name('2fa.regenerate-recovery-codes');
+    Route::get('/download-recovery-codes', [TwoFactorController::class, 'downloadRecoveryCodes'])->name('2fa.download-recovery-codes');
+    Route::post('/update-wa', [TwoFactorController::class, 'updateWaNumber'])->name('2fa.update-wa');
+    Route::post('/disable', [TwoFactorController::class, 'disable'])->name('2fa.disable');
+});
 
 Route::get('/notifikasi', function () {
     return view('notifikasi.index');
