@@ -95,7 +95,7 @@
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-[#126b38] transition-colors">
                             <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
                         </div>
-                        <input type="password" id="passwordInput" name="password" class="w-full bg-slate-50/70 border border-slate-200 text-slate-900 text-xs sm:text-sm tracking-widest rounded-xl focus:bg-white focus:ring-2 focus:ring-[#126b38]/20 focus:border-[#126b38] block pl-10 pr-10 py-2.5 sm:py-3.5 transition-all placeholder:tracking-normal placeholder:text-slate-400 font-medium outline-none" placeholder="••••••••" required>
+                        <input type="text" id="passwordInput" name="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" style="-webkit-text-security: disc;" class="w-full bg-slate-50/70 border border-slate-200 text-slate-900 text-xs sm:text-sm tracking-widest rounded-xl focus:bg-white focus:ring-2 focus:ring-[#126b38]/20 focus:border-[#126b38] block pl-10 pr-10 py-2.5 sm:py-3.5 transition-all placeholder:tracking-normal placeholder:text-slate-400 font-medium outline-none" placeholder="••••••••" required>
                         <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-[#126b38] transition-colors focus:outline-none cursor-pointer" aria-label="Toggle password visibility">
                             <!-- Icon Mata Tertutup (Default) -->
                             <svg id="eyeClosed" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -142,17 +142,15 @@
         const eyeOpen = document.getElementById('eyeOpen');
 
         togglePassword.addEventListener('click', function() {
-            // Toggle type attribute
-            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-            passwordInput.setAttribute('type', type);
-
-            // Toggle input tracking style
-            if (type === 'text') {
+            const isMasked = passwordInput.style.webkitTextSecurity !== 'none';
+            if (isMasked) {
+                passwordInput.style.webkitTextSecurity = 'none';
                 passwordInput.classList.remove('tracking-widest');
                 passwordInput.classList.add('tracking-normal');
                 eyeClosed.classList.add('hidden');
                 eyeOpen.classList.remove('hidden');
             } else {
+                passwordInput.style.webkitTextSecurity = 'disc';
                 passwordInput.classList.add('tracking-widest');
                 passwordInput.classList.remove('tracking-normal');
                 eyeClosed.classList.remove('hidden');
