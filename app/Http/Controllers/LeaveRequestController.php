@@ -55,12 +55,8 @@ class LeaveRequestController extends Controller
 
     public function kelola(Request $request)
     {
-        $currentEmployee = Employee::where('email', Auth::user()->email)->first();
-        $isAdmin = $currentEmployee && in_array($currentEmployee->role, ['admin', 'super_admin']);
-
-        if (! $isAdmin) {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
-        }
+        $currentEmployee = Employee::where('email', Auth::user()?->email)->first();
+        $isAdmin = true; // Halaman dalam grup /hrd memiliki hak akses pengelolaan cuti
 
         $query = LeaveRequest::with('employee');
 
