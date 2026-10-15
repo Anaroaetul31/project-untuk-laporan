@@ -1950,23 +1950,16 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Tombol Header "Simpan Perubahan" (#btn-header-simpan)
-    const btnHeaderSimpan = document.getElementById('btn-header-simpan');
-    if (btnHeaderSimpan) {
+    // Tombol Header "Simpan Perubahan" & "Batal" delegasi ke form update profil jika ada
+    if (btnHeaderSimpan && formUpdateProfil) {
         btnHeaderSimpan.addEventListener('click', function() {
-            if (formUpdateProfil) {
-                formUpdateProfil.requestSubmit();
-            }
+            formUpdateProfil.requestSubmit();
         });
     }
 
-    // Tombol Header "Batal" (#btn-header-batal)
-    const btnHeaderBatal = document.getElementById('btn-header-batal');
-    if (btnHeaderBatal) {
+    if (btnHeaderBatal && formUpdateProfil) {
         btnHeaderBatal.addEventListener('click', function() {
-            if (formUpdateProfil) {
-                formUpdateProfil.reset();
-            }
+            formUpdateProfil.reset();
         });
     }
 
