@@ -17,20 +17,26 @@ class ScheduleController extends Controller
         $month = (int) $request->input('month', now()->month);
         $now = Carbon::createFromDate($year, $month, 1);
 
-        // 1. Info Cards (Atas)
-        $cutiTahunanCount = LeaveRequest::where('status', 'disetujui')
-            ->where('jenis_cuti', 'tahunan')
-            ->whereDate('tanggal_mulai', '<=', now())
-            ->whereDate('tanggal_selesai', '>=', now())
-            ->count();
+        $today = now()->startOfDay();
 
-        $izinSakitCount = LeaveRequest::where('status', 'disetujui')
-            ->where('jenis_cuti', 'sakit')
-            ->whereDate('tanggal_mulai', '<=', now())
-            ->whereDate('tanggal_selesai', '>=', now())
-            ->count();
+        // 1. Info Cards (Atas) - Staf cuti & izin hari ini
+        $cutiHariIniList = LeaveRequest::with('employee')
+            ->where('status', 'disetujui')
+            ->whereDate('tanggal_mulai', '<=', $today)
+            ->whereDate('tanggal_selesai', '>=', $today)
+            ->get();
 
-        $totalCutiIzin = $cutiTahunanCount + $izinSakitCount;
+        $cutiTahunanCount = $cutiHariIniList->where('jenis_cuti', 'tahunan')->count();
+        $izinSakitCount = $cutiHariIniList->where('jenis_cuti', 'sakit')->count();
+        $totalCutiIzin = $cutiHariIniList->count();
+
+        // Total seluruh pegawai aktif & persentase kesiapan tim hari ini
+        $totalEmployeesCount = Employee::count();
+        if ($totalEmployeesCount === 0) {
+            $totalEmployeesCount = 1;
+        }
+        $teamReadyCount = max(0, $totalEmployeesCount - $totalCutiIzin);
+        $teamReadyPercent = round(($teamReadyCount / $totalEmployeesCount) * 100);
 
         $shiftCount = Schedule::whereDate('date', $now->toDateString())
             ->where('is_holiday', false)
@@ -141,11 +147,7 @@ class ScheduleController extends Controller
         }
 
         // 3. Sidebars: Karyawan Cuti Hari Ini
-        $cutiHariIni = LeaveRequest::with('employee')
-            ->where('status', 'disetujui')
-            ->whereDate('tanggal_mulai', '<=', $now)
-            ->whereDate('tanggal_selesai', '>=', $now)
-            ->get();
+        $cutiHariIni = $cutiHariIniList;
 
         // 4. Sidebars: Libur & Agenda Mendatang
         $dbUpcomingHolidays = Schedule::where('is_holiday', true)
@@ -232,6 +234,7 @@ class ScheduleController extends Controller
         return view('kalender.index', compact(
             'totalCutiIzin', 'cutiTahunanCount', 'izinSakitCount',
             'liburCount', 'shiftCount', 'sisaCuti', 'totalCuti', 'persenCuti',
+            'totalEmployeesCount', 'teamReadyCount', 'teamReadyPercent',
             'calendar', 'cutiHariIni', 'upcomingHolidays', 'upcomingAgendas', 'now', 'rekapPengajuan',
             'filterSemua', 'filterCutiTahunan', 'filterIzinSakit', 'filterCutiLainnya', 'filterLibur',
             'rekapStatus', 'rekapSearch'
@@ -331,5 +334,291 @@ class ScheduleController extends Controller
         $monthName = $startDate->locale('id')->translatedFormat('F Y');
 
         return back()->with('success', "Sinkronisasi kalender dan jadwal kerja periode {$monthName} berhasil ({$syncedCount} hari diperbarui sesuai Hari Libur Nasional Indonesia).");
+    }
+
+    /**
+     * Tampilan Khusus Cetak Rekap Kalender & Jadwal Bulanan (A4 Landscape Standar Perusahaan)
+     */
+    public function cetak(Request $request)
+    {
+        $year = (int) $request->input('year', now()->year);
+        $month = (int) $request->input('month', now()->month);
+        $now = Carbon::createFromDate($year, $month, 1);
+
+        $startOfMonth = $now->copy()->startOfMonth();
+        $endOfMonth = $now->copy()->endOfMonth();
+        $startCalendar = $startOfMonth->copy()->startOfWeek(Carbon::SUNDAY);
+        $endCalendar = $endOfMonth->copy()->endOfWeek(Carbon::SATURDAY);
+
+        // Ambil data cuti, libur, & agenda perusahaan
+        $leaves = LeaveRequest::with('employee')
+            ->where('status', 'disetujui')
+            ->where(function ($q) use ($startCalendar, $endCalendar) {
+                $q->whereBetween('tanggal_mulai', [$startCalendar, $endCalendar])
+                    ->orWhereBetween('tanggal_selesai', [$startCalendar, $endCalendar])
+                    ->orWhere(function ($q) use ($startCalendar, $endCalendar) {
+                        $q->where('tanggal_mulai', '<=', $startCalendar)
+                            ->where('tanggal_selesai', '>=', $endCalendar);
+                    });
+            })->get();
+
+        $holidays = Schedule::where('is_holiday', true)
+            ->whereBetween('date', [$startCalendar, $endCalendar])
+            ->get();
+
+        $yearsToFetch = array_unique([$startCalendar->year, $endCalendar->year, $now->year]);
+        $allNationalHolidays = [];
+        foreach ($yearsToFetch as $y) {
+            $allNationalHolidays = array_merge($allNationalHolidays, self::getIndonesianHolidays($y));
+        }
+
+        $existingHolidayDates = $holidays->pluck('date')->map(function ($d) {
+            return Carbon::parse($d)->toDateString();
+        })->toArray();
+
+        foreach ($allNationalHolidays as $hDate => $hName) {
+            if ($hDate >= $startCalendar->toDateString() && $hDate <= $endCalendar->toDateString()) {
+                if (! in_array($hDate, $existingHolidayDates)) {
+                    $virtualHoliday = new Schedule([
+                        'date' => $hDate,
+                        'shift_name' => $hName,
+                        'is_holiday' => true,
+                    ]);
+                    $holidays->push($virtualHoliday);
+                }
+            }
+        }
+
+        $companyAgendas = Agenda::whereBetween('tanggal', [$startCalendar->toDateString(), $endCalendar->toDateString()])
+            ->orderBy('tanggal', 'asc')
+            ->orderBy('waktu_mulai', 'asc')
+            ->get();
+
+        $calendar = [];
+        $currentDate = $startCalendar->copy();
+
+        while ($currentDate <= $endCalendar) {
+            $dateString = $currentDate->toDateString();
+
+            $dayHolidays = $holidays->filter(function ($h) use ($dateString) {
+                return $h->date === $dateString || Carbon::parse($h->date)->toDateString() === $dateString;
+            });
+
+            $dayLeaves = $leaves->filter(function ($l) use ($currentDate) {
+                return $currentDate->betweenIncluded($l->tanggal_mulai, $l->tanggal_selesai);
+            });
+
+            $dayAgendas = $companyAgendas->filter(function ($a) use ($dateString) {
+                return $a->tanggal && $a->tanggal->format('Y-m-d') === $dateString;
+            });
+
+            $calendar[] = [
+                'date' => $currentDate->copy(),
+                'is_current_month' => $currentDate->month === $now->month,
+                'is_today' => $currentDate->isToday(),
+                'holidays' => $dayHolidays,
+                'leaves' => $dayLeaves,
+                'agendas' => $dayAgendas,
+            ];
+
+            $currentDate->addDay();
+        }
+
+        // Ringkasan staf berhalangan di bulan ini
+        $rekapBulan = LeaveRequest::with('employee')
+            ->where('status', 'disetujui')
+            ->whereYear('tanggal_mulai', $year)
+            ->whereMonth('tanggal_mulai', $month)
+            ->orderBy('tanggal_mulai', 'asc')
+            ->get();
+
+        $totalEmployeesCount = Employee::count();
+
+        return view('kalender.cetak', compact(
+            'now', 'calendar', 'rekapBulan', 'companyAgendas', 'holidays', 'totalEmployeesCount'
+        ));
+    }
+
+    /**
+     * Buka link sinkronisasi agenda / jadwal langsung ke Google Calendar
+     */
+    public function syncGoogleCalendar(Request $request)
+    {
+        $year = (int) $request->input('year', now()->year);
+        $month = (int) $request->input('month', now()->month);
+        $now = Carbon::createFromDate($year, $month, 1);
+
+        // Jika user mengklik event tertentu (misal agenda / libur spesifik)
+        $agendaId = $request->input('agenda_id');
+        $leaveId = $request->input('leave_id');
+
+        if ($leaveId) {
+            $leave = LeaveRequest::with('employee')->find($leaveId);
+            if ($leave) {
+                $nama = $leave->employee->full_name ?? ($leave->employee->nama ?? 'Staf');
+                $jenis = match ($leave->jenis_cuti) {
+                    'sakit' => 'Izin Sakit',
+                    'tahunan' => 'Cuti Tahunan',
+                    'menikah' => 'Cuti Menikah',
+                    default => 'Cuti '.ucfirst($leave->jenis_cuti),
+                };
+                $start = Carbon::parse($leave->tanggal_mulai)->format('Ymd');
+                $end = Carbon::parse($leave->tanggal_selesai)->copy()->addDay()->format('Ymd');
+                $title = urlencode("[{$jenis}] {$nama}");
+                $details = urlencode("Pegawai: {$nama}\nJenis: {$jenis}\nDurasi: {$leave->jumlah_hari} hari\nKeterangan: ".($leave->alasan ?? '-'));
+                $location = urlencode('PT Akses Digital Nusantara');
+
+                return redirect()->away("https://calendar.google.com/calendar/render?action=TEMPLATE&text={$title}&dates={$start}/{$end}&details={$details}&location={$location}");
+            }
+        }
+
+        if ($agendaId) {
+            $agenda = Agenda::find($agendaId);
+            if ($agenda) {
+                $tgl = Carbon::parse($agenda->tanggal)->format('Ymd');
+                if ($agenda->waktu_mulai && $agenda->waktu_selesai) {
+                    $start = $tgl.'T'.str_replace(':', '', substr($agenda->waktu_mulai, 0, 5)).'00';
+                    $end = $tgl.'T'.str_replace(':', '', substr($agenda->waktu_selesai, 0, 5)).'00';
+                } else {
+                    $start = $tgl;
+                    $end = Carbon::parse($agenda->tanggal)->copy()->addDay()->format('Ymd');
+                }
+                $title = urlencode('[Agenda] '.$agenda->judul);
+                $details = urlencode(($agenda->deskripsi ?? 'Agenda Perusahaan')."\n\nLokasi: ".($agenda->lokasi ?? 'Kantor'));
+                $location = urlencode($agenda->lokasi ?? 'PT Akses Digital Nusantara');
+
+                return redirect()->away("https://calendar.google.com/calendar/render?action=TEMPLATE&text={$title}&dates={$start}/{$end}&details={$details}&location={$location}");
+            }
+        }
+
+        // Jika tombol utama ditekan:
+        // Jangan membuat event 1 bulan penuh (31 hari beruntun) yang menutupi kalender.
+        // Arahkan langsung ke halaman Impor Google Calendar di mana user mengunggah file .ics
+        // agar seluruh izin sakit, cuti, dan libur otomatis terplot di tanggal masing-masing.
+        return redirect()->away('https://calendar.google.com/calendar/u/0/r/settings/export');
+    }
+
+    /**
+     * Export file kalender standar iCalendar (.ics) yang berisi semua agenda, cuti, izin sakit, dan libur resmi
+     */
+    public function exportIcs(Request $request)
+    {
+        $year = (int) $request->input('year', now()->year);
+        $month = (int) $request->input('month', now()->month);
+        $now = Carbon::createFromDate($year, $month, 1);
+
+        $startOfMonth = $now->copy()->startOfMonth();
+        $endOfMonth = $now->copy()->endOfMonth();
+
+        // 1. Data Pengajuan Cuti & Izin Sakit
+        $leaves = LeaveRequest::with('employee')
+            ->where('status', 'disetujui')
+            ->where(function ($q) use ($startOfMonth, $endOfMonth) {
+                $q->whereBetween('tanggal_mulai', [$startOfMonth, $endOfMonth])
+                    ->orWhereBetween('tanggal_selesai', [$startOfMonth, $endOfMonth])
+                    ->orWhere(function ($q) use ($startOfMonth, $endOfMonth) {
+                        $q->where('tanggal_mulai', '<=', $startOfMonth)
+                            ->where('tanggal_selesai', '>=', $endOfMonth);
+                    });
+            })
+            ->get();
+
+        // 2. Data Agenda Perusahaan
+        $agendas = Agenda::whereYear('tanggal', $year)
+            ->whereMonth('tanggal', $month)
+            ->get();
+
+        // 3. Libur Resmi Nasional
+        $holidays = self::getIndonesianHolidays($year);
+
+        $ics = "BEGIN:VCALENDAR\r\n";
+        $ics .= "VERSION:2.0\r\n";
+        $ics .= "PRODID:-//PT Akses Digital Nusantara//Sistem Presensi//ID\r\n";
+        $ics .= "CALSCALE:GREGORIAN\r\n";
+        $ics .= "METHOD:PUBLISH\r\n";
+        $ics .= "X-WR-CALNAME:Jadwal Kerja & Cuti - {$now->locale('id')->translatedFormat('F Y')}\r\n";
+        $ics .= "X-WR-TIMEZONE:Asia/Jakarta\r\n";
+
+        // Tambahkan Setiap Cuti & Izin Sakit Staf ke Kalender (.ics)
+        foreach ($leaves as $leave) {
+            $nama = $leave->employee->full_name ?? ($leave->employee->nama ?? 'Staf');
+            $jenisLabel = match ($leave->jenis_cuti) {
+                'sakit' => 'Izin Sakit',
+                'tahunan' => 'Cuti Tahunan',
+                'menikah' => 'Cuti Menikah',
+                default => 'Cuti / Izin '.ucfirst($leave->jenis_cuti),
+            };
+
+            $dtStart = Carbon::parse($leave->tanggal_mulai)->format('Ymd');
+            // End date untuk iCal all-day event bersifat eksklusif (ditambah 1 hari)
+            $dtEnd = Carbon::parse($leave->tanggal_selesai)->copy()->addDay()->format('Ymd');
+
+            $summary = "[{$jenisLabel}] {$nama}";
+            $desc = "Jenis: {$jenisLabel}\\nPegawai: {$nama}\\nDurasi: {$leave->jumlah_hari} hari\\nAlasan: ".($leave->alasan ?? '-');
+
+            $ics .= "BEGIN:VEVENT\r\n";
+            $ics .= "UID:leave-{$leave->id}-".time()."@aksesdigital.co.id\r\n";
+            $ics .= 'DTSTAMP:'.gmdate('Ymd\THis\Z')."\r\n";
+            $ics .= "DTSTART;VALUE=DATE:{$dtStart}\r\n";
+            $ics .= "DTEND;VALUE=DATE:{$dtEnd}\r\n";
+            $ics .= 'SUMMARY:'.addcslashes($summary, ',;')."\r\n";
+            $ics .= 'DESCRIPTION:'.addcslashes($desc, ',;')."\r\n";
+            $ics .= "STATUS:CONFIRMED\r\n";
+            $ics .= "TRANSP:TRANSPARENT\r\n";
+            $ics .= "END:VEVENT\r\n";
+        }
+
+        // Tambahkan Agenda Kantor
+        foreach ($agendas as $agenda) {
+            $tgl = Carbon::parse($agenda->tanggal)->format('Ymd');
+            $ics .= "BEGIN:VEVENT\r\n";
+            $ics .= "UID:agenda-{$agenda->id}-".time()."@aksesdigital.co.id\r\n";
+            $ics .= 'DTSTAMP:'.gmdate('Ymd\THis\Z')."\r\n";
+
+            if ($agenda->waktu_mulai && $agenda->waktu_selesai) {
+                $startStr = $tgl.'T'.str_replace(':', '', substr($agenda->waktu_mulai, 0, 5)).'00';
+                $endStr = $tgl.'T'.str_replace(':', '', substr($agenda->waktu_selesai, 0, 5)).'00';
+                $ics .= "DTSTART:{$startStr}\r\n";
+                $ics .= "DTEND:{$endStr}\r\n";
+            } else {
+                $tglEnd = Carbon::parse($agenda->tanggal)->copy()->addDay()->format('Ymd');
+                $ics .= "DTSTART;VALUE=DATE:{$tgl}\r\n";
+                $ics .= "DTEND;VALUE=DATE:{$tglEnd}\r\n";
+            }
+
+            $ics .= 'SUMMARY:[Agenda] '.addcslashes($agenda->judul, ',;')."\r\n";
+            $ics .= 'DESCRIPTION:'.addcslashes($agenda->deskripsi ?? 'Agenda Perusahaan', ',;')."\r\n";
+            if (! empty($agenda->lokasi)) {
+                $ics .= 'LOCATION:'.addcslashes($agenda->lokasi, ',;')."\r\n";
+            }
+            $ics .= "STATUS:CONFIRMED\r\n";
+            $ics .= "END:VEVENT\r\n";
+        }
+
+        // Tambahkan Libur Nasional
+        foreach ($holidays as $dateStr => $name) {
+            if (Carbon::parse($dateStr)->month === $month) {
+                $dtStart = Carbon::parse($dateStr)->format('Ymd');
+                $dtEnd = Carbon::parse($dateStr)->copy()->addDay()->format('Ymd');
+
+                $ics .= "BEGIN:VEVENT\r\n";
+                $ics .= "UID:libur-{$dateStr}-".time()."@aksesdigital.co.id\r\n";
+                $ics .= 'DTSTAMP:'.gmdate('Ymd\THis\Z')."\r\n";
+                $ics .= "DTSTART;VALUE=DATE:{$dtStart}\r\n";
+                $ics .= "DTEND;VALUE=DATE:{$dtEnd}\r\n";
+                $ics .= 'SUMMARY:[Libur Resmi] '.addcslashes($name, ',;')."\r\n";
+                $ics .= "DESCRIPTION:Hari Libur Nasional / Cuti Bersama Resmi Indonesia\r\n";
+                $ics .= "STATUS:CONFIRMED\r\n";
+                $ics .= "TRANSP:TRANSPARENT\r\n";
+                $ics .= "END:VEVENT\r\n";
+            }
+        }
+
+        $ics .= "END:VCALENDAR\r\n";
+
+        return response($ics, 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="kalender_jadwal_'.$now->format('Y_m').'.ics"',
+        ]);
     }
 }

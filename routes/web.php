@@ -19,6 +19,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 Route::get('/', function () {
@@ -137,7 +138,11 @@ Route::get('/penggajian', [PayrollController::class, 'index'])->name('penggajian
 Route::get('/penggajian/cetak/{id?}', [PayrollController::class, 'cetak'])->name('penggajian.cetak')->middleware('auth');
 
 Route::get('/kalender', [ScheduleController::class, 'index'])->middleware('auth')->name('kalender');
+Route::get('/kalender/cetak', [ScheduleController::class, 'cetak'])->middleware('auth')->name('kalender.cetak');
 Route::post('/kalender/sync', [ScheduleController::class, 'sync'])->middleware('auth')->name('kalender.sync');
+Route::get('/kalender/sync-google', [ScheduleController::class, 'syncGoogleCalendar'])->middleware('auth')->name('kalender.sync-google');
+Route::get('/kalender/export-ics', [ScheduleController::class, 'exportIcs'])->middleware('auth')->name('kalender.export-ics');
+Route::get('/kalender/feed.ics', [ScheduleController::class, 'exportIcs'])->name('kalender.feed');
 
 // Agenda Kalender (Popup Topbar & Manajemen)
 Route::middleware('auth')->group(function () {
@@ -258,8 +263,8 @@ Route::post('/absensi/register-face', function (Request $request) {
             $type = strtolower($type[1]);
             $decoded = base64_decode($data);
             if ($decoded !== false) {
-                $filename = 'photos/face_' . $employee->id . '_' . time() . '.' . $type;
-                \Illuminate\Support\Facades\Storage::disk('public')->put($filename, $decoded);
+                $filename = 'photos/face_'.$employee->id.'_'.time().'.'.$type;
+                Storage::disk('public')->put($filename, $decoded);
                 $employee->photo = $filename;
             }
         }
@@ -269,8 +274,8 @@ Route::post('/absensi/register-face', function (Request $request) {
 
     return response()->json([
         'success' => true,
-        'message' => 'Wajah biometrik berhasil didaftarkan untuk akun ' . $employee->full_name . '!',
-        'photo_url' => $employee->photo ? \Illuminate\Support\Facades\Storage::url($employee->photo) : null,
+        'message' => 'Wajah biometrik berhasil didaftarkan untuk akun '.$employee->full_name.'!',
+        'photo_url' => $employee->photo ? Storage::url($employee->photo) : null,
     ]);
 })->middleware('auth')->name('absensi.register-face');
 
@@ -285,7 +290,7 @@ Route::post('/absensi/store', function (Request $request) {
         return response()->json([
             'success' => false,
             'not_registered' => true,
-            'message' => 'Akun Anda belum memiliki data biometrik wajah. Harap daftarkan wajah terlebih dahulu.'
+            'message' => 'Akun Anda belum memiliki data biometrik wajah. Harap daftarkan wajah terlebih dahulu.',
         ]);
     }
 
@@ -294,7 +299,7 @@ Route::post('/absensi/store', function (Request $request) {
         return response()->json([
             'success' => false,
             'unrecognized' => true,
-            'message' => 'Presensi ditolak! Wajah tidak dikenali atau tidak sesuai dengan akun Anda (' . $employee->full_name . '). Harap gunakan akun masing-masing.'
+            'message' => 'Presensi ditolak! Wajah tidak dikenali atau tidak sesuai dengan akun Anda ('.$employee->full_name.'). Harap gunakan akun masing-masing.',
         ]);
     }
 
@@ -312,8 +317,8 @@ Route::post('/absensi/store', function (Request $request) {
             $type = strtolower($type[1]);
             $decoded = base64_decode($data);
             if ($decoded !== false) {
-                $filename = 'attendances/' . $employee->id . '_' . $mode . '_' . date('Ymd_His') . '.' . $type;
-                \Illuminate\Support\Facades\Storage::disk('public')->put($filename, $decoded);
+                $filename = 'attendances/'.$employee->id.'_'.$mode.'_'.date('Ymd_His').'.'.$type;
+                Storage::disk('public')->put($filename, $decoded);
                 $attendancePhotoUrl = $filename;
             }
         }
@@ -334,10 +339,11 @@ Route::post('/absensi/store', function (Request $request) {
         }
         if ($attendance) {
             $clockInFormatted = date('H:i', strtotime($attendance->clock_in_time));
+
             return response()->json([
-                'success' => false, 
+                'success' => false,
                 'already_clocked_in' => true,
-                'message' => "Anda sudah melakukan presensi masuk hari ini pada pukul {$clockInFormatted} WIB."
+                'message' => "Anda sudah melakukan presensi masuk hari ini pada pukul {$clockInFormatted} WIB.",
             ]);
         }
         $status = 'hadir';
@@ -373,10 +379,11 @@ Route::post('/absensi/store', function (Request $request) {
         }
         if ($attendance->clock_out_time) {
             $clockOutFormatted = date('H:i', strtotime($attendance->clock_out_time));
+
             return response()->json([
-                'success' => false, 
+                'success' => false,
                 'already_clocked_out' => true,
-                'message' => "Anda sudah melakukan presensi pulang hari ini pada pukul {$clockOutFormatted} WIB."
+                'message' => "Anda sudah melakukan presensi pulang hari ini pada pukul {$clockOutFormatted} WIB.",
             ]);
         }
         $attendance->update([
@@ -456,9 +463,10 @@ Route::post('/pengaturan-akun/update-profil', function (Request $request) {
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'success' => false,
-                'message' => $validator->errors()->first()
+                'message' => $validator->errors()->first(),
             ], 422);
         }
+
         return back()->withErrors($validator)->with('error', $validator->errors()->first());
     }
 
@@ -483,7 +491,7 @@ Route::post('/pengaturan-akun/update-profil', function (Request $request) {
             'data' => [
                 'full_name' => $user->nama,
                 'phone_number' => $employee?->phone_number ?? $request->phone_number,
-            ]
+            ],
         ]);
     }
 
@@ -504,9 +512,10 @@ Route::post('/pengaturan-akun/update-password', function (Request $request) {
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'success' => false,
-                'message' => $validator->errors()->first()
+                'message' => $validator->errors()->first(),
             ], 422);
         }
+
         return back()->withErrors($validator)->with('error', $validator->errors()->first());
     }
 
@@ -516,9 +525,10 @@ Route::post('/pengaturan-akun/update-password', function (Request $request) {
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Kata sandi saat ini tidak cocok.'
+                'message' => 'Kata sandi saat ini tidak cocok.',
             ], 422);
         }
+
         return back()->with('error', 'Kata sandi saat ini tidak cocok.');
     }
 
@@ -526,9 +536,10 @@ Route::post('/pengaturan-akun/update-password', function (Request $request) {
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Kata sandi baru tidak boleh sama dengan kata sandi saat ini.'
+                'message' => 'Kata sandi baru tidak boleh sama dengan kata sandi saat ini.',
             ], 422);
         }
+
         return back()->with('error', 'Kata sandi baru tidak boleh sama dengan kata sandi saat ini.');
     }
 
@@ -546,7 +557,7 @@ Route::post('/pengaturan-akun/update-password', function (Request $request) {
     if ($request->expectsJson() || $request->ajax()) {
         return response()->json([
             'success' => true,
-            'message' => 'Kata sandi berhasil diperbarui.'
+            'message' => 'Kata sandi berhasil diperbarui.',
         ]);
     }
 
