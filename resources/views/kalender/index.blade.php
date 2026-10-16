@@ -915,10 +915,10 @@
                 </a>
                 @endif
 
-                <button type="button" onclick="window.print()" class="bg-[#0b2b1e] hover:bg-emerald-900 text-emerald-400 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold flex items-center transition-colors shadow-sm border border-emerald-800 cursor-pointer">
+                <a href="{{ route('kalender.cetak', ['year' => $now->year, 'month' => $now->month]) }}" target="_blank" class="bg-[#0b2b1e] hover:bg-emerald-900 text-emerald-400 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold flex items-center transition-colors shadow-sm border border-emerald-800 cursor-pointer">
                     <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                     Cetak Berkas
-                </button>
+                </a>
             </form>
         </div>
 
@@ -1494,24 +1494,21 @@
             const kind = item.getAttribute('data-kind') || '';
 
             let badgeBg = 'bg-slate-100 text-slate-700 border-slate-200';
-            let icon = '📅';
+            let iconSvg = '<svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>';
 
             if (type === 'agenda') {
                 badgeBg = 'bg-emerald-100 text-emerald-800 border-emerald-200';
-                icon = '📌';
+                iconSvg = '<svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
             } else if (type === 'holiday') {
                 badgeBg = 'bg-rose-100 text-rose-800 border-rose-200';
-                icon = '🏖️';
+                iconSvg = '<svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>';
             } else if (type === 'leave') {
                 if (kind === 'sakit') {
                     badgeBg = 'bg-amber-100 text-amber-800 border-amber-200';
-                    icon = '💊';
-                } else if (kind === 'tahunan') {
-                    badgeBg = 'bg-emerald-100 text-emerald-800 border-emerald-200';
-                    icon = '🌴';
+                    iconSvg = '<svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>';
                 } else {
-                    badgeBg = 'bg-sky-100 text-sky-800 border-sky-200';
-                    icon = '📋';
+                    badgeBg = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                    iconSvg = '<svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>';
                 }
             }
 
@@ -1519,7 +1516,7 @@
             div.className = 'flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200/70 shadow-2xs text-xs';
             div.innerHTML = `
                 <div class="flex items-center space-x-2 min-w-0 pr-2">
-                    <span class="text-sm shrink-0">${icon}</span>
+                    <span class="shrink-0">${iconSvg}</span>
                     <div class="min-w-0">
                         <div class="font-bold text-slate-800 truncate">${title}</div>
                         ${desc || time ? `<div class="text-[10px] text-slate-500 truncate">${time ? time + (desc ? ' • ' + desc : '') : desc}</div>` : ''}

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jadwal Kerja & Kalender - {{ $now->locale('id')->translatedFormat('F Y') }} - PT Akses Digital Nusantara</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -20,14 +20,21 @@
             body {
                 background: white !important;
                 padding: 0 !important;
+                margin: 0 !important;
             }
             @page {
                 size: A4 landscape;
-                margin: 8mm 10mm;
+                margin: 6mm 8mm;
             }
             .print-card {
                 box-shadow: none !important;
-                border: 1px solid #cbd5e1 !important;
+                border: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+            .page-break-avoid {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
             }
         }
     </style>
@@ -35,14 +42,14 @@
 <body class="bg-slate-100 min-h-screen py-6 px-4 sm:px-8">
 
     <!-- Top Action Bar (Hanya tampil di browser, otomatis hilang saat cetak/PDF) -->
-    <div class="no-print max-w-7xl mx-auto mb-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="no-print max-w-[1240px] mx-auto mb-5 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="flex items-center space-x-3">
             <a href="{{ route('kalender', ['year' => $now->year, 'month' => $now->month]) }}" class="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
             </a>
             <div>
                 <h1 class="text-sm font-bold text-slate-800">Pratinjau Dokumen Jadwal & Kalender Resmi</h1>
-                <p class="text-xs text-slate-500">Format standar A4 Landscape untuk arsip, cetak fisik, atau simpan ke PDF.</p>
+                <p class="text-xs text-slate-500">Format A4 Landscape optimal: font jelas, terbaca sempurna, dan siap cetak/simpan PDF.</p>
             </div>
         </div>
         <div class="flex items-center space-x-3 w-full sm:w-auto justify-end">
@@ -53,125 +60,135 @@
         </div>
     </div>
 
-    <!-- Halaman Dokumen Cetak (Format A4 Landscape) -->
-    <div class="print-card max-w-7xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-md border border-slate-200 print:border-none print:shadow-none print:p-0">
+    <!-- Halaman Dokumen Cetak (Format A4 Landscape Standar) -->
+    <div class="print-card max-w-[1240px] mx-auto bg-white p-7 sm:p-9 rounded-2xl shadow-md border border-slate-200">
         
-        <!-- KOP SURAT / HEADER RESMI -->
-        <div class="border-b-2 border-slate-900 pb-4 mb-5 flex items-center justify-between">
-            <div class="flex items-center space-x-3.5">
-                <div class="w-12 h-12 bg-gradient-to-tr from-[#11763e] to-emerald-400 rounded-xl flex items-center justify-center text-white font-extrabold text-xl shadow-xs">
-                    ADN
-                </div>
-                <div>
-                    <h2 class="text-lg font-black text-slate-900 tracking-tight leading-tight uppercase">PT AKSES DIGITAL NUSANTARA</h2>
-                    <p class="text-xs text-slate-500 font-medium">Divisi Sumber Daya Manusia & Operasional Kantor</p>
-                    <p class="text-[10px] text-slate-400">Sistem Presensi, Cuti & Jadwal Kerja Karyawan</p>
+        <!-- KOP SURAT RESMI -->
+        <div class="border-b-2 border-slate-800 pb-3.5 mb-4 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <img src="{{ asset('logo.jpeg') }}" alt="Akses Digital" class="h-10 sm:h-12 w-auto object-contain shrink-0">
+                <div class="border-l border-slate-300 pl-3.5">
+                    <h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-tight uppercase">PT AKSES DIGITAL NUSANTARA</h2>
+                    <p class="text-xs text-slate-600 font-semibold">Divisi Sumber Daya Manusia & Operasional Kantor</p>
+                    <p class="text-[10px] text-slate-400">Sistem Presensi, Penjadwalan Kerja & Cuti Karyawan</p>
                 </div>
             </div>
             <div class="text-right">
-                <span class="inline-block px-3 py-1 bg-emerald-50 text-emerald-800 text-[11px] font-extrabold rounded-lg border border-emerald-200 uppercase tracking-wider mb-1">
-                    DOKUMEN RESMI
+                <span class="inline-block px-2.5 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-black rounded border border-emerald-300 uppercase tracking-wider mb-1">
+                    DOKUMEN RESMI JADWAL KERJA
                 </span>
-                <div class="text-sm font-bold text-slate-900">KALENDER JADWAL KERJA</div>
-                <div class="text-xs font-semibold text-emerald-700 uppercase">{{ $now->locale('id')->translatedFormat('F Y') }}</div>
+                <div class="text-base font-black text-slate-900 uppercase tracking-tight">BULAN {{ $now->locale('id')->translatedFormat('F Y') }}</div>
             </div>
         </div>
 
-        <!-- KALENDER GRID (A4 LANDSCAPE FRIENDLY) -->
-        <div class="border border-slate-300 rounded-xl overflow-hidden mb-5">
-            <!-- Header Hari -->
-            <div class="grid grid-cols-7 bg-slate-100 border-b border-slate-300 text-center font-bold text-[10px] tracking-wider uppercase py-2">
-                <div class="text-rose-600">MINGGU</div>
-                <div class="text-slate-700">SENIN</div>
-                <div class="text-slate-700">SELASA</div>
-                <div class="text-slate-700">RABU</div>
-                <div class="text-slate-700">KAMIS</div>
-                <div class="text-slate-700">JUMAT</div>
-                <div class="text-rose-600">SABTU</div>
-            </div>
-
-            <!-- Tanggal Grid -->
-            <div class="grid grid-cols-7 bg-slate-300 gap-px">
-                @foreach($calendar as $day)
+        <!-- KALENDER TABEL (TERBACA JELAS & RAPI PADA KERTAS CETAK) -->
+        <table class="w-full border-collapse border border-slate-300 mb-4 page-break-avoid table-fixed">
+            <thead>
+                <tr class="bg-slate-100 border-b border-slate-300 text-center font-bold text-[11px] uppercase tracking-wider">
+                    <th class="py-2.5 px-2 border-r border-slate-300 text-rose-600 w-[14.28%]">Minggu</th>
+                    <th class="py-2.5 px-2 border-r border-slate-300 text-slate-700 w-[14.28%]">Senin</th>
+                    <th class="py-2.5 px-2 border-r border-slate-300 text-slate-700 w-[14.28%]">Selasa</th>
+                    <th class="py-2.5 px-2 border-r border-slate-300 text-slate-700 w-[14.28%]">Rabu</th>
+                    <th class="py-2.5 px-2 border-r border-slate-300 text-slate-700 w-[14.28%]">Kamis</th>
+                    <th class="py-2.5 px-2 border-r border-slate-300 text-slate-700 w-[14.28%]">Jumat</th>
+                    <th class="py-2.5 px-2 text-rose-600 w-[14.28%]">Sabtu</th>
+                </tr>
+            </thead>
+            <tbody>
                 @php
-                    $isCurMonth = $day['is_current_month'];
-                    $isWeekend = in_array($day['date']->dayOfWeek, [0, 6]);
-                    $cellBg = $isCurMonth ? ($isWeekend ? 'bg-slate-50/70' : 'bg-white') : 'bg-slate-100/60 text-slate-400';
+                    $chunks = array_chunk($calendar, 7);
                 @endphp
-                <div class="{{ $cellBg }} p-2 min-h-[92px] flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="font-extrabold text-xs {{ $isCurMonth ? ($isWeekend ? 'text-rose-600' : 'text-slate-900') : 'text-slate-400' }}">
-                            {{ $day['date']->format('j') }}
-                        </span>
-                        @if($day['is_today'])
-                            <span class="text-[8px] font-bold px-1.5 py-0.2 bg-emerald-600 text-white rounded uppercase tracking-wider">Hari Ini</span>
-                        @endif
-                    </div>
-
-                    <!-- Agenda / Events List -->
-                    <div class="space-y-1 overflow-hidden">
-                        {{-- Libur Resmi --}}
-                        @foreach($day['holidays'] as $h)
-                        @if($h->shift_name !== 'Akhir Pekan')
-                        <div class="bg-rose-50 border border-rose-200 text-rose-700 text-[9px] font-bold px-1.5 py-0.5 rounded leading-tight truncate" title="{{ $h->shift_name }}">
-                            🏖️ {{ $h->shift_name }}
+                @foreach($chunks as $week)
+                <tr class="border-b border-slate-300">
+                    @foreach($week as $day)
+                    @php
+                        $isCurMonth = $day['is_current_month'];
+                        $isWeekend = in_array($day['date']->dayOfWeek, [0, 6]);
+                        $cellBg = $isCurMonth ? ($isWeekend ? 'bg-slate-50/70' : 'bg-white') : 'bg-slate-100/50 text-slate-400';
+                    @endphp
+                    <td class="{{ $cellBg }} p-2 border-r border-slate-300 align-top h-[86px] transition-colors last:border-r-0">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-black text-xs {{ $isCurMonth ? ($isWeekend ? 'text-rose-600' : 'text-slate-900') : 'text-slate-400' }}">
+                                {{ $day['date']->format('j') }}
+                            </span>
+                            @if($day['is_today'])
+                                <span class="text-[8px] font-black px-1.5 py-0.2 bg-emerald-600 text-white rounded uppercase tracking-wider">Hari Ini</span>
+                            @endif
                         </div>
-                        @endif
-                        @endforeach
 
-                        {{-- Agenda Kantor --}}
-                        @foreach($day['agendas'] as $a)
-                        <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-[9px] font-bold px-1.5 py-0.5 rounded leading-tight truncate" title="{{ $a->judul }}">
-                            📌 {{ $a->judul }}
-                        </div>
-                        @endforeach
+                        <!-- Daftar Acara / Jadwal / Izin pada Tanggal Ini -->
+                        <div class="space-y-1">
+                            {{-- Libur Resmi --}}
+                            @foreach($day['holidays'] as $h)
+                            @if($h->shift_name !== 'Akhir Pekan')
+                            <div class="bg-rose-100 border border-rose-300 text-rose-800 text-[10px] font-bold px-1.5 py-0.5 rounded leading-tight flex items-center">
+                                <svg class="w-3 h-3 mr-1 text-rose-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                <span class="truncate">{{ $h->shift_name }}</span>
+                            </div>
+                            @endif
+                            @endforeach
 
-                        {{-- Pegawai Cuti / Sakit --}}
-                        @foreach($day['leaves'] as $l)
-                        @php
-                            $empName = $l->employee->full_name ?? ($l->employee->nama ?? 'Staf');
-                            $badgeClass = match($l->jenis_cuti) {
-                                'sakit' => 'bg-amber-50 border-amber-200 text-amber-800',
-                                default => 'bg-sky-50 border-sky-200 text-sky-800',
-                            };
-                            $badgeIcon = match($l->jenis_cuti) {
-                                'sakit' => '💊',
-                                default => '🌴',
-                            };
-                        @endphp
-                        <div class="{{ $badgeClass }} border text-[9px] font-semibold px-1.5 py-0.5 rounded leading-tight truncate" title="{{ $empName }} - {{ $l->jenis_label }}">
-                            {{ $badgeIcon }} {{ $empName }}
+                            {{-- Agenda Kantor --}}
+                            @foreach($day['agendas'] as $a)
+                            <div class="bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10px] font-bold px-1.5 py-0.5 rounded leading-tight flex items-center">
+                                <svg class="w-3 h-3 mr-1 text-emerald-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span class="truncate">{{ $a->judul }}</span>
+                            </div>
+                            @endforeach
+
+                            {{-- Pegawai Cuti / Izin Sakit --}}
+                            @foreach($day['leaves'] as $l)
+                            @php
+                                $empName = $l->employee->full_name ?? ($l->employee->nama ?? 'Staf');
+                                $isSakit = ($l->jenis_cuti === 'sakit');
+                                $boxClass = $isSakit ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-sky-100 border-sky-300 text-sky-900';
+                            @endphp
+                            <div class="{{ $boxClass }} border text-[10px] font-bold px-1.5 py-0.5 rounded leading-tight flex items-center">
+                                @if($isSakit)
+                                    <svg class="w-3 h-3 mr-1 text-amber-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                @else
+                                    <svg class="w-3 h-3 mr-1 text-sky-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                @endif
+                                <span class="truncate">{{ $empName }} ({{ $l->jenis_label }})</span>
+                            </div>
+                            @endforeach
                         </div>
-                        @endforeach
-                    </div>
-                </div>
+                    </td>
+                    @endforeach
+                </tr>
                 @endforeach
-            </div>
-        </div>
+            </tbody>
+        </table>
 
-        <!-- RINGKASAN BAWAH / REKAPITULASI CUTI & IZIN BULAN INI -->
-        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 mb-3">
-            <div class="font-bold text-slate-800 text-xs mb-2.5 flex items-center justify-between">
+        <!-- RINGKASAN BAWAH: REKAPITULASI DETAIL CUTI & IZIN BULAN INI -->
+        <div class="border border-slate-300 rounded-xl p-3.5 bg-slate-50 mb-3 page-break-avoid">
+            <div class="font-black text-slate-800 text-xs mb-2 flex items-center justify-between">
                 <span class="flex items-center">
-                    <span class="w-2 h-2 rounded-full bg-emerald-600 mr-2"></span>
-                    Rekapitulasi Izin & Cuti Pegawai ({{ $now->locale('id')->translatedFormat('F Y') }})
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 mr-2 shrink-0"></span>
+                    DAFTAR REKAPITULASI CUTI, IZIN & KETIDAKHADIRAN ({{ strtoupper($now->locale('id')->translatedFormat('F Y')) }})
                 </span>
-                <span class="text-[10px] text-slate-500 font-semibold bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                <span class="text-[10px] text-slate-600 font-bold bg-white px-2 py-0.5 rounded border border-slate-300">
                     Total: {{ $rekapBulan->count() }} Pengajuan Disetujui
                 </span>
             </div>
 
             @if($rekapBulan->isNotEmpty())
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
                 @foreach($rekapBulan as $r)
-                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-200">
+                @php
+                    $isSakit = ($r->jenis_cuti === 'sakit');
+                    $badgeBadge = $isSakit ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300';
+                @endphp
+                <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-200">
                     <div>
-                        <div class="font-bold text-slate-800">{{ $r->employee->full_name ?? ($r->employee->nama ?? 'Staf') }}</div>
-                        <div class="text-[10px] text-slate-500">{{ $r->employee->department ?? 'Staf Internal' }}</div>
+                        <div class="font-bold text-slate-900">{{ $r->employee->full_name ?? ($r->employee->nama ?? 'Staf') }}</div>
+                        <div class="text-[10px] text-slate-500 font-medium">{{ $r->employee->department ?? 'Staf Internal' }} • NIP: {{ $r->employee->nip ?? '-' }}</div>
                     </div>
                     <div class="text-right flex items-center space-x-2">
-                        <span class="text-slate-600 text-[10px]">{{ \Carbon\Carbon::parse($r->tanggal_mulai)->locale('id')->translatedFormat('d M') }} - {{ \Carbon\Carbon::parse($r->tanggal_selesai)->locale('id')->translatedFormat('d M Y') }} ({{ $r->jumlah_hari }} hari)</span>
-                        <span class="font-bold text-[9px] px-2 py-0.5 rounded-full {{ $r->jenis_cuti == 'sakit' ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200' }}">
+                        <span class="text-slate-600 text-[10px] font-semibold">
+                            {{ \Carbon\Carbon::parse($r->tanggal_mulai)->locale('id')->translatedFormat('d M') }} - {{ \Carbon\Carbon::parse($r->tanggal_selesai)->locale('id')->translatedFormat('d M Y') }} ({{ $r->jumlah_hari }} hari)
+                        </span>
+                        <span class="font-bold text-[9px] px-2 py-0.5 rounded border {{ $badgeBadge }}">
                             {{ $r->jenis_label }}
                         </span>
                     </div>
@@ -179,14 +196,14 @@
                 @endforeach
             </div>
             @else
-            <p class="text-xs text-slate-500 italic py-1">Tidak ada staf yang mengambil cuti atau izin pada periode bulan ini.</p>
+            <p class="text-xs text-slate-500 italic py-1">Tidak ada karyawan yang mengambil cuti atau izin sakit pada periode bulan ini.</p>
             @endif
         </div>
 
-        <!-- FOOTER: KETERANGAN TANGGAL DICETAK -->
-        <div class="flex items-center justify-between text-[10px] text-slate-400 border-t border-slate-200 pt-3">
-            <span>Sistem HRIS Presensi & Jadwal Kerja • PT Akses Digital Nusantara</span>
-            <span>Dicetak pada: <strong>{{ now()->locale('id')->translatedFormat('l, d F Y - H:i') }} WIB</strong></span>
+        <!-- FOOTER: KETERANGAN TANGGAL DICETAK & OTENTIKASI SISTEM -->
+        <div class="flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-200 pt-2.5 page-break-avoid">
+            <span>Sistem HRIS & Presensi Terpadu • PT Akses Digital Nusantara</span>
+            <span>Dicetak pada: <strong class="text-slate-700">{{ now()->locale('id')->translatedFormat('l, d F Y - H:i') }} WIB</strong></span>
         </div>
 
     </div>
