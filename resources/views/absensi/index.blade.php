@@ -547,7 +547,7 @@
                     <div class="flex items-center justify-between">
                         <div class="flex items-center space-x-2.5 min-w-0">
                             <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shadow-xs border border-emerald-200 shrink-0">
-                                {{ substr($employee->full_name, 0, 1) }}
+                                {{ substr($employee?->full_name ?? 'Pegawai', 0, 1) }}
                             </div>
                             <div class="min-w-0">
                                 <h5 class="font-bold text-slate-800 text-xs truncate leading-snug">
@@ -603,7 +603,7 @@
                 <div class="hidden sm:flex bg-slate-50 rounded-[18px] p-4 flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
                     <div class="flex items-center space-x-4">
                         <div class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg shadow-sm border border-emerald-200">
-                            {{ substr($employee->full_name, 0, 1) }}
+                            {{ substr($employee?->full_name ?? 'Pegawai', 0, 1) }}
                         </div>
                         <div>
                             <div class="flex items-center space-x-3 mb-1">

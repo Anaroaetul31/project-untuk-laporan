@@ -239,16 +239,30 @@ Route::get('/absensi', function () {
 Route::post('/absensi/register-face', function (Request $request) {
     $employee = Employee::where('email', auth()->user()->email)->first();
     if (! $employee) {
-        return response()->json(['success' => false, 'message' => 'Data pegawai tidak ditemukan.']);
+        return response()->json(['success' => false, 'message' => 'Data pegawai tidak ditemukan.'], 404);
     }
 
     $descriptor = $request->descriptor;
-    if (empty($descriptor)) {
-        return response()->json(['success' => false, 'message' => 'Data biometrik wajah tidak valid.']);
+    if (empty($descriptor) || ! is_array($descriptor) || count($descriptor) !== 128) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Data biometrik wajah tidak valid (harus 128 titik landmark biometrik).'
+        ], 422);
+    }
+
+    // Jika biometrik sudah ada sebelumnya (perbarui wajah), wajibkan konfirmasi password akun demi keamanan industri
+    if (! empty($employee->face_descriptor)) {
+        if (! $request->filled('password') || ! Hash::check($request->password, auth()->user()->password)) {
+            return response()->json([
+                'success' => false,
+                'need_password' => true,
+                'message' => 'Password salah! Konfirmasi password diperlukan untuk memperbarui biometrik wajah.'
+            ], 401);
+        }
     }
 
     // Simpan descriptor wajah
-    $employee->face_descriptor = is_string($descriptor) ? $descriptor : json_encode($descriptor);
+    $employee->face_descriptor = json_encode($descriptor);
 
     // Jika ada foto wajah dari webcam (base64)
     if ($request->filled('face_photo')) {
@@ -275,9 +289,16 @@ Route::post('/absensi/register-face', function (Request $request) {
 })->middleware('auth')->name('absensi.register-face');
 
 Route::post('/absensi/store', function (Request $request) {
+    $request->validate([
+        'mode' => 'required|in:masuk,pulang',
+        'lat' => 'required|numeric',
+        'lng' => 'required|numeric',
+        'face_verified' => 'required',
+    ]);
+
     $employee = Employee::where('email', auth()->user()->email)->first();
     if (! $employee) {
-        return response()->json(['success' => false, 'message' => 'Karyawan tidak ditemukan.']);
+        return response()->json(['success' => false, 'message' => 'Karyawan tidak ditemukan.'], 404);
     }
 
     // Validasi Wajah Terdaftar
@@ -286,22 +307,49 @@ Route::post('/absensi/store', function (Request $request) {
             'success' => false,
             'not_registered' => true,
             'message' => 'Akun Anda belum memiliki data biometrik wajah. Harap daftarkan wajah terlebih dahulu.'
-        ]);
+        ], 422);
     }
 
     // Validasi Kesesuaian Wajah dengan Akun
-    if (! $request->face_verified) {
+    if (! $request->boolean('face_verified')) {
         return response()->json([
             'success' => false,
             'unrecognized' => true,
             'message' => 'Presensi ditolak! Wajah tidak dikenali atau tidak sesuai dengan akun Anda (' . $employee->full_name . '). Harap gunakan akun masing-masing.'
-        ]);
+        ], 403);
+    }
+
+    $setting = Setting::first();
+    $kantorLat = $setting ? (float) $setting->kantor_lat : -6.7103751;
+    $kantorLng = $setting ? (float) $setting->kantor_lng : 108.5429418;
+    $maxRadius = $setting ? (int) $setting->radius_toleransi : 500;
+
+    $lat = (float) $request->lat;
+    $lng = (float) $request->lng;
+
+    // Hitung jarak sebenarnya di server menggunakan rumus Haversine (Anti-Bypass Geofence)
+    $dLat = deg2rad($lat - $kantorLat);
+    $dLng = deg2rad($lng - $kantorLng);
+    $a = sin($dLat / 2) * sin($dLat / 2) +
+         cos(deg2rad($kantorLat)) * cos(deg2rad($lat)) *
+         sin($dLng / 2) * sin($dLng / 2);
+    $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+    $distance = (int) round(6371000 * $c);
+
+    // Validasi Geofencing ketat di Server
+    if ($distance > $maxRadius) {
+        return response()->json([
+            'success' => false,
+            'out_of_radius' => true,
+            'distance' => $distance,
+            'max_radius' => $maxRadius,
+            'message' => "Presensi ditolak! Anda berada di luar radius kantor ({$distance} meter dari kantor, batas maksimal {$maxRadius} meter)."
+        ], 422);
     }
 
     $today = date('Y-m-d');
     $mode = $request->mode; // 'masuk' atau 'pulang'
     $time = date('H:i:s');
-    $distance = $request->distance;
 
     // Simpan snapshot saat absen jika ada
     $attendancePhotoUrl = null;
@@ -320,18 +368,13 @@ Route::post('/absensi/store', function (Request $request) {
     }
 
     $attendance = Attendance::where('employee_id', $employee->id)
-        ->where('date', $today)->first();
+        ->where('date', $today)
+        ->first();
 
-    $setting = Setting::first();
     $jamMasuk = $setting ? $setting->jam_masuk : '08:00:00';
     $jamPulang = $setting ? $setting->jam_pulang : '16:00:00';
 
     if ($mode === 'masuk') {
-        if ($time < $jamMasuk) {
-            $jamMasukFormatted = date('H:i', strtotime($jamMasuk));
-
-            return response()->json(['success' => false, 'message' => "Belum waktunya absen masuk! Absen masuk baru bisa dilakukan mulai jam {$jamMasukFormatted}."]);
-        }
         if ($attendance) {
             $clockInFormatted = date('H:i', strtotime($attendance->clock_in_time));
             return response()->json([
@@ -340,17 +383,16 @@ Route::post('/absensi/store', function (Request $request) {
                 'message' => "Anda sudah melakukan presensi masuk hari ini pada pukul {$clockInFormatted} WIB."
             ]);
         }
-        $status = 'hadir';
-        if ($time > $jamMasuk) {
-            $status = 'terlambat';
-        }
+
+        // Karyawan hadir tepat waktu jika datang sebelum atau tepat jam masuk
+        $status = ($time > $jamMasuk) ? 'terlambat' : 'hadir';
 
         Attendance::create([
             'employee_id' => $employee->id,
             'date' => $today,
             'clock_in_time' => $time,
-            'clock_in_lat' => $request->lat,
-            'clock_in_long' => $request->lng,
+            'clock_in_lat' => $lat,
+            'clock_in_long' => $lng,
             'clock_in_distance' => $distance,
             'clock_in_photo_url' => $attendancePhotoUrl,
             'status' => $status,
@@ -366,7 +408,10 @@ Route::post('/absensi/store', function (Request $request) {
         if ($time < $jamPulang) {
             $jamPulangFormatted = date('H:i', strtotime($jamPulang));
 
-            return response()->json(['success' => false, 'message' => "Belum waktunya pulang! Absen pulang baru bisa dilakukan mulai jam {$jamPulangFormatted}."]);
+            return response()->json([
+                'success' => false, 
+                'message' => "Belum waktunya pulang! Presensi pulang baru bisa dilakukan mulai jam {$jamPulangFormatted} WIB."
+            ]);
         }
         if (! $attendance) {
             return response()->json(['success' => false, 'message' => 'Anda belum presensi masuk hari ini.']);
@@ -381,8 +426,8 @@ Route::post('/absensi/store', function (Request $request) {
         }
         $attendance->update([
             'clock_out_time' => $time,
-            'clock_out_lat' => $request->lat,
-            'clock_out_long' => $request->lng,
+            'clock_out_lat' => $lat,
+            'clock_out_long' => $lng,
             'clock_out_distance' => $distance,
             'clock_out_photo_url' => $attendancePhotoUrl ?: $attendance->clock_out_photo_url,
         ]);

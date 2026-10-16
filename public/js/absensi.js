@@ -527,6 +527,29 @@ document.addEventListener('DOMContentLoaded', async function() {
             return;
         }
 
+        // Jika wajah sudah pernah terdaftar, wajibkan konfirmasi password akun demi standar keamanan industri
+        let confirmPassword = null;
+        if (biometricData.hasRegisteredFace || registeredDescriptor) {
+            const { value: pwd, isConfirmed } = await Swal.fire({
+                title: 'Konfirmasi Keamanan',
+                text: `Masukkan password akun Anda (${accountOwnerName}) untuk memperbarui data biometrik wajah:`,
+                input: 'password',
+                inputPlaceholder: 'Password akun Anda',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#0c6a46',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Verifikasi & Buka Pemindai',
+                cancelButtonText: 'Batal',
+                inputValidator: (value) => {
+                    if (!value) return 'Password wajib diisi demi keamanan akun!';
+                }
+            });
+
+            if (!isConfirmed || !pwd) return;
+            confirmPassword = pwd;
+        }
+
         if (!checkLighting(video)) {
             Swal.fire({
                 title: 'Pencahayaan Kurang',
@@ -563,21 +586,25 @@ document.addEventListener('DOMContentLoaded', async function() {
             const descriptorArray = Array.from(detection.descriptor);
             const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
+            const payload = {
+                descriptor: descriptorArray,
+                face_photo: snapshot
+            };
+            if (confirmPassword) payload.password = confirmPassword;
+
             const response = await fetch('/absensi/register-face', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': token
                 },
-                body: JSON.stringify({
-                    descriptor: descriptorArray,
-                    face_photo: snapshot
-                })
+                body: JSON.stringify(payload)
             });
 
             const data = await response.json();
             if (data.success) {
                 registeredDescriptor = detection.descriptor;
+                biometricData.hasRegisteredFace = true;
                 const unregisteredBanner = document.getElementById('face-unregistered-banner');
                 if (unregisteredBanner) unregisteredBanner.classList.add('hidden');
 
@@ -595,7 +622,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                 });
             } else {
                 Swal.fire({
-                    title: 'Pendaftaran Gagal',
+                    title: data.need_password ? 'Password Salah' : 'Pendaftaran Gagal',
                     text: data.message || 'Gagal menyimpan biometrik wajah.',
                     icon: 'error',
                     confirmButtonColor: '#0c6a46'
@@ -1071,38 +1098,22 @@ document.addEventListener('DOMContentLoaded', async function() {
                     if (earHistory.length > 20) earHistory.shift();
 
                     const recentMaxEAR = earHistory.length >= 3 ? Math.max(...earHistory) : 0.26;
-                    const isClosedNow = (avgEAR < 0.235) || (minEAR < 0.215) || (recentMaxEAR > 0.22 && avgEAR < recentMaxEAR * 0.82);
+                    const isClosedNow = (avgEAR < 0.23) || (minEAR < 0.21) || (recentMaxEAR > 0.22 && avgEAR < recentMaxEAR * 0.80);
 
                     if (isClosedNow) {
                         eyeWasClosed = true;
                         lastEyeClosedTime = Date.now();
                     } else if (eyeWasClosed) {
-                        const isReopenedNow = (avgEAR >= 0.23) || (avgEAR > recentMaxEAR * 0.88) || (avgEAR - minEAR < 0.04 && avgEAR > 0.22);
-                        if (isReopenedNow) {
+                        const isReopenedNow = (avgEAR >= 0.235) || (avgEAR > recentMaxEAR * 0.88);
+                        // Kedipan mata manusia normal berlangsung antara 100ms - 2500ms
+                        const blinkDuration = Date.now() - lastEyeClosedTime;
+                        if (isReopenedNow && blinkDuration > 100 && blinkDuration < 2500) {
                             eyeWasClosed = false;
                             isLivenessPassed = true;
                             livenessPassedTimestamp = Date.now();
                             updateLivenessUI('passed');
-                        } else if (Date.now() - lastEyeClosedTime > 1800) {
+                        } else if (blinkDuration >= 2500) {
                             eyeWasClosed = false;
-                        }
-                    }
-
-                    const noseTip = landmarks.getNose()[3];
-                    if (noseTip) {
-                        poseHistory.push({ x: noseTip.x, y: noseTip.y, t: Date.now() });
-                        if (poseHistory.length > 20) poseHistory.shift();
-
-                        if (poseHistory.length >= 8 && !isLivenessPassed) {
-                            let totalDelta = 0;
-                            for (let i = 1; i < poseHistory.length; i++) {
-                                totalDelta += euclideanDist(poseHistory[i], poseHistory[i-1]);
-                            }
-                            if (totalDelta > 10 && totalDelta < 85) {
-                                isLivenessPassed = true;
-                                livenessPassedTimestamp = Date.now();
-                                updateLivenessUI('passed');
-                            }
                         }
                     }
 
@@ -1277,7 +1288,31 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
 
         if (!userMarker) {
-            Swal.fire({ title: 'Gagal', text: 'Lokasi Anda belum ditemukan!', icon: 'error' });
+            Swal.fire({
+                title: 'Lokasi Belum Terdeteksi',
+                text: 'Harap tunggu hingga browser mendapatkan titik koordinat GPS perangkat Anda.',
+                icon: 'warning',
+                confirmButtonColor: '#0c6a46'
+            });
+            return;
+        }
+
+        const mapContainer = document.getElementById('mini-map');
+        const maxRadius = parseFloat(mapContainer?.dataset?.radius || 500);
+
+        if (!isInsideOfficeRadius) {
+            Swal.fire({
+                title: 'Di Luar Radius Kantor!',
+                html: `<div class="p-2 text-center">
+                    <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3 shadow-xs">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    </div>
+                    <p class="text-slate-800 font-bold text-sm mb-1">Presensi Ditolak (Di Luar Radius)</p>
+                    <p class="text-slate-600 text-xs">Jarak Anda saat ini <strong>${userDistanceToOffice} meter</strong> dari kantor. Batas toleransi maksimal kantor adalah <strong>${maxRadius} meter</strong>.</p>
+                </div>`,
+                icon: 'error',
+                confirmButtonColor: '#dc2626'
+            });
             return;
         }
 
@@ -1472,9 +1507,8 @@ document.addEventListener('DOMContentLoaded', async function() {
             setTimeout(() => flash.remove(), 300);
         }, 100);
         
-        const mapContainer = document.getElementById('mini-map');
-        const officeLat = parseFloat(mapContainer.dataset.lat || -6.7103637);
-        const officeLng = parseFloat(mapContainer.dataset.lng || 108.5430765);
+        const officeLat = parseFloat(mapContainer?.dataset?.lat || -6.7103637);
+        const officeLng = parseFloat(mapContainer?.dataset?.lng || 108.5430765);
         
         const userLatLng = userMarker.getLatLng();
         const distance = calculateDistance(userLatLng.lat, userLatLng.lng, officeLat, officeLng);
@@ -1508,8 +1542,6 @@ document.addEventListener('DOMContentLoaded', async function() {
             if (btnSubmit) btnSubmit.disabled = false;
             
             if (data.success) {
-                hasSubmittedAttendance = true;
-                
                 const now = new Date();
                 const timeString = data.clock_in_time || data.clock_out_time || [
                     String(now.getHours()).padStart(2, '0'),
@@ -1518,6 +1550,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
                 if (currentMode === 'masuk') {
                     hasClockedInToday = true;
+                    hasSubmittedAttendance = false; // Reset agar presensi pulang di sore hari bisa dilakukan tanpa refresh halaman
                     if (!todayAttendance) todayAttendance = {};
                     todayAttendance.clock_in_time = timeString + ':00';
                     todayAttendance.status = data.status || 'hadir';
@@ -1537,6 +1570,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                     });
                 } else {
                     hasClockedOutToday = true;
+                    hasSubmittedAttendance = true; // Selesai untuk hari ini
                     if (!todayAttendance) todayAttendance = {};
                     todayAttendance.clock_out_time = timeString + ':00';
 
@@ -1556,6 +1590,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                 }
             } else if (data.already_clocked_in) {
                 hasClockedInToday = true;
+                hasSubmittedAttendance = false;
                 setTabState(false);
                 Swal.fire({
                     title: 'Sudah Presensi Masuk',
@@ -1566,6 +1601,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                 });
             } else if (data.already_clocked_out) {
                 hasClockedOutToday = true;
+                hasSubmittedAttendance = true;
                 setTabState(false);
                 Swal.fire({
                     title: 'Presensi Selesai',
@@ -1701,9 +1737,32 @@ document.addEventListener('DOMContentLoaded', async function() {
             }
         }
 
+        function handlePositionError(err) {
+            isInsideOfficeRadius = false;
+            const radiusTitle = document.getElementById('status-radius-title');
+            const radiusDistance = document.getElementById('status-radius-jarak');
+            const radiusBox = document.getElementById('status-radius-box');
+            const radiusIconBox = document.getElementById('status-radius-icon-box');
+
+            let msg = 'Gagal mengakses GPS perangkat.';
+            if (err && err.code === 1) { // PERMISSION_DENIED
+                msg = 'Izin GPS ditolak! Aktifkan GPS dan izinkan browser mengakses lokasi.';
+            } else if (err && err.code === 2) { // POSITION_UNAVAILABLE
+                msg = 'Sinyal lokasi tidak tersedia.';
+            } else if (err && err.code === 3) { // TIMEOUT
+                msg = 'Waktu pencarian lokasi habis (timeout).';
+            }
+
+            if (radiusTitle) { radiusTitle.textContent = 'GPS Tidak Terdeteksi'; radiusTitle.className = 'text-sm font-bold text-rose-800'; }
+            if (radiusDistance) radiusDistance.textContent = msg;
+            if (radiusBox) radiusBox.style.cssText = 'background-color: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.2);';
+            if (radiusIconBox) radiusIconBox.innerHTML = '<svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>';
+            cancelAutoPresensiCountdown(false);
+        }
+
         if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(handlePositionUpdate, err => console.log("Geolocation error:", err));
-            navigator.geolocation.watchPosition(handlePositionUpdate, err => console.log("Watch position error:", err), { enableHighAccuracy: true, maximumAge: 10000 });
+            navigator.geolocation.getCurrentPosition(handlePositionUpdate, handlePositionError, { enableHighAccuracy: true, timeout: 10000 });
+            navigator.geolocation.watchPosition(handlePositionUpdate, handlePositionError, { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 });
         }
     }
     
