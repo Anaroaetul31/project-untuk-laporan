@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Attendance;
 use App\Models\Employee;
+use App\Models\LeaveRequest;
+use App\Models\Setting;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -67,161 +69,654 @@ class RekapAbsensiController extends Controller
     }
 
     /**
-     * Export rekap absensi ke format Excel / CSV
+     * Export rekap absensi ke format Excel (.xls) dengan format matriks visual sesuai template
      */
     public function exportExcel(Request $request)
     {
-        $startDate = $request->input('start_date', $request->input('date', date('Y-m-d')));
-        $endDate = $request->input('end_date', $startDate);
+        $rawStart = $request->input('start_date', $request->input('date', date('Y-m-d')));
+        $rawEnd = $request->input('end_date', $rawStart);
 
-        $query = Attendance::with('employee')
-            ->whereBetween('date', [$startDate, $endDate]);
+        // Rekapitulasi per bulan: otomatis mencakup awal bulan s/d akhir bulan dari periode yang dipilih
+        $startCarbon = Carbon::parse($rawStart)->startOfMonth();
+        $endCarbon = Carbon::parse($rawEnd)->endOfMonth();
 
+        $setting = Setting::first();
+        $namaPerusahaan = ($setting && ! empty($setting->nama_kantor)) ? $setting->nama_kantor : 'PT AKSES DIGITAL NUSANTARA';
+
+        // 1. Ambil Data Seluruh Pegawai yang Sesuai Filter
+        $employeesQuery = Employee::query();
         $employee = null;
+
         if ($request->filled('employee_id')) {
-            $query->where('employee_id', $request->employee_id);
+            $employeesQuery->where('id', $request->employee_id);
             $employee = Employee::find($request->employee_id);
-        }
-
-        if ($request->filled('search')) {
+        } elseif ($request->filled('search')) {
             $search = $request->search;
-            $query->whereHas('employee', function ($q) use ($search) {
+            $employeesQuery->where(function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%")
-                    ->orWhere('employee_code', 'like', "%{$search}%");
+                    ->orWhere('employee_code', 'like', "%{$search}%")
+                    ->orWhere('position', 'like', "%{$search}%");
             });
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
         }
 
         if ($request->filled('department')) {
-            $dept = $request->department;
-            $query->whereHas('employee', function ($q) use ($dept) {
-                $q->where('department', $dept);
-            });
+            $employeesQuery->where('department', $request->department);
         }
 
-        $attendances = $query->orderBy('date', 'asc')
-            ->orderBy('clock_in_time', 'asc')
-            ->get();
+        $employees = $employeesQuery->orderBy('employee_code', 'asc')->get();
+        $employeeIds = $employees->pluck('id');
 
+        // 2. Query Presensi Karyawan Sesuai Rentang Bulan Penuh
+        $attendancesQuery = Attendance::with('employee')
+            ->whereIn('employee_id', $employeeIds)
+            ->whereBetween('date', [$startCarbon->format('Y-m-d'), $endCarbon->format('Y-m-d')]);
+
+        if ($request->filled('status')) {
+            $attendancesQuery->where('status', $request->status);
+        }
+
+        $attendances = $attendancesQuery->orderBy('date', 'asc')->get();
+
+        // 3. Query Seluruh Perizinan & Cuti Karyawan (Semua Kategori Cuti & Izin)
+        $leavesQuery = LeaveRequest::with('employee')
+            ->whereIn('employee_id', $employeeIds)
+            ->where(function ($q) use ($startCarbon, $endCarbon) {
+                $s = $startCarbon->format('Y-m-d');
+                $e = $endCarbon->format('Y-m-d');
+                $q->whereBetween('tanggal_mulai', [$s, $e])
+                    ->orWhereBetween('tanggal_selesai', [$s, $e])
+                    ->orWhere(function ($sub) use ($s, $e) {
+                        $sub->where('tanggal_mulai', '<=', $s)
+                            ->where('tanggal_selesai', '>=', $e);
+                    });
+            });
+
+        $allLeaves = $leavesQuery->orderBy('tanggal_mulai', 'asc')->get();
+
+        // 4. Bangun Daftar Bulan dalam Periode yang Dipilih ("Dalam Setiap Bulanannya")
+        $periodMonths = [];
+        $curMonth = $startCarbon->copy()->startOfMonth();
+        $lastMonth = $endCarbon->copy()->startOfMonth();
+
+        while ($curMonth->lte($lastMonth)) {
+            $periodMonths[] = $curMonth->copy();
+            $curMonth->addMonth();
+        }
+
+        $now = Carbon::now();
+        $monthlyData = [];
+        $grandTotalKaryawan = $employees->count();
+        $grandTotalHariKerja = 0;
+        $grandTotalHadir = 0;
+        $grandTotalTerlambat = 0;
+        $grandTotalPresensi = 0;
+        $grandTotalSakit = 0;
+        $grandTotalTahunan = 0;
+        $grandTotalMenikah = 0;
+        $grandTotalLainnya = 0;
+        $grandTotalIzinCuti = 0;
+        $grandTotalAlpa = 0;
+
+        foreach ($periodMonths as $mCarbon) {
+            $mStart = $mCarbon->copy()->startOfMonth();
+            $mEnd = $mCarbon->copy()->endOfMonth();
+            $monthLabel = $mCarbon->locale('id')->translatedFormat('F Y');
+
+            // Hitung total hari kerja (Senin - Jumat) di bulan ini
+            $workDaysTotal = 0;
+            $workDaysPassed = 0;
+            $dayIter = $mStart->copy();
+            while ($dayIter->lte($mEnd)) {
+                if (! $dayIter->isWeekend()) {
+                    $workDaysTotal++;
+                    if ($dayIter->lte($now)) {
+                        $workDaysPassed++;
+                    }
+                }
+                $dayIter->addDay();
+            }
+
+            $effectiveWorkDays = $mStart->isCurrentMonth() ? max(1, $workDaysPassed) : max(1, $workDaysTotal);
+            $grandTotalHariKerja += $effectiveWorkDays;
+
+            $monthEmployees = [];
+            $mTotHadir = 0;
+            $mTotTerlambat = 0;
+            $mTotPresensi = 0;
+            $mTotSakit = 0;
+            $mTotTahunan = 0;
+            $mTotMenikah = 0;
+            $mTotLainnya = 0;
+            $mTotIzin = 0;
+            $mTotAlpa = 0;
+
+            foreach ($employees as $emp) {
+                $empAtts = $attendances->where('employee_id', $emp->id)
+                    ->filter(function ($att) use ($mStart, $mEnd) {
+                        $d = Carbon::parse($att->date);
+                        return $d->gte($mStart) && $d->lte($mEnd);
+                    });
+
+                $h = $empAtts->where('status', 'hadir')->count();
+                $t = $empAtts->where('status', 'terlambat')->count();
+                $totPresensi = $h + $t;
+
+                $empLeaves = $allLeaves->where('employee_id', $emp->id);
+                $sakit = 0;
+                $tahunan = 0;
+                $menikah = 0;
+                $lainnya = 0;
+
+                foreach ($empLeaves as $lv) {
+                    if ($lv->status === 'ditolak') {
+                        continue;
+                    }
+
+                    $lStart = Carbon::parse($lv->tanggal_mulai);
+                    $lEnd = Carbon::parse($lv->tanggal_selesai);
+
+                    if ($lStart->lte($mEnd) && $lEnd->gte($mStart)) {
+                        $overlapStart = $lStart->copy()->max($mStart);
+                        $overlapEnd = $lEnd->copy()->min($mEnd);
+                        $days = $overlapStart->diffInDays($overlapEnd) + 1;
+                        if ($days < 1) {
+                            $days = 1;
+                        }
+                        if ($lv->jumlah_hari && $lv->jumlah_hari < $days) {
+                            $days = (int) $lv->jumlah_hari;
+                        }
+
+                        match ($lv->jenis_cuti) {
+                            'sakit' => $sakit += $days,
+                            'tahunan' => $tahunan += $days,
+                            'menikah' => $menikah += $days,
+                            default => $lainnya += $days,
+                        };
+                    }
+                }
+
+                $totIzin = $sakit + $tahunan + $menikah + $lainnya;
+                $alpa = max(0, $effectiveWorkDays - $totPresensi - $totIzin);
+
+                $persenKehadiran = $effectiveWorkDays > 0 ? round(($totPresensi / $effectiveWorkDays) * 100) : 0;
+                if ($persenKehadiran > 100) {
+                    $persenKehadiran = 100;
+                }
+                $persenKedisiplinan = $totPresensi > 0 ? round(($h / max(1, $totPresensi)) * 100) : 0;
+
+                $mTotHadir += $h;
+                $mTotTerlambat += $t;
+                $mTotPresensi += $totPresensi;
+                $mTotSakit += $sakit;
+                $mTotTahunan += $tahunan;
+                $mTotMenikah += $menikah;
+                $mTotLainnya += $lainnya;
+                $mTotIzin += $totIzin;
+                $mTotAlpa += $alpa;
+
+                $monthEmployees[] = [
+                    'code' => $emp->employee_code ?: ('PEG-' . str_pad($emp->id, 4, '0', STR_PAD_LEFT)),
+                    'name' => $emp->full_name,
+                    'position' => $emp->position ?: '-',
+                    'department' => $emp->department ?: '-',
+                    'work_days' => $effectiveWorkDays,
+                    'hadir' => $h,
+                    'terlambat' => $t,
+                    'total_presensi' => $totPresensi,
+                    'sakit' => $sakit,
+                    'tahunan' => $tahunan,
+                    'menikah' => $menikah,
+                    'lainnya' => $lainnya,
+                    'total_izin' => $totIzin,
+                    'alpa' => $alpa,
+                    'persen_kehadiran' => $persenKehadiran,
+                    'persen_kedisiplinan' => $persenKedisiplinan,
+                ];
+            }
+
+            $grandTotalHadir += $mTotHadir;
+            $grandTotalTerlambat += $mTotTerlambat;
+            $grandTotalPresensi += $mTotPresensi;
+            $grandTotalSakit += $mTotSakit;
+            $grandTotalTahunan += $mTotTahunan;
+            $grandTotalMenikah += $mTotMenikah;
+            $grandTotalLainnya += $mTotLainnya;
+            $grandTotalIzinCuti += $mTotIzin;
+            $grandTotalAlpa += $mTotAlpa;
+
+            $avgKehadiranBulan = count($monthEmployees) > 0 ? round(array_sum(array_column($monthEmployees, 'persen_kehadiran')) / count($monthEmployees)) : 0;
+            $avgKedisiplinanBulan = $mTotPresensi > 0 ? round(($mTotHadir / $mTotPresensi) * 100) : 0;
+
+            $monthlyData[] = [
+                'month_label' => $monthLabel,
+                'work_days' => $effectiveWorkDays,
+                'employees' => $monthEmployees,
+                'tot_hadir' => $mTotHadir,
+                'tot_terlambat' => $mTotTerlambat,
+                'tot_presensi' => $mTotPresensi,
+                'tot_sakit' => $mTotSakit,
+                'tot_tahunan' => $mTotTahunan,
+                'tot_menikah' => $mTotMenikah,
+                'tot_lainnya' => $mTotLainnya,
+                'tot_izin' => $mTotIzin,
+                'tot_alpa' => $mTotAlpa,
+                'avg_kehadiran' => $avgKehadiranBulan,
+                'avg_kedisiplinan' => $avgKedisiplinanBulan,
+            ];
+        }
+
+        $grandAvgKehadiran = count($monthlyData) > 0 ? round(array_sum(array_column($monthlyData, 'avg_kehadiran')) / count($monthlyData)) : 0;
+        $grandAvgKedisiplinan = $grandTotalPresensi > 0 ? round(($grandTotalHadir / $grandTotalPresensi) * 100) : 0;
+
+        // Ringkasan per Divisi
+        $deptSummary = [];
+        $departments = $employees->pluck('department')->unique()->filter()->values();
+        if ($departments->isEmpty()) {
+            $departments = collect(['Umum']);
+        }
+
+        foreach ($departments as $dept) {
+            $deptEmps = $employees->where('department', $dept);
+            $dHadir = 0;
+            $dTerlambat = 0;
+            $dPresensi = 0;
+            $dSakit = 0;
+            $dTahunan = 0;
+            $dMenikah = 0;
+            $dLainnya = 0;
+            $dIzin = 0;
+            $dAlpa = 0;
+            $dPersenList = [];
+
+            foreach ($monthlyData as $m) {
+                foreach ($m['employees'] as $eData) {
+                    $empObj = $employees->firstWhere('employee_code', $eData['code']);
+                    if ($empObj && $empObj->department === $dept) {
+                        $dHadir += $eData['hadir'];
+                        $dTerlambat += $eData['terlambat'];
+                        $dPresensi += $eData['total_presensi'];
+                        $dSakit += $eData['sakit'];
+                        $dTahunan += $eData['tahunan'];
+                        $dMenikah += $eData['menikah'];
+                        $dLainnya += $eData['lainnya'];
+                        $dIzin += $eData['total_izin'];
+                        $dAlpa += $eData['alpa'];
+                        $dPersenList[] = $eData['persen_kehadiran'];
+                    }
+                }
+            }
+
+            $deptSummary[] = [
+                'name' => $dept,
+                'count' => $deptEmps->count(),
+                'hadir' => $dHadir,
+                'terlambat' => $dTerlambat,
+                'presensi' => $dPresensi,
+                'sakit' => $dSakit,
+                'tahunan' => $dTahunan,
+                'menikah' => $dMenikah,
+                'lainnya' => $dLainnya,
+                'izin' => $dIzin,
+                'alpa' => $dAlpa,
+                'avg_kehadiran' => count($dPersenList) > 0 ? round(array_sum($dPersenList) / count($dPersenList)) : 0,
+            ];
+        }
+
+        $deptLabel = $request->input('department') ?: 'Semua Divisi';
+        $statusLabel = $request->filled('status') ? ucfirst($request->status) : 'Semua Status';
+
+        if (count($periodMonths) === 1) {
+            $periodeText = 'Bulan ' . $periodMonths[0]->locale('id')->translatedFormat('F Y');
+        } else {
+            $periodeText = $periodMonths[0]->locale('id')->translatedFormat('F Y') . ' s/d ' . end($periodMonths)->locale('id')->translatedFormat('F Y');
+        }
+        $cetakText = now()->locale('id')->translatedFormat('d F Y, H:i') . ' WIB';
+
+        $filename = 'Rekap_Absensi_Bulanan_' . $startCarbon->format('Ym') . ($startCarbon->format('Ym') !== $endCarbon->format('Ym') ? '_' . $endCarbon->format('Ym') : '') . '.xls';
         if ($employee) {
             $safeName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $employee->full_name);
-            $filename = 'rekap_presensi_'.$safeName.'_'.$startDate.'_sd_'.$endDate.'.csv';
-        } else {
-            $filename = 'rekap_absensi_'.$startDate.'_sd_'.$endDate.'.csv';
+            $filename = 'Rekap_Bulanan_' . $safeName . '_' . $startCarbon->format('Ym') . '.xls';
         }
 
         $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
             'Pragma' => 'no-cache',
             'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
             'Expires' => '0',
         ];
 
-        $callback = function () use ($attendances, $startDate, $endDate, $employee) {
-            $file = fopen('php://output', 'w');
+        return response()->stream(function () use (
+            $namaPerusahaan,
+            $monthlyData,
+            $deptSummary,
+            $allLeaves,
+            $grandTotalKaryawan,
+            $grandTotalHariKerja,
+            $grandTotalPresensi,
+            $grandTotalHadir,
+            $grandTotalTerlambat,
+            $grandTotalIzinCuti,
+            $grandAvgKehadiran,
+            $deptLabel,
+            $statusLabel,
+            $periodeText,
+            $cetakText
+        ) {
+            echo '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">';
+            echo '<head>';
+            echo '<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">';
+            echo '<!--[if gte mso 9]>';
+            echo '<xml>';
+            echo ' <x:ExcelWorkbook>';
+            echo '  <x:ExcelWorksheets>';
+            echo '   <x:ExcelWorksheet>';
+            echo '    <x:Name>REKAP BULANAN</x:Name>';
+            echo '    <x:WorksheetOptions>';
+            echo '     <x:DisplayGridlines/>';
+            echo '    </x:WorksheetOptions>';
+            echo '   </x:ExcelWorksheet>';
+            echo '  </x:ExcelWorksheets>';
+            echo ' </x:ExcelWorkbook>';
+            echo '</xml>';
+            echo '<![endif]-->';
+            echo '<style>';
+            echo 'body, table { font-family: "Calibri", "Segoe UI", Arial, sans-serif; font-size: 10pt; border-collapse: collapse; }';
+            echo '.corporate-banner { background-color: #11763e; color: #ffffff; font-size: 14pt; font-weight: bold; text-align: center; vertical-align: middle; height: 38px; border: 1.5pt solid #0a4520; }';
+            echo '.corporate-title { font-size: 12pt; font-weight: bold; color: #1e293b; text-align: center; vertical-align: middle; height: 26px; }';
+            echo '.corporate-period { font-size: 9.5pt; color: #475569; text-align: center; vertical-align: middle; height: 20px; }';
+            echo '.card-title { font-size: 8.5pt; font-weight: bold; color: #64748b; text-transform: uppercase; text-align: center; vertical-align: middle; padding: 4px; }';
+            echo '.card-value { font-size: 12pt; font-weight: bold; text-align: center; vertical-align: middle; padding: 4px; }';
+            echo '.card-green { background-color: #ecfdf5; border: 0.5pt solid #a7f3d0; }';
+            echo '.card-blue { background-color: #eff6ff; border: 0.5pt solid #bfdbfe; }';
+            echo '.card-amber { background-color: #fffbeb; border: 0.5pt solid #fde68a; }';
+            echo '.card-purple { background-color: #faf5ff; border: 0.5pt solid #e9d5ff; }';
+            echo '.card-indigo { background-color: #eef2ff; border: 0.5pt solid #c7d2fe; }';
+            echo '.section-title { background-color: #f1f5f9; color: #0f172a; font-size: 10.5pt; font-weight: bold; padding: 7px 10px; border: 1pt solid #cbd5e1; }';
+            echo '.th-header { background-color: #1e293b; color: #ffffff; font-weight: bold; text-align: center; vertical-align: middle; border: 0.5pt solid #0f172a; padding: 6px; font-size: 9.5pt; white-space: nowrap; }';
+            echo '.th-green { background-color: #11763e; color: #ffffff; font-weight: bold; text-align: center; vertical-align: middle; border: 0.5pt solid #0a4520; padding: 6px; font-size: 9.5pt; white-space: nowrap; }';
+            echo '.th-amber { background-color: #d97706; color: #ffffff; font-weight: bold; text-align: center; vertical-align: middle; border: 0.5pt solid #b45309; padding: 6px; font-size: 9.5pt; white-space: nowrap; }';
+            echo '.th-purple { background-color: #6b21a8; color: #ffffff; font-weight: bold; text-align: center; vertical-align: middle; border: 0.5pt solid #581c87; padding: 6px; font-size: 9.5pt; white-space: nowrap; }';
+            echo '.th-rose { background-color: #be123c; color: #ffffff; font-weight: bold; text-align: center; vertical-align: middle; border: 0.5pt solid #9f1239; padding: 6px; font-size: 9.5pt; white-space: nowrap; }';
+            echo '.td-center { border: 0.5pt solid #cbd5e1; text-align: center; vertical-align: middle; padding: 4px; white-space: nowrap; }';
+            echo '.td-left { border: 0.5pt solid #cbd5e1; text-align: left; padding: 4px 8px; vertical-align: middle; white-space: nowrap; }';
+            echo '.td-total { background-color: #f8fafc; font-weight: bold; border: 1pt solid #94a3b8; }';
+            echo '.td-sign-title { font-size: 9.5pt; text-align: center; font-weight: bold; vertical-align: middle; }';
+            echo '.td-sign-role { font-size: 9pt; text-align: center; color: #475569; vertical-align: middle; }';
+            echo '.td-sign-name { font-size: 9.5pt; text-align: center; font-weight: bold; vertical-align: middle; }';
+            echo '.font-bold { font-weight: bold; }';
+            echo '.font-mono { font-family: "Consolas", monospace; }';
+            echo '.text-ms { mso-number-format: "\@"; }';
+            echo '</style>';
+            echo '</head>';
+            echo '<body>';
+            echo '<table border="0" cellpadding="4" cellspacing="0">';
 
-            // UTF-8 BOM untuk Microsoft Excel
-            fwrite($file, chr(0xEF).chr(0xBB).chr(0xBF));
-            // Instruksi delimiter khusus Microsoft Excel agar otomatis terbagi rapi ke kolom A, B, C, D, ...
-            fwrite($file, "sep=;\r\n");
+            // Definisi 17 Kolom Presisi
+            echo '<colgroup>';
+            echo '<col width="35" style="width: 35pt;">';   // 1. No
+            echo '<col width="105" style="width: 105pt;">'; // 2. ID Pegawai
+            echo '<col width="165" style="width: 165pt;">'; // 3. Nama Karyawan
+            echo '<col width="120" style="width: 120pt;">'; // 4. Jabatan
+            echo '<col width="115" style="width: 115pt;">'; // 5. Divisi
+            echo '<col width="65" style="width: 65pt;">';   // 6. Hari Kerja
+            echo '<col width="65" style="width: 65pt;">';   // 7. Tepat Waktu
+            echo '<col width="65" style="width: 65pt;">';   // 8. Terlambat
+            echo '<col width="65" style="width: 65pt;">';   // 9. Total Hadir
+            echo '<col width="60" style="width: 60pt;">';   // 10. Sakit
+            echo '<col width="65" style="width: 65pt;">';   // 11. Tahunan
+            echo '<col width="65" style="width: 65pt;">';   // 12. Menikah
+            echo '<col width="65" style="width: 65pt;">';   // 13. Lainnya
+            echo '<col width="65" style="width: 65pt;">';   // 14. Total Izin
+            echo '<col width="60" style="width: 60pt;">';   // 15. Alpa
+            echo '<col width="75" style="width: 75pt;">';   // 16. % Kehadiran
+            echo '<col width="75" style="width: 75pt;">';   // 17. % Kedisiplinan
+            echo '</colgroup>';
 
-            if ($employee) {
-                // Header Profil Karyawan (Sederhana & Mudah Dibaca)
-                fputcsv($file, ['REKAPITULASI PRESENSI KARYAWAN'], ';');
-                fputcsv($file, ['PT AKSES DIGITAL NUSANTARA'], ';');
-                fputcsv($file, [], ';');
-                fputcsv($file, ['Nama Karyawan', $employee->full_name], ';');
-                fputcsv($file, ['ID Pegawai', $employee->employee_code ?? '-'], ';');
-                fputcsv($file, ['Jabatan', $employee->position ?? '-'], ';');
-                fputcsv($file, ['Divisi', $employee->department ?? '-'], ';');
-                $periodeText = Carbon::parse($startDate)->format('d/m/Y').' s/d '.Carbon::parse($endDate)->format('d/m/Y');
-                fputcsv($file, ['Periode', $periodeText], ';');
-                fputcsv($file, ['Tanggal Unduh', date('d/m/Y H:i').' WIB'], ';');
-                fputcsv($file, [], ';');
+            // Baris 1: Spasi
+            echo '<tr height="10"><td colspan="17"></td></tr>';
 
-                // Header Kolom Tabel yang Simpel & Jelas
-                fputcsv($file, [
-                    'No',
-                    'Tanggal',
-                    'Hari',
-                    'Jam Masuk',
-                    'Jam Pulang',
-                    'Status',
-                ], ';');
+            // Baris 2: Kop Perusahaan (Green Banner)
+            echo '<tr height="38">';
+            echo '<td colspan="17" class="corporate-banner">' . htmlspecialchars(strtoupper($namaPerusahaan)) . '</td>';
+            echo '</tr>';
 
-                $no = 1;
-                foreach ($attendances as $row) {
-                    $hari = Carbon::parse($row->date)->locale('id')->translatedFormat('l');
-                    $statusText = match ($row->status) {
-                        'hadir' => 'Tepat Waktu',
-                        'terlambat' => 'Terlambat',
-                        default => ucfirst($row->status),
-                    };
+            // Baris 3: Judul Laporan
+            echo '<tr height="26">';
+            echo '<td colspan="17" class="corporate-title">LAPORAN REKAPITULASI PRESENSI & PERIZINAN BULANAN KARYAWAN</td>';
+            echo '</tr>';
 
-                    fputcsv($file, [
-                        $no++,
-                        Carbon::parse($row->date)->format('d/m/Y'),
-                        $hari,
-                        $row->clock_in_time ? substr($row->clock_in_time, 0, 5).' WIB' : '-',
-                        $row->clock_out_time ? substr($row->clock_out_time, 0, 5).' WIB' : 'Belum Checkout',
-                        $statusText,
-                    ], ';');
+            // Baris 4: Periode & Filter Info
+            echo '<tr height="22">';
+            echo '<td colspan="17" class="corporate-period">Periode: <strong>' . htmlspecialchars($periodeText) . '</strong> &bull; Divisi: <strong>' . htmlspecialchars($deptLabel) . '</strong> &bull; Filter Status: <strong>' . htmlspecialchars($statusLabel) . '</strong> &bull; Waktu Unduh: ' . htmlspecialchars($cetakText) . '</td>';
+            echo '</tr>';
+
+            // Baris 5: Spasi
+            echo '<tr height="12"><td colspan="17"></td></tr>';
+
+            // Baris 6-7: Ringkasan Eksekutif KPI Bulanan (Total 17 Kolom: 3 + 3 + 4 + 4 + 3)
+            echo '<tr height="20">';
+            echo '<td colspan="3" class="card-title card-blue">TOTAL KARYAWAN</td>';
+            echo '<td colspan="3" class="card-title card-indigo">HARI KERJA PERIODE</td>';
+            echo '<td colspan="4" class="card-title card-green">TOTAL KEHADIRAN (TEPAT / TELAT)</td>';
+            echo '<td colspan="4" class="card-title card-purple">TOTAL PERIZINAN & CUTI (SEMUA KATEGORI)</td>';
+            echo '<td colspan="3" class="card-title card-amber">RATA-RATA KEHADIRAN</td>';
+            echo '</tr>';
+
+            echo '<tr height="28">';
+            echo '<td colspan="3" class="card-value card-blue" style="color: #1d4ed8;">' . $grandTotalKaryawan . ' Orang</td>';
+            echo '<td colspan="3" class="card-value card-indigo" style="color: #4338ca;">' . $grandTotalHariKerja . ' Hari</td>';
+            echo '<td colspan="4" class="card-value card-green" style="color: #15803d;">' . $grandTotalPresensi . ' Log (' . $grandTotalHadir . ' / ' . $grandTotalTerlambat . ')</td>';
+            echo '<td colspan="4" class="card-value card-purple" style="color: #7e22ce;">' . $grandTotalIzinCuti . ' Hari</td>';
+            echo '<td colspan="3" class="card-value card-amber" style="color: #b45309;">' . $grandAvgKehadiran . '%</td>';
+            echo '</tr>';
+
+            // Baris 8: Spasi
+            echo '<tr height="16"><td colspan="17"></td></tr>';
+
+            // ==========================================
+            // BAGIAN I: REKAPITULASI PRESENSI & PERIZINAN DALAM SETIAP BULANNYA
+            // ==========================================
+            foreach ($monthlyData as $mIdx => $m) {
+                $sectionNum = 'I' . (count($monthlyData) > 1 ? '.' . ($mIdx + 1) : '');
+                echo '<tr height="26">';
+                echo '<td colspan="17" class="section-title">' . $sectionNum . '. REKAPITULASI PRESENSI & PERIZINAN BULANAN &mdash; BULAN ' . strtoupper($m['month_label']) . ' (' . $m['work_days'] . ' HARI KERJA)</td>';
+                echo '</tr>';
+
+                echo '<tr height="28">';
+                echo '<th rowspan="2" class="th-header">No.</th>';
+                echo '<th rowspan="2" class="th-header">ID Pegawai</th>';
+                echo '<th rowspan="2" class="th-header">Nama Karyawan</th>';
+                echo '<th rowspan="2" class="th-header">Jabatan</th>';
+                echo '<th rowspan="2" class="th-header">Divisi</th>';
+                echo '<th rowspan="2" class="th-header">Hari Kerja</th>';
+                echo '<th colspan="3" class="th-green">Presensi Kerja (Hari)</th>';
+                echo '<th colspan="5" class="th-purple">Kategori Izin & Cuti (Hari)</th>';
+                echo '<th rowspan="2" class="th-rose">Alpa</th>';
+                echo '<th rowspan="2" class="th-header">% Kehadiran</th>';
+                echo '<th rowspan="2" class="th-header">% Tepat Waktu</th>';
+                echo '</tr>';
+
+                echo '<tr height="24">';
+                echo '<th class="th-green" style="font-size: 8.5pt;">Tepat Waktu</th>';
+                echo '<th class="th-green" style="font-size: 8.5pt;">Terlambat</th>';
+                echo '<th class="th-green" style="font-size: 8.5pt;">Total Hadir</th>';
+                echo '<th class="th-purple" style="font-size: 8.5pt;">Sakit</th>';
+                echo '<th class="th-purple" style="font-size: 8.5pt;">Tahunan</th>';
+                echo '<th class="th-purple" style="font-size: 8.5pt;">Menikah</th>';
+                echo '<th class="th-purple" style="font-size: 8.5pt;">Lainnya</th>';
+                echo '<th class="th-purple" style="font-size: 8.5pt;">Total Izin</th>';
+                echo '</tr>';
+
+                $numEmp = 1;
+                foreach ($m['employees'] as $item) {
+                    $alpaStyle = $item['alpa'] > 0 ? 'color: #dc2626; font-weight: bold;' : 'color: #64748b;';
+                    echo '<tr height="22">';
+                    echo '<td class="td-center">' . $numEmp++ . '</td>';
+                    echo '<td class="td-center text-ms font-mono">' . htmlspecialchars($item['code']) . '</td>';
+                    echo '<td class="td-left font-bold">' . htmlspecialchars($item['name']) . '</td>';
+                    echo '<td class="td-left">' . htmlspecialchars($item['position']) . '</td>';
+                    echo '<td class="td-left">' . htmlspecialchars($item['department']) . '</td>';
+                    echo '<td class="td-center">' . $item['work_days'] . '</td>';
+                    echo '<td class="td-center" style="font-weight: bold; color: #15803d;">' . $item['hadir'] . '</td>';
+                    echo '<td class="td-center" style="font-weight: bold; color: #b45309;">' . $item['terlambat'] . '</td>';
+                    echo '<td class="td-center font-bold">' . $item['total_presensi'] . '</td>';
+                    echo '<td class="td-center" style="color: #0284c7; font-weight: bold;">' . $item['sakit'] . '</td>';
+                    echo '<td class="td-center" style="color: #7c3aed; font-weight: bold;">' . $item['tahunan'] . '</td>';
+                    echo '<td class="td-center" style="color: #db2777; font-weight: bold;">' . $item['menikah'] . '</td>';
+                    echo '<td class="td-center" style="color: #475569;">' . $item['lainnya'] . '</td>';
+                    echo '<td class="td-center font-bold" style="color: #d97706;">' . $item['total_izin'] . '</td>';
+                    echo '<td class="td-center" style="' . $alpaStyle . '">' . $item['alpa'] . '</td>';
+                    echo '<td class="td-center font-bold" style="color: #1d4ed8;">' . $item['persen_kehadiran'] . '%</td>';
+                    echo '<td class="td-center font-bold" style="color: #4338ca;">' . $item['persen_kedisiplinan'] . '%</td>';
+                    echo '</tr>';
                 }
-            } else {
-                fputcsv($file, ['REKAPITULASI PRESENSI SELURUH KARYAWAN'], ';');
-                fputcsv($file, ['PT AKSES DIGITAL NUSANTARA'], ';');
-                fputcsv($file, [], ';');
-                fputcsv($file, ['Periode', Carbon::parse($startDate)->format('d/m/Y').' s/d '.Carbon::parse($endDate)->format('d/m/Y')], ';');
-                fputcsv($file, ['Tanggal Unduh', date('d/m/Y H:i').' WIB'], ';');
-                fputcsv($file, [], ';');
 
-                // Header Tabel Umum
-                fputcsv($file, [
-                    'No',
-                    'ID Pegawai',
-                    'Nama Karyawan',
-                    'Jabatan',
-                    'Divisi',
-                    'Tanggal',
-                    'Hari',
-                    'Jam Masuk',
-                    'Jam Pulang',
-                    'Status',
-                ], ';');
-
-                $no = 1;
-                foreach ($attendances as $row) {
-                    $emp = $row->employee;
-                    $hari = Carbon::parse($row->date)->locale('id')->translatedFormat('l');
-                    $statusText = match ($row->status) {
-                        'hadir' => 'Tepat Waktu',
-                        'terlambat' => 'Terlambat',
-                        default => ucfirst($row->status),
-                    };
-
-                    fputcsv($file, [
-                        $no++,
-                        $emp ? $emp->employee_code : '-',
-                        $emp ? $emp->full_name : '-',
-                        $emp ? $emp->position : '-',
-                        $emp ? $emp->department : '-',
-                        Carbon::parse($row->date)->format('d/m/Y'),
-                        $hari,
-                        $row->clock_in_time ? substr($row->clock_in_time, 0, 5).' WIB' : '-',
-                        $row->clock_out_time ? substr($row->clock_out_time, 0, 5).' WIB' : 'Belum Checkout',
-                        $statusText,
-                    ], ';');
+                if (empty($m['employees'])) {
+                    echo '<tr height="24"><td colspan="17" class="td-center" style="color: #64748b; font-style: italic;">Tidak ada data karyawan yang sesuai dengan filter.</td></tr>';
+                } else {
+                    echo '<tr height="24" class="td-total">';
+                    echo '<td colspan="5" class="td-center font-bold">TOTAL / RATA-RATA ' . strtoupper($m['month_label']) . '</td>';
+                    echo '<td class="td-center font-bold">' . $m['work_days'] . '</td>';
+                    echo '<td class="td-center font-bold" style="color: #15803d;">' . $m['tot_hadir'] . '</td>';
+                    echo '<td class="td-center font-bold" style="color: #b45309;">' . $m['tot_terlambat'] . '</td>';
+                    echo '<td class="td-center font-bold">' . $m['tot_presensi'] . '</td>';
+                    echo '<td class="td-center font-bold" style="color: #0284c7;">' . $m['tot_sakit'] . '</td>';
+                    echo '<td class="td-center font-bold" style="color: #7c3aed;">' . $m['tot_tahunan'] . '</td>';
+                    echo '<td class="td-center font-bold" style="color: #db2777;">' . $m['tot_menikah'] . '</td>';
+                    echo '<td class="td-center font-bold" style="color: #475569;">' . $m['tot_lainnya'] . '</td>';
+                    echo '<td class="td-center font-bold" style="color: #d97706;">' . $m['tot_izin'] . '</td>';
+                    echo '<td class="td-center font-bold" style="color: #dc2626;">' . $m['tot_alpa'] . '</td>';
+                    echo '<td class="td-center font-bold" style="color: #1d4ed8;">' . $m['avg_kehadiran'] . '%</td>';
+                    echo '<td class="td-center font-bold" style="color: #4338ca;">' . $m['avg_kedisiplinan'] . '%</td>';
+                    echo '</tr>';
                 }
+
+                echo '<tr height="16"><td colspan="17"></td></tr>';
             }
 
-            fclose($file);
-        };
+            // ==========================================
+            // BAGIAN II: RINGKASAN REKAPITULASI DIVISI & DEPARTEMEN
+            // ==========================================
+            echo '<tr height="26">';
+            echo '<td colspan="17" class="section-title">II. RINGKASAN REKAPITULASI DIVISI & DEPARTEMEN (PERIODE BULANAN)</td>';
+            echo '</tr>';
 
-        return response()->stream($callback, 200, $headers);
+            echo '<tr height="28">';
+            echo '<th class="th-header">No.</th>';
+            echo '<th colspan="3" class="th-header">Divisi / Departemen</th>';
+            echo '<th class="th-header">Pegawai</th>';
+            echo '<th colspan="3" class="th-green">Presensi Kerja</th>';
+            echo '<th colspan="5" class="th-purple">Perizinan & Cuti (Hari)</th>';
+            echo '<th class="th-rose">Alpa</th>';
+            echo '<th colspan="3" class="th-header">Rata-rata Kehadiran</th>';
+            echo '</tr>';
+
+            $numDept = 1;
+            foreach ($deptSummary as $ds) {
+                $alpaDeptStyle = $ds['alpa'] > 0 ? 'color: #dc2626; font-weight: bold;' : 'color: #64748b;';
+                echo '<tr height="22">';
+                echo '<td class="td-center">' . $numDept++ . '</td>';
+                echo '<td colspan="3" class="td-left font-bold">' . htmlspecialchars($ds['name']) . '</td>';
+                echo '<td class="td-center font-bold">' . $ds['count'] . ' Orang</td>';
+                echo '<td class="td-center" style="font-weight: bold; color: #15803d;">' . $ds['hadir'] . '</td>';
+                echo '<td class="td-center" style="font-weight: bold; color: #b45309;">' . $ds['terlambat'] . '</td>';
+                echo '<td class="td-center font-bold">' . $ds['presensi'] . '</td>';
+                echo '<td class="td-center" style="color: #0284c7; font-weight: bold;">' . $ds['sakit'] . '</td>';
+                echo '<td class="td-center" style="color: #7c3aed; font-weight: bold;">' . $ds['tahunan'] . '</td>';
+                echo '<td class="td-center" style="color: #db2777; font-weight: bold;">' . $ds['menikah'] . '</td>';
+                echo '<td class="td-center" style="color: #475569;">' . $ds['lainnya'] . '</td>';
+                echo '<td class="td-center font-bold" style="color: #d97706;">' . $ds['izin'] . '</td>';
+                echo '<td class="td-center" style="' . $alpaDeptStyle . '">' . $ds['alpa'] . '</td>';
+                echo '<td colspan="3" class="td-center font-bold" style="color: #1d4ed8;">' . $ds['avg_kehadiran'] . '%</td>';
+                echo '</tr>';
+            }
+
+            echo '<tr height="16"><td colspan="17"></td></tr>';
+
+            // ==========================================
+            // BAGIAN III: DAFTAR RINCIAN PENGAJUAN PERIZINAN & CUTI KARYAWAN
+            // ==========================================
+            echo '<tr height="26">';
+            echo '<td colspan="17" class="section-title">III. DAFTAR RINCIAN PENGAJUAN PERIZINAN & CUTI KARYAWAN (SEMUA KATEGORI IZIN)</td>';
+            echo '</tr>';
+
+            echo '<tr height="28">';
+            echo '<th class="th-header">No.</th>';
+            echo '<th colspan="2" class="th-header">Kode Pengajuan</th>';
+            echo '<th colspan="2" class="th-header">ID Pegawai</th>';
+            echo '<th colspan="3" class="th-header">Nama Karyawan</th>';
+            echo '<th colspan="2" class="th-header">Jabatan & Divisi</th>';
+            echo '<th colspan="2" class="th-purple">Kategori Izin / Cuti</th>';
+            echo '<th colspan="2" class="th-header">Periode Tanggal</th>';
+            echo '<th class="th-header">Durasi</th>';
+            echo '<th class="th-header">Alasan / Keperluan</th>';
+            echo '<th class="th-header">Status Persetujuan</th>';
+            echo '</tr>';
+
+            $numLeave = 1;
+            foreach ($allLeaves as $lv) {
+                $emp = $lv->employee;
+                $tglMulai = Carbon::parse($lv->tanggal_mulai)->format('d/m/Y');
+                $tglSelesai = Carbon::parse($lv->tanggal_selesai)->format('d/m/Y');
+                $durasi = ($lv->jumlah_hari ?: 1) . ' Hari';
+                $posisiDivisi = ($emp->position ?? '-') . ' (' . ($emp->department ?? '-') . ')';
+
+                $kategoriBadge = match ($lv->jenis_cuti) {
+                    'sakit' => '<span style="color: #0284c7; font-weight: bold;">Izin Sakit</span>',
+                    'tahunan' => '<span style="color: #7c3aed; font-weight: bold;">Cuti Tahunan</span>',
+                    'menikah' => '<span style="color: #db2777; font-weight: bold;">Cuti Menikah</span>',
+                    default => '<span style="color: #475569; font-weight: bold;">' . ($lv->jenis_label ?? 'Izin Lainnya') . '</span>',
+                };
+
+                $statusPengajuan = match ($lv->status) {
+                    'disetujui' => '<span style="color: #15803d; font-weight: bold;">Disetujui</span>',
+                    'menunggu' => '<span style="color: #b45309; font-weight: bold;">Menunggu Review</span>',
+                    'ditolak' => '<span style="color: #dc2626; font-weight: bold;">Ditolak</span>',
+                    default => ucfirst($lv->status),
+                };
+
+                echo '<tr height="22">';
+                echo '<td class="td-center">' . $numLeave++ . '</td>';
+                echo '<td colspan="2" class="td-center text-ms font-mono">' . htmlspecialchars($lv->kode_pengajuan ?? '-') . '</td>';
+                echo '<td colspan="2" class="td-center text-ms font-mono">' . htmlspecialchars($emp->employee_code ?? '-') . '</td>';
+                echo '<td colspan="3" class="td-left font-bold">' . htmlspecialchars($emp->full_name ?? '-') . '</td>';
+                echo '<td colspan="2" class="td-left">' . htmlspecialchars($posisiDivisi) . '</td>';
+                echo '<td colspan="2" class="td-center">' . $kategoriBadge . '</td>';
+                echo '<td colspan="2" class="td-center font-mono">' . $tglMulai . ' - ' . $tglSelesai . '</td>';
+                echo '<td class="td-center font-bold">' . $durasi . '</td>';
+                echo '<td class="td-left">' . htmlspecialchars($lv->alasan ?: '-') . '</td>';
+                echo '<td class="td-center">' . $statusPengajuan . '</td>';
+                echo '</tr>';
+            }
+
+            if ($allLeaves->isEmpty()) {
+                echo '<tr height="30"><td colspan="17" class="td-center" style="color: #64748b; font-style: italic;">Tidak ada catatan pengajuan izin atau cuti pada periode ini.</td></tr>';
+            }
+
+            // Pengesahan Dokumen HRD
+            echo '<tr height="25"><td colspan="17"></td></tr>';
+            echo '<tr height="20">';
+            echo '<td colspan="6" class="td-sign-title">Mengetahui,</td>';
+            echo '<td colspan="5"></td>';
+            echo '<td colspan="6" class="td-sign-title">Jakarta, ' . now()->locale('id')->translatedFormat('d F Y') . '</td>';
+            echo '</tr>';
+            echo '<tr height="18">';
+            echo '<td colspan="6" class="td-sign-role">Direktur / Pimpinan Perusahaan</td>';
+            echo '<td colspan="5"></td>';
+            echo '<td colspan="6" class="td-sign-role">Bagian HRD & Kepegawaian</td>';
+            echo '</tr>';
+            echo '<tr height="55"><td colspan="17"></td></tr>';
+            echo '<tr height="20">';
+            echo '<td colspan="6" class="td-sign-name">( ............................................ )</td>';
+            echo '<td colspan="5"></td>';
+            echo '<td colspan="6" class="td-sign-name">( ............................................ )</td>';
+            echo '</tr>';
+
+            echo '</table>';
+            echo '</body>';
+            echo '</html>';
+        }, 200, $headers);
     }
 
     /**

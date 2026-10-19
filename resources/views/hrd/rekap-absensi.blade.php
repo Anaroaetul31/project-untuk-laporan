@@ -61,6 +61,18 @@
                     </span>
                 </div>
             </div>
+
+            <!-- Tombol Aksi Ekspor Excel (Format Template Matriks) & Cetak PDF -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0 self-stretch sm:self-auto justify-start sm:justify-end">
+                <a href="{{ route('hrd.rekap-absensi.export-excel', request()->all()) }}" class="inline-flex items-center justify-center space-x-2 px-4 py-2.5 bg-white hover:bg-emerald-50 active:scale-95 text-emerald-900 rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-950/20 border border-white/20 cursor-pointer" title="Unduh File Excel Format Matriks Rekap Kehadiran">
+                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span>Unduh Rekap Excel</span>
+                </a>
+                <a href="{{ route('hrd.rekap-absensi.export-pdf', request()->all()) }}" target="_blank" class="inline-flex items-center justify-center space-x-2 px-4 py-2.5 bg-emerald-800/80 hover:bg-emerald-900 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-950/20 border border-white/10 cursor-pointer" title="Cetak Dokumen Resmi atau Simpan PDF">
+                    <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>Cetak PDF</span>
+                </a>
+            </div>
         </div>
     </div>
 
@@ -242,6 +254,10 @@
                                 <svg class="w-3.5 h-3.5 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
                                 <span>Filter</span>
                             </button>
+                            <a href="{{ route('hrd.rekap-absensi.export-excel', request()->all()) }}" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3.5 h-[38px] rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-1.5 shadow-2xs" title="Unduh hasil filter langsung ke Excel">
+                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                <span class="hidden sm:inline">Excel</span>
+                            </a>
                         </div>
                     </div>
                 </div>
