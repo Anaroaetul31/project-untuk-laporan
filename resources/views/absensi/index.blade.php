@@ -2,9 +2,9 @@
 
 @section('content')
 @php
-    $registeredPhotoUrl = ($employee && $employee->photo) ? Storage::url($employee->photo) : null;
+    $registeredPhotoUrl = ($employee && $employee->face_photo) ? Storage::url($employee->face_photo) : (($employee && $employee->photo) ? Storage::url($employee->photo) : null);
     $registeredDescriptor = ($employee && $employee->face_descriptor) ? json_decode($employee->face_descriptor) : null;
-    $hasRegisteredFace = (!empty($registeredDescriptor) || !empty($registeredPhotoUrl));
+    $hasRegisteredFace = (!empty($registeredDescriptor) || !empty($employee->face_photo));
     $userPreferences = $preferences ?? (auth()->check() ? auth()->user()->getNotificationPreferences() : [
         'presensi_otomatis' => true,
         'anti_spoofing' => true,
@@ -80,28 +80,21 @@
         
         <!-- Left Column: Camera -->
         <div class="lg:col-span-2 space-y-3 sm:space-y-4">
-            <!-- Account Info Header -->
+            <!-- Account Info Header (Formal, Bersih, Profesional) -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between px-2 pt-0.5 text-xs gap-2">
-                <div class="flex items-center space-x-2 text-slate-600 font-semibold truncate">
-                    <span class="w-2.5 h-2.5 rounded-full {{ $hasRegisteredFace ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500' }}"></span>
-                    <span class="truncate">Akun Presensi: <strong class="text-slate-800">{{ $employee ? $employee->full_name : 'Pegawai' }}</strong></span>
-                    <span class="hidden md:inline-block text-[11px] px-2 py-0.5 rounded-full {{ $hasRegisteredFace ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }} font-bold">
-                        {{ $hasRegisteredFace ? 'Biometrik Terdaftar' : 'Belum Terdaftar' }}
+                <div class="flex items-center space-x-2 text-slate-700 truncate">
+                    <span class="w-2 h-2 rounded-full {{ $hasRegisteredFace ? 'bg-emerald-500' : 'bg-amber-500' }} shrink-0"></span>
+                    <span class="text-slate-500 font-medium">Pegawai:</span>
+                    <strong class="text-slate-900 font-bold truncate">{{ $employee ? $employee->full_name : 'Pegawai' }}</strong>
+                    <span class="text-[10px] px-2 py-0.5 rounded-md font-semibold {{ $hasRegisteredFace ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-amber-50 text-amber-700 border border-amber-100' }} shrink-0">
+                        {{ $hasRegisteredFace ? 'Biometrik Aktif' : 'Belum Terdaftar' }}
                     </span>
                 </div>
-                <div class="flex items-center space-x-2 shrink-0">
-                    <!-- Badges Status Fitur Biometrik -->
-                    <a href="{{ route('pengaturan-akun') }}#section-biometrik" title="Klik untuk ubah di Pengaturan Akun" class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors {{ ($userPreferences['presensi_otomatis'] ?? true) ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200' }}">
-                        <span class="w-1.5 h-1.5 rounded-full {{ ($userPreferences['presensi_otomatis'] ?? true) ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400' }}"></span>
-                        <span>Auto-Absen: {{ ($userPreferences['presensi_otomatis'] ?? true) ? 'ON' : 'OFF' }}</span>
-                    </a>
-                    <a href="{{ route('pengaturan-akun') }}#section-biometrik" title="Klik untuk ubah di Pengaturan Akun" class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors {{ ($userPreferences['anti_spoofing'] ?? true) ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200' }}">
-                        <span class="w-1.5 h-1.5 rounded-full {{ ($userPreferences['anti_spoofing'] ?? true) ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
-                        <span>Anti-Spoofing: {{ ($userPreferences['anti_spoofing'] ?? true) ? 'ON' : 'OFF' }}</span>
-                    </a>
+                <div class="flex items-center space-x-3 shrink-0">
                     @if($hasRegisteredFace)
-                        <button type="button" id="btn-re-register-face" class="text-[11px] font-bold text-slate-500 hover:text-emerald-700 underline transition-colors cursor-pointer shrink-0 ml-1">
-                            Perbarui Wajah
+                        <button type="button" id="btn-re-register-face" class="text-xs font-semibold text-slate-500 hover:text-emerald-700 transition-colors cursor-pointer flex items-center space-x-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            <span>Perbarui Biometrik</span>
                         </button>
                     @endif
                 </div>

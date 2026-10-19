@@ -5,13 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Slip Gaji - {{ $employee->full_name ?? 'Karyawan' }} - {{ \Carbon\Carbon::parse($payroll->period_end)->locale('id')->translatedFormat('F Y') }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="{{ asset('vendor/html2pdf.bundle.min.js') }}"></script>
     <style>
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             color: #0f172a;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-feature-settings: 'tnum';
         }
         @media print {
             .no-print {
@@ -20,190 +25,301 @@
             body {
                 background: white !important;
                 padding: 0 !important;
+                margin: 0 !important;
             }
             @page {
                 size: A4 portrait;
-                margin: 12mm 10mm;
+                margin: 10mm 12mm;
             }
             .slip-card {
                 box-shadow: none !important;
-                border: 1px solid #cbd5e1 !important;
+                border: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
             }
         }
     </style>
 </head>
 <body class="bg-slate-100 min-h-screen py-8 px-4 sm:px-6">
 
-    <!-- Top Action Bar (Hanya tampil di browser, hilang saat dicetak/disimpan ke PDF) -->
-    <div class="no-print max-w-4xl mx-auto mb-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+    @php
+        $logoBase64 = null;
+        $logoPath = public_path('logo.jpeg');
+        if (file_exists($logoPath)) {
+            $logoBase64 = 'data:image/jpeg;base64,' . base64_encode(file_get_contents($logoPath));
+        }
+
+        if (!function_exists('terbilangRupiah')) {
+            function terbilangRupiah($angka) {
+                $angka = abs((float)$angka);
+                $baca = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+                $terbilang = '';
+                if ($angka < 12) {
+                    $terbilang = ' ' . $baca[$angka];
+                } elseif ($angka < 20) {
+                    $terbilang = terbilangRupiah($angka - 10) . ' Belas';
+                } elseif ($angka < 100) {
+                    $terbilang = terbilangRupiah((int)($angka / 10)) . ' Puluh' . terbilangRupiah($angka % 10);
+                } elseif ($angka < 200) {
+                    $terbilang = ' Seratus' . terbilangRupiah($angka - 100);
+                } elseif ($angka < 1000) {
+                    $terbilang = terbilangRupiah((int)($angka / 100)) . ' Ratus' . terbilangRupiah($angka % 100);
+                } elseif ($angka < 2000) {
+                    $terbilang = ' Seribu' . terbilangRupiah($angka - 1000);
+                } elseif ($angka < 1000000) {
+                    $terbilang = terbilangRupiah((int)($angka / 1000)) . ' Ribu' . terbilangRupiah($angka % 1000);
+                } elseif ($angka < 1000000000) {
+                    $terbilang = terbilangRupiah((int)($angka / 1000000)) . ' Juta' . terbilangRupiah($angka % 1000000);
+                } elseif ($angka < 1000000000000) {
+                    $terbilang = terbilangRupiah((int)($angka / 1000000000)) . ' Miliar' . terbilangRupiah($angka % 1000000000);
+                }
+                return trim($terbilang);
+            }
+        }
+
+        $totalEarnings = (float)$payroll->basic_salary + (float)$payroll->allowances;
+        $totalDeductions = (float)$payroll->deductions;
+        $netSalary = (float)$payroll->net_salary;
+        $docNumber = 'SLIP/' . \Carbon\Carbon::parse($payroll->period_end)->format('Ym') . '/' . str_pad($payroll->id, 4, '0', STR_PAD_LEFT);
+    @endphp
+
+    <!-- Top Action Bar (Hanya tampil di layar browser) -->
+    <div class="no-print max-w-4xl mx-auto mb-6 bg-white p-4 rounded-xl shadow-xs border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="flex items-center space-x-3">
-            <a href="{{ route('penggajian.index') }}" class="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors">
+            <a href="{{ route('penggajian.index') }}" class="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
             </a>
             <div>
-                <h1 class="text-sm font-bold text-slate-800">Pratinjau Slip Gaji Resmi</h1>
-                <p class="text-xs text-slate-400">Format dokumen standar A4 untuk cetak atau simpan PDF.</p>
+                <h1 class="text-sm font-bold text-slate-800">Pratinjau Slip Gaji Karyawan</h1>
+                <p class="text-xs text-slate-400">Format resmi korporat A4 standar untuk cetak dan arsip dokumen.</p>
             </div>
         </div>
-        <div class="flex items-center space-x-3 w-full sm:w-auto justify-end">
-            <button onclick="window.print()" class="w-full sm:w-auto flex items-center justify-center space-x-2 bg-[#11763e] hover:bg-[#0a4520] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-900/20 cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                <span>Cetak / Simpan PDF</span>
+        <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+            <button onclick="window.print()" class="flex items-center justify-center space-x-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 px-4 py-2.5 rounded-lg text-xs font-semibold transition-all shadow-xs cursor-pointer">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span>Cetak Dokumen</span>
+            </button>
+            <button id="btn-download-pdf" onclick="downloadPdf()" class="flex items-center justify-center space-x-2 bg-[#11763e] hover:bg-[#0a4520] text-white px-4 py-2.5 rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                <span>Unduh File PDF</span>
             </button>
         </div>
     </div>
 
     <!-- Halaman Dokumen Slip Gaji (Ukuran A4) -->
-    <div class="slip-card max-w-4xl mx-auto bg-white p-8 sm:p-12 rounded-2xl shadow-md border border-slate-200 print:border-none print:shadow-none print:p-0">
+    <div id="slip-document" class="slip-card max-w-4xl mx-auto bg-white p-10 sm:p-12 rounded-xl shadow-sm border border-slate-200 text-slate-900">
         
-        <!-- KOP PERUSAHAAN -->
-        <div class="border-b-2 border-slate-900 pb-5 mb-6 flex items-start justify-between">
+        <!-- KOP PERUSAHAAN (Resmi & Formal) -->
+        <div class="flex items-start justify-between pb-4 mb-4 border-b-2 border-slate-900">
             <div class="flex items-center space-x-4">
-                <img src="{{ asset('logo.jpeg') }}" alt="Logo" class="h-16 w-auto object-contain">
+                <img src="{{ $logoBase64 ?: asset('logo.jpeg') }}" alt="Logo" class="h-14 w-auto object-contain">
                 <div>
-                    <h2 class="text-xl font-extrabold text-slate-900 tracking-tight uppercase leading-tight">{{ $setting->nama_kantor ?? 'PT AKSES DIGITAL NUSANTARA' }}</h2>
-                    <p class="text-xs text-slate-600 mt-1">Sistem Manajemen Sumber Daya Manusia & Payroll Terpadu</p>
-                    <p class="text-[11px] text-slate-500">Gedung Pusat Operasional &bull; HR & Finance Department</p>
+                    <h2 class="text-lg font-black tracking-tight text-slate-950 uppercase leading-snug">
+                        {{ $setting->nama_kantor ?? 'PT AKSES DIGITAL NUSANTARA' }}
+                    </h2>
+                    <p class="text-[11px] text-slate-600 font-medium">Sistem Informasi Manajemen Sumber Daya Manusia & Penggajian</p>
+                    <p class="text-[10px] text-slate-500 mt-0.5">Departemen Keuangan & Personalia &bull; Gedung Perkantoran Pusat</p>
                 </div>
             </div>
-            <div class="text-right">
-                <span class="inline-block bg-emerald-50 text-emerald-800 text-[10px] font-extrabold px-3 py-1 rounded border border-emerald-200 uppercase tracking-widest mb-1.5">
-                    RAHASIA & PRIVAT
-                </span>
-                <div class="text-[11px] font-mono text-slate-500">No: SLIP/{{ \Carbon\Carbon::parse($payroll->period_end)->format('Ym') }}/{{ str_pad($payroll->id, 4, '0', STR_PAD_LEFT) }}</div>
+            <div class="text-right shrink-0">
+                <div class="border border-slate-300 bg-slate-50 text-slate-700 text-[10px] font-bold px-2.5 py-0.5 rounded tracking-wider uppercase mb-1">
+                    RAHASIA / CONFIDENTIAL
+                </div>
+                <div class="text-[10px] text-slate-500 font-mono-num">
+                    No. Dok: <span class="font-bold text-slate-800">{{ $docNumber }}</span>
+                </div>
             </div>
         </div>
 
         <!-- JUDUL DOKUMEN -->
-        <div class="text-center my-6">
-            <h3 class="text-lg font-black text-slate-900 uppercase tracking-wider">SLIP PEMBAYARAN GAJI KARYAWAN</h3>
-            <p class="text-xs text-slate-600 mt-1">
-                Periode Pembayaran: <strong class="text-slate-800">{{ \Carbon\Carbon::parse($payroll->period_start)->format('d F Y') }}</strong> s/d <strong class="text-slate-800">{{ \Carbon\Carbon::parse($payroll->period_end)->format('d F Y') }}</strong>
+        <div class="text-center my-5">
+            <h3 class="text-base font-extrabold text-slate-950 uppercase tracking-widest">SLIP PEMBAYARAN GAJI KARYAWAN</h3>
+            <p class="text-[11px] text-slate-600 mt-0.5 font-medium">
+                Periode: {{ \Carbon\Carbon::parse($payroll->period_start)->locale('id')->translatedFormat('d F Y') }} &mdash; {{ \Carbon\Carbon::parse($payroll->period_end)->locale('id')->translatedFormat('d F Y') }}
             </p>
         </div>
 
-        <!-- DATA PEGAWAI (GRID DUA KOLOM) -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 mb-6 text-xs">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-8">
-                <div class="flex justify-between border-b border-slate-200/70 pb-1.5">
-                    <span class="text-slate-500 font-medium">Nomor Induk Pegawai (NIP):</span>
-                    <strong class="font-mono text-slate-800">{{ $employee->employee_code ?? '-' }}</strong>
-                </div>
-                <div class="flex justify-between border-b border-slate-200/70 pb-1.5">
-                    <span class="text-slate-500 font-medium">Jabatan:</span>
-                    <strong class="text-slate-800">{{ $employee->position ?? '-' }}</strong>
-                </div>
-                <div class="flex justify-between border-b border-slate-200/70 pb-1.5">
-                    <span class="text-slate-500 font-medium">Nama Lengkap:</span>
-                    <strong class="text-slate-800 text-sm">{{ $employee->full_name ?? '-' }}</strong>
-                </div>
-                <div class="flex justify-between border-b border-slate-200/70 pb-1.5">
-                    <span class="text-slate-500 font-medium">Divisi / Departemen:</span>
-                    <strong class="text-slate-800">{{ $employee->department ?? '-' }}</strong>
-                </div>
-                <div class="flex justify-between border-b border-slate-200/70 pb-1.5">
-                    <span class="text-slate-500 font-medium">Status Ketenagakerjaan:</span>
-                    <strong class="text-emerald-700 font-semibold">{{ $employee->status ?? 'Pegawai Tetap' }}</strong>
-                </div>
-                <div class="flex justify-between border-b border-slate-200/70 pb-1.5">
-                    <span class="text-slate-500 font-medium">Tanggal Diterbitkan:</span>
-                    <strong class="text-slate-800">{{ \Carbon\Carbon::parse($payroll->created_at)->format('d F Y') }}</strong>
-                </div>
-            </div>
+        <!-- INFORMASI PEGAWAI (Format Tabel Data Resmi) -->
+        <div class="border border-slate-300 rounded-lg p-3.5 mb-5 bg-white text-[11px]">
+            <table class="w-full">
+                <tbody>
+                    <tr class="border-b border-slate-100">
+                        <td class="w-1/6 py-1 text-slate-500 font-medium">Nama Pegawai</td>
+                        <td class="w-2/6 py-1 font-bold text-slate-900">: {{ $employee->full_name ?? '-' }}</td>
+                        <td class="w-1/6 py-1 text-slate-500 font-medium">Jabatan</td>
+                        <td class="w-2/6 py-1 font-semibold text-slate-800">: {{ $employee->position ?? '-' }}</td>
+                    </tr>
+                    <tr class="border-b border-slate-100">
+                        <td class="py-1 text-slate-500 font-medium">NIP / Kode</td>
+                        <td class="py-1 font-mono-num font-semibold text-slate-800">: {{ $employee->employee_code ?? '-' }}</td>
+                        <td class="py-1 text-slate-500 font-medium">Divisi / Unit</td>
+                        <td class="py-1 font-semibold text-slate-800">: {{ $employee->department ?? '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="py-1 text-slate-500 font-medium">Status Pegawai</td>
+                        <td class="py-1 font-semibold text-slate-800">: {{ $employee->status ?? 'Pegawai Tetap' }}</td>
+                        <td class="py-1 text-slate-500 font-medium">Tanggal Cetak</td>
+                        <td class="py-1 font-mono-num text-slate-700">: {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y') }}</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
 
-        <!-- RINCIAN PENDAPATAN & POTONGAN (TABEL BERDAMPINGAN) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
-            
-            <!-- Kolom Pendapatan -->
-            <div class="border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between">
+        <!-- TABEL RINCIAN PENGHASILAN & POTONGAN -->
+        <div class="border border-slate-300 rounded-lg overflow-hidden mb-5">
+            <table class="w-full text-[11px] border-collapse">
+                <thead>
+                    <tr class="bg-slate-100 border-b border-slate-300 text-slate-800 font-bold uppercase tracking-wider text-[10px]">
+                        <th class="py-2.5 px-4 text-left w-7/12 border-r border-slate-300">I. Komponen Penerimaan (Earnings)</th>
+                        <th class="py-2.5 px-4 text-right w-5/12">Jumlah (Rp)</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr>
+                        <td class="py-2 px-4 text-slate-700 border-r border-slate-300">Gaji Pokok (Basic Salary)</td>
+                        <td class="py-2 px-4 text-right font-mono-num font-medium text-slate-900">{{ number_format($payroll->basic_salary, 0, ',', '.') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="py-2 px-4 text-slate-700 border-r border-slate-300">Tunjangan Jabatan & Operasional</td>
+                        <td class="py-2 px-4 text-right font-mono-num font-medium text-slate-900">{{ number_format($payroll->allowances, 0, ',', '.') }}</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr class="bg-slate-50 font-bold border-t border-b border-slate-300 text-slate-900">
+                        <td class="py-2 px-4 uppercase text-[10px] tracking-wider border-r border-slate-300">Total Penerimaan Kotor (A)</td>
+                        <td class="py-2 px-4 text-right font-mono-num text-slate-950 font-bold">{{ number_format($totalEarnings, 0, ',', '.') }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <table class="w-full text-[11px] border-collapse border-t border-slate-300">
+                <thead>
+                    <tr class="bg-slate-100 border-b border-slate-300 text-slate-800 font-bold uppercase tracking-wider text-[10px]">
+                        <th class="py-2.5 px-4 text-left w-7/12 border-r border-slate-300">II. Komponen Potongan (Deductions)</th>
+                        <th class="py-2.5 px-4 text-right w-5/12">Jumlah (Rp)</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr>
+                        <td class="py-2 px-4 text-slate-700 border-r border-slate-300">Iuran BPJS Ketenagakerjaan & Kesehatan</td>
+                        <td class="py-2 px-4 text-right font-mono-num font-medium text-slate-900">{{ number_format($payroll->deductions, 0, ',', '.') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="py-2 px-4 text-slate-500 border-r border-slate-300 italic">Potongan Keterlambatan / Sanksi Disiplin</td>
+                        <td class="py-2 px-4 text-right font-mono-num text-slate-500">0</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr class="bg-slate-50 font-bold border-t border-slate-300 text-slate-900">
+                        <td class="py-2 px-4 uppercase text-[10px] tracking-wider border-r border-slate-300">Total Potongan (B)</td>
+                        <td class="py-2 px-4 text-right font-mono-num text-slate-950 font-bold">{{ number_format($totalDeductions, 0, ',', '.') }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- TOTAL GAJI BERSIH (TAKE HOME PAY) - Format Resmi Korporat -->
+        <div class="border-2 border-slate-800 bg-slate-50/70 rounded-lg p-4 mb-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                 <div>
-                    <div class="bg-emerald-700 text-white px-4 py-2 text-xs font-bold uppercase tracking-wider flex justify-between items-center">
-                        <span>A. Penerimaan (Earnings)</span>
-                        <span class="text-[10px] font-normal text-emerald-100">Jumlah</span>
+                    <div class="text-[11px] font-black uppercase tracking-wider text-slate-900">
+                        PENGHASILAN BERSIH / TAKE HOME PAY (A - B)
                     </div>
-                    <div class="p-4 space-y-2.5 text-xs">
-                        <div class="flex justify-between items-center py-1 border-b border-slate-100">
-                            <span class="text-slate-600">Gaji Pokok</span>
-                            <span class="font-mono font-bold text-slate-800">Rp {{ number_format($payroll->basic_salary, 0, ',', '.') }}</span>
-                        </div>
-                        <div class="flex justify-between items-center py-1 border-b border-slate-100">
-                            <span class="text-slate-600">Tunjangan Jabatan & Operasional</span>
-                            <span class="font-mono font-bold text-slate-800">Rp {{ number_format($payroll->allowances, 0, ',', '.') }}</span>
-                        </div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">
+                        Status Pembayaran: <span class="font-bold text-slate-800 uppercase">{{ strtoupper($payroll->status) }}</span> (Ditransfer ke Rekening Pegawai)
                     </div>
                 </div>
-                <div class="bg-slate-50 border-t border-slate-200 p-3 flex justify-between items-center text-xs font-bold">
-                    <span class="text-slate-700 uppercase">Total Penerimaan (A):</span>
-                    <span class="font-mono text-emerald-700 text-sm">Rp {{ number_format($payroll->basic_salary + $payroll->allowances, 0, ',', '.') }}</span>
+                <div class="text-right">
+                    <div class="text-xl font-black font-mono-num text-slate-950">
+                        Rp {{ number_format($netSalary, 0, ',', '.') }},00
+                    </div>
                 </div>
             </div>
-
-            <!-- Kolom Potongan -->
-            <div class="border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between">
-                <div>
-                    <div class="bg-rose-700 text-white px-4 py-2 text-xs font-bold uppercase tracking-wider flex justify-between items-center">
-                        <span>B. Potongan (Deductions)</span>
-                        <span class="text-[10px] font-normal text-rose-100">Jumlah</span>
-                    </div>
-                    <div class="p-4 space-y-2.5 text-xs">
-                        <div class="flex justify-between items-center py-1 border-b border-slate-100">
-                            <span class="text-slate-600">BPJS Ketenagakerjaan / Kesehatan</span>
-                            <span class="font-mono font-bold text-slate-800">Rp {{ number_format($payroll->deductions, 0, ',', '.') }}</span>
-                        </div>
-                        <div class="flex justify-between items-center py-1 border-b border-slate-100 text-slate-400 italic">
-                            <span>Potongan Keterlambatan / Denda</span>
-                            <span class="font-mono font-normal">Rp 0</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-slate-50 border-t border-slate-200 p-3 flex justify-between items-center text-xs font-bold">
-                    <span class="text-slate-700 uppercase">Total Potongan (B):</span>
-                    <span class="font-mono text-rose-600 text-sm">Rp {{ number_format($payroll->deductions, 0, ',', '.') }}</span>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- TAKE HOME PAY / GAJI BERSIH (BANNER HIGHLIGHT) -->
-        <div class="bg-emerald-50/80 border-2 border-emerald-600 rounded-xl p-5 mb-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div>
-                <span class="text-[11px] font-extrabold text-emerald-800 uppercase tracking-widest block">TOTAL GAJI BERSIH (TAKE HOME PAY)</span>
-                <span class="text-xs text-slate-600">Penerimaan Bersih = Total Penerimaan (A) - Total Potongan (B)</span>
-            </div>
-            <div class="text-right">
-                <div class="text-2xl sm:text-3xl font-black font-mono text-emerald-700">
-                    Rp {{ number_format($payroll->net_salary, 0, ',', '.') }},00
-                </div>
-                <span class="text-[10px] text-emerald-800 font-bold bg-emerald-100 px-2.5 py-0.5 rounded-full uppercase tracking-wider inline-block mt-1">
-                    Status: {{ strtoupper($payroll->status) }} (LUNAS / DITRANSFER)
-                </span>
+            <div class="mt-2.5 pt-2 border-t border-slate-200 text-[10px] text-slate-600">
+                <span class="font-semibold text-slate-700">Terbilang:</span> 
+                <span class="italic font-medium text-slate-800"># {{ terbilangRupiah($netSalary) }} Rupiah #</span>
             </div>
         </div>
 
-        <!-- CATATAN & TANDA TANGAN RESMI -->
-        <div class="flex flex-col sm:flex-row justify-between items-end pt-6 border-t border-slate-200 text-xs gap-8">
-            <div class="w-full sm:w-1/2 text-slate-500 leading-relaxed text-[11px]">
-                <p class="font-bold text-slate-700 mb-1">Catatan Penting:</p>
-                <ul class="list-disc pl-4 space-y-0.5">
-                    <li>Slip gaji ini merupakan dokumen rahasia sah yang diterbitkan oleh sistem HRIS.</li>
-                    <li>Pembayaran telah diproses dan ditransfer langsung ke rekening bank karyawan yang terdaftar.</li>
-                    <li>Apabila terdapat ketidaksesuaian data, harap menghubungi bagian Keuangan / HRD paling lambat 3 hari kerja.</li>
-                </ul>
-            </div>
-
-            <div class="w-full sm:w-56 text-center">
-                <p class="text-slate-500 mb-14">
-                    {{ date('d F Y') }}<br>
-                    <strong>Finance & HR Department</strong>
-                </p>
+        <!-- PENGESAHAN & TANDA TANGAN DUA PIHAK -->
+        <div class="grid grid-cols-2 gap-8 pt-4 mb-6 text-[11px]">
+            <div class="text-center">
+                <p class="text-slate-600 mb-1">Diterima Oleh,</p>
+                <p class="text-[10px] text-slate-400 mb-14">Pegawai yang bersangkutan</p>
                 <div class="border-b border-slate-400 w-44 mx-auto mb-1"></div>
-                <p class="font-bold text-slate-800">( Finance & Accounting )</p>
-                <p class="text-[10px] text-slate-400">Verifikasi Resmi Sistem</p>
+                <p class="font-bold text-slate-900">{{ $employee->full_name ?? 'Karyawan' }}</p>
+                <p class="text-[10px] font-mono-num text-slate-500">NIP: {{ $employee->employee_code ?? '-' }}</p>
             </div>
+
+            <div class="text-center">
+                <p class="text-slate-600 mb-1">Disetujui & Diterbitkan Oleh,</p>
+                <p class="text-[10px] text-slate-400 mb-14">Departemen Keuangan & HRD</p>
+                <div class="border-b border-slate-400 w-44 mx-auto mb-1"></div>
+                <p class="font-bold text-slate-900">Finance & Payroll Dept.</p>
+                <p class="text-[10px] text-slate-500">Otorisasi Resmi Sistem</p>
+            </div>
+        </div>
+
+        <!-- FOOTER CATATAN HUKUM & KERAHASIAAN -->
+        <div class="border-t border-slate-200 pt-3 text-[9px] text-slate-400 flex flex-col sm:flex-row justify-between items-center gap-1">
+            <p>Dokumen ini merupakan slip gaji elektronik resmi yang diterbitkan secara sah oleh Sistem HRIS.</p>
+            <p class="font-mono-num">Dicetak pada: {{ date('d/m/Y H:i:s') }} WIB</p>
         </div>
 
     </div>
 
+    <script>
+        const requestedAction = @json(request('action'));
+
+        function downloadPdf() {
+            const btn = document.getElementById('btn-download-pdf');
+            const origHTML = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<svg class="w-4 h-4 animate-spin mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> <span>Menyiapkan PDF...</span>`;
+            }
+
+            const element = document.getElementById('slip-document');
+            const filename = "Slip_Gaji_{{ \Illuminate\Support\Str::slug($employee->full_name ?? 'karyawan', '_') }}_{{ \Carbon\Carbon::parse($payroll->period_end)->format('Y_m') }}.pdf";
+
+            const opt = {
+                margin:       [8, 8, 8, 8],
+                filename:     filename,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            if (typeof html2pdf !== 'undefined') {
+                html2pdf().set(opt).from(element).save().then(() => {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = origHTML;
+                    }
+                }).catch((err) => {
+                    console.error("Gagal convert PDF:", err);
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = origHTML;
+                    }
+                    window.print();
+                });
+            } else {
+                window.print();
+            }
+        }
+
+        window.addEventListener('load', () => {
+            if (requestedAction === 'print') {
+                setTimeout(() => {
+                    window.print();
+                }, 600);
+            } else if (requestedAction === 'download') {
+                setTimeout(() => {
+                    downloadPdf();
+                }, 800);
+            }
+        });
+    </script>
 </body>
 </html>

@@ -440,6 +440,45 @@ class ScheduleController extends Controller
     }
 
     /**
+     * Tampilan Khusus Cetak Berkas Rekapitulasi Pengajuan Izin & Cuti Karyawan
+     */
+    public function cetakPengajuan(Request $request)
+    {
+        $year = (int) $request->input('year', now()->year);
+        $month = (int) $request->input('month', now()->month);
+        $now = Carbon::createFromDate($year, $month, 1);
+
+        $rekapStatus = $request->input('status');
+        $rekapSearch = $request->input('search');
+
+        $rekapQuery = LeaveRequest::with(['employee', 'pengaju', 'pemroses'])
+            ->whereYear('tanggal_mulai', $year)
+            ->whereMonth('tanggal_mulai', $month);
+
+        if (! empty($rekapStatus) && $rekapStatus !== 'semua') {
+            $rekapQuery->where('status', $rekapStatus);
+        }
+
+        if (! empty($rekapSearch)) {
+            $rekapQuery->where(function ($q) use ($rekapSearch) {
+                $q->where('alasan', 'like', "%{$rekapSearch}%")
+                    ->orWhere('delegation', 'like', "%{$rekapSearch}%")
+                    ->orWhereHas('employee', function ($empQ) use ($rekapSearch) {
+                        $empQ->where('full_name', 'like', "%{$rekapSearch}%")
+                            ->orWhere('nip', 'like', "%{$rekapSearch}%")
+                            ->orWhere('department', 'like', "%{$rekapSearch}%");
+                    });
+            });
+        }
+
+        $pengajuanList = $rekapQuery->orderBy('created_at', 'desc')->get();
+
+        return view('kalender.cetak-pengajuan', compact(
+            'now', 'pengajuanList', 'rekapStatus', 'rekapSearch'
+        ));
+    }
+
+    /**
      * Buka link sinkronisasi agenda / jadwal langsung ke Google Calendar
      */
     public function syncGoogleCalendar(Request $request)

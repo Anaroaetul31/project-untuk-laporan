@@ -80,18 +80,33 @@
         </div>
         
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full md:w-auto justify-end">
-            <button type="button" onclick="showReceiptModal()" class="flex items-center justify-center space-x-2 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-800 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm cursor-pointer">
-                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                <span>Pratinjau</span>
-            </button>
-            <a href="{{ route('penggajian.cetak', ['id' => $currentPayroll?->id, 'month' => $selectedDate->format('Y-m')]) }}" target="_blank" class="flex items-center justify-center space-x-2 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-800 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm cursor-pointer">
-                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                <span>Cetak Dokumen</span>
-            </a>
-            <a href="{{ route('penggajian.cetak', ['id' => $currentPayroll?->id, 'month' => $selectedDate->format('Y-m')]) }}" target="_blank" class="flex items-center justify-center space-x-2 bg-[#11763e] hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-colors shadow-md shadow-emerald-900/20 cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                <span>Unduh Slip PDF Resmi</span>
-            </a>
+            @if($currentPayroll)
+                <button type="button" onclick="showReceiptModal()" class="flex items-center justify-center space-x-2 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-800 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    <span>Pratinjau</span>
+                </button>
+                <a href="{{ route('penggajian.cetak', ['id' => $currentPayroll->id, 'month' => $selectedDate->format('Y-m'), 'action' => 'print']) }}" target="_blank" class="flex items-center justify-center space-x-2 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-800 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>Cetak Dokumen</span>
+                </a>
+                <a href="{{ route('penggajian.cetak', ['id' => $currentPayroll->id, 'month' => $selectedDate->format('Y-m'), 'action' => 'download']) }}" target="_blank" class="flex items-center justify-center space-x-2 bg-[#11763e] hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-colors shadow-md shadow-emerald-900/20 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span>Unduh Slip PDF Resmi</span>
+                </a>
+            @else
+                <button type="button" onclick="notifyNoPayroll()" class="flex items-center justify-center space-x-2 bg-slate-50 border border-slate-200 text-slate-400 hover:bg-slate-100 hover:text-slate-600 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-xs cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    <span>Pratinjau</span>
+                </button>
+                <button type="button" onclick="notifyNoPayroll()" class="flex items-center justify-center space-x-2 bg-slate-50 border border-slate-200 text-slate-400 hover:bg-slate-100 hover:text-slate-600 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-xs cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>Cetak Dokumen</span>
+                </button>
+                <button type="button" onclick="notifyNoPayroll()" class="flex items-center justify-center space-x-2 bg-slate-100 border border-slate-200 text-slate-400 hover:bg-slate-200 hover:text-slate-600 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors shadow-xs cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span>Unduh Slip PDF Resmi</span>
+                </button>
+            @endif
         </div>
     </div>
 
@@ -371,16 +386,7 @@
                 @endforelse
             </div>
 
-            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-[10px]">
-                <div class="flex items-center space-x-1.5 text-slate-500">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    <span>Membutuhkan bukti potong resmi form 1721-A1?</span>
-                </div>
-                <button class="font-bold text-emerald-600 hover:text-emerald-700 flex items-center space-x-1 group">
-                    <span>Unduh Formulir 1721-A1 (Tahun 2024)</span>
-                    <svg class="w-3 h-3 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                </button>
-            </div>
+
         </div>
 
 
@@ -502,26 +508,38 @@
     }
 
     function printSlipGaji() {
-        window.print();
+        if (!payrollData.hasData) {
+            notifyNoPayroll();
+            return;
+        }
+
+        window.open("{{ route('penggajian.cetak', ['id' => $currentPayroll?->id, 'month' => $selectedDate->format('Y-m'), 'action' => 'print']) }}", '_blank');
     }
 
     function downloadPdfOfficial() {
         if (!payrollData.hasData) {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    icon: 'info',
-                    title: 'Belum Ada Slip Gaji',
-                    text: 'Data slip gaji untuk periode bulan ini belum diterbitkan oleh bagian HRD.',
-                    confirmButtonColor: '#11763e'
-                });
-            } else {
-                alert('Data slip gaji bulan ini belum diterbitkan oleh bagian HRD.');
-            }
+            notifyNoPayroll();
             return;
         }
 
-        // Buka cetak/simpan PDF browser dengan layout resmi
-        window.print();
+        window.open("{{ route('penggajian.cetak', ['id' => $currentPayroll?->id, 'month' => $selectedDate->format('Y-m'), 'action' => 'download']) }}", '_blank');
+    }
+
+    function notifyNoPayroll() {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'info',
+                title: 'Slip Gaji Belum Tersedia',
+                text: 'Data gaji periode ini belum diproses oleh HRD.',
+                confirmButtonColor: '#11763e',
+                confirmButtonText: 'Oke',
+                customClass: {
+                    popup: 'rounded-2xl shadow-xl'
+                }
+            });
+        } else {
+            alert('Data slip gaji periode ini belum diproses oleh HRD.');
+        }
     }
 </script>
 @endsection

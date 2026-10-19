@@ -65,7 +65,7 @@ class TwoFactorService
         }
 
         $timeSlice = (int) floor($timestamp / 30);
-        $timePacked = pack('N*', 0) . pack('N*', $timeSlice);
+        $timePacked = pack('N*', 0).pack('N*', $timeSlice);
 
         $binarySecret = self::base32Decode($secret);
         $hash = hash_hmac('sha1', $timePacked, $binarySecret, true);
@@ -107,7 +107,7 @@ class TwoFactorService
         for ($i = 0; $i < $count; $i++) {
             $part1 = strtoupper(bin2hex(random_bytes(2)));
             $part2 = strtoupper(bin2hex(random_bytes(2)));
-            $codes[] = $part1 . '-' . $part2;
+            $codes[] = $part1.'-'.$part2;
         }
 
         return $codes;
@@ -118,7 +118,7 @@ class TwoFactorService
      */
     public static function getOtpAuthUrl(string $issuer, string $accountName, string $secret): string
     {
-        $label = rawurlencode($issuer) . ':' . rawurlencode($accountName);
+        $label = rawurlencode($issuer).':'.rawurlencode($accountName);
         $encodedIssuer = rawurlencode($issuer);
 
         return "otpauth://totp/{$label}?secret={$secret}&issuer={$encodedIssuer}&algorithm=SHA1&digits=6&period=30";

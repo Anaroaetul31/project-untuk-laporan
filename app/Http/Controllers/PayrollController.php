@@ -49,7 +49,7 @@ class PayrollController extends Controller
             $currentPayroll = Payroll::where('employee_id', $employee->id)
                 ->where(function ($q) use ($startOfMonth, $endOfMonth) {
                     $q->whereBetween('period_end', [$startOfMonth, $endOfMonth])
-                      ->orWhereBetween('period_start', [$startOfMonth, $endOfMonth]);
+                        ->orWhereBetween('period_start', [$startOfMonth, $endOfMonth]);
                 })
                 ->orderBy('period_end', 'desc')
                 ->first();
@@ -115,53 +115,42 @@ class PayrollController extends Controller
             $payroll = Payroll::where('employee_id', $employee->id)->find($id);
         }
 
-        if (! $payroll) {
-            $monthParam = $request->query('month');
-            if ($monthParam) {
-                try {
-                    $selectedDate = Carbon::createFromFormat('Y-m', $monthParam)->startOfMonth();
-                    $startOfMonth = $selectedDate->copy()->startOfMonth()->toDateString();
-                    $endOfMonth = $selectedDate->copy()->endOfMonth()->toDateString();
-
-                    $payroll = Payroll::where('employee_id', $employee->id)
-                        ->where(function ($q) use ($startOfMonth, $endOfMonth) {
-                            $q->whereBetween('period_end', [$startOfMonth, $endOfMonth])
-                              ->orWhereBetween('period_start', [$startOfMonth, $endOfMonth]);
-                        })
-                        ->orderBy('period_end', 'desc')
-                        ->first();
-                } catch (\Exception $e) {
-                    // ignore
-                }
+        $monthParam = $request->query('month');
+        $selectedDate = null;
+        if ($monthParam) {
+            try {
+                $selectedDate = Carbon::createFromFormat('Y-m', $monthParam)->startOfMonth();
+            } catch (\Exception $e) {
+                $selectedDate = Carbon::now()->startOfMonth();
             }
         }
 
-        if (! $payroll) {
+        if (! $payroll && $selectedDate) {
+            $startOfMonth = $selectedDate->copy()->startOfMonth()->toDateString();
+            $endOfMonth = $selectedDate->copy()->endOfMonth()->toDateString();
+
+            $payroll = Payroll::where('employee_id', $employee->id)
+                ->where(function ($q) use ($startOfMonth, $endOfMonth) {
+                    $q->whereBetween('period_end', [$startOfMonth, $endOfMonth])
+                        ->orWhereBetween('period_start', [$startOfMonth, $endOfMonth]);
+                })
+                ->orderBy('period_end', 'desc')
+                ->first();
+        }
+
+        // Jika tidak ada parameter month dan id, ambil payroll terakhir karyawan
+        if (! $payroll && ! $monthParam && ! $id) {
             $payroll = Payroll::where('employee_id', $employee->id)
                 ->orderBy('period_end', 'desc')
                 ->first();
         }
 
-        // Jika sama sekali belum ada record payroll di database, buat objek sementara dari data pegawai agar dokumen tetap tampil rapi
+        // Jika memang belum ada data payroll untuk periode tersebut, jangan buat data palsu
         if (! $payroll) {
-            $now = Carbon::now();
-            $basicSalary = (float) ($employee->basic_salary ?? 5000000);
-            $allowances = 500000;
-            $deductions = 200000;
-            $netSalary = $basicSalary + $allowances - $deductions;
+            $periodeNama = $selectedDate ? $selectedDate->locale('id')->translatedFormat('F Y') : 'bulan yang dipilih';
 
-            $payroll = (object) [
-                'id' => 1,
-                'employee_id' => $employee->id,
-                'period_start' => $now->copy()->startOfMonth()->toDateString(),
-                'period_end' => $now->copy()->endOfMonth()->toDateString(),
-                'basic_salary' => $basicSalary,
-                'allowances' => $allowances,
-                'deductions' => $deductions,
-                'net_salary' => $netSalary,
-                'status' => 'draft',
-                'created_at' => $now,
-            ];
+            return redirect()->route('penggajian.index', ['month' => $monthParam ?? date('Y-m')])
+                ->with('error', "Slip gaji untuk periode {$periodeNama} belum tersedia karena belum diproses atau diterbitkan oleh bagian HRD / Keuangan.");
         }
 
         $setting = Setting::first();

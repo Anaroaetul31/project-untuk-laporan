@@ -118,6 +118,7 @@ Route::get('/dashboard', function () {
 })->middleware('auth')->name('dashboard');
 
 Route::get('/pegawai', [EmployeeController::class, 'index'])->name('pegawai.index')->middleware('auth');
+Route::get('/pegawai/export', [EmployeeController::class, 'export'])->name('pegawai.export')->middleware('auth');
 Route::get('/pegawai/create', [EmployeeController::class, 'create'])->name('pegawai.create')->middleware('auth');
 Route::post('/pegawai', [EmployeeController::class, 'store'])->name('pegawai.store')->middleware('auth');
 Route::get('/pegawai/{id}/edit', [EmployeeController::class, 'edit'])->name('pegawai.edit')->middleware('auth');
@@ -139,6 +140,7 @@ Route::get('/penggajian/cetak/{id?}', [PayrollController::class, 'cetak'])->name
 
 Route::get('/kalender', [ScheduleController::class, 'index'])->middleware('auth')->name('kalender');
 Route::get('/kalender/cetak', [ScheduleController::class, 'cetak'])->middleware('auth')->name('kalender.cetak');
+Route::get('/kalender/cetak-pengajuan', [ScheduleController::class, 'cetakPengajuan'])->middleware('auth')->name('kalender.cetak-pengajuan');
 Route::post('/kalender/sync', [ScheduleController::class, 'sync'])->middleware('auth')->name('kalender.sync');
 Route::get('/kalender/sync-google', [ScheduleController::class, 'syncGoogleCalendar'])->middleware('auth')->name('kalender.sync-google');
 Route::get('/kalender/export-ics', [ScheduleController::class, 'exportIcs'])->middleware('auth')->name('kalender.export-ics');
@@ -251,7 +253,7 @@ Route::post('/absensi/register-face', function (Request $request) {
     if (empty($descriptor) || ! is_array($descriptor) || count($descriptor) !== 128) {
         return response()->json([
             'success' => false,
-            'message' => 'Data biometrik wajah tidak valid (harus 128 titik landmark biometrik).'
+            'message' => 'Data biometrik wajah tidak valid (harus 128 titik landmark biometrik).',
         ], 422);
     }
 
@@ -261,7 +263,7 @@ Route::post('/absensi/register-face', function (Request $request) {
             return response()->json([
                 'success' => false,
                 'need_password' => true,
-                'message' => 'Password salah! Konfirmasi password diperlukan untuk memperbarui biometrik wajah.'
+                'message' => 'Password salah! Konfirmasi password diperlukan untuk memperbarui biometrik wajah.',
             ], 401);
         }
     }
@@ -269,7 +271,7 @@ Route::post('/absensi/register-face', function (Request $request) {
     // Simpan descriptor wajah
     $employee->face_descriptor = json_encode($descriptor);
 
-    // Jika ada foto wajah dari webcam (base64)
+    // Simpan foto referensi biometrik wajah ke folder biometrics (JANGAN ubah foto profil resmi pegawai)
     if ($request->filled('face_photo')) {
         $photoData = $request->face_photo;
         if (preg_match('/^data:image\/(\w+);base64,/', $photoData, $type)) {
@@ -277,9 +279,12 @@ Route::post('/absensi/register-face', function (Request $request) {
             $type = strtolower($type[1]);
             $decoded = base64_decode($data);
             if ($decoded !== false) {
-                $filename = 'photos/face_'.$employee->id.'_'.time().'.'.$type;
+                if ($employee->face_photo && Storage::disk('public')->exists($employee->face_photo)) {
+                    Storage::disk('public')->delete($employee->face_photo);
+                }
+                $filename = 'biometrics/face_'.$employee->id.'_'.time().'.'.$type;
                 Storage::disk('public')->put($filename, $decoded);
-                $employee->photo = $filename;
+                $employee->face_photo = $filename;
             }
         }
     }
@@ -289,6 +294,7 @@ Route::post('/absensi/register-face', function (Request $request) {
     return response()->json([
         'success' => true,
         'message' => 'Wajah biometrik berhasil didaftarkan untuk akun '.$employee->full_name.'!',
+        'face_photo_url' => $employee->face_photo ? Storage::url($employee->face_photo) : null,
         'photo_url' => $employee->photo ? Storage::url($employee->photo) : null,
     ]);
 })->middleware('auth')->name('absensi.register-face');
@@ -307,11 +313,11 @@ Route::post('/absensi/store', function (Request $request) {
     }
 
     // Validasi Wajah Terdaftar
-    if (empty($employee->face_descriptor) && empty($employee->photo)) {
+    if (empty($employee->face_descriptor) && empty($employee->face_photo)) {
         return response()->json([
             'success' => false,
             'not_registered' => true,
-            'message' => 'Akun Anda belum memiliki data biometrik wajah. Harap daftarkan wajah terlebih dahulu.'
+            'message' => 'Akun Anda belum memiliki data biometrik wajah. Harap daftarkan wajah terlebih dahulu.',
         ], 422);
     }
 
@@ -320,7 +326,7 @@ Route::post('/absensi/store', function (Request $request) {
         return response()->json([
             'success' => false,
             'unrecognized' => true,
-            'message' => 'Presensi ditolak! Wajah tidak dikenali atau tidak sesuai dengan akun Anda (' . $employee->full_name . '). Harap gunakan akun masing-masing.'
+            'message' => 'Presensi ditolak! Wajah tidak dikenali atau tidak sesuai dengan akun Anda ('.$employee->full_name.'). Harap gunakan akun masing-masing.',
         ], 403);
     }
 
@@ -348,7 +354,7 @@ Route::post('/absensi/store', function (Request $request) {
             'out_of_radius' => true,
             'distance' => $distance,
             'max_radius' => $maxRadius,
-            'message' => "Presensi ditolak! Anda berada di luar radius kantor ({$distance} meter dari kantor, batas maksimal {$maxRadius} meter)."
+            'message' => "Presensi ditolak! Anda berada di luar radius kantor ({$distance} meter dari kantor, batas maksimal {$maxRadius} meter).",
         ], 422);
     }
 
@@ -415,8 +421,8 @@ Route::post('/absensi/store', function (Request $request) {
             $jamPulangFormatted = date('H:i', strtotime($jamPulang));
 
             return response()->json([
-                'success' => false, 
-                'message' => "Belum waktunya pulang! Presensi pulang baru bisa dilakukan mulai jam {$jamPulangFormatted} WIB."
+                'success' => false,
+                'message' => "Belum waktunya pulang! Presensi pulang baru bisa dilakukan mulai jam {$jamPulangFormatted} WIB.",
             ]);
         }
         if (! $attendance) {

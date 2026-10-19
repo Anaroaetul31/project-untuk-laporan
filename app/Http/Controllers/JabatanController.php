@@ -5,8 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Divisi;
 use App\Models\Employee;
 use App\Models\Jabatan;
+use App\Models\Setting;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class JabatanController extends Controller
 {
@@ -215,7 +223,7 @@ class JabatanController extends Controller
     }
 
     /**
-     * Export data jabatan ke CSV / Excel
+     * Export data jabatan ke Excel (.xlsx) standar korporat rapi dan mudah dibaca
      */
     public function export()
     {
@@ -226,40 +234,207 @@ class JabatanController extends Controller
             ->pluck('count', 'position')
             ->toArray();
 
-        $filename = 'data_jabatan_'.date('Y-m-d_His').'.csv';
+        $setting = Setting::first();
+        $namaPerusahaan = $setting->nama_kantor ?? 'PT Akses Digital Nusantara';
+        $totalJabatan = $jabatans->count();
+
+        $spreadsheet = new Spreadsheet;
+        $spreadsheet->getDefaultStyle()->getFont()->setName('Segoe UI')->setSize(10);
+
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Data Jabatan');
+        $sheet->setShowGridLines(true);
+
+        // Page setup landscape A4
+        $sheet->getPageSetup()->setOrientation(PageSetup::ORIENTATION_LANDSCAPE);
+        $sheet->getPageSetup()->setPaperSize(PageSetup::PAPERSIZE_A4);
+
+        // 1. Judul Dokumen Standar Laporan Excel
+        $sheet->setCellValue('A1', 'LAPORAN DATA JABATAN');
+        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14)->getColor()->setRGB('14532D');
+        $sheet->getRowDimension(1)->setRowHeight(22);
+
+        $tanggalUnduh = Carbon::now()->locale('id')->translatedFormat('d F Y, H:i').' WIB';
+        $sheet->setCellValue('A2', $namaPerusahaan.'  •  Tanggal Unduh: '.$tanggalUnduh);
+        $sheet->getStyle('A2')->getFont()->setSize(9.5)->getColor()->setRGB('64748B');
+        $sheet->getRowDimension(2)->setRowHeight(18);
+
+        // Baris pemisah
+        $sheet->getRowDimension(3)->setRowHeight(6);
+
+        // 2. Header Tabel Standar (Warna Hijau Excel, Teks Putih Kontras & Jelas)
         $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
+            'A4' => 'No',
+            'B4' => 'Kode Jabatan',
+            'C4' => 'Nama Jabatan',
+            'D4' => 'Divisi',
+            'E4' => 'Gaji Pokok',
+            'F4' => 'Status',
+            'G4' => 'Jumlah Pegawai',
+            'H4' => 'Deskripsi',
+        ];
+
+        foreach ($headers as $cell => $text) {
+            $sheet->setCellValue($cell, $text);
+        }
+
+        $headerColor = '107C41'; // Standard Excel Green
+        $sheet->getStyle('A4:H4')->applyFromArray([
+            'font' => [
+                'bold' => true,
+                'size' => 10,
+                'color' => ['rgb' => 'FFFFFF'],
+            ],
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => ['rgb' => $headerColor],
+            ],
+            'alignment' => [
+                'vertical' => Alignment::VERTICAL_CENTER,
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['rgb' => '0E6B38'],
+                ],
+            ],
+        ]);
+        $sheet->getStyle('C4')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $sheet->getStyle('D4')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $sheet->getStyle('E4')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+        $sheet->getStyle('H4')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $sheet->getRowDimension(4)->setRowHeight(25);
+
+        // Freeze baris header agar tetap terlihat saat scroll data banyak
+        $sheet->freezePane('A5');
+
+        // 3. Baris Data (Grid Border Jelas, Zebra Halus, Format Rp Akuntansi)
+        $row = 5;
+        $no = 1;
+
+        $borderGrid = [
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['rgb' => 'CBD5E1'],
+                ],
+            ],
+        ];
+
+        if ($totalJabatan === 0) {
+            $sheet->mergeCells('A5:H5');
+            $sheet->setCellValue('A5', 'Belum ada data jabatan yang terdaftar.');
+            $sheet->getStyle('A5')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+            $sheet->getStyle('A5')->getFont()->setItalic(true)->setSize(10)->getColor()->setRGB('64748B');
+            $sheet->getStyle('A5:H5')->applyFromArray($borderGrid);
+            $sheet->getRowDimension(5)->setRowHeight(25);
+            $row = 6;
+        } else {
+            foreach ($jabatans as $item) {
+                $isZebra = ($no % 2 === 0);
+                $sheet->setCellValue('A'.$row, $no);
+                $sheet->setCellValue('B'.$row, $item->kode_jabatan);
+                $sheet->setCellValue('C'.$row, $item->nama_jabatan);
+                $sheet->setCellValue('D'.$row, $item->divisi ?? '-');
+                $sheet->setCellValue('E'.$row, (float) ($item->gaji_pokok ?? 0));
+                $sheet->setCellValue('F'.$row, ucfirst($item->status ?? 'aktif'));
+                $sheet->setCellValue('G'.$row, $employeeCounts[$item->nama_jabatan] ?? 0);
+                $sheet->setCellValue('H'.$row, $item->deskripsi ?: '-');
+
+                // Alignment & Formatting
+                $sheet->getStyle('A'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle('B'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle('C'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+                $sheet->getStyle('D'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+                $sheet->getStyle('E'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+                $sheet->getStyle('E'.$row)->getNumberFormat()->setFormatCode('"Rp " #,##0');
+                $sheet->getStyle('F'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle('G'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle('H'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT)->setWrapText(true);
+
+                // Font & Grid Borders
+                $sheet->getStyle('A'.$row.':H'.$row)->getFont()->setSize(10)->getColor()->setRGB('1E293B');
+                $sheet->getStyle('B'.$row)->getFont()->setBold(true);
+                $sheet->getStyle('C'.$row)->getFont()->setBold(true);
+
+                if ($isZebra) {
+                    $sheet->getStyle('A'.$row.':H'.$row)->getFill()
+                        ->setFillType(Fill::FILL_SOLID)
+                        ->getStartColor()->setRGB('F0FDF4');
+                }
+
+                // Dynamic row height based on text length to prevent text clipping
+                $deskripsiLen = mb_strlen($item->deskripsi ?? '');
+                $lineCount = max(1, (int) ceil($deskripsiLen / 50));
+                $rowHeight = $lineCount > 1 ? ($lineCount * 18 + 8) : 24;
+
+                $sheet->getStyle('A'.$row.':H'.$row)->applyFromArray($borderGrid);
+                $sheet->getStyle('A'.$row.':H'.$row)->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
+                $sheet->getRowDimension($row)->setRowHeight($rowHeight);
+
+                $row++;
+                $no++;
+            }
+        }
+
+        // 4. Baris Total Standar (Double Border Bawah Standar Akuntansi)
+        $sheet->mergeCells('A'.$row.':F'.$row);
+        $sheet->setCellValue('A'.$row, 'TOTAL PEGAWAI TERDAFTAR :');
+        $sheet->getStyle('A'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT)->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('A'.$row)->getFont()->setBold(true)->setSize(10)->getColor()->setRGB('14532D');
+
+        if ($totalJabatan > 0) {
+            $sheet->setCellValue('G'.$row, '=SUM(G5:G'.($row - 1).')');
+        } else {
+            $sheet->setCellValue('G'.$row, 0);
+        }
+        $sheet->getStyle('G'.$row)->getFont()->setBold(true)->setSize(10)->getColor()->setRGB('14532D');
+        $sheet->getStyle('G'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+
+        $sheet->setCellValue('H'.$row, '-');
+        $sheet->getStyle('H'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('H'.$row)->getFont()->setSize(10)->getColor()->setRGB('94A3B8');
+
+        // Styling latar dan border baris total
+        $sheet->getStyle('A'.$row.':H'.$row)->applyFromArray([
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => ['rgb' => 'F0FDF4'],
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['rgb' => 'CBD5E1'],
+                ],
+                'top' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => '86EFAC']],
+                'bottom' => ['borderStyle' => Border::BORDER_DOUBLE, 'color' => ['rgb' => '14532D']],
+            ],
+        ]);
+        $sheet->getRowDimension($row)->setRowHeight(25);
+
+        // 5. Lebar Kolom Standar Lapang & Nyaman Dibaca
+        $sheet->getColumnDimension('A')->setWidth(7);
+        $sheet->getColumnDimension('B')->setWidth(16);
+        $sheet->getColumnDimension('C')->setWidth(28);
+        $sheet->getColumnDimension('D')->setWidth(24);
+        $sheet->getColumnDimension('E')->setWidth(20);
+        $sheet->getColumnDimension('F')->setWidth(14);
+        $sheet->getColumnDimension('G')->setWidth(18);
+        $sheet->getColumnDimension('H')->setWidth(52);
+
+        $filename = 'data_jabatan_'.date('Y-m-d_His').'.xlsx';
+        $headers = [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
             'Pragma' => 'no-cache',
             'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
             'Expires' => '0',
         ];
 
-        $callback = function () use ($jabatans, $employeeCounts) {
-            $file = fopen('php://output', 'w');
-
-            // UTF-8 BOM untuk Microsoft Excel agar terbaca rapi
-            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
-
-            fputcsv($file, ['No', 'Nama Jabatan', 'Kode Jabatan', 'Divisi', 'Estimasi Gaji Pokok (Rp)', 'Status', 'Jumlah Pegawai', 'Deskripsi']);
-
-            $no = 1;
-            foreach ($jabatans as $item) {
-                fputcsv($file, [
-                    $no++,
-                    $item->nama_jabatan,
-                    $item->kode_jabatan,
-                    $item->divisi ?? '-',
-                    number_format($item->gaji_pokok, 0, ',', '.'),
-                    ucfirst($item->status),
-                    $employeeCounts[$item->nama_jabatan] ?? 0,
-                    $item->deskripsi ?? '-',
-                ]);
-            }
-
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
+        return response()->stream(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, 200, $headers);
     }
 }
