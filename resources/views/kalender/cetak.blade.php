@@ -48,8 +48,8 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
             </a>
             <div>
-                <h1 class="text-sm font-bold text-slate-800">Pratinjau Dokumen Jadwal & Kalender Resmi</h1>
-                <p class="text-xs text-slate-500">Format A4 Landscape optimal: font jelas, terbaca sempurna, dan siap cetak/simpan PDF.</p>
+                <h1 class="text-sm font-bold text-slate-800">Cetak Jadwal Kerja Bulan {{ $now->locale('id')->translatedFormat('F Y') }}</h1>
+                <p class="text-xs text-slate-500">Siap dicetak atau disimpan sebagai PDF.</p>
             </div>
         </div>
         <div class="flex items-center space-x-3 w-full sm:w-auto justify-end">
@@ -69,13 +69,13 @@
                 <img src="{{ asset('logo.jpeg') }}" alt="Akses Digital" class="h-10 sm:h-12 w-auto object-contain shrink-0">
                 <div class="border-l border-slate-300 pl-3.5">
                     <h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-tight uppercase">PT AKSES DIGITAL NUSANTARA</h2>
-                    <p class="text-xs text-slate-600 font-semibold">Divisi Sumber Daya Manusia & Operasional Kantor</p>
-                    <p class="text-[10px] text-slate-400">Sistem Presensi, Penjadwalan Kerja & Cuti Karyawan</p>
+                    <p class="text-xs text-slate-600 font-semibold">Divisi HRD & Operasional</p>
+                    <p class="text-[10px] text-slate-400">Jadwal Kerja & Data Kehadiran Karyawan</p>
                 </div>
             </div>
             <div class="text-right">
                 <span class="inline-block px-2.5 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-black rounded border border-emerald-300 uppercase tracking-wider mb-1">
-                    DOKUMEN RESMI JADWAL KERJA
+                    JADWAL KERJA
                 </span>
                 <div class="text-base font-black text-slate-900 uppercase tracking-tight">BULAN {{ $now->locale('id')->translatedFormat('F Y') }}</div>
             </div>
@@ -165,10 +165,10 @@
             <div class="font-black text-slate-800 text-xs mb-2 flex items-center justify-between">
                 <span class="flex items-center">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 mr-2 shrink-0"></span>
-                    DAFTAR REKAPITULASI CUTI, IZIN & KETIDAKHADIRAN ({{ strtoupper($now->locale('id')->translatedFormat('F Y')) }})
+                    DAFTAR CUTI & IZIN BULAN {{ strtoupper($now->locale('id')->translatedFormat('F Y')) }}
                 </span>
                 <span class="text-[10px] text-slate-600 font-bold bg-white px-2 py-0.5 rounded border border-slate-300">
-                    Total: {{ $rekapBulan->count() }} Pengajuan Disetujui
+                    Total: {{ $rekapBulan->count() }} Karyawan
                 </span>
             </div>
 
@@ -196,13 +196,13 @@
                 @endforeach
             </div>
             @else
-            <p class="text-xs text-slate-500 italic py-1">Tidak ada karyawan yang mengambil cuti atau izin sakit pada periode bulan ini.</p>
+            <p class="text-xs text-slate-500 italic py-1">Tidak ada karyawan yang cuti atau izin sakit bulan ini.</p>
             @endif
         </div>
 
         <!-- FOOTER: KETERANGAN TANGGAL DICETAK & OTENTIKASI SISTEM -->
         <div class="flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-200 pt-2.5 page-break-avoid">
-            <span>Sistem HRIS & Presensi Terpadu • PT Akses Digital Nusantara</span>
+            <span>Sistem Absensi PT Akses Digital Nusantara</span>
             <span>Dicetak pada: <strong class="text-slate-700">{{ now()->locale('id')->translatedFormat('l, d F Y - H:i') }} WIB</strong></span>
         </div>
 

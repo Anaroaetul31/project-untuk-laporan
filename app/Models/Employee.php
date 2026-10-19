@@ -17,6 +17,7 @@ class Employee extends Authenticatable
         'full_name',
         'email',
         'photo',
+        'face_photo',
         'face_descriptor',
         'password',
         'phone_number',

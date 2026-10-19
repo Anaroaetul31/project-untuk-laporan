@@ -17,7 +17,7 @@
         <!-- Top Badge -->
         <div class="relative z-10 mb-3 sm:mb-5">
             <span class="bg-black/20 text-emerald-50 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide">
-                Data SDM &bull; Tahun Operasional 2025
+                Data SDM &bull; Tahun Operasional {{ date('Y') }}
             </span>
         </div>
 
@@ -47,10 +47,10 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         <span>Tambah Pegawai</span>
                     </a>
-                    <button type="button" class="flex-1 flex justify-center items-center space-x-1.5 sm:space-x-2 bg-black/20 text-white hover:bg-black/30 border border-white/20 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-[13px] font-bold transition-all">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        <span>Export Data</span>
-                    </button>
+                    <a href="{{ route('pegawai.export') }}" class="flex-1 flex justify-center items-center space-x-1.5 sm:space-x-2 bg-black/20 text-white hover:bg-black/30 border border-white/20 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-[13px] font-bold transition-all cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span>Export Excel (.xlsx)</span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -790,12 +790,7 @@
     </div>
 </div>
 
-@if (session('success'))
-    <div id="toast-pegawai" class="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center space-x-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-14 0 9 9 0 0118 0z"></path></svg>
-        <span>{{ session('success') }}</span>
-    </div>
-@endif
+
 <!-- Modal Konfirmasi Hapus -->
 <div id="modal-delete" class="fixed inset-0 z-[100] hidden items-center justify-center">
     <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity opacity-0" id="modal-delete-backdrop" onclick="closeDeleteModal()"></div>
@@ -939,8 +934,7 @@
 
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalPegawai(); });
 
-    const toast = document.getElementById('toast-pegawai');
-    if (toast) setTimeout(() => toast.remove(), 3500);
+
 
     // Toggle View Mode (Kotak-kotak / Grid vs Tabel)
     const btnGrid = document.getElementById('btn-mode-grid');

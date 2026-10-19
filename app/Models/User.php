@@ -116,7 +116,7 @@ class User extends Authenticatable
             return "+62 {$start}-****-{$end}";
         }
 
-        return '+62 ' . $digits;
+        return '+62 '.$digits;
     }
 
     /**
@@ -137,6 +137,7 @@ class User extends Authenticatable
         }
 
         $decoded = json_decode($this->notification_preferences, true);
+
         return is_array($decoded) ? array_merge($defaults, $decoded) : $defaults;
     }
 }

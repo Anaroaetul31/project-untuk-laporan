@@ -168,7 +168,7 @@ class TwoFactorController extends Controller
         $content .= "  {$appName}\n";
         $content .= "========================================================\n\n";
         $content .= "Akun        : {$user->email}\n";
-        $content .= 'Dibuat pada : ' . now()->format('d M Y H:i:s') . "\n\n";
+        $content .= 'Dibuat pada : '.now()->format('d M Y H:i:s')."\n\n";
         $content .= "PERINGATAN:\n";
         $content .= "- Simpan kode-kode ini di tempat yang aman dan rahasia.\n";
         $content .= "- Setiap kode hanya dapat digunakan SATU KALI untuk masuk\n";
@@ -181,7 +181,7 @@ class TwoFactorController extends Controller
         }
         $content .= "--------------------------------------------------------\n";
 
-        $filename = 'kode-cadangan-2fa-' . preg_replace('/[^a-zA-Z0-9]/', '-', strtolower($user->email)) . '.txt';
+        $filename = 'kode-cadangan-2fa-'.preg_replace('/[^a-zA-Z0-9]/', '-', strtolower($user->email)).'.txt';
 
         return Response::make($content, 200, [
             'Content-Type' => 'text/plain',
@@ -208,11 +208,11 @@ class TwoFactorController extends Controller
         // Normalize format
         $cleaned = preg_replace('/[^\d+]/', '', $inputPhone);
         if (str_starts_with($cleaned, '0')) {
-            $cleaned = '+62 ' . substr($cleaned, 1);
+            $cleaned = '+62 '.substr($cleaned, 1);
         } elseif (str_starts_with($cleaned, '62') && ! str_starts_with($cleaned, '+62')) {
-            $cleaned = '+' . $cleaned;
+            $cleaned = '+'.$cleaned;
         } elseif (! str_starts_with($cleaned, '+')) {
-            $cleaned = '+62 ' . $cleaned;
+            $cleaned = '+62 '.$cleaned;
         }
 
         $user->two_factor_wa_phone = $cleaned;

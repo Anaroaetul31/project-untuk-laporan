@@ -284,7 +284,9 @@
                 <div class="space-y-4">
                     <div class="flex justify-between items-start">
                         <div class="flex space-x-3">
-                            <svg class="w-4 h-4 text-slate-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            <div id="current-device-icon-wrapper" class="text-slate-400 mt-0.5 shrink-0 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            </div>
                             <div>
                                 <div class="flex items-center space-x-2">
                                     <h4 id="current-device-name" class="text-[11px] font-bold text-slate-800">Mendeteksi Perangkat...</h4>
@@ -787,7 +789,7 @@
             <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Sesi Login Perangkat Saat Ini</h4>
             <div class="p-3.5 rounded-xl border border-emerald-200/80 bg-emerald-50/30 flex items-start justify-between">
                 <div class="flex space-x-3">
-                    <div class="w-8 h-8 rounded-lg bg-white border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                    <div id="modal-activity-device-icon-wrapper" class="w-8 h-8 rounded-lg bg-white border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                     </div>
                     <div>
@@ -796,7 +798,7 @@
                             <span class="text-[9px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded">Aktif Sekarang</span>
                         </div>
                         <p id="modal-activity-device-info" class="text-[11px] text-slate-500 mt-0.5">Memuat browser & lokasi...</p>
-                        <p class="text-[10px] text-slate-400 mt-1">Terakhir aktif: Baru saja &bull; IP: {{ request()->ip() }}</p>
+                        <p id="modal-activity-last-active" class="text-[10px] text-slate-400 mt-1">Terakhir aktif: Baru saja &bull; IP: {{ request()->ip() }}</p>
                     </div>
                 </div>
                 <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse mt-1 shrink-0"></div>
@@ -1570,14 +1572,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
 
                 Swal.fire({
-                    title: 'Biometrik Berhasil Didaftarkan!',
-                    html: `<div class="p-2 text-center">
-                        <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
-                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                        </div>
-                        <p class="text-slate-800 font-bold text-sm mb-1">Wajah Anda kini terhubung ke akun presensi!</p>
-                        <p class="text-slate-500 text-xs">Setiap absensi kehadiran akan memvalidasi wajah Anda secara otomatis dan anti-titip absen.</p>
-                    </div>`,
+                    title: 'Biometrik Berhasil!',
+                    text: 'Wajah berhasil didaftarkan.',
                     icon: 'success',
                     confirmButtonColor: '#11763e',
                     confirmButtonText: 'Selesai'
@@ -1968,54 +1964,166 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Fungsionalitas Riwayat Sesi Perangkat (Deteksi Perangkat Asli)
+    // Fungsionalitas Riwayat Sesi Perangkat (Deteksi Perangkat Asli Secara Cerdas & Akurat)
     const currentDeviceName = document.getElementById('current-device-name');
     const currentDeviceInfo = document.getElementById('current-device-info');
-    
-    if (currentDeviceName && currentDeviceInfo) {
-        // Simple User Agent Parser
+    const currentDeviceIconWrapper = document.getElementById('current-device-icon-wrapper');
+    const modalDeviceIconWrapper = document.getElementById('modal-activity-device-icon-wrapper');
+
+    const DEVICE_ICONS = {
+        laptop: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 17h20v1a2 2 0 01-2 2H4a2 2 0 01-2-2v-1z" /></svg>',
+        desktop: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>',
+        mobile: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>',
+        tablet: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>'
+    };
+
+    async function detectAccurateDevice() {
+        if (!currentDeviceName || !currentDeviceInfo) return;
+
         const ua = navigator.userAgent;
-        let os = "Perangkat Tidak Dikenal";
-        let browser = "Browser Tidak Dikenal";
+        let osName = "Windows";
+        let osVersion = "";
+        let browser = "Google Chrome";
+        let deviceType = "desktop"; // laptop, desktop, mobile, tablet
+        let deviceLabel = "Windows PC";
 
-        if (ua.indexOf("Win") !== -1) os = "Windows PC";
-        if (ua.indexOf("Mac") !== -1) os = "MacBook / iMac";
-        if (ua.indexOf("Linux") !== -1) os = "Linux PC";
-        if (ua.indexOf("Android") !== -1) os = "Android Mobile";
-        if (ua.indexOf("iPhone") !== -1 || ua.indexOf("iPad") !== -1) os = "iOS Device";
+        // 1. Deteksi Browser Akurat (Cek Brave, Edge, Opera, Samsung terlebih dahulu)
+        try {
+            if (navigator.brave && typeof navigator.brave.isBrave === 'function' && await navigator.brave.isBrave()) {
+                browser = "Brave Browser";
+            } else if (ua.indexOf("Edg/") !== -1 || ua.indexOf("Edge/") !== -1) {
+                browser = "Microsoft Edge";
+            } else if (ua.indexOf("OPR/") !== -1 || ua.indexOf("Opera") !== -1) {
+                browser = "Opera";
+            } else if (ua.indexOf("SamsungBrowser/") !== -1) {
+                browser = "Samsung Internet";
+            } else if (ua.indexOf("Firefox/") !== -1) {
+                browser = "Mozilla Firefox";
+            } else if (ua.indexOf("Chrome/") !== -1) {
+                browser = "Google Chrome";
+            } else if (ua.indexOf("Safari/") !== -1 && ua.indexOf("Chrome/") === -1) {
+                browser = "Apple Safari";
+            }
+        } catch(e) {
+            if (ua.indexOf("Edg/") !== -1) browser = "Microsoft Edge";
+            else if (ua.indexOf("Chrome/") !== -1) browser = "Google Chrome";
+        }
 
-        if (ua.indexOf("Chrome") !== -1) browser = "Google Chrome";
-        if (ua.indexOf("Firefox") !== -1) browser = "Mozilla Firefox";
-        if (ua.indexOf("Safari") !== -1 && ua.indexOf("Chrome") === -1) browser = "Apple Safari";
-        if (ua.indexOf("Edge") !== -1) browser = "Microsoft Edge";
-        
-        currentDeviceName.textContent = os;
+        // 2. Deteksi OS & High Entropy Platform (Windows 11 vs Windows 10)
+        let isWin = ua.indexOf("Win") !== -1;
+        let isMac = ua.indexOf("Mac") !== -1;
+        let isAndroid = ua.indexOf("Android") !== -1;
+        let isIOS = ua.indexOf("iPhone") !== -1 || ua.indexOf("iPad") !== -1;
+        let isLinux = ua.indexOf("Linux") !== -1 && !isAndroid;
+
+        if (navigator.userAgentData) {
+            try {
+                if (navigator.userAgentData.platform) {
+                    if (navigator.userAgentData.platform === "Windows") isWin = true;
+                    if (navigator.userAgentData.platform === "macOS") isMac = true;
+                    if (navigator.userAgentData.platform === "Android") isAndroid = true;
+                }
+                if (navigator.userAgentData.getHighEntropyValues) {
+                    const entropy = await navigator.userAgentData.getHighEntropyValues(['platformVersion', 'model']);
+                    if (entropy && entropy.platformVersion && isWin) {
+                        const major = parseInt(entropy.platformVersion.split('.')[0], 10);
+                        if (major >= 13) {
+                            osVersion = "11";
+                        } else if (major > 0) {
+                            osVersion = "10";
+                        }
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // Fallback versi Windows jika dari UserAgent
+        if (isWin && !osVersion) {
+            if (ua.indexOf("Windows NT 10.0") !== -1) osVersion = "10 / 11";
+            else if (ua.indexOf("Windows NT 6.3") !== -1) osVersion = "8.1";
+            else if (ua.indexOf("Windows NT 6.1") !== -1) osVersion = "7";
+        }
+
+        // 3. Deteksi Tipe Perangkat (Laptop vs Desktop vs HP vs Tablet)
+        const isTouch = navigator.maxTouchPoints > 0;
+
+        if (isAndroid) {
+            deviceType = isTouch && window.innerWidth >= 768 ? "tablet" : "mobile";
+            deviceLabel = deviceType === "tablet" ? "Android Tablet" : "Android Smartphone";
+        } else if (isIOS) {
+            deviceType = ua.indexOf("iPad") !== -1 ? "tablet" : "mobile";
+            deviceLabel = deviceType === "tablet" ? "iPad (iPadOS)" : "iPhone (iOS)";
+        } else if (isMac) {
+            let isLaptop = false;
+            try {
+                if (navigator.getBattery) {
+                    const b = await navigator.getBattery();
+                    if (b) isLaptop = true;
+                }
+            } catch (e) {}
+            deviceType = isLaptop ? "laptop" : "desktop";
+            deviceLabel = isLaptop ? "MacBook (macOS)" : "iMac / Mac (macOS)";
+        } else if (isWin) {
+            // Cek battery: Laptop memiliki modul baterai internal
+            let isLaptop = false;
+            try {
+                if (navigator.getBattery) {
+                    const b = await navigator.getBattery();
+                    if (b && (b.chargingTime !== Infinity || b.dischargingTime !== Infinity || b.level <= 1)) {
+                        isLaptop = true;
+                    }
+                }
+            } catch (e) {}
+
+            // Jika ada modul baterai atau touchscreen ukuran monitor laptop
+            if (isLaptop || (isTouch && window.screen.width <= 1920)) {
+                deviceType = "laptop";
+                deviceLabel = osVersion ? `Windows ${osVersion} Laptop` : "Windows Laptop";
+            } else {
+                deviceType = "desktop";
+                deviceLabel = osVersion ? `Windows ${osVersion} PC` : "Windows PC";
+            }
+        } else if (isLinux) {
+            deviceType = "desktop";
+            deviceLabel = "Linux PC";
+        }
+
+        // Terapkan label & ikon perangkat
+        currentDeviceName.textContent = deviceLabel;
         const modalDeviceName = document.getElementById('modal-activity-device-name');
-        if (modalDeviceName) modalDeviceName.textContent = os;
-        
-        // Fetch IP Geolocation untuk lokasi akurat
+        if (modalDeviceName) modalDeviceName.textContent = deviceLabel;
+
+        const iconHtml = DEVICE_ICONS[deviceType] || DEVICE_ICONS.desktop;
+        if (currentDeviceIconWrapper) currentDeviceIconWrapper.innerHTML = iconHtml;
+        if (modalDeviceIconWrapper) modalDeviceIconWrapper.innerHTML = iconHtml;
+
+        // 4. Deteksi Lokasi & Alamat IP Asli
         fetch('https://get.geojs.io/v1/ip/geo.json')
-            .then(response => response.json())
+            .then(res => res.json())
             .then(data => {
-                let realLocation = data.city ? `${data.city}, ${data.country}` : data.country;
-                currentDeviceInfo.textContent = `${browser} • ${realLocation} (IP: {{ request()->ip() }})`;
+                const realLoc = data.city ? `${data.city}, ${data.country}` : (data.country || "Indonesia");
+                const publicIp = (data.ip && data.ip !== '127.0.0.1') ? data.ip : '{{ request()->ip() }}';
+                currentDeviceInfo.textContent = `${browser} • ${realLoc} (IP: ${publicIp})`;
+                
                 const modalDeviceInfo = document.getElementById('modal-activity-device-info');
                 if (modalDeviceInfo) modalDeviceInfo.textContent = currentDeviceInfo.textContent;
+
+                const modalLastActive = document.getElementById('modal-activity-last-active');
+                if (modalLastActive) modalLastActive.innerHTML = `Terakhir aktif: Baru saja &bull; IP: ${publicIp}`;
             })
-            .catch(e => {
-                // Fallback ke timezone jika gagal
-                let location = "Indonesia";
+            .catch(() => {
+                let fallbackLoc = "Indonesia";
                 try {
                     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-                    if(tz.includes('/')) {
-                        location = tz.split('/')[1].replace('_', ' ') + ", " + tz.split('/')[0];
-                    }
-                } catch(err) {}
-                currentDeviceInfo.textContent = `${browser} • ${location} (IP: {{ request()->ip() }})`;
+                    if (tz && tz.includes('/')) fallbackLoc = tz.split('/')[1].replace('_', ' ') + ", " + tz.split('/')[0];
+                } catch(e) {}
+                currentDeviceInfo.textContent = `${browser} • ${fallbackLoc} (IP: {{ request()->ip() }})`;
                 const modalDeviceInfo = document.getElementById('modal-activity-device-info');
                 if (modalDeviceInfo) modalDeviceInfo.textContent = currentDeviceInfo.textContent;
             });
     }
+
+    detectAccurateDevice();
 
     // Fungsionalitas Tombol Keluar Sesi Lain
     const btnLogouts = document.querySelectorAll('.btn-logout-session');

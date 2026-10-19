@@ -609,16 +609,11 @@ document.addEventListener('DOMContentLoaded', async function() {
                 if (unregisteredBanner) unregisteredBanner.classList.add('hidden');
 
                 Swal.fire({
-                    title: 'Wajah Berhasil Didaftarkan!',
-                    html: `<div class="p-2 text-center">
-                        <p class="text-slate-700 text-sm mb-2">Biometrik wajah untuk akun <strong>${accountOwnerName}</strong> telah tersimpan.</p>
-                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-emerald-800 text-xs font-semibold">
-                            Mulai sekarang hanya wajah Anda yang dapat melakukan absensi pada akun ini.
-                        </div>
-                    </div>`,
+                    title: 'Biometrik Berhasil!',
+                    text: 'Wajah berhasil didaftarkan.',
                     icon: 'success',
                     confirmButtonColor: '#0c6a46',
-                    confirmButtonText: 'Lanjutkan Presensi'
+                    confirmButtonText: 'Selesai'
                 });
             } else {
                 Swal.fire({
