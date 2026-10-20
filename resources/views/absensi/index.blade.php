@@ -423,17 +423,27 @@
                                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 Shift Aktif:
                             </div>
-                            <span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">Reguler Pagi ({{ substr($setting->jam_masuk ?? '08:00', 0, 5) }} - {{ substr($setting->jam_pulang ?? '16:00', 0, 5) }} WIB)</span>
+                            <span class="font-bold px-2 py-0.5 rounded text-[11px] shadow-2xs text-white" style="background-color: {{ $pengaturan_absensi['warna_shift'] ?? '#10b981' }}">
+                                {{ $pengaturan_absensi['nama_shift'] ?? 'Reguler' }} ({{ substr($pengaturan_absensi['jam_masuk'] ?? '08:00', 0, 5) }} - {{ substr($pengaturan_absensi['jam_pulang'] ?? '16:00', 0, 5) }} WIB{{ !empty($pengaturan_absensi['lintas_hari']) ? ' • Lintas Hari' : '' }})
+                            </span>
                         </div>
+                        @if(!empty($pengaturan_absensi['toleransi_menit']))
+                        <div class="flex items-center justify-between text-[11px] text-slate-500">
+                            <span class="text-slate-400">Toleransi Masuk:</span>
+                            <span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
+                                {{ $pengaturan_absensi['toleransi_menit'] }} Menit
+                            </span>
+                        </div>
+                        @endif
                     </div>
 
                     <!-- Small Map Viewport -->
                     <div class="bg-slate-100 rounded-xl border border-slate-200 overflow-hidden relative flex-1 min-h-[150px]" id="mini-map" 
-                         data-lat="{{ $setting->kantor_lat ?? -6.7103637 }}" 
-                         data-lng="{{ $setting->kantor_lng ?? 108.5430765 }}" 
-                         data-radius="{{ $setting->radius_toleransi ?? 500 }}"
-                         data-jam-masuk="{{ $setting->jam_masuk ?? '08:00:00' }}"
-                         data-jam-pulang="{{ $setting->jam_pulang ?? '16:00:00' }}">
+                         data-lat="{{ $pengaturan_absensi['kantor_lat'] ?? ($setting->kantor_lat ?? -6.7103637) }}" 
+                         data-lng="{{ $pengaturan_absensi['kantor_lng'] ?? ($setting->kantor_lng ?? 108.5430765) }}" 
+                         data-radius="{{ $pengaturan_absensi['radius_toleransi'] ?? ($setting->radius_toleransi ?? 500) }}"
+                         data-jam-masuk="{{ $pengaturan_absensi['jam_masuk'] ?? ($setting->jam_masuk ?? '08:00:00') }}"
+                         data-jam-pulang="{{ $pengaturan_absensi['jam_pulang'] ?? ($setting->jam_pulang ?? '16:00:00') }}">
                         <div class="absolute bottom-2 left-2 right-2 bg-white/90 backdrop-blur border border-slate-200 rounded-lg p-2 font-mono text-slate-700 flex items-center shadow-sm" style="z-index: 400; font-size: 10px;">
                             <svg class="w-3.5 h-3.5 text-slate-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
                             Koordinat: -6.2088° S, 106.8206° E
