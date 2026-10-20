@@ -218,7 +218,7 @@
         </div>
 
         <!-- Right Column -->
-        <div class="w-full lg:w-[380px] shrink-0 space-y-6">
+        <div class="w-full lg:w-[380px] shrink-0 space-y-4">
             
             <!-- Biometrik Scan Wajah -->
             <div id="section-biometrik" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm scroll-mt-24">
@@ -274,14 +274,14 @@
 
             <!-- Riwayat Sesi Perangkat -->
             <div id="section-sesi" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm scroll-mt-24">
-                <div class="flex items-start mb-5">
+                <div class="flex items-start mb-3.5">
                     <div>
                         <h3 class="text-[13px] font-bold text-slate-800">Riwayat Sesi Perangkat</h3>
                         <p class="text-[10px] text-slate-500">Pemantauan lokasi & browser login aktif.</p>
                     </div>
                 </div>
 
-                <div class="space-y-4">
+                <div class="space-y-3">
                     <div class="flex justify-between items-start">
                         <div class="flex space-x-3">
                             <div id="current-device-icon-wrapper" class="text-slate-400 mt-0.5 shrink-0 flex items-center justify-center">
@@ -298,53 +298,39 @@
                         <div class="w-2 h-2 rounded-full bg-emerald-500 mt-1"></div>
                     </div>
 
-                    <div class="flex justify-between items-start transition-all duration-500" id="session-empty">
-                        <div class="flex space-x-3">
-                            <div class="w-4 h-4 shrink-0"></div>
-                            <div>
-                                <p class="text-[10px] text-slate-400 italic">Tidak ada perangkat lain yang terhubung saat ini.</p>
-                            </div>
-                        </div>
+                    <div class="flex items-center space-x-2 pt-1 text-slate-400 text-[10px] italic transition-all duration-500" id="session-empty">
+                        <svg class="w-3.5 h-3.5 text-slate-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Tidak ada perangkat lain yang terhubung saat ini.</span>
                     </div>
                 </div>
             </div>
 
 
             <!-- Autentikasi Dua Faktor -->
-            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                <div class="flex justify-between items-start mb-6">
-                    <div class="flex items-start">
-                        <div>
-                            <h3 class="text-[14px] font-bold text-slate-800">Autentikasi Dua Faktor (2FA)</h3>
-                            <p class="text-[11px] text-slate-500">Lapisan keamanan wajib untuk login lintas perangkat kerja.</p>
-                        </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                <div class="flex justify-between items-start mb-3.5">
+                    <div>
+                        <h3 class="text-[13px] font-bold text-slate-800">Autentikasi Dua Faktor (2FA)</h3>
+                        <p class="text-[10px] text-slate-500">Lapisan keamanan wajib untuk login lintas perangkat kerja.</p>
                     </div>
-                    <div id="badge-2fa-status" class="flex items-center space-x-1.5 bg-white border {{ $user->hasTwoFactorEnabled() ? 'border-slate-200 text-emerald-600' : 'border-slate-200 text-slate-500' }} text-[10px] font-bold px-2.5 py-1 rounded-md shadow-sm">
+                    <div id="badge-2fa-status" class="flex items-center space-x-1.5 bg-white border {{ $user->hasTwoFactorEnabled() ? 'border-slate-200 text-emerald-600' : 'border-slate-200 text-slate-500' }} text-[10px] font-bold px-2.5 py-1 rounded-md shadow-2xs shrink-0">
                         <div id="dot-2fa-status" class="w-1.5 h-1.5 {{ $user->hasTwoFactorEnabled() ? 'bg-emerald-500' : 'bg-slate-400' }} rounded-full"></div>
                         <span id="text-2fa-status">{{ $user->hasTwoFactorEnabled() ? 'Aktif' : 'Nonaktif' }}</span>
                     </div>
                 </div>
 
-                <div class="space-y-4 pt-2">
-                    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                        <div>
-                            <h4 class="text-[12px] font-bold text-slate-800">Aplikasi Authenticator</h4>
-                            <p class="text-[10px] text-slate-500">Google/Microsoft Authenticator</p>
-                        </div>
-                        <div class="flex space-x-2 shrink-0">
-                            <button id="btn-2fa-reset" type="button" class="px-3 py-1.5 bg-white border border-slate-200 text-slate-700 text-[10px] font-bold rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">
-                                {{ $user->hasTwoFactorEnabled() ? 'Reset' : 'Aktifkan' }}
-                            </button>
-                            <button id="btn-2fa-backup" type="button" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-lg hover:bg-emerald-100 transition-colors cursor-pointer">Cadangan</button>
-                        </div>
+                <div class="flex items-center justify-between p-3 sm:p-3.5 bg-slate-50/70 border border-slate-200/70 rounded-xl">
+                    <div>
+                        <h4 class="text-[12px] font-bold text-slate-800">Aplikasi Authenticator</h4>
+                        <p class="text-[10px] text-slate-500">Google / Microsoft Authenticator</p>
                     </div>
-
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h4 class="text-[12px] font-bold text-slate-800">Nomor WhatsApp Darurat</h4>
-                            <p id="wa-number-text" class="text-[10px] text-slate-500">{{ $user->getMaskedWaNumber() }}</p>
-                        </div>
-                        <button id="btn-wa-change" type="button" class="text-emerald-600 hover:text-emerald-700 text-[11px] font-bold transition-colors cursor-pointer">Ubah</button>
+                    <div class="flex space-x-2 shrink-0">
+                        <button id="btn-2fa-reset" type="button" class="px-3 py-1.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-[10px] font-bold rounded-lg hover:bg-slate-50 transition-colors cursor-pointer shadow-2xs">
+                            {{ $user->hasTwoFactorEnabled() ? 'Reset' : 'Aktifkan' }}
+                        </button>
+                        <button id="btn-2fa-backup" type="button" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-bold rounded-lg hover:bg-emerald-100 transition-colors cursor-pointer">
+                            Cadangan
+                        </button>
                     </div>
                 </div>
             </div>
@@ -665,40 +651,6 @@
     </div>
 </div>
 
-<!-- Custom Prompt Modal for WhatsApp -->
-<div id="wa-prompt-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm opacity-0 transition-opacity duration-300 px-4" style="display: none; z-index: 1000; align-items: center; justify-content: center;">
-    <div class="bg-white rounded-2xl shadow-2xl p-6 transform scale-95 transition-transform duration-300 mx-auto w-full" style="max-width: 420px;" id="wa-prompt-content">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 shrink-0 border border-emerald-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-                </div>
-                <div>
-                    <h3 class="text-sm font-bold text-slate-800">Ubah Nomor WhatsApp</h3>
-                    <p class="text-[11px] text-slate-500">Nomor darurat untuk pemulihan akun</p>
-                </div>
-            </div>
-            <button type="button" id="btn-close-wa-modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-        </div>
-
-        <p class="text-xs text-slate-500 mb-3">Masukkan nomor WhatsApp aktif Anda. Nomor ini tersimpan dengan aman untuk keperluan otentikasi darurat.</p>
-        
-        <div class="mb-4">
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Nomor Handphone / WhatsApp</label>
-            <input type="text" id="wa-input-field" value="{{ $employee->phone_number ?? ($user->two_factor_wa_phone ?? '') }}" placeholder="Contoh: 081234567890" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
-            <p id="wa-error-text" class="text-[11px] text-rose-600 font-semibold mt-1 hidden"></p>
-        </div>
-
-        <div class="flex justify-end space-x-2 pt-3 border-t border-slate-100">
-            <button type="button" id="btn-wa-cancel" class="px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">Batal</button>
-            <button type="button" id="btn-wa-confirm" class="px-5 py-2.5 bg-[#11763e] hover:bg-[#0a4520] text-white text-xs font-bold rounded-xl transition-colors shadow-sm cursor-pointer flex items-center space-x-1.5">
-                <span id="btn-wa-confirm-text">Simpan Nomor</span>
-            </button>
-        </div>
-    </div>
-</div>
 
 <!-- Modal Cek Aktivitas Keamanan Akun -->
 <div id="modal-activity-log" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm opacity-0 transition-opacity duration-300 px-4" style="display: none; z-index: 1000; align-items: center; justify-content: center;">
@@ -2576,78 +2528,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // 3. Emergency WhatsApp Number Flow
-    if (btnWaChange && waNumberText) {
-        const inputField = document.getElementById('wa-input-field');
-        const btnCancel = document.getElementById('btn-wa-cancel');
-        const btnCloseWa = document.getElementById('btn-close-wa-modal');
-        const btnConfirm = document.getElementById('btn-wa-confirm');
-        const btnConfirmText = document.getElementById('btn-wa-confirm-text');
-        const waErrorText = document.getElementById('wa-error-text');
-
-        const openWaModal = () => {
-            waErrorText?.classList.add('hidden');
-            openModalWithAnim(modalWa, modalWaContent);
-            setTimeout(() => inputField?.focus(), 250);
-        };
-
-        const closeWaModal = () => closeModalWithAnim(modalWa, modalWaContent);
-
-        btnWaChange.addEventListener('click', openWaModal);
-        btnCancel?.addEventListener('click', closeWaModal);
-        btnCloseWa?.addEventListener('click', closeWaModal);
-
-        btnConfirm?.addEventListener('click', async function () {
-            const newNumber = inputField.value.trim();
-            if (!newNumber || newNumber.length < 8) {
-                waErrorText.textContent = 'Masukkan nomor WhatsApp yang valid (minimal 8 digit).';
-                waErrorText.classList.remove('hidden');
-                inputField.focus();
-                return;
-            }
-
-            waErrorText.classList.add('hidden');
-            btnConfirm.disabled = true;
-            btnConfirmText.textContent = 'Menyimpan...';
-
-            try {
-                const response = await fetch("{{ route('2fa.update-wa') }}", {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken
-                    },
-                    body: JSON.stringify({ phone_number: newNumber })
-                });
-
-                const data = await response.json();
-
-                if (response.ok && data.success) {
-                    closeWaModal();
-                    waNumberText.textContent = data.masked;
-                    showToast(data.message || 'Nomor WhatsApp darurat berhasil diperbarui!', 'success');
-                } else {
-                    waErrorText.textContent = data.message || 'Gagal memperbarui nomor WhatsApp.';
-                    waErrorText.classList.remove('hidden');
-                }
-            } catch (err) {
-                console.error(err);
-                waErrorText.textContent = 'Terjadi kesalahan jaringan saat menyimpan nomor.';
-                waErrorText.classList.remove('hidden');
-            } finally {
-                btnConfirm.disabled = false;
-                btnConfirmText.textContent = 'Simpan Nomor';
-            }
-        });
-
-        inputField?.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                btnConfirm.click();
-            }
-        });
-    }
 
     // ==========================================
     // 4. Skor Keamanan Actions: Cek Aktivitas & Perbarui Wajah

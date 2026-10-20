@@ -128,6 +128,7 @@ Route::delete('/pegawai/{id}', [EmployeeController::class, 'destroy'])->name('pe
 Route::middleware('auth')->controller(LeaveRequestController::class)->group(function () {
     Route::get('/cuti', 'index')->name('cuti.index');
     Route::get('/cuti/kelola', 'kelola')->name('cuti.kelola');
+    Route::get('/cuti/export', 'export')->name('cuti.export');
     Route::post('/cuti', 'store')->name('cuti.store');
     Route::patch('/cuti/{leave}/setujui', 'approve')->name('cuti.approve');
     Route::patch('/cuti/{leave}/tolak', 'reject')->name('cuti.reject');
@@ -635,6 +636,7 @@ Route::get('/kalender-kerja', [AgendaController::class, 'index'])->middleware('a
 // HRD Routes
 Route::prefix('hrd')->middleware('auth')->group(function () {
     Route::get('/approval-cuti', [LeaveRequestController::class, 'kelola'])->name('hrd.approval-cuti');
+    Route::get('/approval-cuti/export', [LeaveRequestController::class, 'export'])->name('hrd.approval-cuti.export');
 
     // Jabatan CRUD & Export
     Route::get('/jabatan', [JabatanController::class, 'index'])->name('hrd.jabatan');

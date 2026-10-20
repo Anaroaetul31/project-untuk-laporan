@@ -687,366 +687,152 @@
                 </div>
             </div>
 
-            <!-- Radar Kesiapan Tim Hari Ini (Smart Operational Card) -->
-            <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 rounded-[24px] p-6 text-white relative overflow-hidden border border-slate-700/80 shadow-xl">
-                <!-- Decorative glow background -->
-                <div class="absolute -top-12 -right-12 w-36 h-36 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="absolute -bottom-8 -left-8 w-28 h-28 bg-teal-500/10 rounded-full blur-xl pointer-events-none"></div>
+            <!-- Ringkasan Kesiapan Tim Hari Ini (Clean Corporate Card) -->
+            <div class="bg-white rounded-[24px] border border-slate-100 shadow-sm p-5 relative overflow-hidden">
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-slate-800 flex items-center text-sm">
+                        <svg class="w-4 h-4 mr-2 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                        Kesiapan Tim Hari Ini
+                    </h3>
+                    <span class="bg-slate-100 text-slate-600 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border border-slate-200">
+                        {{ now()->locale('id')->translatedFormat('d M Y') }}
+                    </span>
+                </div>
 
-                <div class="relative z-10">
-                    <!-- Header Widget -->
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="flex items-center space-x-2">
-                            <span class="relative flex h-2.5 w-2.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                            </span>
-                            <span class="text-[10px] font-extrabold tracking-widest text-emerald-400 uppercase">RADAR TIM HARI INI</span>
-                        </div>
-                        <span class="text-[10px] text-slate-400 bg-white/10 px-2.5 py-0.5 rounded-full font-semibold border border-white/10">
-                            {{ now()->locale('id')->translatedFormat('d M Y') }}
-                        </span>
-                    </div>
-
-                    <h3 class="text-base font-bold text-white mb-1">Kesiapan Operasional Tim</h3>
-                    <p class="text-[11px] text-slate-300 mb-4 leading-relaxed">
-                        @if($cutiHariIni->isEmpty())
-                            Kekuatan tim optimal, seluruh staf aktif & tidak ada yang berhalangan hadir.
-                        @else
-                            Terdapat {{ $cutiHariIni->count() }} orang staf sedang berhalangan hadir / izin hari ini.
-                        @endif
-                    </p>
-
-                    <!-- Meter Kesiapan Tim -->
-                    <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5 mb-4 backdrop-blur-xs">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs text-slate-300 font-medium">Tingkat Kekuatan Tim</span>
-                            <span class="text-sm font-black text-emerald-400">{{ $teamReadyPercent }}%</span>
-                        </div>
-                        <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-                            <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2 rounded-full transition-all duration-500" style="width: {{ $teamReadyPercent }}%"></div>
-                        </div>
-                        <div class="flex items-center justify-between mt-2.5 text-[10px] text-slate-400">
-                            <span class="flex items-center">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5"></span>
-                                <strong class="text-slate-200 mr-1">{{ $teamReadyCount }}</strong> Hadir / Siap
-                            </span>
-                            <span class="flex items-center">
-                                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 mr-1.5"></span>
-                                <strong class="text-slate-200 mr-1">{{ $totalCutiIzin }}</strong> Cuti / Izin
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Mini Daftar Staf Cuti / Sakit Hari Ini -->
-                    @if($cutiHariIni->isNotEmpty())
-                    <div class="mb-4">
-                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Staf Berhalangan Hari Ini:</div>
-                        <div class="space-y-1.5 max-h-32 overflow-y-auto pr-1">
-                            @foreach($cutiHariIni->take(3) as $c)
-                            <div class="flex items-center justify-between bg-white/5 hover:bg-white/10 border border-white/5 rounded-xl px-2.5 py-1.5 text-xs transition-colors">
-                                <div class="flex items-center space-x-2 min-w-0 pr-2">
-                                    <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold flex items-center justify-center shrink-0">
-                                        {{ strtoupper(substr($c->employee->full_name ?? ($c->employee->nama ?? 'S'), 0, 1)) }}
-                                    </span>
-                                    <span class="text-[11px] font-semibold text-slate-200 truncate">{{ $c->employee->full_name ?? ($c->employee->nama ?? 'Staf') }}</span>
-                                </div>
-                                <span class="shrink-0 text-[9px] font-bold px-2 py-0.5 rounded-full {{ $c->jenis_cuti == 'sakit' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' }}">
-                                    {{ $c->jenis_label }}
-                                </span>
-                            </div>
-                            @endforeach
-                            @if($cutiHariIni->count() > 3)
-                            <div class="text-[10px] text-center text-slate-400 italic pt-1">
-                                + {{ $cutiHariIni->count() - 3 }} staf lainnya
-                            </div>
-                            @endif
-                        </div>
-                    </div>
+                <!-- Keterangan Status -->
+                <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                    @if($cutiHariIni->isEmpty())
+                        Semua staf aktif hadir dan operasional tim berjalan optimal (100%).
+                    @else
+                        Terdapat <strong class="text-slate-800">{{ $cutiHariIni->count() }} orang</strong> staf berhalangan hadir atau sedang izin/cuti hari ini.
                     @endif
+                </p>
 
-                    <!-- Aksi Cepat / Quick Actions -->
-                    <div class="space-y-2">
-                        @php
-                            // Susun teks draf WhatsApp rapi & profesional
-                            $garis = "━━━━━━━━━━━━━━━━━━━━━";
-                            $waTeks = "*RINGKASAN OPERASIONAL & JADWAL TIM*\n";
-                            $waTeks .= "PT Akses Digital Nusantara\n";
-                            $waTeks .= "Hari/Tgl: " . now()->locale('id')->translatedFormat('l, d F Y') . "\n";
-                            $waTeks .= "{$garis}\n\n";
+                <!-- Status Progress & Indicator -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 mb-4">
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <span class="text-slate-600 font-medium flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full {{ $teamReadyPercent >= 80 ? 'bg-emerald-500' : ($teamReadyPercent >= 50 ? 'bg-amber-500' : 'bg-rose-500') }}"></span>
+                            Tingkat Kehadiran Tim
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-bold text-slate-800 text-sm">{{ $teamReadyPercent }}%</span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full {{ $teamReadyPercent >= 80 ? 'bg-emerald-100 text-emerald-700' : ($teamReadyPercent >= 50 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700') }}">
+                                {{ $teamReadyPercent >= 80 ? 'Optimal' : ($teamReadyPercent >= 50 ? 'Kondusif' : 'Terbatas') }}
+                            </span>
+                        </div>
+                    </div>
 
-                            $waTeks .= "*STATUS KESIAPAN TIM:*\n";
-                            $waTeks .= "• Total Pegawai: {$totalEmployeesCount} Orang\n";
-                            $waTeks .= "• Staf Siap / Hadir: {$teamReadyCount} Orang ({$teamReadyPercent}%)\n";
-                            $waTeks .= "• Izin / Cuti Hari Ini: {$cutiHariIni->count()} Orang\n\n";
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden mb-3">
+                        <div class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: {{ $teamReadyPercent }}%;"></div>
+                    </div>
 
-                            if($cutiHariIni->isNotEmpty()) {
-                                $waTeks .= "*DAFTAR STAF BERHALANGAN:*\n";
-                                foreach($cutiHariIni as $ci) {
-                                    $namaEmp = $ci->employee->full_name ?? ($ci->employee->nama ?? 'Staf');
-                                    $waTeks .= "- {$namaEmp} [{$ci->jenis_label}]\n";
-                                }
-                                $waTeks .= "\n";
-                            } else {
-                                $waTeks .= "*STATUS STAF:* Semua pegawai aktif hadir & beroperasi normal.\n\n";
-                            }
-
-                            if($upcomingAgendas->isNotEmpty()) {
-                                $waTeks .= "*AGENDA TERDEKAT:*\n";
-                                $agDekat = $upcomingAgendas->first();
-                                $tglAgenda = Carbon\Carbon::parse($agDekat->tanggal)->locale('id')->translatedFormat('d F Y');
-                                $waTeks .= "• {$agDekat->judul} ({$tglAgenda})\n\n";
-                            }
-
-                            $waTeks .= "{$garis}\n";
-                            $waTeks .= "_Dikirim otomatis melalui Sistem HRIS Presensi_";
-                            $waUrl = "https://wa.me/?text=" . rawurlencode($waTeks);
-                        @endphp
-
-                        <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold py-2.5 px-4 rounded-xl transition-all flex items-center justify-center cursor-pointer shadow-lg shadow-emerald-950/40 hover:scale-[1.01] active:scale-[0.99]">
-                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-                            <span>Bagikan Rekap ke WhatsApp</span>
-                        </a>
-
-                        <div class="flex items-center gap-2">
-                            <a href="{{ route('kalender.cetak', ['year' => $now->year, 'month' => $now->month]) }}" target="_blank" class="w-full bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl text-slate-200 hover:text-white text-xs font-semibold py-2.5 px-4 transition-all flex items-center justify-center cursor-pointer shadow-xs hover:border-white/30" title="Cetak Dokumen Resmi Kalender A4">
-                                <svg class="w-4 h-4 mr-2 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                                <span>Cetak Jadwal Resmi (A4)</span>
-                            </a>
+                    <!-- Mini Stat Counters -->
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <div class="bg-white rounded-xl p-2.5 border border-slate-200/70 flex items-center justify-between shadow-xs">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                <span class="text-xs text-slate-600 font-medium">Hadir / Siap</span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-800">{{ $teamReadyCount }}</span>
+                        </div>
+                        <div class="bg-white rounded-xl p-2.5 border border-slate-200/70 flex items-center justify-between shadow-xs">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                <span class="text-xs text-slate-600 font-medium">Cuti / Izin</span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-800">{{ $totalCutiIzin }}</span>
                         </div>
                     </div>
                 </div>
-            </div>
 
-        </div>
-    </div>
-
-    <!-- Bottom Section: Recap Table -->
-    <div class="bg-white rounded-[24px] border border-slate-100 shadow-sm p-4 sm:p-6 overflow-hidden">
-        
-        <!-- Table Header -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-            <h3 class="font-bold text-slate-800 text-sm flex items-center">
-                <div class="w-2 h-2 bg-emerald-500 rounded-full mr-2 shrink-0"></div>
-                Rekapitulasi Izin, Cuti & Penugasan Staf ({{ $now->locale('id')->translatedFormat('F Y') }})
-            </h3>
-            <form action="{{ route('kalender') }}" method="GET" class="flex flex-wrap items-center gap-2.5 sm:gap-3 m-0" id="form-rekap-filter">
-                <input type="hidden" name="month" value="{{ $now->month }}">
-                <input type="hidden" name="year" value="{{ $now->year }}">
-                <input type="hidden" name="status" id="rekap_status_input" value="{{ request('status', '') }}">
-
-                <div class="relative flex-1 sm:flex-initial">
-                    <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, NIP, divisi..." class="w-full sm:w-64 pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-slate-600 transition-all">
-                </div>
-
-                <!-- Custom Filter Status Dropdown -->
-                <div class="relative" id="filter-status-container">
-                    @php
-                        $curStatus = request('status', '');
-                        $statusLabels = [
-                            '' => 'Filter Status',
-                            'semua' => 'Semua Status',
-                            'menunggu' => 'Menunggu Atasan',
-                            'disetujui' => 'Disetujui',
-                            'ditolak' => 'Ditolak'
-                        ];
-                        $statusColors = [
-                            '' => 'text-slate-600 border-slate-200 bg-white hover:bg-slate-50',
-                            'semua' => 'text-slate-700 border-slate-300 bg-slate-50',
-                            'menunggu' => 'text-amber-700 border-amber-200 bg-amber-50',
-                            'disetujui' => 'text-emerald-700 border-emerald-200 bg-emerald-50',
-                            'ditolak' => 'text-rose-700 border-rose-200 bg-rose-50'
-                        ];
-                        $btnStyle = $statusColors[$curStatus] ?? $statusColors[''];
-                    @endphp
-                    <button type="button" onclick="toggleStatusDropdown(event)" id="btn-filter-status" class="border {{ $btnStyle }} px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between transition-colors shadow-sm cursor-pointer whitespace-nowrap gap-1.5">
-                        <span class="flex items-center">
-                            <svg class="w-3.5 h-3.5 mr-1.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
-                            <span>{{ $statusLabels[$curStatus] ?? 'Filter Status' }}</span>
-                        </span>
-                        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1 transition-transform" id="status-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    </button>
-
-                    <!-- Dropdown Menu -->
-                    <div id="status-dropdown-menu" class="hidden absolute right-0 mt-1.5 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                        <button type="button" onclick="selectStatusFilter('')" class="w-full text-left px-3.5 py-2 text-xs font-bold flex items-center justify-between hover:bg-slate-50 transition-colors {{ $curStatus === '' ? 'text-emerald-600 bg-emerald-50/50' : 'text-slate-700' }}">
-                            <span class="flex items-center">
-                                <span class="w-2 h-2 rounded-full bg-slate-400 mr-2 shrink-0"></span>
-                                Semua Status
+                <!-- Mini List Staf Berhalangan -->
+                @if($cutiHariIni->isNotEmpty())
+                <div class="mb-4">
+                    <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2 flex items-center justify-between">
+                        <span>Staf Berhalangan Hari Ini</span>
+                        <span class="font-normal lowercase text-[10px] text-slate-400">({{ $cutiHariIni->count() }} orang)</span>
+                    </div>
+                    <div class="space-y-2 max-h-36 overflow-y-auto pr-0.5">
+                        @foreach($cutiHariIni->take(3) as $c)
+                        <div class="bg-slate-50/80 border border-slate-200/70 rounded-xl p-2.5 flex items-center justify-between">
+                            <div class="flex items-center space-x-2.5 min-w-0 pr-2">
+                                <span class="w-7 h-7 rounded-full bg-amber-100 text-amber-800 font-bold text-xs flex items-center justify-center shrink-0 border border-amber-200">
+                                    {{ strtoupper(substr($c->employee->full_name ?? ($c->employee->nama ?? 'S'), 0, 1)) }}
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-slate-800 truncate leading-tight">{{ $c->employee->full_name ?? ($c->employee->nama ?? 'Staf') }}</div>
+                                    <div class="text-[10px] text-slate-500 truncate">{{ $c->employee->department ?? ($c->employee->position ?? 'Pegawai') }}</div>
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded border shrink-0 {{ $c->jenis_cuti == 'sakit' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-blue-50 text-blue-700 border-blue-200' }}">
+                                {{ $c->jenis_label }}
                             </span>
-                            @if($curStatus === '' || $curStatus === 'semua')
-                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                            @endif
-                        </button>
-                        <button type="button" onclick="selectStatusFilter('menunggu')" class="w-full text-left px-3.5 py-2 text-xs font-bold flex items-center justify-between hover:bg-amber-50/50 transition-colors {{ $curStatus === 'menunggu' ? 'text-amber-700 bg-amber-50' : 'text-slate-700' }}">
-                            <span class="flex items-center">
-                                <span class="w-2 h-2 rounded-full bg-amber-400 mr-2 shrink-0"></span>
-                                Menunggu Atasan
-                            </span>
-                            @if($curStatus === 'menunggu')
-                                <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                            @endif
-                        </button>
-                        <button type="button" onclick="selectStatusFilter('disetujui')" class="w-full text-left px-3.5 py-2 text-xs font-bold flex items-center justify-between hover:bg-emerald-50/50 transition-colors {{ $curStatus === 'disetujui' ? 'text-emerald-700 bg-emerald-50' : 'text-slate-700' }}">
-                            <span class="flex items-center">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2 shrink-0"></span>
-                                Disetujui
-                            </span>
-                            @if($curStatus === 'disetujui')
-                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                            @endif
-                        </button>
-                        <button type="button" onclick="selectStatusFilter('ditolak')" class="w-full text-left px-3.5 py-2 text-xs font-bold flex items-center justify-between hover:bg-rose-50/50 transition-colors {{ $curStatus === 'ditolak' ? 'text-rose-700 bg-rose-50' : 'text-slate-700' }}">
-                            <span class="flex items-center">
-                                <span class="w-2 h-2 rounded-full bg-rose-500 mr-2 shrink-0"></span>
-                                Ditolak
-                            </span>
-                            @if($curStatus === 'ditolak')
-                                <svg class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                            @endif
-                        </button>
+                        </div>
+                        @endforeach
+                        @if($cutiHariIni->count() > 3)
+                        <div class="text-[11px] text-center text-slate-400 pt-1">
+                            + {{ $cutiHariIni->count() - 3 }} staf lainnya
+                        </div>
+                        @endif
                     </div>
                 </div>
-
-                @if(request('status') || request('search'))
-                <a href="{{ route('kalender', ['month' => $now->month, 'year' => $now->year]) }}" class="px-2.5 py-2 text-xs font-bold text-slate-400 hover:text-rose-500 transition-colors" title="Reset Filter">
-                    Reset
-                </a>
                 @endif
 
-                <a href="{{ route('kalender.cetak-pengajuan', array_merge(request()->query(), ['year' => $now->year, 'month' => $now->month])) }}" target="_blank" class="bg-[#0b2b1e] hover:bg-emerald-900 text-emerald-400 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold flex items-center transition-colors shadow-sm border border-emerald-800 cursor-pointer">
-                    <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    Cetak Berkas Rekap
-                </a>
-            </form>
-        </div>
+                <!-- Action Buttons -->
+                <div class="space-y-2">
+                    @php
+                        $garis = "━━━━━━━━━━━━━━━━━━━━━";
+                        $waTeks = "*RINGKASAN OPERASIONAL TIM*\n";
+                        $waTeks .= "Hari/Tgl: " . now()->locale('id')->translatedFormat('l, d F Y') . "\n";
+                        $waTeks .= "{$garis}\n\n";
+                        $waTeks .= "*STATUS KESIAPAN TIM:*\n";
+                        $waTeks .= "• Total Pegawai: {$totalEmployeesCount} Orang\n";
+                        $waTeks .= "• Staf Siap / Hadir: {$teamReadyCount} Orang ({$teamReadyPercent}%)\n";
+                        $waTeks .= "• Izin / Cuti Hari Ini: {$cutiHariIni->count()} Orang\n\n";
 
-        <!-- Table Data -->
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm whitespace-nowrap">
-                <thead class="text-[10px] font-bold text-slate-400 uppercase tracking-wider border-y border-slate-100 bg-slate-50/50">
-                    <tr>
-                        <th class="py-4 px-4 font-bold">Karyawan & Divisi</th>
-                        <th class="py-4 px-4 font-bold">Jenis Pengajuan</th>
-                        <th class="py-4 px-4 font-bold">Rentang Tanggal</th>
-                        <th class="py-4 px-4 font-bold text-center">Durasi</th>
-                        <th class="py-4 px-4 font-bold">Alasan & Delegasi</th>
-                        <th class="py-4 px-4 font-bold">Lampiran</th>
-                        <th class="py-4 px-4 font-bold text-center">Status HRIS</th>
-                        <th class="py-4 px-4 font-bold text-center">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 text-slate-600">
-                    @forelse($rekapPengajuan as $pengajuan)
-                    <tr class="hover:bg-slate-50/50 transition-colors">
-                        <td class="py-4 px-4">
-                            <div class="flex items-center space-x-3">
-                                @php
-                                    $initials = collect(explode(' ', $pengajuan->employee->full_name))->map(fn($w) => substr($w,0,1))->take(2)->join('');
-                                @endphp
-                                <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs shrink-0 border border-slate-200 uppercase">{{ $initials }}</div>
-                                <div>
-                                    <div class="font-bold text-slate-800 text-xs">{{ $pengajuan->employee->full_name }}</div>
-                                    <div class="text-[10px] text-slate-400">NIP: {{ $pengajuan->employee->nip ?? '-' }} &bull; {{ $pengajuan->employee->department ?? '-' }}</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="py-4 px-4">
-                            @if($pengajuan->jenis_cuti == 'tahunan')
-                            <span class="inline-flex items-center bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-bold px-2 py-1 rounded-full">
-                                <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></div> Cuti Tahunan
-                            </span>
-                            @elseif($pengajuan->jenis_cuti == 'sakit')
-                            <span class="inline-flex items-center bg-amber-50 text-amber-700 border border-amber-100 text-[10px] font-bold px-2 py-1 rounded-full">
-                                <div class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></div> Izin Sakit
-                            </span>
-                            @else
-                            <span class="inline-flex items-center bg-purple-50 text-purple-700 border border-purple-100 text-[10px] font-bold px-2 py-1 rounded-full">
-                                <div class="w-1.5 h-1.5 rounded-full bg-purple-500 mr-1.5"></div> {{ ucfirst($pengajuan->jenis_cuti) }}
-                            </span>
-                            @endif
-                        </td>
-                        <td class="py-4 px-4">
-                            <div class="text-xs font-bold text-slate-800">{{ \Carbon\Carbon::parse($pengajuan->tanggal_mulai)->format('d M Y') }} - {{ \Carbon\Carbon::parse($pengajuan->tanggal_selesai)->format('d M Y') }}</div>
-                            <div class="text-[10px] text-slate-400">{{ \Carbon\Carbon::parse($pengajuan->tanggal_mulai)->translatedFormat('l') }} - {{ \Carbon\Carbon::parse($pengajuan->tanggal_selesai)->translatedFormat('l') }}</div>
-                        </td>
-                        <td class="py-4 px-4 text-center font-bold text-slate-800 text-xs">
-                            {{ \Carbon\Carbon::parse($pengajuan->tanggal_mulai)->diffInDays(\Carbon\Carbon::parse($pengajuan->tanggal_selesai)) + 1 }} Hari
-                        </td>
-                        <td class="py-4 px-4">
-                            <div class="text-xs text-slate-700">{{ $pengajuan->alasan }}</div>
-                            <div class="text-[10px] text-slate-400">Delegasi: {{ $pengajuan->delegation ?? '-' }}</div>
-                        </td>
-                        <td class="py-4 px-4 text-center">
-                            @if($pengajuan->lampiran)
-                            <a href="#" class="inline-flex items-center text-blue-600 hover:text-blue-800 hover:underline text-[11px] font-bold">
-                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
-                                Lampiran
-                            </a>
-                            @else
-                            <span class="text-slate-300 text-xs">-</span>
-                            @endif
-                        </td>
-                        <td class="py-4 px-4 text-center">
-                            @if($pengajuan->status == 'menunggu')
-                            <span class="inline-flex items-center text-amber-600 bg-amber-50 border border-amber-200/60 text-[10px] font-bold px-2.5 py-1 rounded-md">
-                                <svg class="w-3 h-3 mr-1 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                Menunggu Atasan
-                            </span>
-                            @elseif($pengajuan->status == 'disetujui')
-                            <span class="inline-flex items-center text-emerald-600 bg-emerald-50 border border-emerald-100 text-[10px] font-bold px-2.5 py-1 rounded-md">
-                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                Disetujui
-                            </span>
-                            @elseif($pengajuan->status == 'ditolak')
-                            <span class="inline-flex items-center text-rose-600 bg-rose-50 border border-rose-100 text-[10px] font-bold px-2.5 py-1 rounded-md">
-                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                Ditolak
-                            </span>
-                            @else
-                            <span class="inline-flex items-center text-slate-500 bg-slate-100 border border-slate-200 text-[10px] font-bold px-2.5 py-1 rounded-md">
-                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                {{ ucfirst($pengajuan->status) }}
-                            </span>
-                            @endif
-                        </td>
-                        <td class="py-4 px-4 text-center">
-                            <div class="flex items-center justify-center space-x-2">
-                                @if($pengajuan->status == 'menunggu')
-                                <form action="{{ route('cuti.approve', $pengajuan->id) }}" method="POST" class="inline-block m-0">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="w-8 h-8 rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 flex items-center justify-center transition-all shadow-sm shadow-emerald-500/30" title="Setujui">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                                    </button>
-                                </form>
-                                @endif
-                                <button class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 flex items-center justify-center transition-all shadow-sm" title="Detail">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="8" class="py-8 text-center text-slate-500 text-sm">Tidak ada pengajuan aktif.</td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                        if($cutiHariIni->isNotEmpty()) {
+                            $waTeks .= "*DAFTAR STAF BERHALANGAN:*\n";
+                            foreach($cutiHariIni as $ci) {
+                                $namaEmp = $ci->employee->full_name ?? ($ci->employee->nama ?? 'Staf');
+                                $waTeks .= "- {$namaEmp} [{$ci->jenis_label}]\n";
+                            }
+                            $waTeks .= "\n";
+                        } else {
+                            $waTeks .= "*STATUS STAF:* Seluruh pegawai aktif hadir & beroperasi normal.\n\n";
+                        }
 
-        <!-- Pagination -->
-        <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
-            <span class="text-[11px] text-slate-500">Menampilkan <strong>{{ $rekapPengajuan->count() }}</strong> dari <strong>{{ $rekapPengajuan->total() }}</strong> data pengajuan</span>
-            <div class="flex items-center space-x-1">
-                {{ $rekapPengajuan->links('pagination::tailwind') }}
+                        if($upcomingAgendas->isNotEmpty()) {
+                            $waTeks .= "*AGENDA TERDEKAT:*\n";
+                            $agDekat = $upcomingAgendas->first();
+                            $tglAgenda = Carbon\Carbon::parse($agDekat->tanggal)->locale('id')->translatedFormat('d F Y');
+                            $waTeks .= "• {$agDekat->judul} ({$tglAgenda})\n\n";
+                        }
+
+                        $waTeks .= "{$garis}\n";
+                        $waTeks .= "_Dikirim melalui Sistem HRIS Presensi_";
+                        $waUrl = "https://wa.me/?text=" . rawurlencode($waTeks);
+                    @endphp
+
+                    <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="w-full bg-[#11763e] hover:bg-[#0c592e] text-white font-semibold text-xs py-2.5 px-4 rounded-xl shadow-xs transition-colors flex items-center justify-center space-x-2">
+                        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                        <span>Bagikan Ringkasan ke WhatsApp</span>
+                    </a>
+
+                    <a href="{{ route('kalender.cetak', ['year' => $now->year, 'month' => $now->month]) }}" target="_blank" class="w-full bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs py-2.5 px-4 rounded-xl border border-slate-200 shadow-xs transition-colors flex items-center justify-center space-x-2">
+                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        <span>Cetak Jadwal Resmi (A4)</span>
+                    </a>
+                </div>
             </div>
-        </div>
-        </div>
 
+        </div>
     </div>
+
 </div>
 
 <!-- Modal Konfirmasi Sinkronisasi Jadwal -->
@@ -1305,42 +1091,7 @@
         }
     }
 
-    // Filter Status Dropdown Logic
-    function toggleStatusDropdown(event) {
-        event.stopPropagation();
-        const menu = document.getElementById('status-dropdown-menu');
-        const chevron = document.getElementById('status-chevron');
-        if (menu) {
-            const isHidden = menu.classList.contains('hidden');
-            if (isHidden) {
-                menu.classList.remove('hidden');
-                if (chevron) chevron.classList.add('rotate-180');
-            } else {
-                menu.classList.add('hidden');
-                if (chevron) chevron.classList.remove('rotate-180');
-            }
-        }
-    }
 
-    function selectStatusFilter(statusVal) {
-        const input = document.getElementById('rekap_status_input');
-        const form = document.getElementById('form-rekap-filter');
-        if (input && form) {
-            input.value = statusVal;
-            form.submit();
-        }
-    }
-
-    // Close status dropdown on outside click
-    document.addEventListener('click', function(e) {
-        const container = document.getElementById('filter-status-container');
-        const menu = document.getElementById('status-dropdown-menu');
-        const chevron = document.getElementById('status-chevron');
-        if (container && !container.contains(e.target) && menu && !menu.classList.contains('hidden')) {
-            menu.classList.add('hidden');
-            if (chevron) chevron.classList.remove('rotate-180');
-        }
-    });
 
     let currentCategoryFilter = 'semua';
 

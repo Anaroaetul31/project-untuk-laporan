@@ -17,11 +17,6 @@
 
         <!-- Banner -->
     <div class="relative bg-[#11763e] rounded-2xl p-5 sm:p-8 overflow-hidden shadow-lg mb-6">
-        <!-- Animated Decorative Squares (center area, not overlapping content) -->
-        <div class="banner-sq-1 absolute top-6 left-1/2 w-12 h-12 rounded-lg border-2 border-white/10 pointer-events-none hidden sm:block"></div>
-        <div class="banner-sq-2 absolute top-14 left-[55%] w-7 h-7 rounded-md border-2 border-white/10 pointer-events-none hidden sm:block"></div>
-        <div class="banner-sq-3 absolute bottom-6 left-[48%] w-16 h-16 rounded-xl border-2 border-white/10 pointer-events-none hidden sm:block"></div>
-        <div class="banner-sq-4 absolute bottom-10 left-[60%] w-8 h-8 rounded-lg border-2 border-white/10 pointer-events-none hidden sm:block"></div>
         <!-- Animated Geometric Circles -->
         <div class="banner-circle-pulse absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-white/5 pointer-events-none"></div>
         <div class="absolute top-4 right-20 w-64 h-64 rounded-full border-[12px] border-white/5 pointer-events-none hidden sm:block"></div>
@@ -42,14 +37,14 @@
                 </div>
             </div>
 
-            <div class="shrink-0 flex flex-col space-y-4 w-full lg:w-[320px]">
-                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 flex items-center space-x-4 shadow-sm">
-                    <div class="bg-amber-400/20 text-amber-300 p-3 rounded-xl">
+            <div class="shrink-0 w-full lg:w-auto">
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 flex items-center space-x-4 shadow-sm min-w-[240px]">
+                    <div class="bg-amber-400/20 text-amber-300 p-3 rounded-xl shrink-0">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
                     <div>
                         <div class="text-[10px] font-bold text-emerald-100/90 uppercase tracking-widest mb-1">Status Antrean</div>
-                        <div class="text-[22px] font-extrabold text-white leading-none tracking-tight">
+                        <div class="text-2xl font-extrabold text-white leading-none tracking-tight">
                             {{ $allRequests->where('status', 'menunggu')->count() }} Menunggu
                         </div>
                     </div>
@@ -59,20 +54,22 @@
     </div>
     
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mt-6">
-            <div class="p-6 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center bg-slate-50/50 gap-4">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-800">Daftar Antrean Cuti Karyawan</h2>
-                    <p class="text-xs text-slate-500 mt-1">Kelola dan berikan persetujuan untuk pengajuan cuti yang masuk.</p>
-                </div>
-                
-                <form id="filter-form-cuti" action="{{ route('cuti.kelola') }}" method="GET" class="flex items-center space-x-3 w-full md:w-auto">
+        <!-- Table Toolbar -->
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center bg-slate-50/50 gap-4">
+            <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-800">Daftar Antrean Cuti Karyawan</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Kelola dan berikan persetujuan untuk pengajuan cuti yang masuk.</p>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                <form id="filter-form-cuti" action="{{ route('cuti.kelola') }}" method="GET" class="flex items-center space-x-2.5 flex-1 md:flex-initial">
                     <div class="relative flex-1 md:w-64">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                         </div>
-                        <input type="search" name="search" id="search-cuti" value="{{ request('search') }}" onsearch="if(!this.value) document.getElementById('filter-form-cuti').submit()" placeholder="Cari nama, NIP, alasan..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] outline-none block pl-9 pr-4 py-2.5 transition-colors">
+                        <input type="search" name="search" id="search-cuti" value="{{ request('search') }}" onsearch="if(!this.value) document.getElementById('filter-form-cuti').submit()" placeholder="Cari nama, NIP, alasan..." class="w-full bg-white border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] outline-none block pl-9 pr-4 py-2.5 transition-colors placeholder:text-slate-400">
                     </div>
-                    <select name="status" id="filter-status-cuti" onchange="document.getElementById('filter-form-cuti').submit()" class="bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] outline-none block px-4 py-2.5 cursor-pointer transition-colors">
+                    <select name="status" id="filter-status-cuti" onchange="document.getElementById('filter-form-cuti').submit()" class="bg-white border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] outline-none block px-3.5 py-2.5 cursor-pointer transition-colors font-medium">
                         <option value="">Semua Status</option>
                         <option value="menunggu" {{ request('status') === 'menunggu' ? 'selected' : '' }}>Menunggu</option>
                         <option value="disetujui" {{ request('status') === 'disetujui' ? 'selected' : '' }}>Disetujui</option>
@@ -84,93 +81,134 @@
                         </a>
                     @endif
                 </form>
-            </div>
-            
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-slate-600">
-                    <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-100">
-                        <tr>
-                            <th class="px-6 py-4">Karyawan</th>
-                            <th class="px-6 py-4">Jenis Cuti</th>
-                            <th class="px-6 py-4">Tanggal</th>
-                            <th class="px-6 py-4">Status</th>
-                            <th class="px-6 py-4 text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @forelse($allRequests as $req)
-                        <tr class="cuti-row hover:bg-slate-50/50 transition-colors" data-name="{{ strtolower($req->employee->full_name ?? '') }}" data-status="{{ strtolower($req->status) }}">
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-slate-200 overflow-hidden shrink-0">
-                                        <img src="{{ ($req->employee && $req->employee->photo) ? Storage::url($req->employee->photo) : ('https://ui-avatars.com/api/?name=' . urlencode($req->employee->full_name ?? '-') . '&background=0d9488&color=fff') }}" class="w-full h-full object-cover">
-                                    </div>
-                                    <div>
-                                        <div class="font-bold text-slate-800">{{ $req->employee->full_name ?? '-' }}</div>
-                                        <div class="text-[10px] text-slate-500 mt-0.5">{{ $req->alasan }}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4">
-                                <span class="font-bold text-slate-700">{{ $req->jenis_label }}</span>
-                                <div class="text-[10px] text-slate-400 mt-0.5">{{ $req->jumlah_hari }} Hari</div>
-                            </td>
-                            <td class="px-6 py-4">
-                                <div class="text-xs text-slate-600">{{ $req->tanggal_mulai->format('d M Y') }}</div>
-                                <div class="text-[10px] text-slate-400">s/d {{ $req->tanggal_selesai->format('d M Y') }}</div>
-                            </td>
-                            <td class="px-6 py-4">
-                                @if($req->status === 'disetujui')
-                                    <span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2.5 py-1 rounded-md">Disetujui</span>
-                                @elseif($req->status === 'ditolak')
-                                    <span class="bg-rose-100 text-rose-700 text-[10px] font-bold px-2.5 py-1 rounded-md">Ditolak</span>
-                                @else
-                                    <span class="bg-amber-100 text-amber-700 text-[10px] font-bold px-2.5 py-1 rounded-md">Menunggu</span>
-                                @endif
-                            </td>
-                            <td class="px-6 py-4 text-right">
-                                <button type="button" 
-                                    onclick="openDetailModal(this)"
-                                    data-id="{{ $req->id }}"
-                                    data-kode="{{ $req->kode_pengajuan }}"
-                                    data-nama="{{ $req->employee->full_name ?? '-' }}"
-                                    data-nip="{{ $req->employee->employee_code ?? '-' }}"
-                                    data-jabatan="{{ $req->employee->position ?? '-' }}"
-                                    data-jenis="{{ $req->jenis_label }}"
-                                    data-keterangan="{{ $req->keterangan_jenis ?? '-' }}"
-                                    data-tanggal-mulai="{{ $req->tanggal_mulai->format('d M Y') }}"
-                                    data-tanggal-selesai="{{ $req->tanggal_selesai->format('d M Y') }}"
-                                    data-jumlah-hari="{{ $req->jumlah_hari }}"
-                                    data-alasan="{{ e($req->alasan) }}"
-                                    data-status="{{ $req->status }}"
-                                    data-status-label="{{ $req->status_label }}"
-                                    data-lampiran="{{ json_encode(array_map(fn($f) => asset('storage/' . $f), $req->lampiran_list)) }}"
-                                    data-created="{{ $req->created_at ? $req->created_at->format('d M Y, H:i') . ' WIB' : '-' }}"
-                                    data-approve-url="{{ route('cuti.approve', $req) }}"
-                                    data-reject-url="{{ route('cuti.reject', $req) }}"
-                                    class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold px-3 py-1.5 rounded-lg shadow-sm transition-colors inline-flex items-center space-x-1.5 cursor-pointer">
-                                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                    <span>Detail</span>
-                                </button>
-                            </td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="5" class="px-6 py-8 text-center text-slate-400 text-sm">Belum ada pengajuan cuti yang masuk.</td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
 
-            <!-- Server-Side Pagination Links -->
-            <div class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-medium">
-                <span>Menampilkan <strong>{{ $allRequests->firstItem() ?? 0 }}</strong> - <strong>{{ $allRequests->lastItem() ?? 0 }}</strong> dari <strong>{{ $allRequests->total() }}</strong> pengajuan cuti</span>
-                <div class="flex items-center space-x-1">
-                    {{ $allRequests->links('pagination::tailwind') }}
-                </div>
+                <!-- Tombol Tunggal Export Excel -->
+                <a href="{{ route('hrd.approval-cuti.export', request()->all()) }}" class="inline-flex items-center space-x-2 px-4 py-2.5 bg-[#11763e] hover:bg-[#0c592e] text-white font-bold text-xs sm:text-[13px] rounded-xl transition-all shadow-sm shrink-0 cursor-pointer" title="Unduh rekap cuti ke file Excel (.xlsx)">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span>Export Excel</span>
+                </a>
             </div>
         </div>
+        
+        <!-- Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-600 border-collapse">
+                <thead class="bg-slate-50/60 text-[11px] uppercase text-slate-400 font-bold border-b border-slate-200 tracking-wider">
+                    <tr>
+                        <th class="px-6 py-3.5">Karyawan</th>
+                        <th class="px-6 py-3.5">Jenis Cuti</th>
+                        <th class="px-6 py-3.5">Tanggal</th>
+                        <th class="px-6 py-3.5">Status</th>
+                        <th class="px-6 py-3.5 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    @forelse($allRequests as $req)
+                    <tr class="cuti-row hover:bg-slate-50/60 transition-colors" data-name="{{ strtolower($req->employee->full_name ?? '') }}" data-status="{{ strtolower($req->status) }}">
+                        <!-- 1. Karyawan -->
+                        <td class="px-6 py-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 overflow-hidden shrink-0">
+                                    <img src="{{ ($req->employee && $req->employee->photo) ? Storage::url($req->employee->photo) : ('https://ui-avatars.com/api/?name=' . urlencode($req->employee->full_name ?? 'U') . '&background=11763e&color=fff&bold=true') }}" alt="{{ $req->employee->full_name ?? 'Pegawai' }}" class="w-full h-full object-cover">
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-800 text-[13px] leading-snug truncate">
+                                        {{ $req->employee->full_name ?? '-' }}
+                                    </div>
+                                    <div class="text-[11px] text-slate-400 truncate mt-0.5">
+                                        {{ $req->employee->employee_code ?: ('AD-' . ($req->employee->id ?? '')) }} &bull; {{ $req->employee->position ?? ($req->employee->department ?? 'Staff') }}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- 2. Jenis Cuti -->
+                        <td class="px-6 py-4">
+                            <div class="font-bold text-slate-800 text-[13px]">
+                                {{ $req->jenis_label }}
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">
+                                {{ $req->jumlah_hari }} Hari{{ $req->alasan ? ' • ' . Str::limit($req->alasan, 35) : '' }}
+                            </div>
+                        </td>
+
+                        <!-- 3. Tanggal -->
+                        <td class="px-6 py-4">
+                            <div class="text-xs font-semibold text-slate-800">
+                                {{ $req->tanggal_mulai ? $req->tanggal_mulai->translatedFormat('d M Y') : '-' }}
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">
+                                s/d {{ $req->tanggal_selesai ? $req->tanggal_selesai->translatedFormat('d M Y') : '-' }}
+                            </div>
+                        </td>
+
+                        <!-- 4. Status -->
+                        <td class="px-6 py-4">
+                            @if($req->status === 'disetujui')
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    Disetujui
+                                </span>
+                            @elseif($req->status === 'ditolak')
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                    Ditolak
+                                </span>
+                            @else
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                    Menunggu
+                                </span>
+                            @endif
+                        </td>
+
+                        <!-- 5. Aksi -->
+                        <td class="px-6 py-4 text-right">
+                            <button type="button" 
+                                onclick="openDetailModal(this)"
+                                data-id="{{ $req->id }}"
+                                data-kode="{{ $req->kode_pengajuan }}"
+                                data-nama="{{ $req->employee->full_name ?? '-' }}"
+                                data-nip="{{ $req->employee->employee_code ?? '-' }}"
+                                data-jabatan="{{ $req->employee->position ?? '-' }}"
+                                data-jenis="{{ $req->jenis_label }}"
+                                data-keterangan="{{ $req->keterangan_jenis ?? '-' }}"
+                                data-tanggal-mulai="{{ $req->tanggal_mulai ? $req->tanggal_mulai->format('d M Y') : '-' }}"
+                                data-tanggal-selesai="{{ $req->tanggal_selesai ? $req->tanggal_selesai->format('d M Y') : '-' }}"
+                                data-jumlah-hari="{{ $req->jumlah_hari }}"
+                                data-alasan="{{ e($req->alasan) }}"
+                                data-status="{{ $req->status }}"
+                                data-status-label="{{ $req->status_label }}"
+                                data-lampiran="{{ json_encode(array_map(fn($f) => asset('storage/' . $f), $req->lampiran_list)) }}"
+                                data-created="{{ $req->created_at ? $req->created_at->format('d M Y, H:i') . ' WIB' : '-' }}"
+                                data-approve-url="{{ route('cuti.approve', $req) }}"
+                                data-reject-url="{{ route('cuti.reject', $req) }}"
+                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 hover:border-emerald-200 text-xs font-semibold transition-colors cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                <span>Detail</span>
+                            </button>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="5" class="px-6 py-12 text-center">
+                            <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            </div>
+                            <h3 class="text-sm font-bold text-slate-800 mb-1">Tidak Ada Data Pengajuan</h3>
+                            <p class="text-xs text-slate-500 max-w-sm mx-auto">Tidak ditemukan pengajuan cuti yang sesuai dengan kriteria filter saat ini.</p>
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Server-Side Pagination Links -->
+        <div class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-medium">
+            <span>Menampilkan <strong>{{ $allRequests->firstItem() ?? 0 }}</strong> - <strong>{{ $allRequests->lastItem() ?? 0 }}</strong> dari <strong>{{ $allRequests->total() }}</strong> pengajuan cuti</span>
+            <div class="flex items-center space-x-1">
+                {{ $allRequests->links('pagination::tailwind') }}
+            </div>
+        </div>
+    </div>
 
     <!-- Modal Detail Pengajuan Cuti (Compact & Presisi Modern HRIS Design) -->
     <div id="modalDetailCuti" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-200">

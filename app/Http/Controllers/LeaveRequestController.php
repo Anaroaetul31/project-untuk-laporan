@@ -4,12 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\Employee;
 use App\Models\LeaveRequest;
+use App\Models\Setting;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class LeaveRequestController extends Controller
 {
@@ -80,6 +87,373 @@ class LeaveRequestController extends Controller
         $allRequests = $query->latest()->paginate(10)->appends($request->query());
 
         return view('cuti.kelola', compact('allRequests', 'isAdmin', 'currentEmployee'));
+    }
+
+    /**
+     * Export data pengajuan cuti ke Excel (.xlsx) standar korporat eksekutif rapi dan mudah dibaca
+     */
+    public function export(Request $request)
+    {
+        $query = LeaveRequest::with('employee');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('kode_pengajuan', 'like', "%{$search}%")
+                    ->orWhere('alasan', 'like', "%{$search}%")
+                    ->orWhereHas('employee', function ($eq) use ($search) {
+                        $eq->where('full_name', 'like', "%{$search}%")
+                            ->orWhere('employee_code', 'like', "%{$search}%")
+                            ->orWhere('position', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $requests = $query->latest()->get();
+        $totalRequests = $requests->count();
+        $countDisetujui = $requests->where('status', 'disetujui')->count();
+        $countMenunggu = $requests->where('status', 'menunggu')->count();
+        $countDitolak = $requests->where('status', 'ditolak')->count();
+        $totalHariCuti = $requests->sum('jumlah_hari');
+
+        $setting = Setting::first();
+        $namaPerusahaan = $setting->nama_kantor ?? 'PT Akses Digital Nusantara';
+
+        $spreadsheet = new Spreadsheet;
+        $spreadsheet->getDefaultStyle()->getFont()->setName('Segoe UI')->setSize(10);
+
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Persetujuan Cuti');
+        $sheet->setShowGridLines(true);
+
+        // Atur zoom 85% agar seluruh kolom tampil lapang & langsung terbaca tanpa scroll horizontal
+        $sheet->getSheetView()->setZoomScale(85);
+
+        // Page setup landscape A4
+        $sheet->getPageSetup()->setOrientation(PageSetup::ORIENTATION_LANDSCAPE);
+        $sheet->getPageSetup()->setPaperSize(PageSetup::PAPERSIZE_A4);
+
+        // 1. Judul Dokumen Standar Laporan Eksekutif
+        $sheet->setCellValue('A1', 'LAPORAN PENGAJUAN & PERSETUJUAN CUTI KARYAWAN');
+        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(15)->getColor()->setRGB('11763E');
+        $sheet->getRowDimension(1)->setRowHeight(24);
+
+        $tanggalUnduh = Carbon::now()->locale('id')->translatedFormat('d F Y, H:i').' WIB';
+        $filterKeterangan = '';
+        if ($request->filled('status')) {
+            $filterKeterangan .= '  •  Filter Status: '.ucfirst($request->status);
+        }
+        if ($request->filled('search')) {
+            $filterKeterangan .= '  •  Pencarian: "'.$request->search.'"';
+        }
+
+        $sheet->setCellValue('A2', $namaPerusahaan.'  •  Tanggal Unduh: '.$tanggalUnduh.$filterKeterangan);
+        $sheet->getStyle('A2')->getFont()->setSize(9.5)->getColor()->setRGB('64748B');
+        $sheet->getRowDimension(2)->setRowHeight(18);
+
+        // Baris pemisah
+        $sheet->getRowDimension(3)->setRowHeight(8);
+
+        // 2. Kartu Ringkasan Eksekutif (KPI Cards Baris 4-5)
+        $cardBorder = [
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['rgb' => 'E2E8F0'],
+                ],
+            ],
+        ];
+
+        // Card 1: Total Pengajuan
+        $sheet->mergeCells('A4:B4');
+        $sheet->mergeCells('A5:B5');
+        $sheet->setCellValue('A4', 'TOTAL PENGAJUAN');
+        $sheet->setCellValue('A5', $totalRequests.' Berkas');
+        $sheet->getStyle('A4')->getFont()->setSize(8)->setBold(true)->getColor()->setRGB('64748B');
+        $sheet->getStyle('A5')->getFont()->setSize(13)->setBold(true)->getColor()->setRGB('0F172A');
+        $sheet->getStyle('A4:B5')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('A4:B5')->applyFromArray([
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'F8FAFC']],
+        ]);
+        $sheet->getStyle('A4:B5')->applyFromArray($cardBorder);
+
+        // Card 2: Disetujui
+        $sheet->mergeCells('C4:D4');
+        $sheet->mergeCells('C5:D5');
+        $sheet->setCellValue('C4', 'DISETUJUI');
+        $sheet->setCellValue('C5', $countDisetujui.' Pengajuan');
+        $sheet->getStyle('C4')->getFont()->setSize(8)->setBold(true)->getColor()->setRGB('15803D');
+        $sheet->getStyle('C5')->getFont()->setSize(13)->setBold(true)->getColor()->setRGB('15803D');
+        $sheet->getStyle('C4:D5')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('C4:D5')->applyFromArray([
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'F0FDF4']],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'BBF7D0']]],
+        ]);
+
+        // Card 3: Menunggu
+        $sheet->mergeCells('E4:F4');
+        $sheet->mergeCells('E5:F5');
+        $sheet->setCellValue('E4', 'MENUNGGU TINDAKAN');
+        $sheet->setCellValue('E5', $countMenunggu.' Antrean');
+        $sheet->getStyle('E4')->getFont()->setSize(8)->setBold(true)->getColor()->setRGB('B45309');
+        $sheet->getStyle('E5')->getFont()->setSize(13)->setBold(true)->getColor()->setRGB('B45309');
+        $sheet->getStyle('E4:F5')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('E4:F5')->applyFromArray([
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'FFFBEB']],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'FDE68A']]],
+        ]);
+
+        // Card 4: Ditolak
+        $sheet->mergeCells('G4:H4');
+        $sheet->mergeCells('G5:H5');
+        $sheet->setCellValue('G4', 'DITOLAK');
+        $sheet->setCellValue('G5', $countDitolak.' Berkas');
+        $sheet->getStyle('G4')->getFont()->setSize(8)->setBold(true)->getColor()->setRGB('B91C1C');
+        $sheet->getStyle('G5')->getFont()->setSize(13)->setBold(true)->getColor()->setRGB('B91C1C');
+        $sheet->getStyle('G4:H5')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('G4:H5')->applyFromArray([
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'FEF2F2']],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'FECACA']]],
+        ]);
+
+        // Card 5: Total Hari Cuti
+        $sheet->mergeCells('I4:L4');
+        $sheet->mergeCells('I5:L5');
+        $sheet->setCellValue('I4', 'TOTAL DURASI CUTI');
+        $sheet->setCellValue('I5', $totalHariCuti.' Hari Kerja');
+        $sheet->getStyle('I4')->getFont()->setSize(8)->setBold(true)->getColor()->setRGB('0369A1');
+        $sheet->getStyle('I5')->getFont()->setSize(13)->setBold(true)->getColor()->setRGB('0369A1');
+        $sheet->getStyle('I4:L5')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('I4:L5')->applyFromArray([
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'F0F9FF']],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'BAE6FD']]],
+        ]);
+
+        $sheet->getRowDimension(4)->setRowHeight(16);
+        $sheet->getRowDimension(5)->setRowHeight(22);
+        $sheet->getRowDimension(6)->setRowHeight(10); // Spacing sebelum tabel
+
+        // 3. Header Tabel Standar
+        $headers = [
+            'A7' => 'No',
+            'B7' => 'Kode Pengajuan',
+            'C7' => 'NIK / ID Pegawai',
+            'D7' => 'Nama Karyawan',
+            'E7' => 'Divisi',
+            'F7' => 'Jabatan',
+            'G7' => 'Jenis Cuti',
+            'H7' => 'Tanggal Mulai',
+            'I7' => 'Tanggal Selesai',
+            'J7' => 'Durasi Cuti',
+            'K7' => 'Status',
+            'L7' => 'Alasan Pengajuan',
+        ];
+
+        foreach ($headers as $cell => $text) {
+            $sheet->setCellValue($cell, $text);
+        }
+
+        $headerColor = '11763E'; // Brand corporate green
+        $sheet->getStyle('A7:L7')->applyFromArray([
+            'font' => [
+                'bold' => true,
+                'size' => 10,
+                'color' => ['rgb' => 'FFFFFF'],
+            ],
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => ['rgb' => $headerColor],
+            ],
+            'alignment' => [
+                'vertical' => Alignment::VERTICAL_CENTER,
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['rgb' => '0E5C31'],
+                ],
+            ],
+        ]);
+
+        $sheet->getStyle('D7')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $sheet->getStyle('E7')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $sheet->getStyle('F7')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $sheet->getStyle('L7')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $sheet->getRowDimension(7)->setRowHeight(28);
+
+        // Freeze baris header agar tetap terlihat saat scroll data
+        $sheet->freezePane('A8');
+
+        // 4. Baris Data (Tampilan Bersih, Jelas, & Ber-Badge Warna)
+        $row = 8;
+        $no = 1;
+
+        $borderGrid = [
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['rgb' => 'E2E8F0'],
+                ],
+            ],
+        ];
+
+        if ($totalRequests === 0) {
+            $sheet->mergeCells('A8:L8');
+            $sheet->setCellValue('A8', 'Belum ada data pengajuan cuti yang sesuai dengan filter pencarian.');
+            $sheet->getStyle('A8')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+            $sheet->getStyle('A8')->getFont()->setItalic(true)->setSize(10)->getColor()->setRGB('64748B');
+            $sheet->getStyle('A8:L8')->applyFromArray($borderGrid);
+            $sheet->getRowDimension(8)->setRowHeight(28);
+            $row = 9;
+        } else {
+            foreach ($requests as $item) {
+                $isZebra = ($no % 2 === 0);
+                $emp = $item->employee;
+
+                $sheet->setCellValue('A'.$row, $no);
+                $sheet->setCellValue('B'.$row, $item->kode_pengajuan);
+                $sheet->setCellValue('C'.$row, $emp ? ($emp->employee_code ?: ('AD-'.$emp->id)) : '-');
+                $sheet->setCellValue('D'.$row, $emp ? $emp->full_name : 'Karyawan');
+                $sheet->setCellValue('E'.$row, $emp ? ($emp->department ?: '-') : '-');
+                $sheet->setCellValue('F'.$row, $emp ? ($emp->position ?: '-') : '-');
+                $sheet->setCellValue('G'.$row, $item->jenis_label);
+                $sheet->setCellValue('H'.$row, $item->tanggal_mulai ? Carbon::parse($item->tanggal_mulai)->format('d/m/Y') : '-');
+                $sheet->setCellValue('I'.$row, $item->tanggal_selesai ? Carbon::parse($item->tanggal_selesai)->format('d/m/Y') : '-');
+                $sheet->setCellValue('J'.$row, (int) $item->jumlah_hari);
+                $sheet->setCellValue('K'.$row, $item->status_label);
+                $sheet->setCellValue('L'.$row, $item->alasan ?: '-');
+
+                // Alignment & Formatting
+                $sheet->getStyle('A'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle('B'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle('C'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle('D'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+                $sheet->getStyle('E'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+                $sheet->getStyle('F'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+                $sheet->getStyle('G'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle('H'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle('I'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle('J'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle('J'.$row)->getNumberFormat()->setFormatCode('#,##0" Hari"');
+                $sheet->getStyle('K'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle('L'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT)->setWrapText(true);
+
+                // Font & Grid Borders
+                $sheet->getStyle('A'.$row.':L'.$row)->getFont()->setSize(9.5)->getColor()->setRGB('1E293B');
+                $sheet->getStyle('B'.$row)->getFont()->setBold(true);
+                $sheet->getStyle('D'.$row)->getFont()->setBold(true);
+                $sheet->getStyle('J'.$row)->getFont()->setBold(true);
+
+                // Badge Status Warna Bersih
+                if ($item->status === 'disetujui') {
+                    $sheet->getStyle('K'.$row)->applyFromArray([
+                        'font' => ['bold' => true, 'color' => ['rgb' => '15803D']],
+                        'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'DCFCE7']],
+                    ]);
+                } elseif ($item->status === 'ditolak') {
+                    $sheet->getStyle('K'.$row)->applyFromArray([
+                        'font' => ['bold' => true, 'color' => ['rgb' => 'B91C1C']],
+                        'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'FEE2E2']],
+                    ]);
+                } else {
+                    $sheet->getStyle('K'.$row)->applyFromArray([
+                        'font' => ['bold' => true, 'color' => ['rgb' => 'B45309']],
+                        'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'FEF3C7']],
+                    ]);
+                }
+
+                // Zebra Striping Lembut (Slate Soft)
+                if ($isZebra) {
+                    $sheet->getStyle('A'.$row.':J'.$row)->getFill()
+                        ->setFillType(Fill::FILL_SOLID)
+                        ->getStartColor()->setRGB('F8FAFC');
+                    $sheet->getStyle('L'.$row)->getFill()
+                        ->setFillType(Fill::FILL_SOLID)
+                        ->getStartColor()->setRGB('F8FAFC');
+                }
+
+                // Dynamic row height based on text length to prevent text clipping
+                $alasanLen = mb_strlen($item->alasan ?? '');
+                $lineCount = max(1, (int) ceil($alasanLen / 35));
+                $rowHeight = $lineCount > 1 ? ($lineCount * 17 + 8) : 26;
+
+                $sheet->getStyle('A'.$row.':L'.$row)->applyFromArray($borderGrid);
+                $sheet->getStyle('A'.$row.':L'.$row)->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
+                $sheet->getRowDimension($row)->setRowHeight($rowHeight);
+
+                $row++;
+                $no++;
+            }
+        }
+
+        // 5. Baris Total (Elegan & Jelas)
+        $sheet->mergeCells('A'.$row.':I'.$row);
+        $sheet->setCellValue('A'.$row, 'TOTAL DURASI CUTI :');
+        $sheet->getStyle('A'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT)->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('A'.$row)->getFont()->setBold(true)->setSize(10)->getColor()->setRGB('11763E');
+
+        if ($totalRequests > 0) {
+            $sheet->setCellValue('J'.$row, '=SUM(J8:J'.($row - 1).')');
+        } else {
+            $sheet->setCellValue('J'.$row, 0);
+        }
+        $sheet->getStyle('J'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('J'.$row)->getNumberFormat()->setFormatCode('#,##0" Hari"');
+        $sheet->getStyle('J'.$row)->getFont()->setBold(true)->setSize(10)->getColor()->setRGB('11763E');
+
+        $sheet->mergeCells('K'.$row.':L'.$row);
+        $sheet->setCellValue('K'.$row, 'Total: '.$totalRequests.' Pengajuan ('.$countDisetujui.' Disetujui, '.$countMenunggu.' Menunggu)');
+        $sheet->getStyle('K'.$row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT)->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('K'.$row)->getFont()->setItalic(true)->setSize(9)->getColor()->setRGB('475569');
+
+        $sheet->getStyle('A'.$row.':L'.$row)->applyFromArray([
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => ['rgb' => 'F0FDF4'],
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['rgb' => 'CBD5E1'],
+                ],
+                'top' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => '86EFAC']],
+                'bottom' => ['borderStyle' => Border::BORDER_DOUBLE, 'color' => ['rgb' => '11763E']],
+            ],
+        ]);
+        $sheet->getRowDimension($row)->setRowHeight(26);
+
+        // 6. Lebar Kolom Proporsional & Pas
+        $sheet->getColumnDimension('A')->setWidth(6);
+        $sheet->getColumnDimension('B')->setWidth(18);
+        $sheet->getColumnDimension('C')->setWidth(16);
+        $sheet->getColumnDimension('D')->setWidth(24);
+        $sheet->getColumnDimension('E')->setWidth(20);
+        $sheet->getColumnDimension('F')->setWidth(18);
+        $sheet->getColumnDimension('G')->setWidth(16);
+        $sheet->getColumnDimension('H')->setWidth(14);
+        $sheet->getColumnDimension('I')->setWidth(14);
+        $sheet->getColumnDimension('J')->setWidth(14);
+        $sheet->getColumnDimension('K')->setWidth(15);
+        $sheet->getColumnDimension('L')->setWidth(35);
+
+        $filename = 'laporan_persetujuan_cuti_'.date('Y-m-d_His').'.xlsx';
+        $headers = [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
+        ];
+
+        return response()->stream(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, 200, $headers);
     }
 
     public function store(Request $request)
