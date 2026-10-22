@@ -480,7 +480,7 @@
                                     <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                     <span>Lembur Terhitung Otomatis</span>
                                 </span>
-                                <span class="font-mono font-extrabold px-2 py-0.5 bg-blue-600 text-white rounded-full text-[11px]">{{ $todayAttendance->overtime_hours }} Jam</span>
+                                <span class="font-mono font-extrabold px-2 py-0.5 bg-blue-600 text-white rounded-full text-[11px]">{{ (int)$todayAttendance->overtime_hours }} Jam</span>
                             </div>
                         @endif
                     </div>

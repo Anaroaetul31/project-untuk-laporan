@@ -433,7 +433,7 @@
                                     @endif
                                     @if(($pay->overtime_pay ?? 0) > 0)
                                         <span class="inline-flex items-center space-x-1 text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
-                                            <span>Lembur: +Rp {{ number_format($pay->overtime_pay, 0, ',', '.') }} ({{ $pay->overtime_hours }}j)</span>
+                                            <span>Lembur: +Rp {{ number_format($pay->overtime_pay, 0, ',', '.') }} ({{ (int)$pay->overtime_hours }}j)</span>
                                         </span>
                                     @endif
                                 </div>
@@ -695,7 +695,7 @@
                     if (lateEl) lateEl.textContent = `Toleransi: ≤${data.max_late_bonus}x`;
                     if (overtimeEl) overtimeEl.textContent = `${data.total_overtime_hours || 0} Jam (Rp ${formatNumberWithDots(data.total_overtime_pay || 0)})`;
                     if (bonusEl) bonusEl.textContent = `${data.eligible_bonus_count} Pegawai Layak`;
-                    if (notesEl) notesEl.innerHTML = `<svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>Total ${data.total_employees} pegawai: ${data.eligible_bonus_count} orang berhak bonus, dan total ${data.total_overtime_hours || 0} jam lembur disetujui bernilai Rp ${formatNumberWithDots(data.total_overtime_pay || 0)}.</span>`;
+                    if (notesEl) notesEl.innerHTML = `<svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>Total ${data.total_employees} pegawai: ${data.eligible_bonus_count} orang berhak bonus, dan total ${data.total_overtime_hours || 0} jam lembur otomatis bernilai Rp ${formatNumberWithDots(data.total_overtime_pay || 0)}.</span>`;
                     if (badge) {
                         badge.textContent = `${data.eligible_bonus_count} Berhak Bonus`;
                         badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
@@ -718,7 +718,7 @@
                     if (lateEl) lateEl.textContent = `${data.late_days} Kali`;
                     if (overtimeEl) overtimeEl.textContent = `${data.overtime_hours || 0} Jam (Rp ${formatNumberWithDots(data.overtime_pay || 0)})`;
                     if (bonusEl) bonusEl.textContent = `Rp ${formatNumberWithDots(data.bonus)}`;
-                    if (notesEl) notesEl.innerHTML = `<svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>${data.bonus_notes} &bull; Lembur Disetujui: ${data.overtime_hours || 0} Jam (Rp ${formatNumberWithDots(data.overtime_pay || 0)})</span>`;
+                    if (notesEl) notesEl.innerHTML = `<svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>${data.bonus_notes} &bull; Lembur Otomatis: ${data.overtime_hours || 0} Jam (Rp ${formatNumberWithDots(data.overtime_pay || 0)})</span>`;
 
                     if (badge) {
                         if (data.eligible_bonus) {

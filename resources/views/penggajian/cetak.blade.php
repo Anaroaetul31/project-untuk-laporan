@@ -199,7 +199,7 @@
                     @if($overtimePay > 0)
                     <tr class="bg-blue-50/40">
                         <td class="py-2 px-4 text-blue-900 font-semibold border-r border-slate-300">
-                            Upah Lembur ({{ $overtimeHours }} Jam)
+                            Upah Lembur ({{ (int)$overtimeHours }} Jam)
                         </td>
                         <td class="py-2 px-4 text-right font-mono-num font-bold text-blue-700">+{{ number_format($overtimePay, 0, ',', '.') }}</td>
                     </tr>

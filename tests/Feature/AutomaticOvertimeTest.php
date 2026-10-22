@@ -11,17 +11,17 @@ class AutomaticOvertimeTest extends TestCase
      * Helper to compute overtime according to the rule:
      * melebihi batas pulang yang ditentukan minimal 1 jam (60 menit)
      */
-    private function calculateAutomaticOvertime(string $jamPulang, string $clockOutTime): float
+    private function calculateAutomaticOvertime(string $jamPulang, string $clockOutTime): int
     {
         $jamPulangClean = strlen($jamPulang) === 5 ? $jamPulang.':00' : $jamPulang;
         $jamPulangCarbon = Carbon::createFromFormat('H:i:s', $jamPulangClean);
         $clockOutCarbon = Carbon::createFromFormat('H:i:s', strlen($clockOutTime) === 5 ? $clockOutTime.':00' : $clockOutTime);
 
-        $overtimeHours = 0.00;
+        $overtimeHours = 0;
         if ($clockOutCarbon->gt($jamPulangCarbon)) {
             $diffMinutes = abs($clockOutCarbon->diffInMinutes($jamPulangCarbon));
             if ($diffMinutes >= 60) {
-                $overtimeHours = round($diffMinutes / 60, 2);
+                $overtimeHours = (int) floor($diffMinutes / 60);
             }
         }
 
@@ -30,54 +30,59 @@ class AutomaticOvertimeTest extends TestCase
 
     public function test_no_overtime_when_clock_out_is_at_or_before_jam_pulang(): void
     {
-        $this->assertEquals(0.00, $this->calculateAutomaticOvertime('16:00:00', '16:00:00'));
-        $this->assertEquals(0.00, $this->calculateAutomaticOvertime('16:00:00', '15:55:00'));
+        $this->assertEquals(0, $this->calculateAutomaticOvertime('16:00:00', '16:00:00'));
+        $this->assertEquals(0, $this->calculateAutomaticOvertime('16:00:00', '15:55:00'));
     }
 
     public function test_no_overtime_when_clock_out_is_less_than_one_hour_past_jam_pulang(): void
     {
-        // 30 menit lewat jam pulang -> belum 1 jam -> 0
-        $this->assertEquals(0.00, $this->calculateAutomaticOvertime('16:00:00', '16:30:00'));
-        // 45 menit lewat jam pulang -> belum 1 jam -> 0
-        $this->assertEquals(0.00, $this->calculateAutomaticOvertime('16:00:00', '16:45:00'));
-        // 59 menit lewat jam pulang -> belum 1 jam -> 0
-        $this->assertEquals(0.00, $this->calculateAutomaticOvertime('16:00:00', '16:59:00'));
+        // Kurang dari 1 jam lewat jam pulang -> belum terhitung lembur -> 0
+        $this->assertEquals(0, $this->calculateAutomaticOvertime('16:00:00', '16:30:00'));
+        $this->assertEquals(0, $this->calculateAutomaticOvertime('16:00:00', '16:45:00'));
+        $this->assertEquals(0, $this->calculateAutomaticOvertime('16:00:00', '16:59:00'));
     }
 
     public function test_overtime_calculated_when_at_least_one_hour(): void
     {
-        // Tepat 1 jam lewat (17:00) -> 1.0 jam
-        $this->assertEquals(1.00, $this->calculateAutomaticOvertime('16:00:00', '17:00:00'));
+        // Tepat 1 jam lewat (17:00) -> 1 jam
+        $this->assertEquals(1, $this->calculateAutomaticOvertime('16:00:00', '17:00:00'));
 
-        // 1 jam 30 menit (17:30) -> 1.5 jam
-        $this->assertEquals(1.50, $this->calculateAutomaticOvertime('16:00:00', '17:30:00'));
+        // 1 jam 30 menit (17:30) -> tetap dianggap 1 jam (pembulatan ke bawah)
+        $this->assertEquals(1, $this->calculateAutomaticOvertime('16:00:00', '17:30:00'));
 
-        // 2 jam lewat (18:00) -> 2.0 jam
-        $this->assertEquals(2.00, $this->calculateAutomaticOvertime('16:00:00', '18:00:00'));
+        // 1 jam 59 menit (17:59) -> tetap 1 jam
+        $this->assertEquals(1, $this->calculateAutomaticOvertime('16:00:00', '17:59:00'));
 
-        // 2 jam 15 menit (18:15) -> 2.25 jam
-        $this->assertEquals(2.25, $this->calculateAutomaticOvertime('16:00:00', '18:15:00'));
+        // 2 jam lewat (18:00) -> 2 jam
+        $this->assertEquals(2, $this->calculateAutomaticOvertime('16:00:00', '18:00:00'));
+
+        // 2 jam 15 menit (18:15) -> 2 jam
+        $this->assertEquals(2, $this->calculateAutomaticOvertime('16:00:00', '18:15:00'));
+
+        // 2 jam 45 menit (18:45) -> 2 jam
+        $this->assertEquals(2, $this->calculateAutomaticOvertime('16:00:00', '18:45:00'));
     }
 
     public function test_overtime_calculation_with_custom_shift_jam_pulang(): void
     {
-        // Shift yang jam pulangnya 17:00
-        $this->assertEquals(0.00, $this->calculateAutomaticOvertime('17:00:00', '17:55:00'));
-        $this->assertEquals(1.00, $this->calculateAutomaticOvertime('17:00:00', '18:00:00'));
-        $this->assertEquals(2.00, $this->calculateAutomaticOvertime('17:00:00', '19:00:00'));
+        // Shift yang jam pulangnya 15:00 (Shift Siang)
+        $this->assertEquals(0, $this->calculateAutomaticOvertime('15:00:00', '15:50:00'));
+        $this->assertEquals(1, $this->calculateAutomaticOvertime('15:00:00', '16:00:00'));
+        $this->assertEquals(1, $this->calculateAutomaticOvertime('15:00:00', '16:30:00'));
+        $this->assertEquals(2, $this->calculateAutomaticOvertime('15:00:00', '17:00:00'));
     }
 
     public function test_overtime_pay_calculation(): void
     {
-        $overtimeHoursDay1 = $this->calculateAutomaticOvertime('16:00:00', '18:00:00'); // 2.0 jam
-        $overtimeHoursDay2 = $this->calculateAutomaticOvertime('16:00:00', '17:30:00'); // 1.5 jam
-        $overtimeHoursDay3 = $this->calculateAutomaticOvertime('16:00:00', '16:40:00'); // 0.0 jam (kurang dari 1 jam)
+        $overtimeHoursDay1 = $this->calculateAutomaticOvertime('16:00:00', '18:00:00'); // 2 jam
+        $overtimeHoursDay2 = $this->calculateAutomaticOvertime('16:00:00', '17:30:00'); // 1 jam (1 jam 30 menit tetap 1 jam)
+        $overtimeHoursDay3 = $this->calculateAutomaticOvertime('16:00:00', '16:40:00'); // 0 jam (< 1 jam)
 
         $totalHours = $overtimeHoursDay1 + $overtimeHoursDay2 + $overtimeHoursDay3;
-        $this->assertEquals(3.50, $totalHours);
+        $this->assertEquals(3, $totalHours);
 
         $ratePerHour = 20000;
         $totalOvertimePay = $totalHours * $ratePerHour;
-        $this->assertEquals(70000, $totalOvertimePay);
+        $this->assertEquals(60000, $totalOvertimePay);
     }
 }

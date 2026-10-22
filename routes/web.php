@@ -555,11 +555,11 @@ Route::post('/absensi/store', function (Request $request) {
                 $nightJamPulangClean = strlen($nightShiftJamPulang) === 5 ? $nightShiftJamPulang.':00' : $nightShiftJamPulang;
                 $nightPulangCarbon = Carbon::createFromFormat('H:i:s', $nightJamPulangClean);
                 $clockOutCarbon = Carbon::createFromFormat('H:i:s', $time);
-                $overtimeHours = 0.00;
+                $overtimeHours = 0;
                 if ($clockOutCarbon->gt($nightPulangCarbon)) {
-                    $diffMinutes = $clockOutCarbon->diffInMinutes($nightPulangCarbon);
+                    $diffMinutes = abs($clockOutCarbon->diffInMinutes($nightPulangCarbon));
                     if ($diffMinutes >= 60) {
-                        $overtimeHours = round($diffMinutes / 60, 2);
+                        $overtimeHours = (int) floor($diffMinutes / 60);
                     }
                 }
 
@@ -614,8 +614,8 @@ Route::post('/absensi/store', function (Request $request) {
             ]);
         }
 
-        // Hitung Lembur Otomatis jika melebihi batas jam pulang yang ditentukan minimal 1 jam (60 menit)
-        $overtimeHours = 0.00;
+        // Hitung Lembur Otomatis jika melebihi batas jam pulang yang ditentukan minimal 1 jam (kelebihan jam penuh / pembulatan ke bawah)
+        $overtimeHours = 0;
         $jamPulangClean = strlen($jamPulang) === 5 ? $jamPulang.':00' : $jamPulang;
         $jamPulangCarbon = Carbon::createFromFormat('H:i:s', $jamPulangClean);
         $clockOutCarbon = Carbon::createFromFormat('H:i:s', $time);
@@ -623,7 +623,7 @@ Route::post('/absensi/store', function (Request $request) {
         if ($clockOutCarbon->gt($jamPulangCarbon)) {
             $diffMinutes = abs($clockOutCarbon->diffInMinutes($jamPulangCarbon));
             if ($diffMinutes >= 60) {
-                $overtimeHours = round($diffMinutes / 60, 2);
+                $overtimeHours = (int) floor($diffMinutes / 60);
             }
         }
 

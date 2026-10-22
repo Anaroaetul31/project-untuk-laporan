@@ -260,10 +260,10 @@
                     <div class="flex justify-between items-center py-2.5 border-b border-blue-100/50 border-dashed bg-blue-50/70 -mx-1.5 px-2 rounded-lg">
                         <div>
                             <div class="flex items-center space-x-1.5">
-                                <span class="text-xs font-bold text-blue-900">Upah Lembur Resmi</span>
-                                <span class="text-[9px] bg-blue-200 text-blue-900 font-extrabold px-1.5 py-0.2 rounded-full">{{ $currentPayroll->overtime_hours ?? 0 }} Jam</span>
+                                <span class="text-xs font-bold text-blue-900">Upah Lembur</span>
+                                <span class="text-[9px] bg-blue-200 text-blue-900 font-extrabold px-1.5 py-0.2 rounded-full">{{ (int)($currentPayroll->overtime_hours ?? 0) }} Jam</span>
                             </div>
-                            <div class="text-[10px] text-blue-700/80">Disetujui HRD</div>
+                            <div class="text-[10px] text-blue-700/80">Otomatis Presensi Pulang</div>
                         </div>
                         <div class="text-[13px] font-bold text-blue-700 font-mono">+Rp {{ number_format($currentPayroll->overtime_pay, 0, ',', '.') }}</div>
                     </div>
