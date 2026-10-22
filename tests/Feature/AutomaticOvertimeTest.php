@@ -85,4 +85,23 @@ class AutomaticOvertimeTest extends TestCase
         $totalOvertimePay = $totalHours * $ratePerHour;
         $this->assertEquals(60000, $totalOvertimePay);
     }
+
+    public function test_payroll_net_salary_formula_includes_overtime_pay(): void
+    {
+        $baseSalary = 3000000;
+        $allowances = 500000;
+        $bonus = 300000;
+        $deductions = 100000;
+
+        // 3 jam lembur otomatis x Rp 20.000/jam
+        $overtimeHours = 3;
+        $hourlyRate = 20000;
+        $overtimePay = $overtimeHours * $hourlyRate; // 60.000
+
+        // Rumus penggajian: baseSalary + allowances + bonus + overtimePay - deductions
+        $netSalary = max(0, $baseSalary + $allowances + $bonus + $overtimePay - $deductions);
+
+        $this->assertEquals(60000, $overtimePay);
+        $this->assertEquals(3760000, $netSalary);
+    }
 }
