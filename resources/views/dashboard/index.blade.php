@@ -50,9 +50,7 @@
                 $isCanClockOut = !$isAlreadyClockedOut && ($currentTime >= date('H:i:s', strtotime($jamPulangSetting)));
                 $isPastJamMasuk = $currentTime >= date('H:i:s', strtotime($jamMasukSetting));
                 $isLateNotice = !$isAlreadyClockedIn && $isPastJamMasuk;
-                $todayOvertime = $employee ? \App\Models\OvertimeRequest::where('employee_id', $employee->id)->whereDate('tanggal', date('Y-m-d'))->first() : null;
-                $isClockOutNotice = $isAlreadyClockedIn && !$isAlreadyClockedOut && $isCanClockOut && empty($todayOvertime);
-                $showOvertimePrompt = $isAlreadyClockedIn && !$isAlreadyClockedOut && $isCanClockOut && empty($todayOvertime);
+                $isClockOutNotice = $isAlreadyClockedIn && !$isAlreadyClockedOut && $isCanClockOut;
             @endphp
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
                 <h1 class="text-2xl sm:text-3xl lg:text-[32px] font-extrabold text-white mb-2 sm:mb-3 tracking-tight leading-tight">Selamat Pagi, {{ explode(' ', $name)[0] }}!</h1>
@@ -256,7 +254,7 @@
     </div>
 
     <!-- Peringatan Jika Sudah Jam Pulang (16:00) Tapi Belum Absen Pulang & Belum Mengajukan Lembur -->
-    <div id="alert-belum-pulang" class="{{ ($isAlreadyClockedIn && !$isAlreadyClockedOut && $isCanClockOut && empty($todayOvertime)) ? 'flex' : 'hidden' }} bg-gradient-to-r from-amber-500/10 via-rose-500/10 to-amber-500/10 border-2 border-amber-400/80 rounded-2xl p-4 sm:p-5 shadow-lg shadow-amber-500/5 flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all">
+    <div id="alert-belum-pulang" class="{{ ($isAlreadyClockedIn && !$isAlreadyClockedOut && $isCanClockOut) ? 'flex' : 'hidden' }} bg-gradient-to-r from-amber-500/10 via-rose-500/10 to-amber-500/10 border-2 border-amber-400/80 rounded-2xl p-4 sm:p-5 shadow-lg shadow-amber-500/5 flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all">
         <div class="flex items-start sm:items-center space-x-4">
             <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/30 animate-pulse">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -275,7 +273,7 @@
                 </div>
                 <h3 class="text-base font-bold text-slate-800 mt-1">Anda Belum Melakukan Presensi Pulang Hari Ini!</h3>
                 <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                    Jam kerja reguler hari ini telah selesai sejak pukul <strong class="text-slate-800">{{ $jamPulangFmt }} WIB</strong>. Harap segera catat kepulangan Anda. Jika Anda pulang tanpa mengajukan lembur resmi, maka kelebihan jam kerja setelah jam {{ $jamPulangFmt }} WIB tidak akan dihitung sebagai lembur.
+                    Jam kerja reguler hari ini telah selesai sejak pukul <strong class="text-slate-800">{{ $jamPulangFmt }} WIB</strong>. Harap segera catat kepulangan Anda. Kepulangan yang melebihi batas jam kerja minimal 1 jam akan otomatis terhitung sebagai lembur.
                 </p>
             </div>
         </div>
@@ -284,12 +282,6 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                 <span>Presensi Pulang Sekarang</span>
             </a>
-            @if(!$todayOvertime)
-                <button type="button" onclick="openOvertimeModal()" class="w-full sm:w-auto px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md shadow-blue-700/20 flex items-center justify-center space-x-2 transition-all hover:scale-[1.02] cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span>Ajukan Lembur</span>
-                </button>
-            @endif
         </div>
     </div>
 
@@ -477,67 +469,28 @@
                         <span>Presensi Masuk Sekarang</span>
                     </a>
                 @elseif($isAlreadyClockedOut)
-                    <button type="button" disabled class="flex-1 bg-slate-100 border border-slate-200 text-slate-400 font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 cursor-not-allowed select-none">
-                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Sudah Presensi Pulang</span>
-                    </button>
+                    <div class="flex-1 flex flex-col gap-2">
+                        <button type="button" disabled class="w-full bg-slate-100 border border-slate-200 text-slate-500 font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 cursor-not-allowed select-none">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>Sudah Presensi Pulang ({{ substr($todayAttendance->clock_out_time, 0, 5) }} WIB)</span>
+                        </button>
+                        @if(($todayAttendance->overtime_hours ?? 0) > 0)
+                            <div class="p-2.5 bg-blue-50 border border-blue-200 text-blue-800 rounded-xl text-xs flex items-center justify-between">
+                                <span class="font-bold flex items-center space-x-1.5">
+                                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span>Lembur Terhitung Otomatis</span>
+                                </span>
+                                <span class="font-mono font-extrabold px-2 py-0.5 bg-blue-600 text-white rounded-full text-[11px]">{{ $todayAttendance->overtime_hours }} Jam</span>
+                            </div>
+                        @endif
+                    </div>
                 @elseif($isCanClockOut)
                     <div class="flex-1 flex flex-col gap-2.5">
-                        @if($todayOvertime)
-                            @if($todayOvertime->status === 'menunggu')
-                                <div class="p-3 bg-amber-50 border border-amber-200/90 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900 shadow-2xs">
-                                    <div class="flex items-center space-x-2.5 min-w-0">
-                                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
-                                        <div class="min-w-0">
-                                            <div class="font-bold text-amber-900 leading-tight">Pengajuan Lembur Menunggu Persetujuan HRD</div>
-                                            <div class="text-[11px] text-amber-700/90 truncate mt-0.5">{{ $todayOvertime->durasi_jam }} Jam ({{ substr($todayOvertime->jam_mulai,0,5) }} - {{ substr($todayOvertime->jam_selesai,0,5) }} WIB) &bull; {{ $todayOvertime->keterangan_pekerjaan }}</div>
-                                        </div>
-                                    </div>
-                                    <div class="shrink-0">
-                                        <span class="px-3 py-1 text-xs font-semibold bg-amber-200/80 text-amber-900 rounded-full">Menunggu</span>
-                                    </div>
-                                </div>
-                            @elseif($todayOvertime->status === 'disetujui')
-                                <div id="overtime-card-disetujui" class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-900 shadow-2xs">
-                                    <div class="flex items-center space-x-2.5 min-w-0">
-                                        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                        <div class="min-w-0">
-                                            <div class="font-bold text-emerald-900 leading-tight">Lembur Disetujui HRD ({{ $todayOvertime->durasi_jam }} Jam)</div>
-                                            <div class="text-[11px] text-emerald-700/90 truncate mt-0.5">Tugas: {{ $todayOvertime->keterangan_pekerjaan }}</div>
-                                        </div>
-                                    </div>
-                                    <div class="shrink-0 flex items-center space-x-2">
-                                        <span class="px-3 py-1 text-xs font-semibold bg-emerald-200 text-emerald-900 rounded-full">Disetujui</span>
-                                        <button type="button" onclick="dismissOvertimeCard()" class="px-3 py-1 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-full transition-colors cursor-pointer shadow-xs">Oke</button>
-                                    </div>
-                                </div>
-                            @else
-                                <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-rose-900 shadow-2xs">
-                                    <div class="flex items-center space-x-2.5 min-w-0">
-                                        <div class="min-w-0">
-                                            <div class="font-bold text-rose-900 leading-tight">Pengajuan Lembur Ditolak</div>
-                                            <div class="text-[11px] text-rose-700/90 truncate mt-0.5">{{ $todayOvertime->catatan_hrd ?? 'Tidak disetujui HRD' }}</div>
-                                        </div>
-                                    </div>
-                                    <div class="shrink-0">
-                                        <span class="px-3 py-1 text-xs font-semibold bg-rose-200 text-rose-900 rounded-full">Ditolak</span>
-                                    </div>
-                                </div>
-                            @endif
-                        @endif
-
                         <div class="flex flex-col sm:flex-row items-stretch gap-2">
                             <a href="{{ route('absensi') }}" id="btn-catat-pulang" class="flex-1 bg-[#0e5c2b] hover:bg-[#0a4520] text-white font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-colors shadow-lg shadow-green-900/10">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                                 <span>Catat Jam Pulang</span>
                             </a>
-
-                            @if(!$todayOvertime)
-                                <button type="button" onclick="openOvertimeModal()" class="w-full sm:w-auto px-5 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs flex items-center justify-center space-x-2 transition-all shadow-md shadow-blue-900/15 cursor-pointer">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                    <span>Ajukan Lembur</span>
-                                </button>
-                            @endif
                         </div>
                     </div>
                 @else
@@ -754,8 +707,7 @@
     const isAlreadyClockedIn = {{ $isAlreadyClockedIn ? 'true' : 'false' }};
     const isAlreadyClockedOut = {{ $isAlreadyClockedOut ? 'true' : 'false' }};
     const isLateNotice = {{ $isLateNotice ? 'true' : 'false' }};
-    const hasTodayOvertime = {{ $todayOvertime ? 'true' : 'false' }};
-    const isClockOutNotice = {{ ($isAlreadyClockedIn && !$isAlreadyClockedOut && $isCanClockOut && empty($todayOvertime)) ? 'true' : 'false' }};
+    const isClockOutNotice = {{ ($isAlreadyClockedIn && !$isAlreadyClockedOut && $isCanClockOut) ? 'true' : 'false' }};
     const absensiUrl = "{{ route('absensi') }}";
 
     // Peringatan jika sudah lewat jam masuk (08:00) tapi belum absen
@@ -794,13 +746,8 @@
         }, 500);
     }
 
-    const persetujuanLemburUrl = "{{ route('hrd.approval-lembur') }}";
-
-    // Peringatan jika sudah lewat jam pulang (16:00) dan sudah masuk tapi belum absen pulang (Hanya jika belum ajukan lembur)
+        // Peringatan jika sudah lewat jam pulang (16:00) dan sudah masuk tapi belum absen pulang (Hanya jika belum ajukan lembur)
     function showClockOutReminderPopup() {
-        if (hasTodayOvertime) {
-            return; // Pengajuan lembur sudah ada / terkirim, jangan munculkan pop-up
-        }
         if (typeof Swal !== 'undefined') {
             Swal.fire({
                 title: 'Peringatan Presensi Pulang!',
@@ -811,7 +758,7 @@
                         </div>
                         <p class="text-rose-600 font-extrabold text-sm mb-1 uppercase tracking-wider">Jam Pulang Telah Dimulai (${jamPulangFmt} WIB)</p>
                         <p class="text-slate-600 text-xs leading-relaxed mb-1">
-                            Jam kerja reguler hari ini telah selesai. Anda tercatat <strong>belum melakukan presensi pulang</strong>. Jika Anda langsung pulang tanpa mengajukan lembur resmi, maka kepulangan setelah jam ${jamPulangFmt} WIB tidak akan dihitung sebagai lembur. Silakan catat kepulangan sekarang atau ajukan lembur jika masih ada pekerjaan.
+                            Jam kerja reguler hari ini telah selesai. Anda tercatat <strong>belum melakukan presensi pulang</strong>. Kepulangan yang melebihi batas jam kerja minimal 1 jam akan otomatis terhitung sebagai lembur. Silakan catat kepulangan sekarang.
                         </p>
                     </div>
                 `,
@@ -819,16 +766,14 @@
                 showCancelButton: true,
                 confirmButtonColor: '#0e5c2b',
                 confirmButtonText: 'Presensi Pulang Sekarang',
-                cancelButtonText: 'Ajukan Lembur',
-                cancelButtonColor: '#2563eb',
+                cancelButtonText: 'Tutup & Ingatkan Nanti',
+                cancelButtonColor: '#94a3b8',
                 customClass: {
                     popup: 'rounded-2xl shadow-2xl border border-slate-100'
                 }
             }).then((res) => {
                 if (res.isConfirmed) {
                     window.location.href = absensiUrl;
-                } else if (res.dismiss === Swal.DismissReason.cancel) {
-                    openOvertimeModal();
                 } else {
                     sessionStorage.setItem('dismissed_clockout_notice_' + '{{ date("Y-m-d") }}', 'true');
                 }
@@ -836,58 +781,11 @@
         }
     }
 
-    if (isClockOutNotice && !hasTodayOvertime) {
+    if (isClockOutNotice) {
         setTimeout(() => {
             showClockOutReminderPopup();
         }, 500);
     }
-
-    function dismissOvertimeCard() {
-        const card = document.getElementById('overtime-card-disetujui');
-        if (card) {
-            card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-            card.style.opacity = '0';
-            card.style.transform = 'translateY(-8px)';
-            setTimeout(() => {
-                card.style.display = 'none';
-            }, 300);
-        }
-    }
-    window.dismissOvertimeCard = dismissOvertimeCard;
-
-    @if($todayOvertime && $todayOvertime->status === 'disetujui')
-        if (sessionStorage.getItem('dismissed_overtime_popup_v2_' + '{{ date("Y-m-d") }}') !== 'true') {
-            setTimeout(() => {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        title: 'Pengajuan Lembur Disetujui!',
-                        html: `
-                            <div class="p-2 text-center">
-                                <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-emerald-200 shadow-sm animate-bounce">
-                                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                </div>
-                                <p class="text-emerald-800 font-extrabold text-sm mb-1 uppercase tracking-wider">Disetujui HRD ({{ $todayOvertime->durasi_jam }} Jam)</p>
-                                <p class="text-slate-600 text-xs leading-relaxed mb-2">
-                                    Pengajuan lembur Anda untuk hari ini telah disetujui. Silakan melanjutkan pekerjaan Anda.
-                                </p>
-                                <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-2.5 text-left text-xs text-emerald-900 mt-2">
-                                    <div class="font-semibold text-[11px] text-emerald-700">Tugas / Keterangan:</div>
-                                    <div class="mt-0.5">{{ $todayOvertime->keterangan_pekerjaan }}</div>
-                                </div>
-                            </div>
-                        `,
-                        confirmButtonColor: '#0e5c2b',
-                        confirmButtonText: 'Oke',
-                        customClass: {
-                            popup: 'rounded-2xl shadow-2xl border border-slate-100'
-                        }
-                    }).then(() => {
-                        sessionStorage.setItem('dismissed_overtime_popup_v2_' + '{{ date("Y-m-d") }}', 'true');
-                    });
-                }
-            }, 600);
-        }
-    @endif
 
     function showLockedClockOutNotice(jam) {
         const targetJam = jam || jamPulangFmt;
@@ -1089,149 +987,4 @@
     }
 </script>
 
-<!-- MODAL FORM PENGAJUAN LEMBUR -->
-<div id="modal-overtime-form" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden p-4 overflow-y-auto">
-    <div class="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-100 p-6 sm:p-7 text-left my-auto transition-all">
-        <!-- Header -->
-        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-            <div class="flex items-center space-x-3.5">
-                <div class="w-11 h-11 rounded-2xl bg-emerald-500/10 text-[#0e5c2b] flex items-center justify-center shrink-0 border border-emerald-200/60 shadow-xs">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                </div>
-                <div>
-                    <h3 class="text-base sm:text-lg font-extrabold text-slate-800 leading-tight">Form Pengajuan Lembur</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Ditinjau & disetujui HRD untuk perhitungan upah lembur resmi</p>
-                </div>
-            </div>
-            <button type="button" onclick="closeOvertimeModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-600 flex items-center justify-center transition-colors cursor-pointer" title="Tutup">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-        </div>
-
-        <form action="{{ route('lembur.store') }}" method="POST" id="form-ajukan-lembur" class="space-y-4">
-            @csrf
-            <input type="hidden" name="tanggal" value="{{ date('Y-m-d') }}">
-            <input type="hidden" name="durasi_jam" id="lembur-durasi-input" value="2.0">
-
-            <!-- Info Tanggal Pengajuan -->
-            <div class="p-3 px-4 bg-slate-50/80 rounded-2xl border border-slate-200/70 flex items-center justify-between shadow-2xs">
-                <div class="flex items-center space-x-2 text-xs font-semibold text-slate-600">
-                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                    <span>Tanggal Lembur:</span>
-                </div>
-                <span class="font-bold text-slate-800 text-xs sm:text-sm bg-white px-3 py-1 rounded-xl border border-slate-200/80 shadow-2xs">{{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}</span>
-            </div>
-
-            <!-- Jam Mulai & Jam Selesai (Crisp Elevated Inputs) -->
-            <div class="grid grid-cols-2 gap-3.5">
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label class="text-xs font-bold text-slate-700">Jam Mulai <span class="text-rose-500">*</span></label>
-                        <span class="text-[10px] text-slate-400 font-medium">Jadwal Pulang</span>
-                    </div>
-                    <input type="time" name="jam_mulai" id="lembur-jam-mulai" required value="{{ date('H:i', strtotime($jamPulangSetting)) }}" onchange="calculateOvertimeHours()" class="w-full bg-slate-50/60 hover:bg-white focus:bg-white border border-slate-200 focus:border-[#0e5c2b] focus:ring-2 focus:ring-emerald-500/20 text-slate-800 font-mono text-sm sm:text-base font-bold rounded-xl px-4 py-2.5 shadow-2xs transition-all cursor-pointer">
-                </div>
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label class="text-xs font-bold text-slate-700">Rencana Selesai <span class="text-rose-500">*</span></label>
-                        <span class="text-[10px] text-emerald-600 font-bold">+2 Jam Standar</span>
-                    </div>
-                    @php
-                        $defaultEndTime = date('H:i', strtotime('+2 hours', strtotime($jamPulangSetting)));
-                    @endphp
-                    <input type="time" name="jam_selesai" id="lembur-jam-selesai" required value="{{ $defaultEndTime }}" onchange="calculateOvertimeHours()" class="w-full bg-slate-50/60 hover:bg-white focus:bg-white border border-slate-200 focus:border-[#0e5c2b] focus:ring-2 focus:ring-emerald-500/20 text-slate-800 font-mono text-sm sm:text-base font-bold rounded-xl px-4 py-2.5 shadow-2xs transition-all cursor-pointer">
-                </div>
-            </div>
-
-            <!-- Total Durasi Jam Lembur Card -->
-            <div class="bg-gradient-to-r from-emerald-50/90 via-emerald-50/50 to-teal-50/70 border border-emerald-200/80 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between shadow-2xs">
-                <div class="flex items-center space-x-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-600/30">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    </div>
-                    <div class="min-w-0">
-                        <span class="text-[10px] sm:text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">Total Rencana Lembur</span>
-                        <span id="lembur-durasi-label" class="text-lg sm:text-xl font-black text-slate-900 leading-tight">2.0 Jam</span>
-                    </div>
-                </div>
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200/80 shrink-0">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
-                    Dihitung Otomatis
-                </span>
-            </div>
-
-            <!-- Keterangan Tugas Pekerjaan -->
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                    Mengerjakan Apa Selama Lembur? <span class="text-rose-500">*</span>
-                </label>
-                <textarea name="keterangan_pekerjaan" id="lembur-keterangan" rows="3" required placeholder="Contoh: Menyelesaikan laporan evaluasi bulanan divisi dan rekap data operasional..." class="w-full bg-slate-50/60 hover:bg-white focus:bg-white border border-slate-200 focus:border-[#0e5c2b] focus:ring-2 focus:ring-emerald-500/20 text-slate-800 text-xs sm:text-sm rounded-2xl p-3.5 placeholder:text-slate-400 shadow-2xs leading-relaxed transition-all resize-none"></textarea>
-                <span class="text-[11px] text-slate-400 mt-1.5 flex items-center">
-                    <svg class="w-3.5 h-3.5 mr-1 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Uraikan tugas secara spesifik agar mempermudah persetujuan HRD.
-                </span>
-            </div>
-
-            <!-- Notice Ketentuan Lembur -->
-            <div class="p-3 bg-amber-50/70 border border-amber-200/70 rounded-2xl flex items-start space-x-2.5 text-xs text-amber-900 leading-relaxed shadow-2xs">
-                <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span><strong>Catatan:</strong> Kelebihan jam kerja setelah jam operasional kantor hanya dihitung sebagai lembur resmi jika diajukan melalui form ini dan disetujui HRD.</span>
-            </div>
-
-            <!-- Submit Buttons -->
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-end space-x-3">
-                <button type="button" onclick="closeOvertimeModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs sm:text-sm font-bold text-slate-600 transition-colors cursor-pointer shadow-2xs">
-                    Batal
-                </button>
-                <button type="submit" class="bg-gradient-to-r from-emerald-600 to-[#0e5c2b] hover:from-emerald-700 hover:to-[#0a4520] text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-lg shadow-emerald-700/20 hover:scale-[1.02] flex items-center space-x-2 cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                    <span>Kirim Pengajuan Lembur</span>
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<script>
-function openOvertimeModal() {
-    if (typeof Swal !== 'undefined' && Swal.isVisible()) {
-        Swal.close();
-    }
-    calculateOvertimeHours();
-    document.getElementById('modal-overtime-form').classList.remove('hidden');
-}
-
-function closeOvertimeModal() {
-    document.getElementById('modal-overtime-form').classList.add('hidden');
-}
-
-function switchToOvertimeForm() {
-    openOvertimeModal();
-}
-
-function calculateOvertimeHours() {
-    const startVal = document.getElementById('lembur-jam-mulai').value;
-    const endVal = document.getElementById('lembur-jam-selesai').value;
-    if (!startVal || !endVal) return;
-
-    const [sh, sm] = startVal.split(':').map(Number);
-    const [eh, em] = endVal.split(':').map(Number);
-
-    let startMinutes = sh * 60 + sm;
-    let endMinutes = eh * 60 + em;
-    if (endMinutes <= startMinutes) {
-        endMinutes += 24 * 60; // melewati tengah malam
-    }
-
-    const durationHours = Math.round(((endMinutes - startMinutes) / 60) * 10) / 10;
-    const durasiLabel = document.getElementById('lembur-durasi-label');
-    if (durasiLabel) {
-        durasiLabel.textContent = durationHours.toFixed(1) + ' Jam';
-    }
-    const durasiInput = document.getElementById('lembur-durasi-input');
-    if (durasiInput) {
-        durasiInput.value = durationHours.toFixed(1);
-    }
-}
-</script>
 @endsection

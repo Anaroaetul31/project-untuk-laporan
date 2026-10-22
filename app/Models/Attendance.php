@@ -22,12 +22,21 @@ class Attendance extends Model
         'clock_in_distance',
         'clock_in_photo_url',
         'clock_out_time',
+        'overtime_hours',
         'clock_out_lat',
         'clock_out_long',
         'clock_out_distance',
         'clock_out_photo_url',
         'status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'date' => 'date',
+            'overtime_hours' => 'decimal:2',
+        ];
+    }
 
     public function employee()
     {

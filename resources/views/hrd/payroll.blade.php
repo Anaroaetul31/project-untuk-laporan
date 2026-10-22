@@ -120,7 +120,7 @@
                             <span id="inspector-late-days" class="font-mono font-bold text-amber-700 text-xs sm:text-sm mt-0.5 block">- Kali</span>
                         </div>
                         <div class="bg-white/95 p-2.5 sm:p-3 rounded-xl border border-blue-200/70 shadow-2xs">
-                            <span class="text-blue-500 block text-[9px] uppercase font-bold tracking-wider">Lembur Disetujui</span>
+                            <span class="text-blue-500 block text-[9px] uppercase font-bold tracking-wider">Lembur (Otomatis)</span>
                             <span id="inspector-overtime-hours" class="font-mono font-bold text-blue-700 text-xs sm:text-sm mt-0.5 block">0 Jam</span>
                         </div>
                         <div class="bg-white/95 p-2.5 sm:p-3 rounded-xl border border-emerald-200/70 shadow-2xs">
@@ -197,7 +197,7 @@
                         <!-- Upah Lembur Resmi (+) -->
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Upah Lembur Resmi (+)</label>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Upah Lembur (+)</label>
                                 <span id="inspector-overtime-hint" class="text-[10px] text-blue-700 font-semibold">(Durasi Aktual &times; Tarif/Jam)</span>
                             </div>
                             <div class="flex rounded-xl overflow-hidden shadow-2xs border border-blue-200/80 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all bg-slate-50">

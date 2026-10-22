@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Attendance;
 use App\Models\Employee;
-use App\Models\OvertimeRequest;
 use App\Models\Payroll;
 use App\Models\Setting;
 use Carbon\Carbon;
@@ -239,13 +238,9 @@ class PayrollController extends Controller
                 }
             }
 
-            OvertimeRequest::syncDurasiAktual(null, $periodStart, $periodEnd);
-
-            $totalOvertimeHours = (float) (OvertimeRequest::whereIn('employee_id', $employees->pluck('id'))
-                ->whereBetween('tanggal', [$periodStart, $periodEnd])
-                ->where('status', 'disetujui')
-                ->selectRaw('SUM(COALESCE(durasi_aktual, 0)) as total_jam')
-                ->value('total_jam') ?? 0);
+            $totalOvertimeHours = (float) (Attendance::whereIn('employee_id', $employees->pluck('id'))
+                ->whereBetween('date', [$periodStart, $periodEnd])
+                ->sum('overtime_hours') ?? 0);
 
             $hourlyOvertimeRate = (float) ($setting->upah_lembur_per_jam ?? 20000);
             $totalOvertimePay = $totalOvertimeHours * $hourlyOvertimeRate;
@@ -283,14 +278,10 @@ class PayrollController extends Controller
         $calculatedBasicSalary = $daysPresent * $dailyRate;
 
         // Hitung Lembur yang Disetujui (Opsi B: Menggunakan durasi aktual presensi jika ada)
-        OvertimeRequest::syncDurasiAktual($employee->id, $periodStart, $periodEnd);
-
         $hourlyOvertimeRate = (float) ($setting->upah_lembur_per_jam ?? 20000);
-        $overtimeHours = (float) (OvertimeRequest::where('employee_id', $employee->id)
-            ->whereBetween('tanggal', [$periodStart, $periodEnd])
-            ->where('status', 'disetujui')
-            ->selectRaw('SUM(COALESCE(durasi_aktual, 0)) as total_jam')
-            ->value('total_jam') ?? 0);
+        $overtimeHours = (float) (Attendance::where('employee_id', $employee->id)
+            ->whereBetween('date', [$periodStart, $periodEnd])
+            ->sum('overtime_hours') ?? 0);
         $overtimePay = $overtimeHours * $hourlyOvertimeRate;
 
         return response()->json([
@@ -360,8 +351,6 @@ class PayrollController extends Controller
             $count = 0;
             $bonusGivenCount = 0;
 
-            OvertimeRequest::syncDurasiAktual(null, $periodStart, $periodEnd);
-
             foreach ($employees as $emp) {
                 $attendances = Attendance::where('employee_id', $emp->id)
                     ->whereBetween('date', [$periodStart, $periodEnd])
@@ -393,12 +382,8 @@ class PayrollController extends Controller
                     $bonusGivenCount++;
                 }
 
-                // Hitung Upah Lembur yang Disetujui (Opsi B: Menggunakan durasi aktual presensi jika ada)
-                $overtimeHours = (float) (OvertimeRequest::where('employee_id', $emp->id)
-                    ->whereBetween('tanggal', [$periodStart, $periodEnd])
-                    ->where('status', 'disetujui')
-                    ->selectRaw('SUM(COALESCE(durasi_aktual, 0)) as total_jam')
-                    ->value('total_jam') ?? 0);
+                // Hitung Upah Lembur Otomatis
+                $overtimeHours = (float) ($attendances->sum('overtime_hours') ?? 0);
                 $overtimePay = $overtimeHours * $hourlyOvertimeRate;
 
                 $allowances = $request->filled('allowances') ? (float) $request->allowances : 0;
@@ -465,14 +450,8 @@ class PayrollController extends Controller
             $bonusNotes = "Bonus Kehadiran Penuh ({$daysPresent}/{$expectedWorkDays} Hari, {$lateDays} Terlambat)";
         }
 
-        // Hitung Upah Lembur yang Disetujui (Opsi B: Menggunakan durasi aktual presensi jika ada)
-        OvertimeRequest::syncDurasiAktual($employee->id, $periodStart, $periodEnd);
-
-        $overtimeHours = (float) (OvertimeRequest::where('employee_id', $employee->id)
-            ->whereBetween('tanggal', [$periodStart, $periodEnd])
-            ->where('status', 'disetujui')
-            ->selectRaw('SUM(COALESCE(durasi_aktual, 0)) as total_jam')
-            ->value('total_jam') ?? 0);
+        // Hitung Upah Lembur Otomatis
+        $overtimeHours = (float) ($attendances->sum('overtime_hours') ?? 0);
         $overtimePay = $request->filled('overtime_pay')
             ? (float) $request->overtime_pay
             : ($overtimeHours * $hourlyOvertimeRate);

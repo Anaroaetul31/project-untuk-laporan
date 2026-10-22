@@ -7,7 +7,6 @@ use App\Http\Controllers\HelpController;
 use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\LoginController;
-use App\Http\Controllers\OvertimeRequestController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\RekapAbsensiController;
 use App\Http\Controllers\ScheduleController;
@@ -17,7 +16,6 @@ use App\Http\Controllers\TwoFactorController;
 use App\Models\Agenda;
 use App\Models\Attendance;
 use App\Models\Employee;
-use App\Models\OvertimeRequest;
 use App\Models\Payroll;
 use App\Models\Schedule;
 use App\Models\Setting;
@@ -375,15 +373,9 @@ Route::post('/absensi/reset-pulang-test', function () {
             ->where('date', date('Y-m-d'))
             ->first();
         if ($todayAttendance) {
-            $todayAttendance->update(['clock_out_time' => null]);
-        }
-        $todayOvertime = OvertimeRequest::where('employee_id', $employee->id)
-            ->whereDate('tanggal', date('Y-m-d'))
-            ->first();
-        if ($todayOvertime) {
-            $todayOvertime->update([
-                'durasi_aktual' => null,
-                'jam_pulang_aktual' => null,
+            $todayAttendance->update([
+                'clock_out_time' => null,
+                'overtime_hours' => 0.00,
             ]);
         }
     }
@@ -559,19 +551,38 @@ Route::post('/absensi/store', function (Request $request) {
                 ->first();
 
             if ($yesterdaySchedule && ($yesterdaySchedule->lintas_hari || ($yesterdaySchedule->shift && $yesterdaySchedule->shift->lintas_hari))) {
+                $nightShiftJamPulang = $yesterdaySchedule->shift ? $yesterdaySchedule->shift->jam_pulang : '07:00:00';
+                $nightJamPulangClean = strlen($nightShiftJamPulang) === 5 ? $nightShiftJamPulang.':00' : $nightShiftJamPulang;
+                $nightPulangCarbon = Carbon::createFromFormat('H:i:s', $nightJamPulangClean);
+                $clockOutCarbon = Carbon::createFromFormat('H:i:s', $time);
+                $overtimeHours = 0.00;
+                if ($clockOutCarbon->gt($nightPulangCarbon)) {
+                    $diffMinutes = $clockOutCarbon->diffInMinutes($nightPulangCarbon);
+                    if ($diffMinutes >= 60) {
+                        $overtimeHours = round($diffMinutes / 60, 2);
+                    }
+                }
+
                 $openOvernightAttendance->update([
                     'clock_out_time' => $time,
+                    'overtime_hours' => $overtimeHours,
                     'clock_out_lat' => $lat,
                     'clock_out_long' => $lng,
                     'clock_out_distance' => $distance,
                     'clock_out_photo_url' => $attendancePhotoUrl ?: $openOvernightAttendance->clock_out_photo_url,
                 ]);
 
+                $msg = $overtimeHours >= 1
+                    ? 'Presensi pulang Shift Malam (lintas hari) berhasil dicatat pukul '.substr($time, 0, 5)." WIB. Melebihi batas jam kerja, otomatis terhitung lembur {$overtimeHours} jam."
+                    : 'Presensi pulang Shift Malam (lintas hari) berhasil dicatat. Selamat beristirahat!';
+
                 return response()->json([
                     'success' => true,
-                    'message' => 'Presensi pulang Shift Malam (lintas hari) berhasil dicatat. Selamat beristirahat!',
+                    'message' => $msg,
                     'clock_out_time' => substr($time, 0, 5),
                     'status' => $openOvernightAttendance->status,
+                    'overtime_hours' => $overtimeHours,
+                    'is_overtime' => $overtimeHours >= 1,
                 ]);
             }
         }
@@ -603,54 +614,32 @@ Route::post('/absensi/store', function (Request $request) {
             ]);
         }
 
+        // Hitung Lembur Otomatis jika melebihi batas jam pulang yang ditentukan minimal 1 jam (60 menit)
+        $overtimeHours = 0.00;
+        $jamPulangClean = strlen($jamPulang) === 5 ? $jamPulang.':00' : $jamPulang;
+        $jamPulangCarbon = Carbon::createFromFormat('H:i:s', $jamPulangClean);
+        $clockOutCarbon = Carbon::createFromFormat('H:i:s', $time);
+
+        if ($clockOutCarbon->gt($jamPulangCarbon)) {
+            $diffMinutes = $clockOutCarbon->diffInMinutes($jamPulangCarbon);
+            if ($diffMinutes >= 60) {
+                $overtimeHours = round($diffMinutes / 60, 2);
+            }
+        }
+
         $attendance->update([
             'clock_out_time' => $time,
+            'overtime_hours' => $overtimeHours,
             'clock_out_lat' => $lat,
             'clock_out_long' => $lng,
             'clock_out_distance' => $distance,
             'clock_out_photo_url' => $attendancePhotoUrl ?: $attendance->clock_out_photo_url,
         ]);
 
-        $currentEmployee = Employee::where('email', Auth::user()?->email)->first();
-        $todayApprovedOvertime = $currentEmployee
-            ? OvertimeRequest::where('employee_id', $currentEmployee->id)
-                ->whereDate('tanggal', date('Y-m-d'))
-                ->where('status', 'disetujui')
-                ->first()
-            : null;
-
-        $msg = 'Presensi pulang berhasil dicatat.';
-        if (! $todayApprovedOvertime) {
-            $msg = 'Presensi pulang berhasil dicatat. Karena tidak mengajukan lembur resmi yang disetujui, kepulangan setelah jam 16:00 tidak dihitung sebagai lembur.';
+        if ($overtimeHours >= 1) {
+            $msg = "Presensi pulang ({$shiftName}) berhasil dicatat pukul ".substr($time, 0, 5)." WIB. Melebihi jam operasional, otomatis terhitung lembur {$overtimeHours} jam.";
         } else {
-            // Opsi B: Hitung lembur riil berdasarkan selisih jam pulang aktual vs jam mulai lembur/jam operasional kantor
-            $regularJamPulang = $setting && $setting->jam_pulang ? $setting->jam_pulang : '16:00:00';
-            $jamMulaiLembur = $todayApprovedOvertime->jam_mulai ?: $regularJamPulang;
-
-            $actualMinutes = 0;
-            if ($time > $jamMulaiLembur) {
-                $regularTime = Carbon::parse($jamMulaiLembur);
-                $clockOutTime = Carbon::parse($time);
-                $actualMinutes = abs($clockOutTime->diffInMinutes($regularTime));
-            }
-
-            // Hitung jam aktual (pembulatan desimal jam)
-            $actualHours = round($actualMinutes / 60, 2);
-            $approvedMaxHours = (float) $todayApprovedOvertime->durasi_jam;
-
-            // Realisasi lembur: jika selesai lebih cepat, dihitung sesuai jam aktual. Jika lebih lama, dibatasi maksimal izin HRD.
-            $finalOvertimeHours = min($approvedMaxHours, $actualHours);
-
-            $todayApprovedOvertime->update([
-                'durasi_aktual' => $finalOvertimeHours,
-                'jam_pulang_aktual' => $time,
-            ]);
-
-            if ($actualHours < $approvedMaxHours) {
-                $msg = 'Presensi pulang berhasil dicatat pukul '.substr($time, 0, 5)." WIB. Pekerjaan selesai lebih cepat, realisasi lembur dihitung {$finalOvertimeHours} jam (dari izin {$approvedMaxHours} jam) dan akan dibayarkan pada slip gaji.";
-            } else {
-                $msg = 'Presensi pulang berhasil dicatat pukul '.substr($time, 0, 5)." WIB. Lembur disetujui {$finalOvertimeHours} jam telah terpenuhi penuh dan akan dibayarkan pada slip gaji.";
-            }
+            $msg = "Presensi pulang ({$shiftName}) berhasil dicatat pukul ".substr($time, 0, 5).' WIB. Selamat beristirahat!';
         }
 
         return response()->json([
@@ -658,7 +647,8 @@ Route::post('/absensi/store', function (Request $request) {
             'message' => $msg,
             'clock_out_time' => substr($time, 0, 5),
             'status' => $attendance->status,
-            'is_overtime' => (bool) $todayApprovedOvertime,
+            'overtime_hours' => $overtimeHours,
+            'is_overtime' => $overtimeHours >= 1,
         ]);
     }
 
@@ -681,13 +671,6 @@ Route::get('/pengaturan', function () {
 
     return view('pengaturan.index', compact('pengaturan_absensi'));
 })->middleware('auth')->name('pengaturan');
-
-// Pengajuan Lembur Pegawai
-Route::middleware('auth')->group(function () {
-    Route::get('/lembur', [OvertimeRequestController::class, 'index'])->name('lembur.index');
-    Route::post('/lembur/ajukan', [OvertimeRequestController::class, 'store'])->name('lembur.store');
-    Route::delete('/lembur/{id}', [OvertimeRequestController::class, 'destroy'])->name('lembur.destroy');
-});
 
 Route::get('/pengaturan-akun', function () {
     $user = auth()->user();
@@ -857,11 +840,6 @@ Route::get('/kalender-kerja', [AgendaController::class, 'index'])->middleware('a
 Route::prefix('hrd')->middleware('auth')->group(function () {
     Route::get('/approval-cuti', [LeaveRequestController::class, 'kelola'])->name('hrd.approval-cuti');
     Route::get('/approval-cuti/export', [LeaveRequestController::class, 'export'])->name('hrd.approval-cuti.export');
-
-    // Persetujuan Lembur Karyawan
-    Route::get('/approval-lembur', [OvertimeRequestController::class, 'hrdIndex'])->name('hrd.approval-lembur');
-    Route::post('/approval-lembur/{id}/approve', [OvertimeRequestController::class, 'approve'])->name('hrd.approval-lembur.approve');
-    Route::post('/approval-lembur/{id}/reject', [OvertimeRequestController::class, 'reject'])->name('hrd.approval-lembur.reject');
 
     // Jabatan CRUD & Export
     Route::get('/jabatan', [JabatanController::class, 'index'])->name('hrd.jabatan');
