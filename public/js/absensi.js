@@ -1580,7 +1580,9 @@ document.addEventListener('DOMContentLoaded', async function() {
                         </div>`,
                         icon: 'success',
                         confirmButtonColor: '#0c6a46',
-                        confirmButtonText: 'Selesai'
+                        confirmButtonText: 'Selesai & Ke Dashboard'
+                    }).then(() => {
+                        window.location.href = '/dashboard';
                     });
                 }
             } else if (data.already_clocked_in) {

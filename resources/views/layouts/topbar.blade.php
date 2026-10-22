@@ -28,21 +28,57 @@
         <!-- Location Tag Removed -->
 
         <!-- Notification & Calendar Icons -->
+        @php
+            $currentTimeStr = \Carbon\Carbon::now()->format('H:i:s');
+            $topbarTodayAgendas = \App\Models\Agenda::whereDate('tanggal', \Carbon\Carbon::today())
+                ->where(function ($q) use ($currentTimeStr) {
+                    $q->whereNull('waktu_selesai')
+                        ->orWhere('waktu_selesai', '>=', $currentTimeStr);
+                })
+                ->orderBy('waktu_mulai', 'asc')
+                ->get();
+            $unreadNotifCount = 2 + $topbarTodayAgendas->count();
+        @endphp
         <div class="flex items-center space-x-1.5 sm:space-x-3">
             <div class="relative">
                 <button id="notificationBtn" class="relative p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-full transition-colors focus:outline-none" title="Notifikasi">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
-                    <div class="absolute top-[7px] right-[7px] w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></div>
+                    <div class="absolute top-[7px] right-[7px] w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white animate-pulse"></div>
                 </button>
                 
                 <!-- Notification Dropdown -->
                 <div id="notificationDropdown" class="hidden fixed left-3 right-3 top-[60px] max-w-[360px] mx-auto sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:mx-0 sm:w-[350px] sm:max-w-[360px] bg-white rounded-2xl shadow-2xl border border-slate-100 z-50 overflow-hidden transform origin-top sm:origin-top-right transition-all duration-200">
-                    <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                        <h3 class="text-xs font-bold text-slate-800">Notifikasi</h3>
-                        <span class="text-[10px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full font-medium">1 Baru</span>
+                    <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/70">
+                        <div class="flex items-center space-x-2">
+                            <h3 class="text-xs font-bold text-slate-800">Notifikasi</h3>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                        </div>
+                        <span class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold">{{ $unreadNotifCount }} Baru</span>
                     </div>
-                    <div class="max-h-[300px] overflow-y-auto">
-                        <a href="#" class="block p-4 border-b border-slate-50 hover:bg-slate-50 transition-colors relative">
+                    <div class="max-h-[320px] overflow-y-auto divide-y divide-slate-50">
+                        @foreach($topbarTodayAgendas as $itemAgenda)
+                            <a href="{{ route('kalender') }}" class="block p-3.5 bg-emerald-50/40 hover:bg-emerald-50/80 transition-colors relative group">
+                                <div class="absolute left-0 top-0 bottom-0 w-1 bg-[#11763e]"></div>
+                                <div class="flex gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-emerald-100 text-[#11763e] flex items-center justify-center shrink-0 shadow-2xs">
+                                        <svg class="w-4 h-4 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center justify-between gap-1 mb-0.5">
+                                            <h4 class="text-[11px] font-bold text-slate-900 truncate capitalize">Rapat: {{ $itemAgenda->judul }}</h4>
+                                            <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">Hari Ini</span>
+                                        </div>
+                                        <p class="text-[10px] text-slate-600 line-clamp-2">Pukul {{ $itemAgenda->waktu_mulai ? substr($itemAgenda->waktu_mulai, 0, 5) : '00:00' }} &mdash; {{ $itemAgenda->waktu_selesai ? substr($itemAgenda->waktu_selesai, 0, 5) : 'Selesai' }} WIB{{ $itemAgenda->created_by ? ' • Oleh '.$itemAgenda->created_by : '' }}</p>
+                                        <span class="text-[9px] text-emerald-700 font-bold mt-1.5 flex items-center group-hover:underline">
+                                            <span>Buka di Kalender</span>
+                                            <svg class="w-2.5 h-2.5 ml-1 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                        </span>
+                                    </div>
+                                </div>
+                            </a>
+                        @endforeach
+
+                        <a href="#" class="block p-3.5 hover:bg-slate-50 transition-colors relative">
                             <div class="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500"></div>
                             <div class="flex gap-3">
                                 <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
@@ -55,7 +91,7 @@
                                 </div>
                             </div>
                         </a>
-                        <a href="#" class="block p-4 border-b border-slate-50 hover:bg-slate-50 transition-colors">
+                        <a href="#" class="block p-3.5 hover:bg-slate-50 transition-colors">
                             <div class="flex gap-3">
                                 <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>

@@ -848,6 +848,7 @@
         preferences: @json($userPreferences),
         todayAttendance: @json($todayAttendanceData)
     };
+
 </script>
 
 <!-- Aplikasi Utama JS -->

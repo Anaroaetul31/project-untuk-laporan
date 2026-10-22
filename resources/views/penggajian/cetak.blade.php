@@ -77,7 +77,10 @@
             }
         }
 
-        $totalEarnings = (float)$payroll->basic_salary + (float)$payroll->allowances;
+        $bonus = (float)($payroll->bonus ?? 0);
+        $overtimePay = (float)($payroll->overtime_pay ?? 0);
+        $overtimeHours = (float)($payroll->overtime_hours ?? 0);
+        $totalEarnings = (float)$payroll->basic_salary + (float)$payroll->allowances + $bonus + $overtimePay;
         $totalDeductions = (float)$payroll->deductions;
         $netSalary = (float)$payroll->net_salary;
         $docNumber = 'SLIP/' . \Carbon\Carbon::parse($payroll->period_end)->format('Ym') . '/' . str_pad($payroll->id, 4, '0', STR_PAD_LEFT);
@@ -156,10 +159,10 @@
                         <td class="py-1 font-semibold text-slate-800">: {{ $employee->department ?? '-' }}</td>
                     </tr>
                     <tr>
-                        <td class="py-1 text-slate-500 font-medium">Status Pegawai</td>
-                        <td class="py-1 font-semibold text-slate-800">: {{ $employee->status ?? 'Pegawai Tetap' }}</td>
-                        <td class="py-1 text-slate-500 font-medium">Tanggal Cetak</td>
-                        <td class="py-1 font-mono-num text-slate-700">: {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y') }}</td>
+                        <td class="py-1 text-slate-500 font-medium">Skema Gaji</td>
+                        <td class="py-1 font-semibold text-slate-800">: {{ ucfirst($payroll->salary_type ?? 'harian') }}</td>
+                        <td class="py-1 text-slate-500 font-medium">Kehadiran Periode</td>
+                        <td class="py-1 font-bold text-slate-800">: {{ $payroll->total_days_worked ?? 0 }} Hari Hadir @if(($payroll->late_days ?? 0) > 0)<span class="text-rose-600 font-normal">({{ $payroll->late_days }}x Terlambat)</span>@else<span class="text-emerald-700 font-normal">(Disiplin 100%)</span>@endif</td>
                     </tr>
                 </tbody>
             </table>
@@ -176,9 +179,31 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     <tr>
-                        <td class="py-2 px-4 text-slate-700 border-r border-slate-300">Gaji Pokok (Basic Salary)</td>
+                        <td class="py-2 px-4 text-slate-700 border-r border-slate-300">
+                            @if(($payroll->salary_type ?? 'harian') === 'harian' && ($payroll->daily_rate ?? 0) > 0)
+                                Upah Pokok Harian (Rp {{ number_format($payroll->daily_rate, 0, ',', '.') }} &times; {{ $payroll->total_days_worked ?? 0 }} Hari)
+                            @else
+                                Gaji Pokok (Basic Salary)
+                            @endif
+                        </td>
                         <td class="py-2 px-4 text-right font-mono-num font-medium text-slate-900">{{ number_format($payroll->basic_salary, 0, ',', '.') }}</td>
                     </tr>
+                    @if($bonus > 0)
+                    <tr class="bg-emerald-50/40">
+                        <td class="py-2 px-4 text-emerald-800 font-semibold border-r border-slate-300">
+                            {{ $payroll->bonus_notes ?: 'Bonus Kehadiran Penuh (Disiplin & Hadir Penuh)' }}
+                        </td>
+                        <td class="py-2 px-4 text-right font-mono-num font-bold text-emerald-700">+{{ number_format($bonus, 0, ',', '.') }}</td>
+                    </tr>
+                    @endif
+                    @if($overtimePay > 0)
+                    <tr class="bg-blue-50/40">
+                        <td class="py-2 px-4 text-blue-900 font-semibold border-r border-slate-300">
+                            Upah Lembur Resmi ({{ $overtimeHours }} Jam Disetujui HRD)
+                        </td>
+                        <td class="py-2 px-4 text-right font-mono-num font-bold text-blue-700">+{{ number_format($overtimePay, 0, ',', '.') }}</td>
+                    </tr>
+                    @endif
                     <tr>
                         <td class="py-2 px-4 text-slate-700 border-r border-slate-300">Tunjangan Jabatan & Operasional</td>
                         <td class="py-2 px-4 text-right font-mono-num font-medium text-slate-900">{{ number_format($payroll->allowances, 0, ',', '.') }}</td>

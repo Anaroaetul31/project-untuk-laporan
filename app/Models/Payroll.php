@@ -20,6 +20,14 @@ class Payroll extends Model
         'deductions',
         'net_salary',
         'status',
+        'salary_type',
+        'daily_rate',
+        'total_days_worked',
+        'late_days',
+        'bonus',
+        'bonus_notes',
+        'overtime_hours',
+        'overtime_pay',
     ];
 
     protected function casts(): array
@@ -31,6 +39,12 @@ class Payroll extends Model
             'allowances' => 'decimal:2',
             'deductions' => 'decimal:2',
             'net_salary' => 'decimal:2',
+            'daily_rate' => 'decimal:2',
+            'bonus' => 'decimal:2',
+            'overtime_hours' => 'decimal:2',
+            'overtime_pay' => 'decimal:2',
+            'total_days_worked' => 'integer',
+            'late_days' => 'integer',
         ];
     }
 

@@ -236,10 +236,38 @@
                         <div>
                             <div class="flex items-center space-x-2">
                                 <span class="text-xs font-bold text-slate-800">Gaji Pokok</span>
+                                @if($currentPayroll && ($currentPayroll->salary_type ?? 'harian') === 'harian' && ($currentPayroll->daily_rate ?? 0) > 0)
+                                    <span class="text-[10px] text-slate-500 font-mono">({{ $currentPayroll->total_days_worked ?? 0 }} hari &times; Rp {{ number_format($currentPayroll->daily_rate, 0, ',', '.') }})</span>
+                                @endif
                             </div>
                         </div>
                         <div class="text-[13px] font-bold text-slate-800 font-mono">Rp {{ $currentPayroll ? number_format($currentPayroll->basic_salary, 0, ',', '.') : '0' }}</div>
                     </div>
+                    <!-- Item: Bonus Kehadiran -->
+                    @if($currentPayroll && ($currentPayroll->bonus ?? 0) > 0)
+                    <div class="flex justify-between items-center py-2.5 border-b border-emerald-100/50 border-dashed bg-emerald-50/70 -mx-1.5 px-2 rounded-lg">
+                        <div>
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-xs font-bold text-emerald-800">Bonus Kehadiran Penuh</span>
+                                <span class="text-[9px] bg-emerald-200 text-emerald-900 font-extrabold px-1.5 py-0.2 rounded-full">Otomatis</span>
+                            </div>
+                            <div class="text-[10px] text-emerald-700/80">{{ $currentPayroll->bonus_notes ?: '100% Kehadiran & Disiplin' }}</div>
+                        </div>
+                        <div class="text-[13px] font-bold text-emerald-700 font-mono">+Rp {{ number_format($currentPayroll->bonus, 0, ',', '.') }}</div>
+                    </div>
+                    @endif
+                    @if($currentPayroll && ($currentPayroll->overtime_pay ?? 0) > 0)
+                    <div class="flex justify-between items-center py-2.5 border-b border-blue-100/50 border-dashed bg-blue-50/70 -mx-1.5 px-2 rounded-lg">
+                        <div>
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-xs font-bold text-blue-900">Upah Lembur Resmi</span>
+                                <span class="text-[9px] bg-blue-200 text-blue-900 font-extrabold px-1.5 py-0.2 rounded-full">{{ $currentPayroll->overtime_hours ?? 0 }} Jam</span>
+                            </div>
+                            <div class="text-[10px] text-blue-700/80">Disetujui HRD</div>
+                        </div>
+                        <div class="text-[13px] font-bold text-blue-700 font-mono">+Rp {{ number_format($currentPayroll->overtime_pay, 0, ',', '.') }}</div>
+                    </div>
+                    @endif
                     <!-- Item -->
                     <div class="flex justify-between items-center py-2.5 border-b border-emerald-100/50 border-dashed">
                         <div>
@@ -254,7 +282,7 @@
                 <div class="mt-6 pt-4 border-t border-emerald-200 flex justify-between items-center">
                     <div>
                         <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">TOTAL PEMASUKAN</div>
-                        <div class="text-lg font-black text-slate-800 font-mono">Rp {{ $currentPayroll ? number_format($currentPayroll->basic_salary + $currentPayroll->allowances, 0, ',', '.') : '0' }}</div>
+                        <div class="text-lg font-black text-slate-800 font-mono">Rp {{ $currentPayroll ? number_format($currentPayroll->basic_salary + $currentPayroll->allowances + ($currentPayroll->bonus ?? 0) + ($currentPayroll->overtime_pay ?? 0), 0, ',', '.') : '0' }}</div>
                     </div>
                 </div>
             </div>
@@ -314,7 +342,7 @@
                 <!-- Total Pemasukan -->
                 <div class="flex flex-col bg-white/[0.04] md:bg-transparent border border-white/10 md:border-0 rounded-xl p-3 md:p-0">
                     <span class="text-[10px] font-sans text-slate-400 mb-0.5">Total Pemasukan</span>
-                    <span class="text-base md:text-lg font-bold">Rp {{ $currentPayroll ? number_format($currentPayroll->basic_salary + $currentPayroll->allowances, 0, ',', '.') : '0' }}</span>
+                    <span class="text-base md:text-lg font-bold">Rp {{ $currentPayroll ? number_format($currentPayroll->basic_salary + $currentPayroll->allowances + ($currentPayroll->bonus ?? 0) + ($currentPayroll->overtime_pay ?? 0), 0, ',', '.') : '0' }}</span>
                 </div>
 
                 <!-- Minus Operator -->
@@ -453,6 +481,8 @@
         period: "{{ $currentPayroll ? \Carbon\Carbon::parse($currentPayroll->period_start)->format('d M') . ' - ' . \Carbon\Carbon::parse($currentPayroll->period_end)->format('d M Y') : $selectedDate->copy()->startOfMonth()->format('d M') . ' - ' . $selectedDate->copy()->endOfMonth()->format('d M Y') }}",
         basicSalary: "{{ $currentPayroll ? number_format($currentPayroll->basic_salary, 0, ',', '.') : '0' }}",
         allowances: "{{ $currentPayroll ? number_format($currentPayroll->allowances, 0, ',', '.') : '0' }}",
+        bonus: "{{ $currentPayroll ? number_format($currentPayroll->bonus ?? 0, 0, ',', '.') : '0' }}",
+        hasBonus: {{ ($currentPayroll && ($currentPayroll->bonus ?? 0) > 0) ? 'true' : 'false' }},
         deductions: "{{ $currentPayroll ? number_format($currentPayroll->deductions, 0, ',', '.') : '0' }}",
         netSalary: "{{ $currentPayroll ? number_format($currentPayroll->net_salary, 0, ',', '.') : '0' }}",
         status: "{{ $currentPayroll ? ucfirst($currentPayroll->status) : 'Menunggu Proses' }}",
@@ -477,6 +507,7 @@
                         </div>
                         <div class="space-y-1.5 border-t border-b border-slate-100 py-3">
                             <div class="flex justify-between"><span>Gaji Pokok:</span> <strong class="font-mono">Rp ${payrollData.basicSalary}</strong></div>
+                            ${payrollData.hasBonus ? `<div class="flex justify-between text-emerald-700 bg-emerald-50 px-2 py-1 rounded"><span>Bonus Kehadiran:</span> <strong class="font-mono">+Rp ${payrollData.bonus}</strong></div>` : ''}
                             <div class="flex justify-between text-emerald-600"><span>Tunjangan:</span> <strong class="font-mono">+Rp ${payrollData.allowances}</strong></div>
                             <div class="flex justify-between text-rose-500"><span>Potongan:</span> <strong class="font-mono">-Rp ${payrollData.deductions}</strong></div>
                         </div>

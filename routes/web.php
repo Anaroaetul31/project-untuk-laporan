@@ -7,12 +7,15 @@ use App\Http\Controllers\HelpController;
 use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\OvertimeRequestController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\RekapAbsensiController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\TwoFactorController;
+use App\Models\Agenda;
 use App\Models\Attendance;
 use App\Models\Employee;
+use App\Models\OvertimeRequest;
 use App\Models\Payroll;
 use App\Models\Setting;
 use Carbon\Carbon;
@@ -100,11 +103,20 @@ Route::get('/dashboard', function () {
             ->first();
     }
     $setting = Setting::first();
+    $currentTime = Carbon::now()->format('H:i:s');
+    $todayAgendas = Agenda::whereDate('tanggal', Carbon::today())
+        ->where(function ($q) use ($currentTime) {
+            $q->whereNull('waktu_selesai')
+                ->orWhere('waktu_selesai', '>=', $currentTime);
+        })
+        ->orderBy('waktu_mulai', 'asc')
+        ->get();
 
     return view('dashboard.index', compact(
         'employee',
         'todayAttendance',
         'setting',
+        'todayAgendas',
         'monthlyAttendances',
         'daysPresent',
         'lateCount',
@@ -300,6 +312,32 @@ Route::post('/absensi/register-face', function (Request $request) {
     ]);
 })->middleware('auth')->name('absensi.register-face');
 
+Route::post('/absensi/reset-pulang-test', function () {
+    $employee = Employee::where('email', auth()->user()?->email)->first();
+    if ($employee) {
+        $todayAttendance = Attendance::where('employee_id', $employee->id)
+            ->where('date', date('Y-m-d'))
+            ->first();
+        if ($todayAttendance) {
+            $todayAttendance->update(['clock_out_time' => null]);
+        }
+        $todayOvertime = OvertimeRequest::where('employee_id', $employee->id)
+            ->whereDate('tanggal', date('Y-m-d'))
+            ->first();
+        if ($todayOvertime) {
+            $todayOvertime->update([
+                'durasi_aktual' => null,
+                'jam_pulang_aktual' => null,
+            ]);
+        }
+    }
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Presensi pulang berhasil di-reset. Anda dapat menguji coba presensi pulang kembali.',
+    ]);
+})->middleware('auth')->name('absensi.reset-pulang-test');
+
 Route::post('/absensi/store', function (Request $request) {
     $request->validate([
         'mode' => 'required|in:masuk,pulang',
@@ -446,10 +484,53 @@ Route::post('/absensi/store', function (Request $request) {
             'clock_out_photo_url' => $attendancePhotoUrl ?: $attendance->clock_out_photo_url,
         ]);
 
+        $currentEmployee = Employee::where('email', Auth::user()?->email)->first();
+        $todayApprovedOvertime = $currentEmployee
+            ? OvertimeRequest::where('employee_id', $currentEmployee->id)
+                ->whereDate('tanggal', date('Y-m-d'))
+                ->where('status', 'disetujui')
+                ->first()
+            : null;
+
+        $msg = 'Presensi pulang berhasil dicatat.';
+        if (! $todayApprovedOvertime) {
+            $msg = 'Presensi pulang berhasil dicatat. Karena tidak mengajukan lembur resmi yang disetujui, kepulangan setelah jam 16:00 tidak dihitung sebagai lembur.';
+        } else {
+            // Opsi B: Hitung lembur riil berdasarkan selisih jam pulang aktual vs jam mulai lembur/jam operasional kantor
+            $regularJamPulang = $setting && $setting->jam_pulang ? $setting->jam_pulang : '16:00:00';
+            $jamMulaiLembur = $todayApprovedOvertime->jam_mulai ?: $regularJamPulang;
+
+            $actualMinutes = 0;
+            if ($time > $jamMulaiLembur) {
+                $regularTime = Carbon::parse($jamMulaiLembur);
+                $clockOutTime = Carbon::parse($time);
+                $actualMinutes = abs($clockOutTime->diffInMinutes($regularTime));
+            }
+
+            // Hitung jam aktual (pembulatan desimal jam)
+            $actualHours = round($actualMinutes / 60, 2);
+            $approvedMaxHours = (float) $todayApprovedOvertime->durasi_jam;
+
+            // Realisasi lembur: jika selesai lebih cepat, dihitung sesuai jam aktual. Jika lebih lama, dibatasi maksimal izin HRD.
+            $finalOvertimeHours = min($approvedMaxHours, $actualHours);
+
+            $todayApprovedOvertime->update([
+                'durasi_aktual' => $finalOvertimeHours,
+                'jam_pulang_aktual' => $time,
+            ]);
+
+            if ($actualHours < $approvedMaxHours) {
+                $msg = 'Presensi pulang berhasil dicatat pukul '.substr($time, 0, 5)." WIB. Pekerjaan selesai lebih cepat, realisasi lembur dihitung {$finalOvertimeHours} jam (dari izin {$approvedMaxHours} jam) dan akan dibayarkan pada slip gaji.";
+            } else {
+                $msg = 'Presensi pulang berhasil dicatat pukul '.substr($time, 0, 5)." WIB. Lembur disetujui {$finalOvertimeHours} jam telah terpenuhi penuh dan akan dibayarkan pada slip gaji.";
+            }
+        }
+
         return response()->json([
             'success' => true,
-            'message' => 'Presensi pulang berhasil dicatat.',
+            'message' => $msg,
             'clock_out_time' => substr($time, 0, 5),
+            'is_overtime' => (bool) $todayApprovedOvertime,
         ]);
     }
 
@@ -464,10 +545,21 @@ Route::get('/pengaturan', function () {
         'radius_toleransi' => $setting ? $setting->radius_toleransi : 500,
         'jam_masuk' => $setting ? $setting->jam_masuk : '08:00',
         'jam_pulang' => $setting ? $setting->jam_pulang : '17:00',
+        'gaji_harian_default' => $setting ? ($setting->gaji_harian_default ?? 150000) : 150000,
+        'bonus_kehadiran_penuh' => $setting ? ($setting->bonus_kehadiran_penuh ?? 300000) : 300000,
+        'max_terlambat_bonus' => $setting ? ($setting->max_terlambat_bonus ?? 0) : 0,
+        'upah_lembur_per_jam' => $setting ? ($setting->upah_lembur_per_jam ?? 20000) : 20000,
     ];
 
     return view('pengaturan.index', compact('pengaturan_absensi'));
 })->middleware('auth')->name('pengaturan');
+
+// Pengajuan Lembur Pegawai
+Route::middleware('auth')->group(function () {
+    Route::get('/lembur', [OvertimeRequestController::class, 'index'])->name('lembur.index');
+    Route::post('/lembur/ajukan', [OvertimeRequestController::class, 'store'])->name('lembur.store');
+    Route::delete('/lembur/{id}', [OvertimeRequestController::class, 'destroy'])->name('lembur.destroy');
+});
 
 Route::get('/pengaturan-akun', function () {
     $user = auth()->user();
@@ -638,6 +730,11 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
     Route::get('/approval-cuti', [LeaveRequestController::class, 'kelola'])->name('hrd.approval-cuti');
     Route::get('/approval-cuti/export', [LeaveRequestController::class, 'export'])->name('hrd.approval-cuti.export');
 
+    // Persetujuan Lembur Karyawan
+    Route::get('/approval-lembur', [OvertimeRequestController::class, 'hrdIndex'])->name('hrd.approval-lembur');
+    Route::post('/approval-lembur/{id}/approve', [OvertimeRequestController::class, 'approve'])->name('hrd.approval-lembur.approve');
+    Route::post('/approval-lembur/{id}/reject', [OvertimeRequestController::class, 'reject'])->name('hrd.approval-lembur.reject');
+
     // Jabatan CRUD & Export
     Route::get('/jabatan', [JabatanController::class, 'index'])->name('hrd.jabatan');
     Route::post('/jabatan', [JabatanController::class, 'store'])->name('hrd.jabatan.store');
@@ -713,6 +810,8 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
     })->name('hrd.rekap-absensi.export-karyawan');
 
     Route::get('/payroll', [PayrollController::class, 'hrdIndex'])->name('hrd.payroll');
+    Route::get('/payroll/create', [PayrollController::class, 'create'])->name('hrd.payroll.create');
+    Route::get('/payroll/preview', [PayrollController::class, 'previewAttendance'])->name('hrd.payroll.preview');
     Route::post('/payroll/generate', [PayrollController::class, 'generateMonthlyPayroll'])->name('hrd.payroll.generate');
 });
 // Route untuk menangani proses simpan pengaturan
@@ -733,9 +832,25 @@ Route::post('/pengaturan', function (Request $request) {
         $setting->jam_pulang = $request->jam_pulang;
     }
 
+    if ($request->has('gaji_harian_default')) {
+        $cleanedDaily = preg_replace('/[^0-9]/', '', (string) $request->gaji_harian_default);
+        $setting->gaji_harian_default = $cleanedDaily !== '' ? (float) $cleanedDaily : 150000;
+    }
+    if ($request->has('bonus_kehadiran_penuh')) {
+        $cleanedBonus = preg_replace('/[^0-9]/', '', (string) $request->bonus_kehadiran_penuh);
+        $setting->bonus_kehadiran_penuh = $cleanedBonus !== '' ? (float) $cleanedBonus : 300000;
+    }
+    if ($request->has('max_terlambat_bonus')) {
+        $setting->max_terlambat_bonus = (int) $request->max_terlambat_bonus;
+    }
+    if ($request->has('upah_lembur_per_jam')) {
+        $cleanedLembur = preg_replace('/[^0-9]/', '', (string) $request->upah_lembur_per_jam);
+        $setting->upah_lembur_per_jam = $cleanedLembur !== '' ? (float) $cleanedLembur : 20000;
+    }
+
     $setting->save();
 
-    return redirect()->back()->with('success', 'Pengaturan berhasil disimpan ke Database!');
+    return redirect()->back()->with('success', 'Pengaturan kantor dan skema penggajian berhasil diperbarui!');
 })->middleware('auth')->name('pengaturan.store');
 
 Route::get('/bantuan', [HelpController::class, 'index'])->name('bantuan.index')->middleware('auth');

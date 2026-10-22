@@ -81,4 +81,12 @@ class Employee extends Authenticatable
 
         return max(0, (int) $this->annual_leave_quota - (int) $used);
     }
+
+    /**
+     * Get the overtime requests for the employee.
+     */
+    public function overtimeRequests()
+    {
+        return $this->hasMany(OvertimeRequest::class, 'employee_id');
+    }
 }
