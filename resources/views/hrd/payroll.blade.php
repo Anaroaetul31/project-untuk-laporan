@@ -266,10 +266,6 @@
                                 <input type="text" name="allowance_notes" id="page-allowance-notes" placeholder="Contoh: Tunjangan Makan & Transport, Insentif Proyek Lapangan, dsb." class="w-full text-xs bg-slate-50/50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none transition-all placeholder:text-slate-400">
                             </div>
                         </div>
-                        <div class="text-[11px] text-slate-600 mt-2.5 flex items-center space-x-1.5 bg-slate-50 p-2 rounded-lg border border-slate-100">
-                            <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span>Dapat disesuaikan jika karyawan memiliki tunjangan operasional atau insentif proyek khusus.</span>
-                        </div>
                     </div>
 
                     <!-- 5. Potongan Resmi (-) -->
@@ -286,10 +282,6 @@
                             </span>
                             <input type="text" id="page-deductions-display" value="0" oninput="handleCurrencyInput(this, 'page-deductions')" class="flex-1 bg-transparent text-rose-900 text-sm font-mono font-bold px-3.5 py-2.5 outline-none">
                             <input type="hidden" name="deductions" id="page-deductions" value="0">
-                        </div>
-                        <div class="text-[11px] text-rose-800 mt-2 flex items-center space-x-1.5 bg-rose-50/70 p-2 rounded-lg border border-rose-100">
-                            <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
-                            <span>Nominal ini akan memotong total penerimaan kotor sebelum ditransfer ke rekening karyawan.</span>
                         </div>
                     </div>
 
