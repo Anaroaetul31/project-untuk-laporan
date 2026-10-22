@@ -621,7 +621,7 @@ Route::post('/absensi/store', function (Request $request) {
         $clockOutCarbon = Carbon::createFromFormat('H:i:s', $time);
 
         if ($clockOutCarbon->gt($jamPulangCarbon)) {
-            $diffMinutes = $clockOutCarbon->diffInMinutes($jamPulangCarbon);
+            $diffMinutes = abs($clockOutCarbon->diffInMinutes($jamPulangCarbon));
             if ($diffMinutes >= 60) {
                 $overtimeHours = round($diffMinutes / 60, 2);
             }
