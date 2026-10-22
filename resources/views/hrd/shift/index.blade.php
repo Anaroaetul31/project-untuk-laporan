@@ -605,24 +605,33 @@
 </div>
 
 <!-- ================= MODAL PLOTTING / TUGASKAN SHIFT ================= -->
-<div id="modalAssignShift" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-xl shadow-2xl border border-slate-200 overflow-hidden transform transition-all animate-fade-in">
-        <div class="bg-[#11763e] px-6 py-4 text-white flex items-center justify-between">
-            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
-                <svg class="w-5 h-5 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                <span>Tugaskan Jadwal Shift Pegawai</span>
-            </h3>
-            <button type="button" onclick="closeAssignModal()" class="text-white/80 hover:text-white p-1 rounded-lg">✕</button>
+<div id="modalAssignShift" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl w-full max-w-3xl shadow-2xl border border-slate-200 overflow-hidden transform transition-all animate-fade-in max-h-[92vh] flex flex-col">
+        <div class="bg-[#11763e] px-6 sm:px-8 py-5 text-white flex items-center justify-between shrink-0 border-b border-emerald-800">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/30 text-white flex items-center justify-center font-bold shadow-sm shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg text-white leading-tight">
+                        Tugaskan Jadwal Shift Pegawai
+                    </h3>
+                    <p class="text-xs text-emerald-100 mt-0.5">
+                        Tentukan penugasan shift secara fleksibel untuk rentang tanggal tertentu.
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="closeAssignModal()" class="w-8 h-8 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-emerald-200 hover:text-white flex items-center justify-center transition-all cursor-pointer text-sm font-bold">✕</button>
         </div>
 
-        <form action="{{ route('hrd.shift.assign') }}" method="POST" class="p-6 space-y-4">
+        <form action="{{ route('hrd.shift.assign') }}" method="POST" class="p-6 sm:p-8 space-y-5 overflow-y-auto flex-1">
             @csrf
 
             <!-- Pilih Shift -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Shift Kerja <span class="text-rose-500">*</span></label>
-                <select name="shift_id" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 font-semibold focus:bg-white focus:ring-1 focus:ring-emerald-500">
-                    <option value="">-- Pilih Shift --</option>
+                <label class="block text-sm font-bold text-slate-800 mb-1.5">Pilih Shift Kerja <span class="text-rose-500">*</span></label>
+                <select name="shift_id" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-800 font-semibold focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
+                    <option value="">-- Pilih Shift Kerja --</option>
                     @foreach($shifts as $s)
                         <option value="{{ $s->id }}">
                             {{ $s->nama_shift }} ({{ substr($s->jam_masuk,0,5) }} - {{ substr($s->jam_pulang,0,5) }} WIB{{ $s->lintas_hari ? ' • Lintas Hari' : '' }})
@@ -634,92 +643,92 @@
             <!-- Rentang Tanggal -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Mulai <span class="text-rose-500">*</span></label>
-                    <input type="date" name="start_date" required value="{{ date('Y-m-d') }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 font-medium focus:bg-white focus:ring-1 focus:ring-emerald-500">
+                    <label class="block text-sm font-bold text-slate-800 mb-1.5">Tanggal Mulai <span class="text-rose-500">*</span></label>
+                    <input type="date" name="start_date" required value="{{ date('Y-m-d') }}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-sm text-slate-800 font-medium focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Selesai <span class="text-rose-500">*</span></label>
-                    <input type="date" name="end_date" required value="{{ date('Y-m-d') }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 font-medium focus:bg-white focus:ring-1 focus:ring-emerald-500">
+                    <label class="block text-sm font-bold text-slate-800 mb-1.5">Tanggal Selesai <span class="text-rose-500">*</span></label>
+                    <input type="date" name="end_date" required value="{{ date('Y-m-d') }}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-sm text-slate-800 font-medium focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
                 </div>
             </div>
 
             <!-- Checkbox Skip Weekend -->
-            <div class="flex items-center space-x-2 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-                <input type="checkbox" name="skip_weekends" id="skip_weekends" value="1" checked class="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4">
-                <label for="skip_weekends" class="text-xs text-slate-700 font-medium cursor-pointer">
+            <div class="flex items-center space-x-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <input type="checkbox" name="skip_weekends" id="skip_weekends" value="1" checked class="rounded text-emerald-600 focus:ring-emerald-500 h-4.5 w-4.5">
+                <label for="skip_weekends" class="text-sm text-slate-800 font-medium cursor-pointer">
                     Lewati Akhir Pekan (Jangan plot shift pada hari Sabtu & Minggu)
                 </label>
             </div>
 
-            <!-- Pilih Pegawai (Komponen Modern dengan Live Search & Filter Divisi) -->
+            <!-- Pilih Pegawai -->
             <div>
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-2">
-                    <div class="flex items-center gap-2">
-                        <label class="text-xs font-bold text-slate-700">Pilih Pegawai <span class="text-rose-500">*</span></label>
-                        <span id="selectedEmpBadge" class="bg-emerald-50 text-emerald-700 text-[11px] font-bold px-2 py-0.5 rounded-full border border-emerald-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <label class="text-sm font-bold text-slate-800">Pilih Pegawai <span class="text-rose-500">*</span></label>
+                        <span id="selectedEmpBadge" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded-full border border-emerald-300">
                             0 Terpilih
                         </span>
                     </div>
-                    <div class="flex items-center gap-1.5 text-xs">
-                        <button type="button" onclick="selectAllEmployees(true)" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="selectAllEmployees(true)" class="text-xs font-bold text-emerald-800 hover:text-emerald-900 bg-emerald-100 hover:bg-emerald-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
                             Pilih Semua
                         </button>
-                        <button type="button" onclick="selectAllEmployees(false)" class="text-[11px] font-semibold text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+                        <button type="button" onclick="selectAllEmployees(false)" class="text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
                             Reset
                         </button>
                     </div>
                 </div>
 
                 <!-- Toolbar Pencarian & Filter Divisi -->
-                <div class="flex flex-col sm:flex-row gap-2 mb-2">
+                <div class="flex flex-col sm:flex-row gap-2.5 mb-2.5">
                     <div class="relative flex-1">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                         </div>
-                        <input type="text" id="searchEmpInput" onkeyup="filterEmployeeList()" placeholder="Cari nama, ID, atau divisi..." class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8.5 pr-3 py-1.5 text-xs text-slate-800 focus:bg-white focus:ring-1 focus:ring-emerald-500 transition-all">
+                        <input type="text" id="searchEmpInput" onkeyup="filterEmployeeList()" placeholder="Cari nama, ID, atau divisi..." class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9.5 pr-4 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
                     </div>
                     @php
                         $deptList = $employees->pluck('department')->unique()->filter()->values();
                     @endphp
                     @if($deptList->count() > 0)
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <select id="filterDeptSelect" onchange="filterEmployeeList()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-2.5 py-1.5 font-medium focus:ring-1 focus:ring-emerald-500 max-w-[130px] truncate">
+                        <div class="flex items-center gap-2 shrink-0">
+                            <select id="filterDeptSelect" onchange="filterEmployeeList()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 max-w-[150px] truncate">
                                 <option value="">Semua Divisi</option>
                                 @foreach($deptList as $dept)
                                     <option value="{{ strtolower($dept) }}">{{ $dept }}</option>
                                 @endforeach
                             </select>
-                            <button type="button" onclick="selectFilteredDepartment()" title="Pilih Semua di Divisi Ini" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold px-2 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap">
+                            <button type="button" onclick="selectFilteredDepartment()" title="Pilih Semua di Divisi Ini" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap shadow-xs">
                                 + Divisi
                             </button>
                         </div>
                     @endif
                 </div>
 
-                <!-- Grid Daftar Pegawai Interaktif (2 Kolom) -->
-                <div id="empListContainer" class="max-h-52 overflow-y-auto border border-slate-200 rounded-xl p-2.5 bg-slate-50/60 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <!-- Grid Daftar Pegawai Interaktif -->
+                <div id="empListContainer" class="max-h-72 overflow-y-auto border border-slate-200 rounded-2xl p-3 bg-slate-50/70 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     @forelse($employees as $emp)
                         @php
                             $initials = collect(explode(' ', $emp->full_name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
                             $deptLower = strtolower($emp->department ?? 'umum');
                             $searchHaystack = strtolower($emp->full_name . ' ' . $emp->employee_code . ' ' . $emp->department);
                         @endphp
-                        <label class="emp-item-card flex items-center space-x-2.5 p-2 bg-white hover:bg-emerald-50/60 rounded-xl border border-slate-200/80 hover:border-emerald-300 transition-all cursor-pointer shadow-2xs select-none"
+                        <label class="emp-item-card flex items-center space-x-3 p-3 bg-white hover:bg-emerald-50/70 rounded-xl border border-slate-200/90 hover:border-emerald-400 transition-all cursor-pointer shadow-2xs select-none"
                                data-search="{{ $searchHaystack }}"
                                data-dept="{{ $deptLower }}">
-                            <input type="checkbox" name="employee_ids[]" value="{{ $emp->id }}" onchange="updateSelectedCount()" class="emp-checkbox rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4 shrink-0">
-                            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-[10px] shrink-0">
+                            <input type="checkbox" name="employee_ids[]" value="{{ $emp->id }}" onchange="updateSelectedCount()" class="emp-checkbox rounded text-emerald-600 focus:ring-emerald-500 h-4.5 w-4.5 shrink-0">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                                 {{ $initials ?: 'P' }}
                             </div>
                             <div class="min-w-0 flex-1">
-                                <div class="font-bold text-slate-800 text-xs truncate leading-tight">{{ $emp->full_name }}</div>
-                                <div class="text-[10px] text-slate-400 truncate leading-tight mt-0.5">
-                                    {{ $emp->employee_code ?? '-' }} &bull; <span class="text-slate-600 font-medium">{{ $emp->department ?? 'Umum' }}</span>
+                                <div class="font-bold text-slate-800 text-sm truncate leading-snug">{{ $emp->full_name }}</div>
+                                <div class="text-xs text-slate-500 truncate leading-tight mt-0.5">
+                                    {{ $emp->employee_code ?? '-' }} &bull; <span class="text-slate-700 font-semibold">{{ $emp->department ?? 'Umum' }}</span>
                                 </div>
                             </div>
                         </label>
                     @empty
-                        <div class="col-span-full text-center py-6 text-xs text-slate-400">
+                        <div class="col-span-full text-center py-8 text-sm text-slate-400">
                             Tidak ada data pegawai yang tersedia.
                         </div>
                     @endforelse
@@ -729,35 +738,45 @@
                 </div>
             </div>
 
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
-                <button type="button" onclick="closeAssignModal()" class="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">Batal</button>
-                <button type="submit" onclick="return validateAssignForm()" class="px-5 py-2.5 bg-[#11763e] hover:bg-[#0a4520] text-white text-xs font-bold rounded-xl shadow-sm transition-all cursor-pointer">Tugaskan Sekarang</button>
+            <div class="pt-4 border-t border-slate-200 bg-slate-50/50 -mx-6 sm:-mx-8 -mb-6 sm:-mb-8 px-6 sm:px-8 py-4 flex items-center justify-end space-x-3 shrink-0 rounded-b-3xl">
+                <button type="button" onclick="closeAssignModal()" class="px-5 py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-200/60 rounded-xl transition-colors cursor-pointer">Batal</button>
+                <button type="submit" onclick="return validateAssignForm()" class="px-6 py-2.5 bg-[#11763e] hover:bg-[#0a4520] text-white text-sm font-bold rounded-xl shadow-md transition-all cursor-pointer">Tugaskan Sekarang</button>
             </div>
         </form>
     </div>
 </div>
 
 <!-- ================= MODAL GENERATE JADWAL OTOMATIS ================= -->
-<div id="modalAutoGenerateSchedule" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-200 overflow-hidden transform transition-all animate-fade-in max-h-[92vh] flex flex-col">
-        <div class="bg-slate-900 px-6 py-4 text-white flex items-center justify-between shrink-0">
-            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
-                <span class="p-1 rounded-lg bg-amber-400 text-slate-900">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                </span>
-                <span>Generate Jadwal Shift Otomatis 1 Bulan</span>
-            </h3>
-            <button type="button" onclick="closeAutoGenerateModal()" class="text-white/80 hover:text-white p-1 rounded-lg">✕</button>
+<div id="modalAutoGenerateSchedule" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl w-full max-w-4xl shadow-2xl border border-slate-200 overflow-hidden transform transition-all animate-fade-in max-h-[92vh] flex flex-col">
+        <!-- Header Modal -->
+        <div class="bg-slate-900 px-6 sm:px-8 py-5 text-white flex items-center justify-between shrink-0 border-b border-slate-800">
+            <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-400 to-amber-300 text-slate-950 flex items-center justify-center font-bold shadow-sm shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg text-white leading-tight">
+                        Generate Jadwal Shift Otomatis 1 Bulan
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        Susun jadwal kerja rotasi adil dan berimbang untuk seluruh pegawai secara instan.
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="closeAutoGenerateModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-all cursor-pointer text-sm font-bold">
+                ✕
+            </button>
         </div>
 
-        <form action="{{ route('hrd.shift.auto-generate') }}" method="POST" class="p-6 space-y-4 overflow-y-auto flex-1">
+        <form action="{{ route('hrd.shift.auto-generate') }}" method="POST" class="p-6 sm:p-8 space-y-5 overflow-y-auto flex-1">
             @csrf
 
             <!-- 1. Periode Bulan & Tahun -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Bulan Target <span class="text-rose-500">*</span></label>
-                    <select name="month" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 font-semibold focus:bg-white focus:ring-1 focus:ring-emerald-500">
+                    <label class="block text-sm font-bold text-slate-800 mb-1.5">Bulan Target <span class="text-rose-500">*</span></label>
+                    <select name="month" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-800 font-semibold focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
                         @for($m = 1; $m <= 12; $m++)
                             <option value="{{ $m }}" {{ ($selectedMonth ?? now()->month) == $m ? 'selected' : '' }}>
                                 {{ \Carbon\Carbon::createFromDate(null, $m, 1)->locale('id')->translatedFormat('F') }}
@@ -766,8 +785,8 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Tahun <span class="text-rose-500">*</span></label>
-                    <select name="year" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 font-semibold focus:bg-white focus:ring-1 focus:ring-emerald-500">
+                    <label class="block text-sm font-bold text-slate-800 mb-1.5">Tahun <span class="text-rose-500">*</span></label>
+                    <select name="year" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-800 font-semibold focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
                         @for($y = date('Y'); $y <= date('Y') + 1; $y++)
                             <option value="{{ $y }}" {{ ($selectedYear ?? now()->year) == $y ? 'selected' : '' }}>{{ $y }}</option>
                         @endfor
@@ -777,18 +796,18 @@
 
             <!-- 2. Skema Penjadwalan: Standar Rotasi Berimbang (Pola Adil) -->
             <input type="hidden" name="pattern_mode" value="rotasi">
-            <div class="bg-gradient-to-r from-emerald-50/90 to-teal-50/70 border border-emerald-200/90 rounded-xl p-3.5 flex items-start space-x-3 shadow-xs">
-                <div class="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0 mt-0.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-gradient-to-r from-emerald-50 via-teal-50/50 to-emerald-50/30 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex items-start space-x-3.5 shadow-xs">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0 mt-0.5 shadow-2xs">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                     </svg>
                 </div>
-                <div class="text-xs text-emerald-950 leading-relaxed">
-                    <div class="flex items-center space-x-2">
-                        <span class="font-bold text-slate-800 text-xs">Pola Penjadwalan: Rotasi Berimbang (Pola Adil)</span>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Standar Adil</span>
+                <div class="flex-1 text-slate-800">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-bold text-slate-900 text-sm">Pola Penjadwalan: Rotasi Berimbang (Pola Adil)</span>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Standar Adil</span>
                     </div>
-                    <p class="text-[11px] text-slate-600 mt-1 leading-normal">
+                    <p class="text-xs sm:text-[13px] text-slate-600 mt-1.5 leading-relaxed">
                         Shift akan dibagikan secara adil dan berputar teratur (Pagi &rarr; Siang &rarr; Malam &rarr; Libur) kepada seluruh pegawai terpilih sehingga kuota operasional setiap shift terisi merata. Pegawai yang berhalangan dapat memanfaatkan fitur <strong>Tukar Shift</strong>.
                     </p>
                 </div>
@@ -796,98 +815,101 @@
 
             <!-- 3. Pola Hari Libur (Off Day) -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Pola Hari Libur Karyawan <span class="text-rose-500">*</span></label>
-                <select name="off_pattern" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 font-semibold focus:bg-white focus:ring-1 focus:ring-emerald-500">
+                <label class="block text-sm font-bold text-slate-800 mb-1.5">Pola Hari Libur Karyawan <span class="text-rose-500">*</span></label>
+                <select name="off_pattern" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-800 font-semibold focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
                     <option value="weekend">Libur Akhir Pekan (Sabtu & Minggu Off - 5 Hari Kerja)</option>
                     <option value="rotasi_1_hari">Libur Bergilir 1 Hari per Minggu (6 Hari Kerja, 1 Hari Off bergantian)</option>
                     <option value="rotasi_2_hari">Libur Bergilir 2 Hari per Minggu (5 Hari Kerja, 2 Hari Off bergantian)</option>
                     <option value="none">Tanpa Hari Libur (Operasional Penuh Setiap Hari)</option>
                 </select>
-                <p class="text-[10px] text-slate-400 mt-1">Pada hari libur yang ditentukan, jadwal otomatis berstatus "Libur (Off)".</p>
+                <p class="text-xs text-slate-500 mt-1">Pada hari libur yang ditentukan, jadwal otomatis berstatus "Libur (Off)".</p>
             </div>
 
             <!-- 4. Pilihan Master Shift yang Diikutsertakan -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Shift yang Diikutsertakan <span class="text-rose-500">*</span></label>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <label class="block text-sm font-bold text-slate-800 mb-2">Shift yang Diikutsertakan <span class="text-rose-500">*</span></label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     @foreach($shifts as $s)
-                        <label class="flex items-center space-x-2 p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white cursor-pointer transition-colors text-xs select-none">
-                            <input type="checkbox" name="shift_ids[]" value="{{ $s->id }}" checked class="auto-shift-checkbox rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4">
-                            <span class="font-bold truncate text-slate-700" title="{{ $s->nama_shift }}">{{ $s->nama_shift }}</span>
+                        <label class="flex items-center space-x-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50/50 hover:border-emerald-300 cursor-pointer transition-all text-sm select-none shadow-2xs">
+                            <input type="checkbox" name="shift_ids[]" value="{{ $s->id }}" checked class="auto-shift-checkbox rounded text-emerald-600 focus:ring-emerald-500 h-4.5 w-4.5">
+                            <span class="font-bold truncate text-slate-800" title="{{ $s->nama_shift }}">{{ $s->nama_shift }}</span>
                         </label>
                     @endforeach
                 </div>
             </div>
 
             <!-- 5. Opsi Timpa Jadwal -->
-            <div class="flex items-center space-x-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <input type="checkbox" name="overwrite" id="auto_overwrite" value="1" checked class="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4">
-                <label for="auto_overwrite" class="text-xs text-slate-700 font-medium cursor-pointer">
+            <div class="flex items-center space-x-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <input type="checkbox" name="overwrite" id="auto_overwrite" value="1" checked class="rounded text-emerald-600 focus:ring-emerald-500 h-4.5 w-4.5">
+                <label for="auto_overwrite" class="text-sm text-slate-800 font-medium cursor-pointer">
                     Timpa jadwal yang sudah ada jika ditemukan pada bulan tersebut
                 </label>
             </div>
 
             <!-- 6. Pilih Pegawai Target -->
             <div>
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-2">
-                    <div class="flex items-center gap-2">
-                        <label class="text-xs font-bold text-slate-700">Pilih Pegawai Target <span class="text-rose-500">*</span></label>
-                        <span id="autoSelectedEmpBadge" class="bg-emerald-50 text-emerald-700 text-[11px] font-bold px-2 py-0.5 rounded-full border border-emerald-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <label class="text-sm font-bold text-slate-800">Pilih Pegawai Target <span class="text-rose-500">*</span></label>
+                        <span id="autoSelectedEmpBadge" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded-full border border-emerald-300">
                             0 Terpilih
                         </span>
                     </div>
-                    <div class="flex items-center gap-1.5 text-xs">
-                        <button type="button" onclick="autoSelectAllEmployees(true)" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="autoSelectAllEmployees(true)" class="text-xs font-bold text-emerald-800 hover:text-emerald-900 bg-emerald-100 hover:bg-emerald-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
                             Pilih Semua
                         </button>
-                        <button type="button" onclick="autoSelectAllEmployees(false)" class="text-[11px] font-semibold text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+                        <button type="button" onclick="autoSelectAllEmployees(false)" class="text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
                             Reset
                         </button>
                     </div>
                 </div>
 
                 <!-- Toolbar Pencarian & Filter Divisi -->
-                <div class="flex flex-col sm:flex-row gap-2 mb-2">
+                <div class="flex flex-col sm:flex-row gap-2.5 mb-2.5">
                     <div class="relative flex-1">
-                        <input type="text" id="autoSearchEmpInput" onkeyup="filterAutoEmployeeList()" placeholder="Cari nama atau divisi pegawai..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 focus:bg-white focus:ring-1 focus:ring-emerald-500 transition-all">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </div>
+                        <input type="text" id="autoSearchEmpInput" onkeyup="filterAutoEmployeeList()" placeholder="Cari nama atau divisi pegawai..." class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9.5 pr-4 py-2 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
                     </div>
                     @php
                         $deptListAuto = $employees->pluck('department')->unique()->filter()->values();
                     @endphp
                     @if($deptListAuto->count() > 0)
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <select id="autoFilterDeptSelect" onchange="filterAutoEmployeeList()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-2.5 py-1.5 font-medium focus:ring-1 focus:ring-emerald-500 max-w-[130px] truncate">
+                        <div class="flex items-center gap-2 shrink-0">
+                            <select id="autoFilterDeptSelect" onchange="filterAutoEmployeeList()" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 max-w-[150px] truncate">
                                 <option value="">Semua Divisi</option>
                                 @foreach($deptListAuto as $dept)
                                     <option value="{{ strtolower($dept) }}">{{ $dept }}</option>
                                 @endforeach
                             </select>
-                            <button type="button" onclick="autoSelectFilteredDepartment()" title="Pilih Rombongan Divisi" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap">
+                            <button type="button" onclick="autoSelectFilteredDepartment()" title="Pilih Rombongan Divisi" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap shadow-xs">
                                 + Divisi
                             </button>
                         </div>
                     @endif
                 </div>
 
-                <!-- Grid Pegawai -->
-                <div id="autoEmpListContainer" class="max-h-48 overflow-y-auto border border-slate-200 rounded-xl p-2.5 bg-slate-50/60 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <!-- Grid Pegawai: Lebih Lega & Nyaman Dibaca -->
+                <div id="autoEmpListContainer" class="max-h-72 sm:max-h-80 overflow-y-auto border border-slate-200 rounded-2xl p-3 bg-slate-50/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                     @foreach($employees as $emp)
                         @php
                             $initials = collect(explode(' ', $emp->full_name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
                             $deptLower = strtolower($emp->department ?? 'umum');
                             $searchHaystack = strtolower($emp->full_name . ' ' . $emp->employee_code . ' ' . $emp->department);
                         @endphp
-                        <label class="auto-emp-item-card flex items-center space-x-2.5 p-2 bg-white hover:bg-emerald-50/60 rounded-xl border border-slate-200/80 hover:border-emerald-300 transition-all cursor-pointer shadow-2xs select-none"
+                        <label class="auto-emp-item-card flex items-center space-x-3 p-3 bg-white hover:bg-emerald-50/70 rounded-xl border border-slate-200/90 hover:border-emerald-400 transition-all cursor-pointer shadow-2xs select-none"
                                data-search="{{ $searchHaystack }}"
                                data-dept="{{ $deptLower }}">
-                            <input type="checkbox" name="employee_ids[]" value="{{ $emp->id }}" onchange="updateAutoSelectedCount()" class="auto-emp-checkbox rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4 shrink-0">
-                            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-[10px] shrink-0">
+                            <input type="checkbox" name="employee_ids[]" value="{{ $emp->id }}" onchange="updateAutoSelectedCount()" class="auto-emp-checkbox rounded text-emerald-600 focus:ring-emerald-500 h-4.5 w-4.5 shrink-0">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                                 {{ $initials ?: 'P' }}
                             </div>
                             <div class="min-w-0 flex-1">
-                                <div class="font-bold text-slate-800 text-xs truncate leading-tight">{{ $emp->full_name }}</div>
-                                <div class="text-[10px] text-slate-400 truncate leading-tight mt-0.5">
-                                    {{ $emp->employee_code ?? '-' }} &bull; <span class="text-slate-600 font-medium">{{ $emp->department ?? 'Umum' }}</span>
+                                <div class="font-bold text-slate-800 text-sm truncate leading-snug">{{ $emp->full_name }}</div>
+                                <div class="text-xs text-slate-500 truncate leading-tight mt-0.5">
+                                    {{ $emp->employee_code ?? '-' }} &bull; <span class="text-slate-700 font-semibold">{{ $emp->department ?? 'Umum' }}</span>
                                 </div>
                             </div>
                         </label>
@@ -895,10 +917,13 @@
                 </div>
             </div>
 
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2 shrink-0">
-                <button type="button" onclick="closeAutoGenerateModal()" class="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">Batal</button>
-                <button type="submit" onclick="return validateAutoGenerateForm()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center space-x-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            <!-- Footer Action Buttons -->
+            <div class="pt-4 border-t border-slate-200 bg-slate-50/50 -mx-6 sm:-mx-8 -mb-6 sm:-mb-8 px-6 sm:px-8 py-4 flex items-center justify-end space-x-3 shrink-0 rounded-b-3xl">
+                <button type="button" onclick="closeAutoGenerateModal()" class="px-5 py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-200/60 rounded-xl transition-colors cursor-pointer">
+                    Batal
+                </button>
+                <button type="submit" onclick="return validateAutoGenerateForm()" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-black rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center space-x-2">
+                    <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                     <span>Generate Jadwal Sekarang</span>
                 </button>
             </div>
