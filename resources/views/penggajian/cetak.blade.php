@@ -227,8 +227,8 @@
                     @endif
                     <tr>
                         <td class="py-2 px-4 text-slate-700 border-r border-slate-300">
-                            <div class="font-medium text-slate-900">Tunjangan Jabatan & Fasilitas</div>
-                            <div class="text-[9.5px] text-slate-500 mt-0.5">Tunjangan operasional, komunikasi, dan fasilitas kerja</div>
+                            <div class="font-medium text-slate-900">Tunjangan & Operasional</div>
+                            <div class="text-[9.5px] text-slate-500 mt-0.5">{{ $payroll->allowance_notes ?: 'Tunjangan operasional, komunikasi, dan fasilitas kerja' }}</div>
                         </td>
                         <td class="py-2 px-4 text-right font-mono-num font-medium text-slate-900 align-top">{{ number_format($payroll->allowances, 0, ',', '.') }}</td>
                     </tr>

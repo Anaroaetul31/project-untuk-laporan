@@ -17,6 +17,7 @@ class Payroll extends Model
         'period_end',
         'basic_salary',
         'allowances',
+        'allowance_notes',
         'deductions',
         'net_salary',
         'status',

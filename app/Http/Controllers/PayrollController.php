@@ -351,8 +351,10 @@ class PayrollController extends Controller
             'daily_rate' => 'nullable|numeric|min:0',
             'basic_salary' => 'nullable|numeric|min:0',
             'bonus' => 'nullable|numeric|min:0',
+            'bonus_notes' => 'nullable|string|max:255',
             'overtime_pay' => 'nullable|numeric|min:0',
             'allowances' => 'nullable|numeric|min:0',
+            'allowance_notes' => 'nullable|string|max:255',
             'deductions' => 'nullable|numeric|min:0',
             'status' => 'nullable|string|in:draft,processed,paid',
             'auto_bonus' => 'nullable|boolean',
@@ -408,10 +410,12 @@ class PayrollController extends Controller
                 $bonusNotes = null;
                 if ($request->has('bonus') && $request->bonus !== null && $request->bonus > 0 && ! $request->boolean('auto_bonus')) {
                     $bonus = (float) $request->bonus;
-                    $bonusNotes = 'Bonus / Insentif Tambahan';
+                    $bonusNotes = $request->filled('bonus_notes') ? $request->bonus_notes : 'Bonus / Insentif Tambahan';
                 } elseif ($daysPresent >= $expectedWorkDays && $lateDays <= $maxLateBonus) {
                     $bonus = $bonusNominal;
-                    $bonusNotes = "Bonus Kehadiran Penuh ({$daysPresent}/{$expectedWorkDays} Hari, {$lateDays} Terlambat)";
+                    $bonusNotes = $request->filled('bonus_notes')
+                        ? $request->bonus_notes
+                        : "Bonus Kehadiran Penuh ({$daysPresent}/{$expectedWorkDays} Hari, {$lateDays} Terlambat)";
                     $bonusGivenCount++;
                 }
 
@@ -420,6 +424,7 @@ class PayrollController extends Controller
                 $overtimePay = $overtimeHours * $hourlyOvertimeRate;
 
                 $allowances = $request->filled('allowances') ? (float) $request->allowances : 0;
+                $allowanceNotes = $request->filled('allowance_notes') ? $request->allowance_notes : null;
                 $deductions = $request->filled('deductions') ? (float) $request->deductions : 0;
                 $netSalary = max(0, $baseSalary + $allowances + $bonus + $overtimePay - $deductions);
 
@@ -440,6 +445,7 @@ class PayrollController extends Controller
                         'overtime_hours' => $overtimeHours,
                         'overtime_pay' => $overtimePay,
                         'allowances' => $allowances,
+                        'allowance_notes' => $allowanceNotes,
                         'deductions' => $deductions,
                         'net_salary' => $netSalary,
                         'status' => $status,
@@ -477,10 +483,12 @@ class PayrollController extends Controller
         $bonusNotes = null;
         if ($request->has('bonus') && $request->bonus !== null && $request->bonus > 0 && ! $request->boolean('auto_bonus')) {
             $bonus = (float) $request->bonus;
-            $bonusNotes = 'Bonus / Insentif Tambahan';
+            $bonusNotes = $request->filled('bonus_notes') ? $request->bonus_notes : 'Bonus / Insentif Tambahan';
         } elseif ($daysPresent >= $expectedWorkDays && $lateDays <= $maxLateBonus) {
             $bonus = $bonusNominal;
-            $bonusNotes = "Bonus Kehadiran Penuh ({$daysPresent}/{$expectedWorkDays} Hari, {$lateDays} Terlambat)";
+            $bonusNotes = $request->filled('bonus_notes')
+                ? $request->bonus_notes
+                : "Bonus Kehadiran Penuh ({$daysPresent}/{$expectedWorkDays} Hari, {$lateDays} Terlambat)";
         }
 
         // Hitung Upah Lembur Otomatis
@@ -490,6 +498,7 @@ class PayrollController extends Controller
             : ($overtimeHours * $hourlyOvertimeRate);
 
         $allowances = (float) $request->input('allowances', 0);
+        $allowanceNotes = $request->filled('allowance_notes') ? $request->allowance_notes : null;
         $deductions = (float) $request->input('deductions', 0);
         $netSalary = max(0, $baseSalary + $allowances + $bonus + $overtimePay - $deductions);
 
@@ -510,6 +519,7 @@ class PayrollController extends Controller
                 'overtime_hours' => $overtimeHours,
                 'overtime_pay' => $overtimePay,
                 'allowances' => $allowances,
+                'allowance_notes' => $allowanceNotes,
                 'deductions' => $deductions,
                 'net_salary' => $netSalary,
                 'status' => $status,

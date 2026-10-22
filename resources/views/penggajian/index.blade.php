@@ -301,8 +301,11 @@
                     <div class="flex justify-between items-center py-2.5 border-b border-emerald-100/50 border-dashed">
                         <div>
                             <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-slate-800">Tunjangan & Fasilitas</span>
+                                <span class="text-xs font-bold text-slate-800">Tunjangan & Operasional</span>
                             </div>
+                            @if($currentPayroll && $currentPayroll->allowance_notes)
+                                <div class="text-[10px] text-slate-500 mt-0.5">{{ $currentPayroll->allowance_notes }}</div>
+                            @endif
                         </div>
                         <div class="text-[13px] font-bold text-slate-800 font-mono">Rp {{ $currentPayroll ? number_format($currentPayroll->allowances, 0, ',', '.') : '0' }}</div>
                     </div>
