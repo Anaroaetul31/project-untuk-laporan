@@ -49,18 +49,17 @@
     <div id="section-payroll-form" class="{{ (isset($errors) && $errors->any()) ? '' : 'hidden' }} bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6 transition-all duration-300">
         <!-- Header Section -->
         <div class="p-4 sm:p-6 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div class="flex items-center space-x-3 sm:space-x-3.5">
+            <div class="flex items-start sm:items-center space-x-3 sm:space-x-3.5 min-w-0 flex-1">
                 <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-[#11763e] border border-emerald-100 flex items-center justify-center shrink-0 shadow-xs">
                     <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
-                <div>
-                    <div class="flex items-center space-x-2">
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                         <h2 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">Proses Penggajian Karyawan Baru</h2>
-                        <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0 whitespace-nowrap">
                             Gaji Bulanan Tetap
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500 mt-0.5">Kalkulasi gaji bulanan, evaluasi absensi & bonus kehadiran, serta upah lembur riil.</p>
                 </div>
             </div>
             <button type="button" onclick="showPayrollTable()" class="text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center space-x-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 transition-colors cursor-pointer shadow-2xs">
