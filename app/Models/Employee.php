@@ -29,6 +29,7 @@ class Employee extends Authenticatable
         'status',
         'join_date',
         'annual_leave_quota',
+        'default_shift_id',
     ];
 
     protected function casts(): array
@@ -50,6 +51,22 @@ class Employee extends Authenticatable
     public function office()
     {
         return $this->belongsTo(OfficeLocation::class, 'office_id');
+    }
+
+    /**
+     * Get the default shift for the employee.
+     */
+    public function defaultShift()
+    {
+        return $this->belongsTo(Shift::class, 'default_shift_id');
+    }
+
+    /**
+     * Get the schedules for the employee.
+     */
+    public function schedules()
+    {
+        return $this->hasMany(Schedule::class, 'employee_id');
     }
 
     /**

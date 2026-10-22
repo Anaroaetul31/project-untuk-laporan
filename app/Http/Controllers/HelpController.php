@@ -43,13 +43,23 @@ class HelpController extends Controller
         $latKantor = $setting && $setting->latitude ? $setting->latitude : '-6.200000';
         $lngKantor = $setting && $setting->longitude ? $setting->longitude : '106.816666';
 
+        // Deteksi Shift Pegawai jika ada
+        $scheduleToday = $employee ? \App\Models\Schedule::with('shift')->where('employee_id', $employee->id)->where('date', Carbon::today()->toDateString())->first() : null;
+        $activeShift = ($scheduleToday && $scheduleToday->shift) ? $scheduleToday->shift : ($employee && $employee->default_shift_id ? $employee->defaultShift : null);
+        $shiftName = $activeShift ? $activeShift->nama_shift : 'Reguler Kantor';
+        $toleransiMenit = $activeShift ? (int) $activeShift->toleransi_menit : 15;
+        if ($activeShift) {
+            $jamMasuk = substr($activeShift->jam_masuk, 0, 5);
+            $jamPulang = substr($activeShift->jam_pulang, 0, 5);
+        }
+
         $msgLower = strtolower($message);
 
         // 1. Sapaan / Salam
         if (preg_match('/\b(halo|hai|hi|hello|selamat pagi|selamat siang|selamat sore|pagi|siang|malam)\b/i', $msgLower)) {
             $nama = $employee ? explode(' ', $employee->full_name)[0] : ($user ? $user->nama : 'Rekan');
             $reply = "Halo Bapak/Ibu {$nama}, saya **Asisten Presensi & HRIS {$namaKantor}**.\n\n"
-                .'Saya siap membantu Anda dengan informasi presensi kehadiran harian, aturan jam kerja, verifikasi wajah, radius GPS kantor, sisa cuti, dan slip gaji.';
+                .'Saya siap membantu Anda dengan informasi presensi kehadiran harian, jadwal shift kerja, toleransi keterlambatan, verifikasi wajah, radius GPS kantor, sisa cuti, dan slip gaji.';
             $suggestions = ['Aturan jam masuk & telat', 'Cara absen masuk', 'Kendala kamera wajah', 'Radius lokasi kantor'];
         }
 
@@ -60,18 +70,21 @@ class HelpController extends Controller
                 ."2. Berikan izin akses Kamera dan Lokasi (GPS) pada peramban.\n"
                 ."3. Pastikan jarak posisi Anda berada dalam radius **{$radius} meter** dari kantor.\n"
                 ."4. Hadapkan wajah ke area kamera dengan pencahayaan yang cukup hingga terverifikasi.\n"
-                ."5. Klik tombol **Catat Masuk** (atau tombol pulang setelah pukul **{$jamPulang} WIB**).\n"
+                ."5. Klik tombol **Catat Masuk** (atau tombol pulang setelah jam shift Anda berakhir pukul **{$jamPulang} WIB**).\n"
                 .'6. Kehadiran Anda berhasil tercatat di sistem.';
             $suggestions = ['Buka menu Absensi', 'Kendala kamera wajah', 'Aturan jam masuk & telat'];
         }
 
         // 3. Kapan Dihitung Terlambat / Jam Masuk / Shift
         elseif (preg_match('/(telat|terlambat|toleransi|kapan.*telat|batas.*jam|aturan.*jam|jam.*berapa.*telat|jam.*kerja|jadwal.*kerja|shift)/i', $msgLower)) {
+            $overnightNote = ($activeShift && $activeShift->lintas_hari) ? "\n• **Shift Malam (Lintas Hari):** Jam pulang berada di hari berikutnya pukul {$jamPulang} WIB." : '';
             $reply = "**Informasi Jam Kerja & Ketentuan Keterlambatan ({$namaKantor})**:\n\n"
-                ."• **Jam Masuk:** Pukul **{$jamMasuk} WIB**.\n"
-                ."• **Status Terlambat:** Jika Anda melakukan presensi masuk **lewat dari pukul {$jamMasuk} WIB**, sistem otomatis mencatat status **Terlambat** beserta rincian menitnya.\n"
-                ."• **Presensi Pulang:** Tombol presensi pulang dibuka mulai pukul **{$jamPulang} WIB**.\n\n"
-                ."Catatan: Disarankan melakukan presensi 5-10 menit sebelum pukul {$jamMasuk} WIB agar tidak tercatat terlambat.";
+                ."• **Jadwal Shift Anda:** **{$shiftName}**.\n"
+                ."• **Jam Masuk:** Pukul **{$jamMasuk} WIB** (Toleransi: **{$toleransiMenit} menit**).\n"
+                ."• **Status Terlambat:** Jika presensi masuk dilakukan **lewat dari {$toleransiMenit} menit setelah jam {$jamMasuk} WIB**, sistem otomatis mencatat status **Terlambat** beserta selisih menitnya.\n"
+                ."• **Presensi Pulang:** Tombol presensi pulang dibuka mulai pukul **{$jamPulang} WIB**."
+                .$overnightNote."\n\n"
+                ."Catatan: Disarankan melakukan presensi sebelum jam masuk agar kehadiran tercatat tepat waktu.";
             $suggestions = ['Cara absen masuk', 'Radius lokasi kantor', 'Kendala kamera wajah'];
         }
 

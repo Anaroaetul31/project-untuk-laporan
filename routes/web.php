@@ -11,13 +11,17 @@ use App\Http\Controllers\OvertimeRequestController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\RekapAbsensiController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\ShiftController;
+use App\Http\Controllers\ShiftSwapController;
 use App\Http\Controllers\TwoFactorController;
 use App\Models\Agenda;
 use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\OvertimeRequest;
 use App\Models\Payroll;
+use App\Models\Schedule;
 use App\Models\Setting;
+use App\Models\Shift;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -249,6 +253,58 @@ Route::get('/absensi', function () {
         if ($daysPresent > 0) {
             $metrics['kepatuhan_biometrik'] = round((($daysPresent - $outOfRadiusCount) / $daysPresent) * 100, 1);
         }
+
+        // Deteksi Shift Kerja Hari Ini
+        $todayStr = Carbon::today()->toDateString();
+        $yesterdayStr = Carbon::yesterday()->toDateString();
+
+        $scheduleToday = Schedule::with('shift')
+            ->where('employee_id', $employee->id)
+            ->where('date', $todayStr)
+            ->first();
+
+        $activeShift = null;
+        if ($scheduleToday && $scheduleToday->shift) {
+            $activeShift = $scheduleToday->shift;
+        } elseif ($employee->default_shift_id) {
+            $activeShift = Shift::find($employee->default_shift_id);
+        }
+
+        // Cek apakah ada shift malam kemarin yang belum absen pulang
+        $openOvernightAttendance = Attendance::with('shift')
+            ->where('employee_id', $employee->id)
+            ->where('date', $yesterdayStr)
+            ->whereNotNull('clock_in_time')
+            ->whereNull('clock_out_time')
+            ->first();
+
+        if ($openOvernightAttendance) {
+            $yesterdaySchedule = Schedule::with('shift')
+                ->where('employee_id', $employee->id)
+                ->where('date', $yesterdayStr)
+                ->first();
+
+            if ($yesterdaySchedule && ($yesterdaySchedule->lintas_hari || ($yesterdaySchedule->shift && $yesterdaySchedule->shift->lintas_hari))) {
+                $todayAttendance = $openOvernightAttendance;
+                $activeShift = $yesterdaySchedule->shift ?? ($openOvernightAttendance->shift ?? $activeShift);
+            }
+        }
+
+        if ($activeShift) {
+            $pengaturan_absensi['nama_shift'] = $activeShift->nama_shift;
+            $pengaturan_absensi['kode_shift'] = $activeShift->kode_shift;
+            $pengaturan_absensi['jam_masuk'] = $activeShift->jam_masuk;
+            $pengaturan_absensi['jam_pulang'] = $activeShift->jam_pulang;
+            $pengaturan_absensi['toleransi_menit'] = $activeShift->toleransi_menit;
+            $pengaturan_absensi['lintas_hari'] = $activeShift->lintas_hari;
+            $pengaturan_absensi['warna_shift'] = $activeShift->warna;
+        } else {
+            $pengaturan_absensi['nama_shift'] = 'Reguler / Non-Shift';
+            $pengaturan_absensi['kode_shift'] = 'REG';
+            $pengaturan_absensi['toleransi_menit'] = 15;
+            $pengaturan_absensi['lintas_hari'] = false;
+            $pengaturan_absensi['warna_shift'] = '#0284c7';
+        }
     }
 
     $preferences = auth()->user() ? auth()->user()->getNotificationPreferences() : [];
@@ -417,14 +473,33 @@ Route::post('/absensi/store', function (Request $request) {
         }
     }
 
-    $attendance = Attendance::where('employee_id', $employee->id)
+    // Deteksi Jadwal Shift Kerja Hari Ini
+    $yesterday = date('Y-m-d', strtotime('-1 day'));
+
+    $scheduleToday = Schedule::with('shift')
+        ->where('employee_id', $employee->id)
         ->where('date', $today)
         ->first();
 
-    $jamMasuk = $setting ? $setting->jam_masuk : '08:00:00';
-    $jamPulang = $setting ? $setting->jam_pulang : '16:00:00';
+    $activeShift = null;
+    if ($scheduleToday && $scheduleToday->shift) {
+        $activeShift = $scheduleToday->shift;
+    } elseif ($employee->default_shift_id) {
+        $activeShift = Shift::find($employee->default_shift_id);
+    }
+
+    $jamMasuk = $activeShift ? $activeShift->jam_masuk : ($setting ? $setting->jam_masuk : '08:00:00');
+    $jamPulang = $activeShift ? $activeShift->jam_pulang : ($setting ? $setting->jam_pulang : '16:00:00');
+    $toleransiMenit = $activeShift ? (int) $activeShift->toleransi_menit : 15;
+    $isLintasHari = $activeShift ? (bool) $activeShift->lintas_hari : false;
+    $shiftName = $activeShift ? $activeShift->nama_shift : 'Reguler';
+    $shiftId = $activeShift ? $activeShift->id : null;
 
     if ($mode === 'masuk') {
+        $attendance = Attendance::where('employee_id', $employee->id)
+            ->where('date', $today)
+            ->first();
+
         if ($attendance) {
             $clockInFormatted = date('H:i', strtotime($attendance->clock_in_time));
 
@@ -435,11 +510,16 @@ Route::post('/absensi/store', function (Request $request) {
             ]);
         }
 
-        // Karyawan hadir tepat waktu jika datang sebelum atau tepat jam masuk
-        $status = ($time > $jamMasuk) ? 'terlambat' : 'hadir';
+        // Karyawan hadir tepat waktu jika datang sebelum atau tepat batas toleransi masuk
+        $jamMasukStr = strlen($jamMasuk) === 5 ? $jamMasuk.':00' : $jamMasuk;
+        $jamMasukCarbon = Carbon::createFromFormat('H:i:s', $jamMasukStr);
+        $batasToleransi = $jamMasukCarbon->copy()->addMinutes($toleransiMenit)->format('H:i:s');
+        $status = ($time > $batasToleransi) ? 'terlambat' : 'hadir';
 
         Attendance::create([
             'employee_id' => $employee->id,
+            'shift_id' => $shiftId,
+            'shift_name' => $shiftName,
             'date' => $today,
             'clock_in_time' => $time,
             'clock_in_lat' => $lat,
@@ -449,21 +529,57 @@ Route::post('/absensi/store', function (Request $request) {
             'status' => $status,
         ]);
 
+        $infoShift = " ({$shiftName})";
+        if ($status === 'terlambat') {
+            $menitTelat = Carbon::parse($time)->diffInMinutes($jamMasukCarbon);
+            $msg = "Presensi masuk{$infoShift} tercatat (Terlambat {$menitTelat} menit).";
+        } else {
+            $msg = "Presensi masuk{$infoShift} berhasil dicatat tepat waktu.";
+        }
+
         return response()->json([
             'success' => true,
-            'message' => 'Presensi masuk berhasil dicatat.',
+            'message' => $msg,
             'status' => $status,
+            'shift_name' => $shiftName,
             'clock_in_time' => substr($time, 0, 5),
         ]);
     } else {
-        if ($time < $jamPulang) {
-            $jamPulangFormatted = date('H:i', strtotime($jamPulang));
+        // Cek apakah ada shift malam kemarin yang belum absen pulang
+        $openOvernightAttendance = Attendance::where('employee_id', $employee->id)
+            ->where('date', $yesterday)
+            ->whereNotNull('clock_in_time')
+            ->whereNull('clock_out_time')
+            ->first();
 
-            return response()->json([
-                'success' => false,
-                'message' => "Belum waktunya pulang! Presensi pulang baru bisa dilakukan mulai jam {$jamPulangFormatted} WIB.",
-            ]);
+        if ($openOvernightAttendance) {
+            $yesterdaySchedule = Schedule::with('shift')
+                ->where('employee_id', $employee->id)
+                ->where('date', $yesterday)
+                ->first();
+
+            if ($yesterdaySchedule && ($yesterdaySchedule->lintas_hari || ($yesterdaySchedule->shift && $yesterdaySchedule->shift->lintas_hari))) {
+                $openOvernightAttendance->update([
+                    'clock_out_time' => $time,
+                    'clock_out_lat' => $lat,
+                    'clock_out_long' => $lng,
+                    'clock_out_distance' => $distance,
+                    'clock_out_photo_url' => $attendancePhotoUrl ?: $openOvernightAttendance->clock_out_photo_url,
+                ]);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Presensi pulang Shift Malam (lintas hari) berhasil dicatat. Selamat beristirahat!',
+                    'clock_out_time' => substr($time, 0, 5),
+                    'status' => $openOvernightAttendance->status,
+                ]);
+            }
         }
+
+        $attendance = Attendance::where('employee_id', $employee->id)
+            ->where('date', $today)
+            ->first();
+
         if (! $attendance) {
             return response()->json(['success' => false, 'message' => 'Anda belum presensi masuk hari ini.']);
         }
@@ -476,6 +592,17 @@ Route::post('/absensi/store', function (Request $request) {
                 'message' => "Anda sudah melakukan presensi pulang hari ini pada pukul {$clockOutFormatted} WIB.",
             ]);
         }
+
+        // Jika bukan shift lintas hari, periksa batas jam pulang
+        if (! $isLintasHari && $time < $jamPulang) {
+            $jamPulangFormatted = date('H:i', strtotime($jamPulang));
+
+            return response()->json([
+                'success' => false,
+                'message' => "Belum waktunya pulang! Presensi pulang untuk {$shiftName} baru bisa dilakukan mulai jam {$jamPulangFormatted} WIB.",
+            ]);
+        }
+
         $attendance->update([
             'clock_out_time' => $time,
             'clock_out_lat' => $lat,
@@ -530,6 +657,7 @@ Route::post('/absensi/store', function (Request $request) {
             'success' => true,
             'message' => $msg,
             'clock_out_time' => substr($time, 0, 5),
+            'status' => $attendance->status,
             'is_overtime' => (bool) $todayApprovedOvertime,
         ]);
     }
@@ -813,7 +941,37 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
     Route::get('/payroll/create', [PayrollController::class, 'create'])->name('hrd.payroll.create');
     Route::get('/payroll/preview', [PayrollController::class, 'previewAttendance'])->name('hrd.payroll.preview');
     Route::post('/payroll/generate', [PayrollController::class, 'generateMonthlyPayroll'])->name('hrd.payroll.generate');
+
+    // Manajemen Shift & Plotting Jadwal
+    Route::get('/shift', [ShiftController::class, 'index'])->name('hrd.shift.index');
+    Route::post('/shift', [ShiftController::class, 'store'])->name('hrd.shift.store');
+    Route::get('/shift/{id}', fn () => redirect()->route('hrd.shift.index'));
+    Route::put('/shift/{id}', [ShiftController::class, 'update'])->name('hrd.shift.update');
+    Route::delete('/shift/{id}', [ShiftController::class, 'destroy'])->name('hrd.shift.destroy');
+    Route::post('/shift/assign', [ShiftController::class, 'assign'])->name('hrd.shift.assign');
+    Route::post('/shift/auto-generate', [ShiftController::class, 'autoGenerate'])->name('hrd.shift.auto-generate');
+    Route::delete('/shift/schedule/{id}', [ShiftController::class, 'destroySchedule'])->name('hrd.shift.schedule.destroy');
+    Route::post('/shift/default', [ShiftController::class, 'setDefaultShift'])->name('hrd.shift.default');
+    Route::get('/shift/export-excel', [ShiftController::class, 'exportExcel'])->name('hrd.shift.export-excel');
+
+    // Persetujuan Tukar Shift oleh HRD
+    Route::post('/shift/swap/{id}/approve', [ShiftSwapController::class, 'hrdApprove'])->name('hrd.shift.swap.approve');
+    Route::post('/shift/swap/{id}/reject', [ShiftSwapController::class, 'hrdReject'])->name('hrd.shift.swap.reject');
 });
+
+// Tukar Shift Pegawai (Shift Swap Antar Karyawan)
+Route::middleware('auth')->prefix('tukar-shift')->group(function () {
+    Route::get('/', [ShiftSwapController::class, 'index'])->name('tukar-shift.index');
+    Route::get('/jadwal-rekan', [ShiftSwapController::class, 'getColleagueSchedules'])->name('tukar-shift.jadwal-rekan');
+    Route::post('/', [ShiftSwapController::class, 'store'])->name('tukar-shift.store');
+    Route::post('/{id}/rekan-respond', [ShiftSwapController::class, 'rekanRespond'])->name('tukar-shift.rekan-respond');
+    Route::post('/{id}/cancel', [ShiftSwapController::class, 'cancel'])->name('tukar-shift.cancel');
+});
+
+// Alias & Shortcut URL untuk Manajemen Shift agar akses langsung tanpa prefix /hrd tidak menghasilkan 404
+Route::get('/shift', fn () => redirect()->route('hrd.shift.index'))->middleware('auth')->name('shift.index');
+Route::get('/shifts', fn () => redirect()->route('hrd.shift.index'))->middleware('auth');
+Route::get('/manajemen-shift', fn () => redirect()->route('hrd.shift.index'))->middleware('auth');
 // Route untuk menangani proses simpan pengaturan
 Route::post('/pengaturan', function (Request $request) {
     $setting = Setting::first();
