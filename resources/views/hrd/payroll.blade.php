@@ -135,90 +135,160 @@
                     </p>
                 </div>
 
-                <!-- Baris 3: Rincian Komponen Gaji (2 Kolom) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-                    <!-- Kolom Kiri -->
-                    <div class="space-y-4">
-                        <!-- Gaji Pokok Bulanan -->
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Gaji Pokok Bulanan <span class="text-rose-500">*</span></label>
-                            <div class="flex rounded-xl overflow-hidden shadow-2xs border border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-slate-50">
-                                <span class="inline-flex items-center px-3.5 bg-slate-100 border-r border-slate-200 text-xs font-bold text-slate-500 select-none">
-                                    Rp
-                                </span>
-                                <input type="text" id="page-basic-salary-display" value="5.000.000" oninput="handleCurrencyInput(this, 'page-basic-salary')" required class="flex-1 bg-transparent text-slate-800 text-xs sm:text-sm font-mono font-bold px-3 py-2.5 outline-none">
-                                <input type="hidden" name="basic_salary" id="page-basic-salary" value="5000000">
+                <!-- Baris 3: Rincian Komponen Gaji (Tata Letak Kolom Kebawah - Desain Bersih & Berstruktur) -->
+                <div class="space-y-4">
+                    <!-- 1. Gaji Pokok Bulanan -->
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs transition-all hover:border-slate-300">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+                            <div>
+                                <label class="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center space-x-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+                                    <span>Gaji Pokok Bulanan</span>
+                                    <span class="text-rose-500">*</span>
+                                </label>
+                                <span class="text-[11px] text-slate-500">Kompensasi pokok tetap karyawan per bulan kerja</span>
                             </div>
+                            <span id="page-basic-period-badge" class="self-start sm:self-auto text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-mono">
+                                Periode: {{ now()->startOfMonth()->format('d/m/Y') }} &ndash; {{ now()->endOfMonth()->format('d/m/Y') }}
+                            </span>
                         </div>
-
-                        <!-- Tunjangan Operasional (+) -->
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Tunjangan Operasional (+)</label>
-                            <div class="flex rounded-xl overflow-hidden shadow-2xs border border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-slate-50">
-                                <span class="inline-flex items-center px-3.5 bg-emerald-50 border-r border-emerald-100 text-xs font-bold text-emerald-700 select-none">
-                                    Rp
-                                </span>
-                                <input type="text" id="page-allowances-display" value="0" oninput="handleCurrencyInput(this, 'page-allowances')" class="flex-1 bg-transparent text-emerald-800 text-xs sm:text-sm font-mono font-bold px-3 py-2.5 outline-none">
-                                <input type="hidden" name="allowances" id="page-allowances" value="0">
-                            </div>
+                        <div class="flex rounded-xl overflow-hidden border border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-slate-50/60 max-w-xl">
+                            <span class="inline-flex items-center px-4 bg-slate-100 border-r border-slate-200 text-xs font-bold text-slate-600 select-none">
+                                Rp
+                            </span>
+                            <input type="text" id="page-basic-salary-display" value="5.000.000" oninput="handleCurrencyInput(this, 'page-basic-salary')" required class="flex-1 bg-transparent text-slate-900 text-sm font-mono font-bold px-3.5 py-2.5 outline-none">
+                            <input type="hidden" name="basic_salary" id="page-basic-salary" value="5000000">
                         </div>
-
-                        <!-- Status Pembayaran -->
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Status Pembayaran</label>
-                            <select name="status" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-medium rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors cursor-pointer">
-                                <option value="paid" selected>Paid (Sudah Ditransfer)</option>
-                                <option value="processed">Processed (Sedang Diproses HRD)</option>
-                                <option value="draft">Draft (Konsep)</option>
-                            </select>
+                        <div id="page-basic-salary-desc" class="text-[11px] text-slate-600 mt-2 flex items-center space-x-1.5 bg-slate-50 p-2 rounded-lg border border-slate-100">
+                            <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <span id="page-basic-salary-desc-text">Gaji untuk periode bulan <strong>{{ now()->locale('id')->translatedFormat('F Y') }}</strong> (dari tanggal {{ now()->startOfMonth()->format('d/m/Y') }} s/d {{ now()->endOfMonth()->format('d/m/Y') }}).</span>
                         </div>
                     </div>
 
-                    <!-- Kolom Kanan -->
-                    <div class="space-y-4">
-                        <!-- Bonus Kehadiran (+) -->
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Bonus Kehadiran (+)</label>
-                                <label class="inline-flex items-center space-x-1.5 cursor-pointer text-[10px] text-emerald-800 font-bold select-none">
-                                    <input type="checkbox" id="page-auto-bonus" name="auto_bonus" value="1" checked onchange="onAutoBonusToggle()" class="rounded text-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5">
-                                    <span>Hitung Otomatis</span>
+                    <!-- 2. Bonus Kehadiran (+) -->
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-200/90 shadow-2xs transition-all hover:border-emerald-300">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+                            <div>
+                                <label class="text-xs font-extrabold text-emerald-950 uppercase tracking-wider flex items-center space-x-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    <span>Bonus Kehadiran Disiplin (+)</span>
                                 </label>
+                                <span class="text-[11px] text-slate-500">Insentif otomatis untuk kehadiran kerja 100% disiplin tanpa absen alfa</span>
                             </div>
-                            <div class="flex rounded-xl overflow-hidden shadow-2xs border border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-slate-50">
-                                <span class="inline-flex items-center px-3.5 bg-emerald-50 border-r border-emerald-100 text-xs font-bold text-emerald-700 select-none">
-                                    Rp
-                                </span>
-                                <input type="text" id="page-bonus-display" value="{{ number_format($setting->bonus_kehadiran_penuh ?? 300000, 0, ',', '.') }}" oninput="handleCurrencyInput(this, 'page-bonus')" class="flex-1 bg-transparent text-emerald-800 text-xs sm:text-sm font-mono font-bold px-3 py-2.5 outline-none">
-                                <input type="hidden" name="bonus" id="page-bonus" value="{{ $setting->bonus_kehadiran_penuh ?? 300000 }}">
+                            <label class="self-start sm:self-auto inline-flex items-center space-x-1.5 cursor-pointer text-[10px] text-emerald-800 font-bold select-none bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                                <input type="checkbox" id="page-auto-bonus" name="auto_bonus" value="1" checked onchange="onAutoBonusToggle()" class="rounded text-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5">
+                                <span>Hitung Otomatis Berdasarkan Presensi</span>
+                            </label>
+                        </div>
+                        <div class="flex rounded-xl overflow-hidden border border-emerald-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-emerald-50/30 max-w-xl">
+                            <span class="inline-flex items-center px-4 bg-emerald-100/70 border-r border-emerald-200 text-xs font-bold text-emerald-800 select-none">
+                                Rp
+                            </span>
+                            <input type="text" id="page-bonus-display" value="{{ number_format($setting->bonus_kehadiran_penuh ?? 300000, 0, ',', '.') }}" oninput="handleCurrencyInput(this, 'page-bonus')" class="flex-1 bg-transparent text-emerald-900 text-sm font-mono font-bold px-3.5 py-2.5 outline-none">
+                            <input type="hidden" name="bonus" id="page-bonus" value="{{ $setting->bonus_kehadiran_penuh ?? 300000 }}">
+                        </div>
+                        <div id="page-bonus-desc" class="text-[11px] text-emerald-800 mt-2 flex items-center space-x-1.5 bg-emerald-50/70 p-2 rounded-lg border border-emerald-100">
+                            <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span id="page-bonus-desc-text">Otomatis diberikan jika kehadiran mencapai target hari kerja periode ini tanpa keterlambatan melebihi toleransi.</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Upah Lembur Resmi (+) -->
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200/90 shadow-2xs transition-all hover:border-blue-300">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+                            <div>
+                                <label class="text-xs font-extrabold text-blue-950 uppercase tracking-wider flex items-center space-x-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                    <span>Upah Lembur Resmi (+)</span>
+                                </label>
+                                <span class="text-[11px] text-slate-500">Perhitungan lembur otomatis dari selisih checkout jam pulang shift</span>
                             </div>
+                            <span id="inspector-overtime-hint" class="self-start sm:self-auto text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-mono">
+                                (0 Jam &times; Rp {{ number_format($setting->upah_lembur_per_jam ?? 20000, 0, ',', '.') }}/jam)
+                            </span>
+                        </div>
+                        <div class="flex rounded-xl overflow-hidden border border-blue-200 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all bg-blue-50/30 max-w-xl">
+                            <span class="inline-flex items-center px-4 bg-blue-100/70 border-r border-blue-200 text-xs font-bold text-blue-800 select-none">
+                                Rp
+                            </span>
+                            <input type="text" id="page-overtime-display" value="0" oninput="handleCurrencyInput(this, 'page-overtime')" class="flex-1 bg-transparent text-blue-900 text-sm font-mono font-bold px-3.5 py-2.5 outline-none">
+                            <input type="hidden" name="overtime_pay" id="page-overtime" value="0">
                         </div>
 
-                        <!-- Upah Lembur Resmi (+) -->
-                        <div>
+                        <!-- Kotak Rincian Tanggal Lembur yang Jelas & Rapi -->
+                        <div class="mt-3">
                             <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Upah Lembur (+)</label>
-                                <span id="inspector-overtime-hint" class="text-[10px] text-blue-700 font-semibold">(Durasi Aktual &times; Tarif/Jam)</span>
-                            </div>
-                            <div class="flex rounded-xl overflow-hidden shadow-2xs border border-blue-200/80 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all bg-slate-50">
-                                <span class="inline-flex items-center px-3.5 bg-blue-50 border-r border-blue-100 text-xs font-bold text-blue-700 select-none">
-                                    Rp
+                                <span class="text-[11px] font-bold text-blue-950 flex items-center space-x-1">
+                                    <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span>Rincian Tanggal & Jam Lembur:</span>
                                 </span>
-                                <input type="text" id="page-overtime-display" value="0" oninput="handleCurrencyInput(this, 'page-overtime')" class="flex-1 bg-transparent text-blue-800 text-xs sm:text-sm font-mono font-bold px-3 py-2.5 outline-none">
-                                <input type="hidden" name="overtime_pay" id="page-overtime" value="0">
+                                <span id="overtime-count-badge" class="text-[10px] text-blue-700 font-medium">0 hari lembur</span>
+                            </div>
+                            <div id="form-overtime-breakdown-box" class="p-3 bg-blue-50/60 rounded-xl border border-blue-100 space-y-1.5 text-xs">
+                                <div class="text-[11px] text-blue-600/80 italic">Pilih karyawan untuk menampilkan daftar tanggal lembur aktual...</div>
                             </div>
                         </div>
+                    </div>
 
-                        <!-- Potongan Resmi (-) -->
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Potongan Resmi (-)</label>
-                            <div class="flex rounded-xl overflow-hidden shadow-2xs border border-rose-200/80 focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-rose-500/20 transition-all bg-slate-50">
-                                <span class="inline-flex items-center px-3.5 bg-rose-50 border-r border-rose-100 text-xs font-bold text-rose-600 select-none">
-                                    Rp
-                                </span>
-                                <input type="text" id="page-deductions-display" value="0" oninput="handleCurrencyInput(this, 'page-deductions')" class="flex-1 bg-transparent text-rose-700 text-xs sm:text-sm font-mono font-bold px-3 py-2.5 outline-none">
-                                <input type="hidden" name="deductions" id="page-deductions" value="0">
-                            </div>
+                    <!-- 4. Tunjangan Operasional (+) -->
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs transition-all hover:border-slate-300">
+                        <div class="mb-2">
+                            <label class="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center space-x-1.5">
+                                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                                <span>Tunjangan & Operasional (+)</span>
+                            </label>
+                            <span class="text-[11px] text-slate-500">Tunjangan transportasi, makan, pulsa, atau tunjangan jabatan</span>
+                        </div>
+                        <div class="flex rounded-xl overflow-hidden border border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-slate-50/60 max-w-xl">
+                            <span class="inline-flex items-center px-4 bg-slate-100 border-r border-slate-200 text-xs font-bold text-slate-600 select-none">
+                                Rp
+                            </span>
+                            <input type="text" id="page-allowances-display" value="0" oninput="handleCurrencyInput(this, 'page-allowances')" class="flex-1 bg-transparent text-slate-900 text-sm font-mono font-bold px-3.5 py-2.5 outline-none">
+                            <input type="hidden" name="allowances" id="page-allowances" value="0">
+                        </div>
+                        <div class="text-[11px] text-slate-600 mt-2 flex items-center space-x-1.5 bg-slate-50 p-2 rounded-lg border border-slate-100">
+                            <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>Dapat disesuaikan jika karyawan memiliki tunjangan operasional atau insentif proyek khusus.</span>
+                        </div>
+                    </div>
+
+                    <!-- 5. Potongan Resmi (-) -->
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-rose-200/90 shadow-2xs transition-all hover:border-rose-300">
+                        <div class="mb-2">
+                            <label class="text-xs font-extrabold text-rose-950 uppercase tracking-wider flex items-center space-x-1.5">
+                                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                                <span>Potongan Resmi (-)</span>
+                            </label>
+                            <span class="text-[11px] text-slate-500">Potongan iuran BPJS Kesehatan/Ketenagakerjaan, kas perusahaan, atau cicilan</span>
+                        </div>
+                        <div class="flex rounded-xl overflow-hidden border border-rose-200 focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-rose-500/20 transition-all bg-rose-50/30 max-w-xl">
+                            <span class="inline-flex items-center px-4 bg-rose-100/70 border-r border-rose-200 text-xs font-bold text-rose-700 select-none">
+                                Rp
+                            </span>
+                            <input type="text" id="page-deductions-display" value="0" oninput="handleCurrencyInput(this, 'page-deductions')" class="flex-1 bg-transparent text-rose-900 text-sm font-mono font-bold px-3.5 py-2.5 outline-none">
+                            <input type="hidden" name="deductions" id="page-deductions" value="0">
+                        </div>
+                        <div class="text-[11px] text-rose-800 mt-2 flex items-center space-x-1.5 bg-rose-50/70 p-2 rounded-lg border border-rose-100">
+                            <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
+                            <span>Nominal ini akan memotong total penerimaan kotor sebelum ditransfer ke rekening karyawan.</span>
+                        </div>
+                    </div>
+
+                    <!-- 6. Status Pembayaran -->
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs transition-all hover:border-slate-300">
+                        <div class="mb-2">
+                            <label class="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center space-x-1.5">
+                                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                <span>Status Pembayaran Gaji</span>
+                            </label>
+                            <span class="text-[11px] text-slate-500">Tentukan status distribusi pembayaran kepada karyawan</span>
+                        </div>
+                        <div class="max-w-xl">
+                            <select name="status" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-medium rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors cursor-pointer">
+                                <option value="paid" selected>Paid (Gaji Sudah Berhasil Ditransfer)</option>
+                                <option value="processed">Processed (Sedang Dalam Antrean Verifikasi HRD)</option>
+                                <option value="draft">Draft (Disimpan Sebagai Konsep Penggajian)</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -754,6 +824,50 @@
                     if (overtimeHint) {
                         overtimeHint.textContent = `(${data.overtime_hours || 0} Jam × Rp ${formatNumberWithDots(data.hourly_overtime_rate || 20000)}/jam)`;
                     }
+
+                    // Render Rincian Tanggal Lembur
+                    const boxOt = document.getElementById('form-overtime-breakdown-box');
+                    const countBadge = document.getElementById('overtime-count-badge');
+                    if (data.overtime_breakdown && data.overtime_breakdown.length > 0) {
+                        if (countBadge) {
+                            countBadge.textContent = `${data.overtime_breakdown.length} hari lembur (${data.overtime_hours} jam)`;
+                            countBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 border border-blue-200 font-mono';
+                        }
+                        if (boxOt) {
+                            boxOt.innerHTML = data.overtime_breakdown.map((item, idx) => `
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 bg-white rounded-xl border border-blue-100 shadow-2xs gap-1">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold flex items-center justify-center shrink-0 font-mono">${idx + 1}</span>
+                                        <div>
+                                            <span class="font-bold text-slate-800 text-xs">${item.formatted_date}</span>
+                                            <span class="text-[10px] text-slate-500 ml-1.5 font-mono">Presensi: ${item.clock_in} &ndash; ${item.clock_out} WIB</span>
+                                        </div>
+                                    </div>
+                                    <div class="self-end sm:self-auto font-mono font-bold text-blue-700 text-xs bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
+                                        +${item.hours} Jam Lembur &bull; Rp ${formatNumberWithDots(item.subtotal)}
+                                    </div>
+                                </div>
+                            `).join('');
+                        }
+                    } else {
+                        if (countBadge) {
+                            countBadge.textContent = 'Tidak ada lembur';
+                            countBadge.className = 'text-[10px] font-medium text-slate-400';
+                        }
+                        if (boxOt) {
+                            boxOt.innerHTML = `<div class="text-[11px] text-slate-500 italic p-1">Tidak ada presensi lembur yang tercatat pada rentang tanggal ${periodStart} s/d ${periodEnd}.</div>`;
+                        }
+                    }
+
+                    // Update keterangan periode pada Gaji Pokok
+                    const basicDescText = document.getElementById('page-basic-salary-desc-text');
+                    const basicPeriodBadge = document.getElementById('page-basic-period-badge');
+                    if (basicDescText) {
+                        basicDescText.innerHTML = `Gaji pokok karyawan untuk periode tanggal <strong>${periodStart}</strong> sampai dengan <strong>${periodEnd}</strong>.`;
+                    }
+                    if (basicPeriodBadge) {
+                        basicPeriodBadge.textContent = `Periode: ${periodStart} s/d ${periodEnd}`;
+                    }
                 }
                 calculateNetSalary();
             })
@@ -761,6 +875,11 @@
                 console.error('Error previewing attendance:', err);
                 calculateNetSalary();
             });
+    }
+
+    function toggleOvertimeList() {
+        const box = document.getElementById('form-overtime-breakdown-box');
+        if (box) box.classList.toggle('hidden');
     }
 
     // Realtime Net Salary calculation

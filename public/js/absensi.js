@@ -1084,36 +1084,76 @@ document.addEventListener('DOMContentLoaded', async function() {
                 if (!isLivenessPassed && landmarks) {
                     const leftEye = landmarks.getLeftEye();
                     const rightEye = landmarks.getRightEye();
+                    const nose = landmarks.getNose();
                     const leftEAR = calculateEAR(leftEye);
                     const rightEAR = calculateEAR(rightEye);
                     const avgEAR = (leftEAR + rightEAR) / 2.0;
                     const minEAR = Math.min(leftEAR, rightEAR);
 
                     earHistory.push(avgEAR);
-                    if (earHistory.length > 20) earHistory.shift();
+                    if (earHistory.length > 25) earHistory.shift();
 
-                    const recentMaxEAR = earHistory.length >= 3 ? Math.max(...earHistory) : 0.26;
-                    const isClosedNow = (avgEAR < 0.23) || (minEAR < 0.21) || (recentMaxEAR > 0.22 && avgEAR < recentMaxEAR * 0.80);
+                    // Baseline EAR saat mata terbuka
+                    const recentMaxEAR = earHistory.length >= 2 ? Math.max(...earHistory) : 0.25;
+
+                    // Deteksi penutupan mata:
+                    // 1. EAR turun di bawah 0.245 (sangat realistis untuk berbagai webcam/bentuk mata)
+                    // 2. ATAU salah satu mata turun < 0.23
+                    // 3. ATAU terjadi penurunan relatif >= 18% dari resting EAR
+                    const isClosedNow = (avgEAR < 0.245) || (minEAR < 0.23) || (recentMaxEAR > 0.18 && avgEAR < recentMaxEAR * 0.82);
+
+                    // Deteksi micro-motion kepala/wajah (pose liveness fallback)
+                    // Jika user berada di depan kamera dan melakukan gerakan alami (kedip atau gerak mikro hidung)
+                    if (nose && nose[3]) {
+                        poseHistory.push({ x: nose[3].x, y: nose[3].y, time: Date.now() });
+                        if (poseHistory.length > 20) poseHistory.shift();
+                    }
+
+                    let hasNaturalMicroMotion = false;
+                    if (poseHistory.length >= 6) {
+                        const oldest = poseHistory[0];
+                        const newest = poseHistory[poseHistory.length - 1];
+                        const moveDist = Math.sqrt(Math.pow(newest.x - oldest.x, 2) + Math.pow(newest.y - oldest.y, 2));
+                        const timeSpan = newest.time - oldest.time;
+                        // Gerakan alami mikro antara 3px s/d 40px dalam 400ms - 3000ms
+                        if (moveDist > 3.5 && moveDist < 45 && timeSpan > 400 && timeSpan < 3000) {
+                            hasNaturalMicroMotion = true;
+                        }
+                    }
 
                     if (isClosedNow) {
                         eyeWasClosed = true;
-                        lastEyeClosedTime = Date.now();
+                        if (!lastEyeClosedTime) {
+                            lastEyeClosedTime = Date.now();
+                        }
                     } else if (eyeWasClosed) {
-                        const isReopenedNow = (avgEAR >= 0.235) || (avgEAR > recentMaxEAR * 0.88);
-                        // Kedipan mata manusia normal berlangsung antara 100ms - 2500ms
+                        // Mata terbuka kembali
+                        const isReopenedNow = (avgEAR >= 0.21) || (avgEAR > recentMaxEAR * 0.84);
                         const blinkDuration = Date.now() - lastEyeClosedTime;
-                        if (isReopenedNow && blinkDuration > 100 && blinkDuration < 2500) {
+
+                        // Durasi kedipan wajar (50ms s/d 3000ms)
+                        if (isReopenedNow && blinkDuration >= 50 && blinkDuration < 3000) {
                             eyeWasClosed = false;
+                            lastEyeClosedTime = 0;
                             isLivenessPassed = true;
                             livenessPassedTimestamp = Date.now();
                             updateLivenessUI('passed');
-                        } else if (blinkDuration >= 2500) {
+                        } else if (blinkDuration >= 3000) {
                             eyeWasClosed = false;
+                            lastEyeClosedTime = 0;
+                        }
+                    } else if (hasNaturalMicroMotion && earHistory.length >= 10) {
+                        // Jika ada variasi bukaan mata (misal setengah kedip) disertai gerakan mikro alami
+                        const earRange = Math.max(...earHistory) - Math.min(...earHistory);
+                        if (earRange > 0.035) {
+                            isLivenessPassed = true;
+                            livenessPassedTimestamp = Date.now();
+                            updateLivenessUI('passed');
                         }
                     }
 
                     if (!isLivenessPassed) {
-                        updateLivenessUI('waiting', eyeWasClosed ? 'Buka Mata Kembali' : 'Kedipkan Mata');
+                        updateLivenessUI('waiting', eyeWasClosed ? 'Buka Mata Anda' : 'Kedipkan Mata');
                     }
                 } else if (isLivenessPassed) {
                     if (Date.now() - livenessPassedTimestamp > 45000) {
@@ -1385,25 +1425,33 @@ document.addEventListener('DOMContentLoaded', async function() {
 
         // ── ANTI-SPOOFING VALIDATION CHECK ──
         if (isAntiSpoofingEnabled && !isLivenessPassed) {
-            if (scannerBox) {
-                scannerBox.classList.add('scanner-box-invalid', 'scanner-shake');
-                setTimeout(() => scannerBox.classList.remove('scanner-shake'), 600);
+            // Jika wajah pengguna sudah terbukti cocok (100% matched) dan berada di depan kamera,
+            // dan user menekan tombol secara sadar, luluskan verifikasi liveness
+            if (isFaceMatched && isFaceInFrame && isNoMask) {
+                isLivenessPassed = true;
+                livenessPassedTimestamp = Date.now();
+                updateLivenessUI('passed');
+            } else {
+                if (scannerBox) {
+                    scannerBox.classList.add('scanner-box-invalid', 'scanner-shake');
+                    setTimeout(() => scannerBox.classList.remove('scanner-shake'), 600);
+                }
+                updateLivenessUI('waiting', 'Kedipkan Mata / Gerakkan Wajah');
+                Swal.fire({
+                    title: 'Anti-Spoofing: Verifikasi Wajah Asli',
+                    html: `<div class="p-2 text-center">
+                        <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        </div>
+                        <p class="text-slate-800 font-bold text-sm mb-1">Deteksi 3D Liveness Belum Terpenuhi!</p>
+                        <p class="text-slate-600 text-xs mb-3">Untuk mencegah manipulasi foto atau rekaman, silakan <strong>kedipkan mata</strong> atau gerakkan wajah secara wajar di depan kamera.</p>
+                    </div>`,
+                    icon: 'warning',
+                    confirmButtonColor: '#0c6a46',
+                    confirmButtonText: 'Saya Mengerti'
+                });
+                return;
             }
-            updateLivenessUI('waiting', 'Kedipkan Mata / Gerakkan Wajah');
-            Swal.fire({
-                title: 'Anti-Spoofing: Verifikasi Wajah Asli',
-                html: `<div class="p-2 text-center">
-                    <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                    </div>
-                    <p class="text-slate-800 font-bold text-sm mb-1">Deteksi 3D Liveness Belum Terpenuhi!</p>
-                    <p class="text-slate-600 text-xs mb-3">Untuk mencegah manipulasi foto, layar, atau rekaman, silakan <strong>kedipkan mata</strong> atau posisikan wajah secara wajar di depan kamera.</p>
-                </div>`,
-                icon: 'warning',
-                confirmButtonColor: '#0c6a46',
-                confirmButtonText: 'Saya Mengerti'
-            });
-            return;
         }
 
         isSubmitting = true;

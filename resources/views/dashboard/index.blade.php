@@ -38,16 +38,18 @@
                 $remainingLeave = max(0, $quota - $usedLeave);
                 $remainingLeavePercentage = $quota > 0 ? round(($remainingLeave / $quota) * 100) : 0;
 
-                // Pengaturan Kantor Schedule & Clock-out Rules
-                $jamMasukSetting = $setting && $setting->jam_masuk ? $setting->jam_masuk : '08:00:00';
-                $jamPulangSetting = $setting && $setting->jam_pulang ? $setting->jam_pulang : '16:00:00';
+                // Pengaturan Jadwal Shift & Clock-out Rules (Sesuai Manajemen Shift Terpasang)
+                $activeShiftName = $activeShift ? $activeShift->nama_shift : 'Shift Reguler Pagi';
+                $jamMasukSetting = $activeShift ? $activeShift->jam_masuk : ($setting && $setting->jam_masuk ? $setting->jam_masuk : '08:00:00');
+                $jamPulangSetting = $activeShift ? $activeShift->jam_pulang : ($setting && $setting->jam_pulang ? $setting->jam_pulang : '16:00:00');
+                $isLintasHari = $activeShift ? (bool) $activeShift->lintas_hari : false;
                 $jamMasukFmt = date('H:i', strtotime($jamMasukSetting));
                 $jamPulangFmt = date('H:i', strtotime($jamPulangSetting));
                 
                 $currentTime = date('H:i:s');
                 $isAlreadyClockedIn = !empty($todayAttendance && $todayAttendance->clock_in_time);
                 $isAlreadyClockedOut = !empty($todayAttendance && $todayAttendance->clock_out_time);
-                $isCanClockOut = !$isAlreadyClockedOut && ($currentTime >= date('H:i:s', strtotime($jamPulangSetting)));
+                $isCanClockOut = !$isAlreadyClockedOut && ($isLintasHari || ($currentTime >= date('H:i:s', strtotime($jamPulangSetting))));
                 $isPastJamMasuk = $currentTime >= date('H:i:s', strtotime($jamMasukSetting));
                 $isLateNotice = !$isAlreadyClockedIn && $isPastJamMasuk;
                 $isClockOutNotice = $isAlreadyClockedIn && !$isAlreadyClockedOut && $isCanClockOut;
@@ -365,7 +367,7 @@
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span>Status Shift Kerja</span>
                     </div>
-                    <h2 class="text-base font-bold text-slate-800">Shift Reguler Pagi ({{ $setting->nama_kantor ?? 'Kantor Utama' }})</h2>
+                    <h2 class="text-base font-bold text-slate-800">{{ $activeShiftName }} ({{ $setting->nama_kantor ?? 'Kantor Utama' }})</h2>
                 </div>
                 <div class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg flex items-center space-x-2 text-[11px] font-medium text-slate-600">
                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>

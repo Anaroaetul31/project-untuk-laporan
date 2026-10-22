@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Color;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
-use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class ShiftController extends Controller
@@ -29,14 +29,22 @@ class ShiftController extends Controller
         $employees = Employee::orderBy('full_name', 'asc')->get();
 
         // Filter Penugasan Jadwal
-        $selectedMonth = (int) $request->input('month', now()->month);
-        $selectedYear = (int) $request->input('year', now()->year);
+        $dateFromRaw = $request->input('date_from', now()->format('Y-m'));
+        // Jika format YYYY-MM (dari input type=month), expand ke hari pertama & terakhir bulan
+        if (strlen($dateFromRaw) === 7) {
+            $selectedDateFrom = Carbon::parse($dateFromRaw.'-01')->format('Y-m-d');
+            $selectedDateTo = Carbon::parse($dateFromRaw.'-01')->endOfMonth()->format('Y-m-d');
+        } else {
+            $selectedDateFrom = $dateFromRaw;
+            $selectedDateTo = $request->input('date_to', Carbon::parse($dateFromRaw)->endOfMonth()->format('Y-m-d'));
+        }
+        $selectedMonth = (int) substr($selectedDateFrom, 5, 2);
+        $selectedYear = (int) substr($selectedDateFrom, 0, 4);
         $selectedEmployeeId = $request->input('employee_id');
         $selectedShiftId = $request->input('shift_id');
 
         $scheduleQuery = Schedule::with(['employee', 'shift'])
-            ->whereMonth('date', $selectedMonth)
-            ->whereYear('date', $selectedYear);
+            ->whereBetween('date', [$selectedDateFrom, $selectedDateTo]);
 
         if ($selectedEmployeeId) {
             $scheduleQuery->where('employee_id', $selectedEmployeeId);
@@ -53,8 +61,7 @@ class ShiftController extends Controller
         // Metrik Ringkasan
         $totalShifts = $shifts->count();
         $totalEmployees = $employees->count();
-        $totalSchedulesThisMonth = Schedule::whereMonth('date', $selectedMonth)
-            ->whereYear('date', $selectedYear)
+        $totalSchedulesThisMonth = Schedule::whereBetween('date', [$selectedDateFrom, $selectedDateTo])
             ->count();
         $nightShiftCount = $shifts->where('lintas_hari', true)->count();
 
@@ -71,6 +78,8 @@ class ShiftController extends Controller
             'shifts',
             'employees',
             'schedules',
+            'selectedDateFrom',
+            'selectedDateTo',
             'selectedMonth',
             'selectedYear',
             'selectedEmployeeId',
@@ -100,8 +109,8 @@ class ShiftController extends Controller
             'keterangan' => 'nullable|string|max:255',
         ]);
 
-        $jamMasuk = $validated['jam_masuk'] . ':00';
-        $jamPulang = $validated['jam_pulang'] . ':00';
+        $jamMasuk = $validated['jam_masuk'].':00';
+        $jamPulang = $validated['jam_pulang'].':00';
 
         // Deteksi otomatis jika jam pulang lebih kecil dari jam masuk (misal 23:00 - 07:00)
         $isOvernight = ($jamPulang < $jamMasuk) || $request->boolean('lintas_hari');
@@ -138,8 +147,8 @@ class ShiftController extends Controller
             'keterangan' => 'nullable|string|max:255',
         ]);
 
-        $jamMasuk = strlen($validated['jam_masuk']) === 5 ? $validated['jam_masuk'] . ':00' : $validated['jam_masuk'];
-        $jamPulang = strlen($validated['jam_pulang']) === 5 ? $validated['jam_pulang'] . ':00' : $validated['jam_pulang'];
+        $jamMasuk = strlen($validated['jam_masuk']) === 5 ? $validated['jam_masuk'].':00' : $validated['jam_masuk'];
+        $jamPulang = strlen($validated['jam_pulang']) === 5 ? $validated['jam_pulang'].':00' : $validated['jam_pulang'];
 
         $isOvernight = ($jamPulang < $jamMasuk) || $request->boolean('lintas_hari');
 
@@ -219,7 +228,7 @@ class ShiftController extends Controller
 
         return redirect()->route('hrd.shift.index')->with(
             'success',
-            "Berhasil menugaskan {$shift->nama_shift} kepada " . count($request->employee_ids) . " pegawai ({$assignedCount} jadwal tersimpan)."
+            "Berhasil menugaskan {$shift->nama_shift} kepada ".count($request->employee_ids)." pegawai ({$assignedCount} jadwal tersimpan)."
         );
     }
 
@@ -279,6 +288,7 @@ class ShiftController extends Controller
                         $alreadyExists = Schedule::where('employee_id', $emp->id)->where('date', $dateStr)->exists();
                         if ($alreadyExists) {
                             $dayIndex++;
+
                             continue;
                         }
                     }
@@ -316,6 +326,7 @@ class ShiftController extends Controller
                         $lastAssignedShift = null;
                         $savedCount++;
                         $dayIndex++;
+
                         continue;
                     }
 
@@ -377,7 +388,7 @@ class ShiftController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return redirect()->back()->with('error', 'Gagal membuat jadwal otomatis: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal membuat jadwal otomatis: '.$e->getMessage());
         }
     }
 
@@ -434,17 +445,17 @@ class ShiftController extends Controller
 
         $monthName = Carbon::createFromDate($year, $month, 1)->locale('id')->translatedFormat('F Y');
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Jadwal Shift');
 
         // Header Dokumen
         $sheet->mergeCells('A1:G1');
         $sheet->setCellValue('A1', strtoupper($namaKantor));
-        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14)->setColor(new \PhpOffice\PhpSpreadsheet\Style\Color('FF11763E'));
+        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14)->setColor(new Color('FF11763E'));
 
         $sheet->mergeCells('A2:G2');
-        $sheet->setCellValue('A2', 'LAPORAN PENUGASAN JADWAL SHIFT KERJA - PERIODE ' . strtoupper($monthName));
+        $sheet->setCellValue('A2', 'LAPORAN PENUGASAN JADWAL SHIFT KERJA - PERIODE '.strtoupper($monthName));
         $sheet->getStyle('A2')->getFont()->setBold(true)->setSize(11);
 
         $sheet->setCellValue('A4', 'No');
@@ -470,17 +481,17 @@ class ShiftController extends Controller
         foreach ($schedules as $item) {
             $dateStr = Carbon::parse($item->date)->locale('id')->translatedFormat('l, d/m/Y');
             $jamStr = ($item->start_time && $item->end_time)
-                ? substr($item->start_time, 0, 5) . ' - ' . substr($item->end_time, 0, 5) . ' WIB'
+                ? substr($item->start_time, 0, 5).' - '.substr($item->end_time, 0, 5).' WIB'
                 : '-';
             $overnightStr = $item->lintas_hari ? ' (Lintas Hari)' : '';
 
-            $sheet->setCellValue('A' . $row, $no++);
-            $sheet->setCellValue('B' . $row, $dateStr);
-            $sheet->setCellValue('C' . $row, $item->employee->employee_code ?? '-');
-            $sheet->setCellValue('D' . $row, $item->employee->full_name ?? '-');
-            $sheet->setCellValue('E' . $row, $item->shift_name ?? ($item->shift->nama_shift ?? '-'));
-            $sheet->setCellValue('F' . $row, $jamStr . $overnightStr);
-            $sheet->setCellValue('G' . $row, 'Toleransi: ' . ($item->toleransi_menit ?? 15) . ' Menit');
+            $sheet->setCellValue('A'.$row, $no++);
+            $sheet->setCellValue('B'.$row, $dateStr);
+            $sheet->setCellValue('C'.$row, $item->employee->employee_code ?? '-');
+            $sheet->setCellValue('D'.$row, $item->employee->full_name ?? '-');
+            $sheet->setCellValue('E'.$row, $item->shift_name ?? ($item->shift->nama_shift ?? '-'));
+            $sheet->setCellValue('F'.$row, $jamStr.$overnightStr);
+            $sheet->setCellValue('G'.$row, 'Toleransi: '.($item->toleransi_menit ?? 15).' Menit');
 
             $row++;
         }
@@ -490,10 +501,10 @@ class ShiftController extends Controller
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
-        $fileName = 'Jadwal_Shift_' . str_replace(' ', '_', $monthName) . '.xlsx';
+        $fileName = 'Jadwal_Shift_'.str_replace(' ', '_', $monthName).'.xlsx';
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="' . $fileName . '"');
+        header('Content-Disposition: attachment;filename="'.$fileName.'"');
         header('Cache-Control: max-age=0');
 
         $writer = new Xlsx($spreadsheet);

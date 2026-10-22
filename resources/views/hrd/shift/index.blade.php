@@ -199,22 +199,23 @@
             </div>
 
             <!-- Filter Controls -->
-            <form action="{{ route('hrd.shift.index') }}" method="GET" class="flex flex-wrap items-center gap-2 w-full md:w-auto">
-                <!-- Filter Bulan -->
-                <select name="month" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-3 py-2 font-medium focus:ring-1 focus:ring-emerald-500">
-                    @for($m = 1; $m <= 12; $m++)
-                        <option value="{{ $m }}" {{ $selectedMonth == $m ? 'selected' : '' }}>
-                            {{ \Carbon\Carbon::createFromDate(null, $m, 1)->locale('id')->translatedFormat('F') }}
-                        </option>
-                    @endfor
-                </select>
+            <form action="{{ route('hrd.shift.index') }}" method="GET" class="flex flex-wrap items-center gap-2 w-full md:w-auto" id="filterForm">
 
-                <!-- Filter Tahun -->
-                <select name="year" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-3 py-2 font-medium focus:ring-1 focus:ring-emerald-500">
-                    @for($y = date('Y') - 1; $y <= date('Y') + 1; $y++)
-                        <option value="{{ $y }}" {{ $selectedYear == $y ? 'selected' : '' }}>{{ $y }}</option>
-                    @endfor
-                </select>
+                <!-- Filter Rentang Tanggal -->
+                <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl overflow-hidden divide-x divide-slate-200">
+                    <div class="flex items-center gap-1.5 px-2.5 py-2">
+                        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <input type="date" name="date_from" id="dateFrom"
+                               value="{{ $selectedDateFrom }}"
+                               class="bg-transparent border-0 text-slate-700 text-xs font-medium focus:ring-0 focus:outline-none p-0 cursor-pointer w-[100px]">
+                    </div>
+                    <div class="flex items-center gap-1.5 px-2.5 py-2">
+                        <span class="text-slate-400 text-xs">s/d</span>
+                        <input type="date" name="date_to" id="dateTo"
+                               value="{{ $selectedDateTo }}"
+                               class="bg-transparent border-0 text-slate-700 text-xs font-medium focus:ring-0 focus:outline-none p-0 cursor-pointer w-[100px]">
+                    </div>
+                </div>
 
                 <!-- Filter Pegawai -->
                 <select name="employee_id" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-3 py-2 font-medium focus:ring-1 focus:ring-emerald-500 max-w-[160px] truncate">
@@ -234,6 +235,22 @@
 
                 <noscript><button type="submit" class="bg-emerald-600 text-white text-xs px-3 py-2 rounded-xl">Filter</button></noscript>
             </form>
+
+            <script>
+                // Auto-submit saat tanggal berubah; pastikan date_to >= date_from
+                document.getElementById('dateFrom').addEventListener('change', function () {
+                    if (this.value > document.getElementById('dateTo').value) {
+                        document.getElementById('dateTo').value = this.value;
+                    }
+                    document.getElementById('filterForm').submit();
+                });
+                document.getElementById('dateTo').addEventListener('change', function () {
+                    if (this.value < document.getElementById('dateFrom').value) {
+                        document.getElementById('dateFrom').value = this.value;
+                    }
+                    document.getElementById('filterForm').submit();
+                });
+            </script>
         </div>
 
         <!-- Table Plotting -->
@@ -922,25 +939,26 @@
                             @endif
                         </div>
 
-                        <!-- Daftar Karyawan: TINGGI & LAPANG (420px) -->
-                        <div id="autoEmpListContainer" class="h-[400px] sm:h-[420px] overflow-y-auto border border-slate-200 rounded-2xl p-3 bg-white grid grid-cols-1 sm:grid-cols-2 gap-2.5 shadow-inner">
+                        <!-- Daftar Karyawan -->
+                        <div id="autoEmpListContainer" class="max-h-[300px] overflow-y-auto border border-slate-200 rounded-xl p-2 bg-white" style="columns: 2; column-gap: 6px;">
                             @foreach($employees as $emp)
                                 @php
                                     $initials = collect(explode(' ', $emp->full_name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
                                     $deptLower = strtolower($emp->department ?? 'umum');
                                     $searchHaystack = strtolower($emp->full_name . ' ' . $emp->employee_code . ' ' . $emp->department);
                                 @endphp
-                                <label class="auto-emp-item-card flex items-center space-x-3 p-3 bg-slate-50/70 hover:bg-emerald-50/70 rounded-xl border border-slate-200 hover:border-emerald-400 transition-all cursor-pointer shadow-2xs select-none"
+                                <label class="auto-emp-item-card flex items-center space-x-2 p-2 mb-1.5 bg-slate-50/70 hover:bg-emerald-50/70 rounded-lg border border-slate-200 hover:border-emerald-400 transition-all cursor-pointer select-none"
+                                       style="break-inside: avoid; display: flex;"
                                        data-search="{{ $searchHaystack }}"
                                        data-dept="{{ $deptLower }}">
-                                    <input type="checkbox" name="employee_ids[]" value="{{ $emp->id }}" onchange="updateAutoSelectedCount()" class="auto-emp-checkbox rounded text-[#11763e] focus:ring-emerald-500 h-4.5 w-4.5 shrink-0">
-                                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-100 to-teal-100 text-[#11763e] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs border border-emerald-200/60">
+                                    <input type="checkbox" name="employee_ids[]" value="{{ $emp->id }}" onchange="updateAutoSelectedCount()" class="auto-emp-checkbox rounded text-[#11763e] focus:ring-emerald-500 h-3.5 w-3.5 shrink-0">
+                                    <div class="w-7 h-7 rounded-lg bg-emerald-100 text-[#11763e] flex items-center justify-center font-bold text-[10px] shrink-0 border border-emerald-200">
                                         {{ $initials ?: 'K' }}
                                     </div>
                                     <div class="min-w-0 flex-1">
-                                        <div class="font-bold text-slate-800 text-xs sm:text-sm truncate leading-snug">{{ $emp->full_name }}</div>
-                                        <div class="text-[11px] text-slate-500 truncate leading-tight mt-0.5">
-                                            {{ $emp->employee_code ?? '-' }} &bull; <span class="text-slate-700 font-semibold">{{ $emp->department ?? 'Umum' }}</span>
+                                        <div class="font-semibold text-slate-800 text-xs truncate">{{ $emp->full_name }}</div>
+                                        <div class="text-[10px] text-slate-500 truncate">
+                                            {{ $emp->employee_code ?? '-' }} &bull; <span class="text-slate-600">{{ $emp->department ?? 'Umum' }}</span>
                                         </div>
                                     </div>
                                 </label>

@@ -257,15 +257,44 @@
                     </div>
                     @endif
                     @if($currentPayroll && ($currentPayroll->overtime_pay ?? 0) > 0)
-                    <div class="flex justify-between items-center py-2.5 border-b border-blue-100/50 border-dashed bg-blue-50/70 -mx-1.5 px-2 rounded-lg">
-                        <div>
-                            <div class="flex items-center space-x-1.5">
-                                <span class="text-xs font-bold text-blue-900">Upah Lembur</span>
-                                <span class="text-[9px] bg-blue-200 text-blue-900 font-extrabold px-1.5 py-0.2 rounded-full">{{ (int)($currentPayroll->overtime_hours ?? 0) }} Jam</span>
+                    <div class="py-2.5 border-b border-blue-100/50 border-dashed bg-blue-50/70 -mx-1.5 px-2.5 rounded-lg">
+                        <div class="flex justify-between items-center cursor-pointer select-none" onclick="document.getElementById('overtime-detail-list')?.classList.toggle('hidden'); document.getElementById('overtime-toggle-icon')?.classList.toggle('rotate-180');">
+                            <div>
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="text-xs font-bold text-blue-900">Upah Lembur</span>
+                                    <span class="text-[9px] bg-blue-200 text-blue-900 font-extrabold px-1.5 py-0.2 rounded-full">{{ (int)($currentPayroll->overtime_hours ?? 0) }} Jam Total</span>
+                                    @if(isset($overtimeBreakdown) && $overtimeBreakdown->count() > 0)
+                                    <span class="text-[9px] text-blue-600 underline font-medium flex items-center">
+                                        Rincian Tanggal
+                                        <svg id="overtime-toggle-icon" class="w-2.5 h-2.5 ml-0.5 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                    @endif
+                                </div>
+                                <div class="text-[10px] text-blue-700/80">
+                                    {{ (int)($currentPayroll->overtime_hours ?? 0) }} Jam &times; Rp {{ number_format($setting->upah_lembur_per_jam ?? 20000, 0, ',', '.') }}/jam
+                                </div>
                             </div>
-                            <div class="text-[10px] text-blue-700/80">Otomatis Presensi Pulang</div>
+                            <div class="text-[13px] font-bold text-blue-700 font-mono">+Rp {{ number_format($currentPayroll->overtime_pay, 0, ',', '.') }}</div>
                         </div>
-                        <div class="text-[13px] font-bold text-blue-700 font-mono">+Rp {{ number_format($currentPayroll->overtime_pay, 0, ',', '.') }}</div>
+
+                        @if(isset($overtimeBreakdown) && $overtimeBreakdown->count() > 0)
+                        <div id="overtime-detail-list" class="mt-2 pt-2 border-t border-blue-200/60 space-y-1.5">
+                            <div class="text-[9px] font-bold uppercase tracking-wider text-blue-800">Daftar Tanggal Lembur:</div>
+                            <div class="grid grid-cols-1 gap-1 max-h-36 overflow-y-auto pr-1">
+                                @foreach($overtimeBreakdown as $ot)
+                                <div class="flex items-center justify-between text-[11px] bg-white/80 px-2 py-1 rounded border border-blue-100">
+                                    <div class="flex items-center space-x-1.5">
+                                        <span class="font-medium text-slate-800">{{ \Carbon\Carbon::parse($ot->date)->locale('id')->isoFormat('dddd, D MMM Y') }}</span>
+                                        <span class="text-[10px] text-slate-400">({{ $ot->clock_in_time ? substr($ot->clock_in_time, 0, 5) : '-' }} - {{ $ot->clock_out_time ? substr($ot->clock_out_time, 0, 5) : '-' }})</span>
+                                    </div>
+                                    <div class="font-bold text-blue-700 font-mono text-[10px]">
+                                        +{{ (float)$ot->overtime_hours }} Jam (Rp {{ number_format(((float)$ot->overtime_hours) * ($setting->upah_lembur_per_jam ?? 20000), 0, ',', '.') }})
+                                    </div>
+                                </div>
+                                @endforeach
+                            </div>
+                        </div>
+                        @endif
                     </div>
                     @endif
                     <!-- Item -->

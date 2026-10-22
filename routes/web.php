@@ -103,6 +103,22 @@ Route::get('/dashboard', function () {
         $currentPayroll = Payroll::where('employee_id', $employee->id)
             ->orderBy('period_end', 'desc')
             ->first();
+
+        // Deteksi Shift Kerja Terjadwal Hari Ini
+        $scheduleToday = Schedule::with('shift')
+            ->where('employee_id', $employee->id)
+            ->where('date', Carbon::today()->toDateString())
+            ->first();
+
+        $activeShift = null;
+        if ($scheduleToday && $scheduleToday->shift) {
+            $activeShift = $scheduleToday->shift;
+        } elseif ($employee->default_shift_id) {
+            $activeShift = Shift::find($employee->default_shift_id);
+        }
+    } else {
+        $scheduleToday = null;
+        $activeShift = null;
     }
     $setting = Setting::first();
     $currentTime = Carbon::now()->format('H:i:s');
@@ -118,6 +134,8 @@ Route::get('/dashboard', function () {
         'employee',
         'todayAttendance',
         'setting',
+        'activeShift',
+        'scheduleToday',
         'todayAgendas',
         'monthlyAttendances',
         'daysPresent',

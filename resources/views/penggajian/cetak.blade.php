@@ -180,33 +180,57 @@
                 <tbody class="divide-y divide-slate-100">
                     <tr>
                         <td class="py-2 px-4 text-slate-700 border-r border-slate-300">
-                            @if(($payroll->salary_type ?? 'harian') === 'harian' && ($payroll->daily_rate ?? 0) > 0)
-                                Upah Pokok Harian (Rp {{ number_format($payroll->daily_rate, 0, ',', '.') }} &times; {{ $payroll->total_days_worked ?? 0 }} Hari)
-                            @else
-                                Gaji Pokok (Basic Salary)
-                            @endif
+                            <div class="font-medium text-slate-900">
+                                @if(($payroll->salary_type ?? 'harian') === 'harian' && ($payroll->daily_rate ?? 0) > 0)
+                                    Upah Pokok Harian (Rp {{ number_format($payroll->daily_rate, 0, ',', '.') }} &times; {{ $payroll->total_days_worked ?? 0 }} Hari)
+                                @else
+                                    Gaji Pokok (Basic Salary)
+                                @endif
+                            </div>
+                            <div class="text-[9.5px] text-slate-500 mt-0.5">
+                                Gaji bulan {{ \Carbon\Carbon::parse($payroll->period_end)->locale('id')->translatedFormat('F Y') }} (Periode: {{ \Carbon\Carbon::parse($payroll->period_start)->format('d/m/Y') }} &ndash; {{ \Carbon\Carbon::parse($payroll->period_end)->format('d/m/Y') }})
+                            </div>
                         </td>
-                        <td class="py-2 px-4 text-right font-mono-num font-medium text-slate-900">{{ number_format($payroll->basic_salary, 0, ',', '.') }}</td>
+                        <td class="py-2 px-4 text-right font-mono-num font-medium text-slate-900 align-top">{{ number_format($payroll->basic_salary, 0, ',', '.') }}</td>
                     </tr>
                     @if($bonus > 0)
                     <tr class="bg-emerald-50/40">
-                        <td class="py-2 px-4 text-emerald-800 font-semibold border-r border-slate-300">
-                            {{ $payroll->bonus_notes ?: 'Bonus Kehadiran Penuh (Disiplin & Hadir Penuh)' }}
+                        <td class="py-2 px-4 text-emerald-800 border-r border-slate-300">
+                            <div class="font-semibold text-emerald-900">Bonus Kehadiran Penuh</div>
+                            <div class="text-[9.5px] text-emerald-700 mt-0.5">
+                                {{ $payroll->bonus_notes ?: 'Apresiasi 100% disiplin & kehadiran kerja tanpa absensi alfa' }}
+                            </div>
                         </td>
-                        <td class="py-2 px-4 text-right font-mono-num font-bold text-emerald-700">+{{ number_format($bonus, 0, ',', '.') }}</td>
+                        <td class="py-2 px-4 text-right font-mono-num font-bold text-emerald-700 align-top">+{{ number_format($bonus, 0, ',', '.') }}</td>
                     </tr>
                     @endif
                     @if($overtimePay > 0)
                     <tr class="bg-blue-50/40">
-                        <td class="py-2 px-4 text-blue-900 font-semibold border-r border-slate-300">
-                            Upah Lembur ({{ (int)$overtimeHours }} Jam)
+                        <td class="py-2 px-4 text-blue-900 border-r border-slate-300">
+                            <div class="font-semibold text-blue-900">Upah Lembur (Total {{ (int)$overtimeHours }} Jam &times; Rp {{ number_format($setting->upah_lembur_per_jam ?? 20000, 0, ',', '.') }})</div>
+                            @if(isset($overtimeAttendances) && $overtimeAttendances->count() > 0)
+                            <div class="mt-1 text-[10px] text-slate-600 bg-white/70 p-1.5 rounded border border-blue-200/60">
+                                <span class="font-bold text-blue-950">Rincian Tanggal Lembur:</span>
+                                <div class="mt-0.5 space-y-0.5">
+                                    @foreach($overtimeAttendances as $ot)
+                                    <div class="flex justify-between items-center text-[9.5px]">
+                                        <span>• {{ \Carbon\Carbon::parse($ot->date)->locale('id')->isoFormat('dddd, D MMM Y') }} ({{ $ot->clock_in_time ? substr($ot->clock_in_time, 0, 5) : '-' }} - {{ $ot->clock_out_time ? substr($ot->clock_out_time, 0, 5) : '-' }})</span>
+                                        <span class="font-mono font-bold text-blue-800">{{ (float)$ot->overtime_hours }} Jam (Rp {{ number_format(((float)$ot->overtime_hours) * ($setting->upah_lembur_per_jam ?? 20000), 0, ',', '.') }})</span>
+                                    </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                            @endif
                         </td>
-                        <td class="py-2 px-4 text-right font-mono-num font-bold text-blue-700">+{{ number_format($overtimePay, 0, ',', '.') }}</td>
+                        <td class="py-2 px-4 text-right font-mono-num font-bold text-blue-700 align-top">+{{ number_format($overtimePay, 0, ',', '.') }}</td>
                     </tr>
                     @endif
                     <tr>
-                        <td class="py-2 px-4 text-slate-700 border-r border-slate-300">Tunjangan Jabatan & Operasional</td>
-                        <td class="py-2 px-4 text-right font-mono-num font-medium text-slate-900">{{ number_format($payroll->allowances, 0, ',', '.') }}</td>
+                        <td class="py-2 px-4 text-slate-700 border-r border-slate-300">
+                            <div class="font-medium text-slate-900">Tunjangan Jabatan & Fasilitas</div>
+                            <div class="text-[9.5px] text-slate-500 mt-0.5">Tunjangan operasional, komunikasi, dan fasilitas kerja</div>
+                        </td>
+                        <td class="py-2 px-4 text-right font-mono-num font-medium text-slate-900 align-top">{{ number_format($payroll->allowances, 0, ',', '.') }}</td>
                     </tr>
                 </tbody>
                 <tfoot>

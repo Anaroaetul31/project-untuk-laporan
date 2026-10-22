@@ -40,6 +40,7 @@ class PayrollController extends Controller
         $attendanceScore = 0;
         $usedLeave = 0;
         $remainingLeave = 12;
+        $overtimeBreakdown = collect();
 
         if ($employee) {
             $startOfMonth = $selectedDate->copy()->startOfMonth()->toDateString();
@@ -61,6 +62,12 @@ class PayrollController extends Controller
             $monthlyAttendances = Attendance::where('employee_id', $employee->id)
                 ->whereBetween('date', [$startOfMonth, $endOfMonth])
                 ->get();
+
+            // Rincian lembur per tanggal (hanya yang overtime_hours > 0)
+            $overtimeBreakdown = $monthlyAttendances
+                ->where('overtime_hours', '>', 0)
+                ->sortBy('date')
+                ->values();
 
             $daysPresent = $monthlyAttendances->count();
             $lateCount = $monthlyAttendances->where('status', 'terlambat')->count();
@@ -86,6 +93,7 @@ class PayrollController extends Controller
             'employee',
             'currentPayroll',
             'payrollHistory',
+            'overtimeBreakdown',
             'daysPresent',
             'lateCount',
             'ontimeCount',
@@ -155,7 +163,14 @@ class PayrollController extends Controller
 
         $setting = Setting::first();
 
-        return view('penggajian.cetak', compact('employee', 'payroll', 'setting'));
+        // Ambil rincian presensi lembur pada periode payroll ini untuk bukti rincian lembur per tanggal
+        $overtimeAttendances = Attendance::where('employee_id', $employee->id)
+            ->whereBetween('date', [$payroll->period_start, $payroll->period_end])
+            ->where('overtime_hours', '>', 0)
+            ->orderBy('date', 'asc')
+            ->get();
+
+        return view('penggajian.cetak', compact('employee', 'payroll', 'setting', 'overtimeAttendances'));
     }
 
     /**
@@ -284,6 +299,23 @@ class PayrollController extends Controller
             ->sum('overtime_hours') ?? 0);
         $overtimePay = $overtimeHours * $hourlyOvertimeRate;
 
+        $overtimeAttendances = Attendance::where('employee_id', $employee->id)
+            ->whereBetween('date', [$periodStart, $periodEnd])
+            ->where('overtime_hours', '>', 0)
+            ->orderBy('date', 'asc')
+            ->get(['date', 'clock_in_time', 'clock_out_time', 'overtime_hours']);
+
+        $overtimeBreakdown = $overtimeAttendances->map(function ($att) use ($hourlyOvertimeRate) {
+            return [
+                'date' => $att->date,
+                'formatted_date' => Carbon::parse($att->date)->locale('id')->isoFormat('D MMM Y'),
+                'clock_in' => $att->clock_in_time ? substr($att->clock_in_time, 0, 5) : '-',
+                'clock_out' => $att->clock_out_time ? substr($att->clock_out_time, 0, 5) : '-',
+                'hours' => (float) $att->overtime_hours,
+                'subtotal' => ((float) $att->overtime_hours) * $hourlyOvertimeRate,
+            ];
+        });
+
         return response()->json([
             'mode' => 'single',
             'employee_name' => $employee->full_name,
@@ -299,6 +331,7 @@ class PayrollController extends Controller
             'overtime_hours' => $overtimeHours,
             'overtime_pay' => $overtimePay,
             'hourly_overtime_rate' => $hourlyOvertimeRate,
+            'overtime_breakdown' => $overtimeBreakdown,
             'bonus_notes' => $isEligibleBonus
                 ? "Bonus Kehadiran Penuh ({$daysPresent}/{$expectedWorkDays} Hari, {$lateDays} Terlambat)"
                 : "Belum memenuhi syarat bonus kehadiran ({$daysPresent}/{$expectedWorkDays} Hari, {$lateDays} Terlambat)",
