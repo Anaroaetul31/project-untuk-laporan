@@ -232,13 +232,23 @@
 
             <!-- Filter Tab Divisi -->
             @if(isset($departments) && $departments->count() > 0)
-            <div class="flex items-center space-x-1.5 border-t border-slate-100 pt-3 overflow-x-auto pb-1 text-xs">
-                <button type="button" onclick="filterDepartment('')" class="dept-tab px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 {{ !request('department') ? 'bg-[#0e5c2b] text-white font-semibold shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">Semua Divisi</button>
-                @foreach($departments as $dept)
-                    <button type="button" onclick="filterDepartment('{{ $dept }}')" class="dept-tab px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 {{ request('department') === $dept ? 'bg-[#0e5c2b] text-white font-semibold shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
-                        {{ $dept }}
-                    </button>
-                @endforeach
+            <div class="relative border-t border-slate-100 pt-3">
+                <!-- Tombol Navigasi Geser Kiri / Kanan -->
+                <button type="button" onclick="scrollDeptTabs('left')" id="btn-scroll-dept-left" class="hidden absolute left-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 bg-white/95 hover:bg-white text-slate-600 rounded-full shadow-md border border-slate-200 items-center justify-center transition-all hover:scale-105" title="Geser ke kiri">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <button type="button" onclick="scrollDeptTabs('right')" id="btn-scroll-dept-right" class="hidden absolute right-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 bg-white/95 hover:bg-white text-slate-600 rounded-full shadow-md border border-slate-200 items-center justify-center transition-all hover:scale-105" title="Geser ke kanan">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+
+                <div id="dept-tabs-container" class="flex items-center space-x-1.5 overflow-x-auto pb-2 text-xs scroll-smooth select-none cursor-grab active:cursor-grabbing px-1" style="scrollbar-width: thin; -webkit-overflow-scrolling: touch;">
+                    <button type="button" onclick="filterDepartment('')" class="dept-tab px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 {{ !request('department') ? 'bg-[#0e5c2b] text-white font-semibold shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">Semua Divisi</button>
+                    @foreach($departments as $dept)
+                        <button type="button" onclick="filterDepartment('{{ $dept }}')" class="dept-tab px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 {{ request('department') === $dept ? 'bg-[#0e5c2b] text-white font-semibold shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
+                            {{ $dept }}
+                        </button>
+                    @endforeach
+                </div>
             </div>
             @endif
         </form>
@@ -986,6 +996,113 @@
         if (inputDept) inputDept.value = dept;
         if (form) form.submit();
     }
+
+    // Scroll Navigasi Tab Divisi
+    function scrollDeptTabs(direction) {
+        const container = document.getElementById('dept-tabs-container');
+        if (!container) return;
+        const scrollAmount = 200;
+        container.scrollBy({
+            left: direction === 'left' ? -scrollAmount : scrollAmount,
+            behavior: 'smooth'
+        });
+    }
+
+    // Update visibility tombol geser kiri/kanan & drag-to-scroll
+    document.addEventListener('DOMContentLoaded', function() {
+        const container = document.getElementById('dept-tabs-container');
+        const btnLeft = document.getElementById('btn-scroll-dept-left');
+        const btnRight = document.getElementById('btn-scroll-dept-right');
+
+        if (container) {
+            function updateScrollButtons() {
+                const maxScrollLeft = container.scrollWidth - container.clientWidth;
+                if (maxScrollLeft > 10) {
+                    if (btnLeft) {
+                        if (container.scrollLeft > 10) {
+                            btnLeft.classList.remove('hidden');
+                            btnLeft.classList.add('flex');
+                        } else {
+                            btnLeft.classList.add('hidden');
+                            btnLeft.classList.remove('flex');
+                        }
+                    }
+                    if (btnRight) {
+                        if (container.scrollLeft < maxScrollLeft - 10) {
+                            btnRight.classList.remove('hidden');
+                            btnRight.classList.add('flex');
+                        } else {
+                            btnRight.classList.add('hidden');
+                            btnRight.classList.remove('flex');
+                        }
+                    }
+                } else {
+                    if (btnLeft) { btnLeft.classList.add('hidden'); btnLeft.classList.remove('flex'); }
+                    if (btnRight) { btnRight.classList.add('hidden'); btnRight.classList.remove('flex'); }
+                }
+            }
+
+            container.addEventListener('scroll', updateScrollButtons);
+            window.addEventListener('resize', updateScrollButtons);
+            setTimeout(updateScrollButtons, 100);
+
+            // Geser menggunakan scroll mouse (wheel)
+            container.addEventListener('wheel', function(e) {
+                if (e.deltaY !== 0) {
+                    e.preventDefault();
+                    container.scrollLeft += e.deltaY;
+                }
+            }, { passive: false });
+
+            // Geser dengan mouse drag (klik & tarik)
+            let isDown = false;
+            let startX;
+            let scrollLeftPos;
+            let hasDragged = false;
+
+            container.addEventListener('mousedown', function(e) {
+                isDown = true;
+                hasDragged = false;
+                startX = e.pageX - container.offsetLeft;
+                scrollLeftPos = container.scrollLeft;
+            });
+
+            container.addEventListener('mouseleave', function() {
+                isDown = false;
+            });
+
+            container.addEventListener('mouseup', function(e) {
+                isDown = false;
+            });
+
+            container.addEventListener('mousemove', function(e) {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - container.offsetLeft;
+                const walk = (x - startX) * 1.5;
+                if (Math.abs(walk) > 5) {
+                    hasDragged = true;
+                }
+                container.scrollLeft = scrollLeftPos - walk;
+            });
+
+            // Cegah klik tombol tidak sengaja jika pengguna sedang melakukan drag
+            container.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    if (hasDragged) {
+                        e.stopImmediatePropagation();
+                        e.preventDefault();
+                    }
+                }, true);
+            });
+
+            // Otomatis scroll ke tab aktif saat halaman pertama kali dibuka
+            const activeTab = container.querySelector('.bg-\\[\\#0e5c2b\\]');
+            if (activeTab) {
+                activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        }
+    });
 
     // 3-Dots Dropdown menu toggle
     function toggleDropdown(button, event) {

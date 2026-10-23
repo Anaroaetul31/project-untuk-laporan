@@ -11,13 +11,10 @@ use Illuminate\Http\Request;
 
 class RekapAbsensiController extends Controller
 {
-    /**
-     * Menampilkan rekap absensi dengan filter fleksibel (harian & rentang tanggal)
-     */
     public function index(Request $request)
     {
-        $startDate = $request->input('start_date', $request->input('date', date('Y-m-d')));
-        $endDate = $request->input('end_date', $startDate);
+        $startDate = $request->input('start_date', $request->input('date', Carbon::now()->startOfMonth()->toDateString()));
+        $endDate = $request->input('end_date', Carbon::parse($startDate)->endOfMonth()->toDateString());
 
         $query = Attendance::with('employee')
             ->whereBetween('date', [$startDate, $endDate]);
@@ -199,6 +196,7 @@ class RekapAbsensiController extends Controller
                 $empAtts = $attendances->where('employee_id', $emp->id)
                     ->filter(function ($att) use ($mStart, $mEnd) {
                         $d = Carbon::parse($att->date);
+
                         return $d->gte($mStart) && $d->lte($mEnd);
                     });
 
@@ -260,7 +258,7 @@ class RekapAbsensiController extends Controller
                 $mTotAlpa += $alpa;
 
                 $monthEmployees[] = [
-                    'code' => $emp->employee_code ?: ('PEG-' . str_pad($emp->id, 4, '0', STR_PAD_LEFT)),
+                    'code' => $emp->employee_code ?: ('PEG-'.str_pad($emp->id, 4, '0', STR_PAD_LEFT)),
                     'name' => $emp->full_name,
                     'position' => $emp->position ?: '-',
                     'department' => $emp->department ?: '-',
@@ -371,16 +369,16 @@ class RekapAbsensiController extends Controller
         $statusLabel = $request->filled('status') ? ucfirst($request->status) : 'Semua Status';
 
         if (count($periodMonths) === 1) {
-            $periodeText = 'Bulan ' . $periodMonths[0]->locale('id')->translatedFormat('F Y');
+            $periodeText = 'Bulan '.$periodMonths[0]->locale('id')->translatedFormat('F Y');
         } else {
-            $periodeText = $periodMonths[0]->locale('id')->translatedFormat('F Y') . ' s/d ' . end($periodMonths)->locale('id')->translatedFormat('F Y');
+            $periodeText = $periodMonths[0]->locale('id')->translatedFormat('F Y').' s/d '.end($periodMonths)->locale('id')->translatedFormat('F Y');
         }
-        $cetakText = now()->locale('id')->translatedFormat('d F Y, H:i') . ' WIB';
+        $cetakText = now()->locale('id')->translatedFormat('d F Y, H:i').' WIB';
 
-        $filename = 'Rekap_Absensi_Bulanan_' . $startCarbon->format('Ym') . ($startCarbon->format('Ym') !== $endCarbon->format('Ym') ? '_' . $endCarbon->format('Ym') : '') . '.xls';
+        $filename = 'Rekap_Absensi_Bulanan_'.$startCarbon->format('Ym').($startCarbon->format('Ym') !== $endCarbon->format('Ym') ? '_'.$endCarbon->format('Ym') : '').'.xls';
         if ($employee) {
             $safeName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $employee->full_name);
-            $filename = 'Rekap_Bulanan_' . $safeName . '_' . $startCarbon->format('Ym') . '.xls';
+            $filename = 'Rekap_Bulanan_'.$safeName.'_'.$startCarbon->format('Ym').'.xls';
         }
 
         $headers = [
@@ -483,7 +481,7 @@ class RekapAbsensiController extends Controller
 
             // Baris 2: Kop Perusahaan (Green Banner)
             echo '<tr height="38">';
-            echo '<td colspan="17" class="corporate-banner">' . htmlspecialchars(strtoupper($namaPerusahaan)) . '</td>';
+            echo '<td colspan="17" class="corporate-banner">'.htmlspecialchars(strtoupper($namaPerusahaan)).'</td>';
             echo '</tr>';
 
             // Baris 3: Judul Laporan
@@ -493,7 +491,7 @@ class RekapAbsensiController extends Controller
 
             // Baris 4: Periode & Filter Info
             echo '<tr height="22">';
-            echo '<td colspan="17" class="corporate-period">Periode: <strong>' . htmlspecialchars($periodeText) . '</strong> &bull; Divisi: <strong>' . htmlspecialchars($deptLabel) . '</strong> &bull; Filter Status: <strong>' . htmlspecialchars($statusLabel) . '</strong> &bull; Waktu Unduh: ' . htmlspecialchars($cetakText) . '</td>';
+            echo '<td colspan="17" class="corporate-period">Periode: <strong>'.htmlspecialchars($periodeText).'</strong> &bull; Divisi: <strong>'.htmlspecialchars($deptLabel).'</strong> &bull; Filter Status: <strong>'.htmlspecialchars($statusLabel).'</strong> &bull; Waktu Unduh: '.htmlspecialchars($cetakText).'</td>';
             echo '</tr>';
 
             // Baris 5: Spasi
@@ -509,11 +507,11 @@ class RekapAbsensiController extends Controller
             echo '</tr>';
 
             echo '<tr height="28">';
-            echo '<td colspan="3" class="card-value card-blue" style="color: #1d4ed8;">' . $grandTotalKaryawan . ' Orang</td>';
-            echo '<td colspan="3" class="card-value card-indigo" style="color: #4338ca;">' . $grandTotalHariKerja . ' Hari</td>';
-            echo '<td colspan="4" class="card-value card-green" style="color: #15803d;">' . $grandTotalPresensi . ' Log (' . $grandTotalHadir . ' / ' . $grandTotalTerlambat . ')</td>';
-            echo '<td colspan="4" class="card-value card-purple" style="color: #7e22ce;">' . $grandTotalIzinCuti . ' Hari</td>';
-            echo '<td colspan="3" class="card-value card-amber" style="color: #b45309;">' . $grandAvgKehadiran . '%</td>';
+            echo '<td colspan="3" class="card-value card-blue" style="color: #1d4ed8;">'.$grandTotalKaryawan.' Orang</td>';
+            echo '<td colspan="3" class="card-value card-indigo" style="color: #4338ca;">'.$grandTotalHariKerja.' Hari</td>';
+            echo '<td colspan="4" class="card-value card-green" style="color: #15803d;">'.$grandTotalPresensi.' Log ('.$grandTotalHadir.' / '.$grandTotalTerlambat.')</td>';
+            echo '<td colspan="4" class="card-value card-purple" style="color: #7e22ce;">'.$grandTotalIzinCuti.' Hari</td>';
+            echo '<td colspan="3" class="card-value card-amber" style="color: #b45309;">'.$grandAvgKehadiran.'%</td>';
             echo '</tr>';
 
             // Baris 8: Spasi
@@ -523,9 +521,9 @@ class RekapAbsensiController extends Controller
             // BAGIAN I: REKAPITULASI PRESENSI & PERIZINAN DALAM SETIAP BULANNYA
             // ==========================================
             foreach ($monthlyData as $mIdx => $m) {
-                $sectionNum = 'I' . (count($monthlyData) > 1 ? '.' . ($mIdx + 1) : '');
+                $sectionNum = 'I'.(count($monthlyData) > 1 ? '.'.($mIdx + 1) : '');
                 echo '<tr height="26">';
-                echo '<td colspan="17" class="section-title">' . $sectionNum . '. REKAPITULASI PRESENSI & PERIZINAN BULANAN &mdash; BULAN ' . strtoupper($m['month_label']) . ' (' . $m['work_days'] . ' HARI KERJA)</td>';
+                echo '<td colspan="17" class="section-title">'.$sectionNum.'. REKAPITULASI PRESENSI & PERIZINAN BULANAN &mdash; BULAN '.strtoupper($m['month_label']).' ('.$m['work_days'].' HARI KERJA)</td>';
                 echo '</tr>';
 
                 echo '<tr height="28">';
@@ -557,23 +555,23 @@ class RekapAbsensiController extends Controller
                 foreach ($m['employees'] as $item) {
                     $alpaStyle = $item['alpa'] > 0 ? 'color: #dc2626; font-weight: bold;' : 'color: #64748b;';
                     echo '<tr height="22">';
-                    echo '<td class="td-center">' . $numEmp++ . '</td>';
-                    echo '<td class="td-center text-ms font-mono">' . htmlspecialchars($item['code']) . '</td>';
-                    echo '<td class="td-left font-bold">' . htmlspecialchars($item['name']) . '</td>';
-                    echo '<td class="td-left">' . htmlspecialchars($item['position']) . '</td>';
-                    echo '<td class="td-left">' . htmlspecialchars($item['department']) . '</td>';
-                    echo '<td class="td-center">' . $item['work_days'] . '</td>';
-                    echo '<td class="td-center" style="font-weight: bold; color: #15803d;">' . $item['hadir'] . '</td>';
-                    echo '<td class="td-center" style="font-weight: bold; color: #b45309;">' . $item['terlambat'] . '</td>';
-                    echo '<td class="td-center font-bold">' . $item['total_presensi'] . '</td>';
-                    echo '<td class="td-center" style="color: #0284c7; font-weight: bold;">' . $item['sakit'] . '</td>';
-                    echo '<td class="td-center" style="color: #7c3aed; font-weight: bold;">' . $item['tahunan'] . '</td>';
-                    echo '<td class="td-center" style="color: #db2777; font-weight: bold;">' . $item['menikah'] . '</td>';
-                    echo '<td class="td-center" style="color: #475569;">' . $item['lainnya'] . '</td>';
-                    echo '<td class="td-center font-bold" style="color: #d97706;">' . $item['total_izin'] . '</td>';
-                    echo '<td class="td-center" style="' . $alpaStyle . '">' . $item['alpa'] . '</td>';
-                    echo '<td class="td-center font-bold" style="color: #1d4ed8;">' . $item['persen_kehadiran'] . '%</td>';
-                    echo '<td class="td-center font-bold" style="color: #4338ca;">' . $item['persen_kedisiplinan'] . '%</td>';
+                    echo '<td class="td-center">'.$numEmp++.'</td>';
+                    echo '<td class="td-center text-ms font-mono">'.htmlspecialchars($item['code']).'</td>';
+                    echo '<td class="td-left font-bold">'.htmlspecialchars($item['name']).'</td>';
+                    echo '<td class="td-left">'.htmlspecialchars($item['position']).'</td>';
+                    echo '<td class="td-left">'.htmlspecialchars($item['department']).'</td>';
+                    echo '<td class="td-center">'.$item['work_days'].'</td>';
+                    echo '<td class="td-center" style="font-weight: bold; color: #15803d;">'.$item['hadir'].'</td>';
+                    echo '<td class="td-center" style="font-weight: bold; color: #b45309;">'.$item['terlambat'].'</td>';
+                    echo '<td class="td-center font-bold">'.$item['total_presensi'].'</td>';
+                    echo '<td class="td-center" style="color: #0284c7; font-weight: bold;">'.$item['sakit'].'</td>';
+                    echo '<td class="td-center" style="color: #7c3aed; font-weight: bold;">'.$item['tahunan'].'</td>';
+                    echo '<td class="td-center" style="color: #db2777; font-weight: bold;">'.$item['menikah'].'</td>';
+                    echo '<td class="td-center" style="color: #475569;">'.$item['lainnya'].'</td>';
+                    echo '<td class="td-center font-bold" style="color: #d97706;">'.$item['total_izin'].'</td>';
+                    echo '<td class="td-center" style="'.$alpaStyle.'">'.$item['alpa'].'</td>';
+                    echo '<td class="td-center font-bold" style="color: #1d4ed8;">'.$item['persen_kehadiran'].'%</td>';
+                    echo '<td class="td-center font-bold" style="color: #4338ca;">'.$item['persen_kedisiplinan'].'%</td>';
                     echo '</tr>';
                 }
 
@@ -581,19 +579,19 @@ class RekapAbsensiController extends Controller
                     echo '<tr height="24"><td colspan="17" class="td-center" style="color: #64748b; font-style: italic;">Tidak ada data karyawan yang sesuai dengan filter.</td></tr>';
                 } else {
                     echo '<tr height="24" class="td-total">';
-                    echo '<td colspan="5" class="td-center font-bold">TOTAL / RATA-RATA ' . strtoupper($m['month_label']) . '</td>';
-                    echo '<td class="td-center font-bold">' . $m['work_days'] . '</td>';
-                    echo '<td class="td-center font-bold" style="color: #15803d;">' . $m['tot_hadir'] . '</td>';
-                    echo '<td class="td-center font-bold" style="color: #b45309;">' . $m['tot_terlambat'] . '</td>';
-                    echo '<td class="td-center font-bold">' . $m['tot_presensi'] . '</td>';
-                    echo '<td class="td-center font-bold" style="color: #0284c7;">' . $m['tot_sakit'] . '</td>';
-                    echo '<td class="td-center font-bold" style="color: #7c3aed;">' . $m['tot_tahunan'] . '</td>';
-                    echo '<td class="td-center font-bold" style="color: #db2777;">' . $m['tot_menikah'] . '</td>';
-                    echo '<td class="td-center font-bold" style="color: #475569;">' . $m['tot_lainnya'] . '</td>';
-                    echo '<td class="td-center font-bold" style="color: #d97706;">' . $m['tot_izin'] . '</td>';
-                    echo '<td class="td-center font-bold" style="color: #dc2626;">' . $m['tot_alpa'] . '</td>';
-                    echo '<td class="td-center font-bold" style="color: #1d4ed8;">' . $m['avg_kehadiran'] . '%</td>';
-                    echo '<td class="td-center font-bold" style="color: #4338ca;">' . $m['avg_kedisiplinan'] . '%</td>';
+                    echo '<td colspan="5" class="td-center font-bold">TOTAL / RATA-RATA '.strtoupper($m['month_label']).'</td>';
+                    echo '<td class="td-center font-bold">'.$m['work_days'].'</td>';
+                    echo '<td class="td-center font-bold" style="color: #15803d;">'.$m['tot_hadir'].'</td>';
+                    echo '<td class="td-center font-bold" style="color: #b45309;">'.$m['tot_terlambat'].'</td>';
+                    echo '<td class="td-center font-bold">'.$m['tot_presensi'].'</td>';
+                    echo '<td class="td-center font-bold" style="color: #0284c7;">'.$m['tot_sakit'].'</td>';
+                    echo '<td class="td-center font-bold" style="color: #7c3aed;">'.$m['tot_tahunan'].'</td>';
+                    echo '<td class="td-center font-bold" style="color: #db2777;">'.$m['tot_menikah'].'</td>';
+                    echo '<td class="td-center font-bold" style="color: #475569;">'.$m['tot_lainnya'].'</td>';
+                    echo '<td class="td-center font-bold" style="color: #d97706;">'.$m['tot_izin'].'</td>';
+                    echo '<td class="td-center font-bold" style="color: #dc2626;">'.$m['tot_alpa'].'</td>';
+                    echo '<td class="td-center font-bold" style="color: #1d4ed8;">'.$m['avg_kehadiran'].'%</td>';
+                    echo '<td class="td-center font-bold" style="color: #4338ca;">'.$m['avg_kedisiplinan'].'%</td>';
                     echo '</tr>';
                 }
 
@@ -621,19 +619,19 @@ class RekapAbsensiController extends Controller
             foreach ($deptSummary as $ds) {
                 $alpaDeptStyle = $ds['alpa'] > 0 ? 'color: #dc2626; font-weight: bold;' : 'color: #64748b;';
                 echo '<tr height="22">';
-                echo '<td class="td-center">' . $numDept++ . '</td>';
-                echo '<td colspan="3" class="td-left font-bold">' . htmlspecialchars($ds['name']) . '</td>';
-                echo '<td class="td-center font-bold">' . $ds['count'] . ' Orang</td>';
-                echo '<td class="td-center" style="font-weight: bold; color: #15803d;">' . $ds['hadir'] . '</td>';
-                echo '<td class="td-center" style="font-weight: bold; color: #b45309;">' . $ds['terlambat'] . '</td>';
-                echo '<td class="td-center font-bold">' . $ds['presensi'] . '</td>';
-                echo '<td class="td-center" style="color: #0284c7; font-weight: bold;">' . $ds['sakit'] . '</td>';
-                echo '<td class="td-center" style="color: #7c3aed; font-weight: bold;">' . $ds['tahunan'] . '</td>';
-                echo '<td class="td-center" style="color: #db2777; font-weight: bold;">' . $ds['menikah'] . '</td>';
-                echo '<td class="td-center" style="color: #475569;">' . $ds['lainnya'] . '</td>';
-                echo '<td class="td-center font-bold" style="color: #d97706;">' . $ds['izin'] . '</td>';
-                echo '<td class="td-center" style="' . $alpaDeptStyle . '">' . $ds['alpa'] . '</td>';
-                echo '<td colspan="3" class="td-center font-bold" style="color: #1d4ed8;">' . $ds['avg_kehadiran'] . '%</td>';
+                echo '<td class="td-center">'.$numDept++.'</td>';
+                echo '<td colspan="3" class="td-left font-bold">'.htmlspecialchars($ds['name']).'</td>';
+                echo '<td class="td-center font-bold">'.$ds['count'].' Orang</td>';
+                echo '<td class="td-center" style="font-weight: bold; color: #15803d;">'.$ds['hadir'].'</td>';
+                echo '<td class="td-center" style="font-weight: bold; color: #b45309;">'.$ds['terlambat'].'</td>';
+                echo '<td class="td-center font-bold">'.$ds['presensi'].'</td>';
+                echo '<td class="td-center" style="color: #0284c7; font-weight: bold;">'.$ds['sakit'].'</td>';
+                echo '<td class="td-center" style="color: #7c3aed; font-weight: bold;">'.$ds['tahunan'].'</td>';
+                echo '<td class="td-center" style="color: #db2777; font-weight: bold;">'.$ds['menikah'].'</td>';
+                echo '<td class="td-center" style="color: #475569;">'.$ds['lainnya'].'</td>';
+                echo '<td class="td-center font-bold" style="color: #d97706;">'.$ds['izin'].'</td>';
+                echo '<td class="td-center" style="'.$alpaDeptStyle.'">'.$ds['alpa'].'</td>';
+                echo '<td colspan="3" class="td-center font-bold" style="color: #1d4ed8;">'.$ds['avg_kehadiran'].'%</td>';
                 echo '</tr>';
             }
 
@@ -664,14 +662,14 @@ class RekapAbsensiController extends Controller
                 $emp = $lv->employee;
                 $tglMulai = Carbon::parse($lv->tanggal_mulai)->format('d/m/Y');
                 $tglSelesai = Carbon::parse($lv->tanggal_selesai)->format('d/m/Y');
-                $durasi = ($lv->jumlah_hari ?: 1) . ' Hari';
-                $posisiDivisi = ($emp->position ?? '-') . ' (' . ($emp->department ?? '-') . ')';
+                $durasi = ($lv->jumlah_hari ?: 1).' Hari';
+                $posisiDivisi = ($emp->position ?? '-').' ('.($emp->department ?? '-').')';
 
                 $kategoriBadge = match ($lv->jenis_cuti) {
                     'sakit' => '<span style="color: #0284c7; font-weight: bold;">Izin Sakit</span>',
                     'tahunan' => '<span style="color: #7c3aed; font-weight: bold;">Cuti Tahunan</span>',
                     'menikah' => '<span style="color: #db2777; font-weight: bold;">Cuti Menikah</span>',
-                    default => '<span style="color: #475569; font-weight: bold;">' . ($lv->jenis_label ?? 'Izin Lainnya') . '</span>',
+                    default => '<span style="color: #475569; font-weight: bold;">'.($lv->jenis_label ?? 'Izin Lainnya').'</span>',
                 };
 
                 $statusPengajuan = match ($lv->status) {
@@ -682,16 +680,16 @@ class RekapAbsensiController extends Controller
                 };
 
                 echo '<tr height="22">';
-                echo '<td class="td-center">' . $numLeave++ . '</td>';
-                echo '<td colspan="2" class="td-center text-ms font-mono">' . htmlspecialchars($lv->kode_pengajuan ?? '-') . '</td>';
-                echo '<td colspan="2" class="td-center text-ms font-mono">' . htmlspecialchars($emp->employee_code ?? '-') . '</td>';
-                echo '<td colspan="3" class="td-left font-bold">' . htmlspecialchars($emp->full_name ?? '-') . '</td>';
-                echo '<td colspan="2" class="td-left">' . htmlspecialchars($posisiDivisi) . '</td>';
-                echo '<td colspan="2" class="td-center">' . $kategoriBadge . '</td>';
-                echo '<td colspan="2" class="td-center font-mono">' . $tglMulai . ' - ' . $tglSelesai . '</td>';
-                echo '<td class="td-center font-bold">' . $durasi . '</td>';
-                echo '<td class="td-left">' . htmlspecialchars($lv->alasan ?: '-') . '</td>';
-                echo '<td class="td-center">' . $statusPengajuan . '</td>';
+                echo '<td class="td-center">'.$numLeave++.'</td>';
+                echo '<td colspan="2" class="td-center text-ms font-mono">'.htmlspecialchars($lv->kode_pengajuan ?? '-').'</td>';
+                echo '<td colspan="2" class="td-center text-ms font-mono">'.htmlspecialchars($emp->employee_code ?? '-').'</td>';
+                echo '<td colspan="3" class="td-left font-bold">'.htmlspecialchars($emp->full_name ?? '-').'</td>';
+                echo '<td colspan="2" class="td-left">'.htmlspecialchars($posisiDivisi).'</td>';
+                echo '<td colspan="2" class="td-center">'.$kategoriBadge.'</td>';
+                echo '<td colspan="2" class="td-center font-mono">'.$tglMulai.' - '.$tglSelesai.'</td>';
+                echo '<td class="td-center font-bold">'.$durasi.'</td>';
+                echo '<td class="td-left">'.htmlspecialchars($lv->alasan ?: '-').'</td>';
+                echo '<td class="td-center">'.$statusPengajuan.'</td>';
                 echo '</tr>';
             }
 
@@ -704,7 +702,7 @@ class RekapAbsensiController extends Controller
             echo '<tr height="20">';
             echo '<td colspan="6" class="td-sign-title">Mengetahui,</td>';
             echo '<td colspan="5"></td>';
-            echo '<td colspan="6" class="td-sign-title">Jakarta, ' . now()->locale('id')->translatedFormat('d F Y') . '</td>';
+            echo '<td colspan="6" class="td-sign-title">Jakarta, '.now()->locale('id')->translatedFormat('d F Y').'</td>';
             echo '</tr>';
             echo '<tr height="18">';
             echo '<td colspan="6" class="td-sign-role">Direktur / Pimpinan Perusahaan</td>';
@@ -746,9 +744,9 @@ class RekapAbsensiController extends Controller
         if (count($periodMonths) === 1) {
             $periodeText = $periodMonths[0]->locale('id')->translatedFormat('F Y');
         } else {
-            $periodeText = $periodMonths[0]->locale('id')->translatedFormat('F Y') . ' s/d ' . end($periodMonths)->locale('id')->translatedFormat('F Y');
+            $periodeText = $periodMonths[0]->locale('id')->translatedFormat('F Y').' s/d '.end($periodMonths)->locale('id')->translatedFormat('F Y');
         }
-        $cetakText = now()->locale('id')->translatedFormat('d F Y, H:i') . ' WIB';
+        $cetakText = now()->locale('id')->translatedFormat('d F Y, H:i').' WIB';
 
         // 2. Query Presensi Pegawai
         $attendances = Attendance::where('employee_id', $employee->id)
@@ -810,6 +808,7 @@ class RekapAbsensiController extends Controller
 
             $empAtts = $attendances->filter(function ($att) use ($mStart, $mEnd) {
                 $d = Carbon::parse($att->date);
+
                 return $d->gte($mStart) && $d->lte($mEnd);
             });
 
@@ -820,6 +819,7 @@ class RekapAbsensiController extends Controller
             $empLeaves = $leaves->filter(function ($lv) use ($mStart, $mEnd) {
                 $lStart = Carbon::parse($lv->tanggal_mulai);
                 $lEnd = Carbon::parse($lv->tanggal_selesai);
+
                 return $lStart->lte($mEnd) && $lEnd->gte($mStart);
             });
 
@@ -885,7 +885,7 @@ class RekapAbsensiController extends Controller
 
         // 5. Nama File & Header Excel
         $safeName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $employee->full_name);
-        $filename = 'Laporan_Presensi_Individual_' . $safeName . '_' . $startCarbon->format('Ym') . '.xls';
+        $filename = 'Laporan_Presensi_Individual_'.$safeName.'_'.$startCarbon->format('Ym').'.xls';
 
         $headers = [
             'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
@@ -911,7 +911,6 @@ class RekapAbsensiController extends Controller
             $totIzinAll,
             $totAlpaAll,
             $persenKehadiranOverall,
-            $persenKedisiplinanOverall,
             $monthlyData,
             $attendances,
             $leaves
@@ -924,8 +923,8 @@ class RekapAbsensiController extends Controller
             echo ' <x:ExcelWorkbook>';
             echo '  <x:ExcelWorksheets>';
             echo '   <x:ExcelWorksheet>';
-            $sheetName = substr('REKAP - ' . strtoupper($employee->full_name), 0, 30);
-            echo '    <x:Name>' . htmlspecialchars($sheetName) . '</x:Name>';
+            $sheetName = substr('REKAP - '.strtoupper($employee->full_name), 0, 30);
+            echo '    <x:Name>'.htmlspecialchars($sheetName).'</x:Name>';
             echo '    <x:WorksheetOptions>';
             echo '     <x:DisplayGridlines/>';
             echo '    </x:WorksheetOptions>';
@@ -989,7 +988,7 @@ class RekapAbsensiController extends Controller
 
             // Baris 2: Kop Perusahaan (Green Banner)
             echo '<tr height="38">';
-            echo '<td colspan="12" class="corporate-banner">' . htmlspecialchars(strtoupper($namaPerusahaan)) . '</td>';
+            echo '<td colspan="12" class="corporate-banner">'.htmlspecialchars(strtoupper($namaPerusahaan)).'</td>';
             echo '</tr>';
 
             // Baris 3: Judul Laporan Individual
@@ -999,7 +998,7 @@ class RekapAbsensiController extends Controller
 
             // Baris 4: Periode & Keterangan
             echo '<tr height="20">';
-            echo '<td colspan="12" class="corporate-period">Dokumen Resmi Riwayat Kehadiran Pegawai | Periode: ' . htmlspecialchars($periodeText) . '</td>';
+            echo '<td colspan="12" class="corporate-period">Dokumen Resmi Riwayat Kehadiran Pegawai | Periode: '.htmlspecialchars($periodeText).'</td>';
             echo '</tr>';
 
             // Baris 5: Spasi
@@ -1016,30 +1015,30 @@ class RekapAbsensiController extends Controller
 
             echo '<tr height="22">';
             echo '<td colspan="2" class="profile-label">Nama Lengkap</td>';
-            echo '<td colspan="4" class="profile-value"><b>' . htmlspecialchars($employee->full_name) . '</b></td>';
+            echo '<td colspan="4" class="profile-value"><b>'.htmlspecialchars($employee->full_name).'</b></td>';
             echo '<td colspan="2" class="profile-label">Jabatan</td>';
-            echo '<td colspan="4" class="profile-value">' . htmlspecialchars($employee->position ?? '-') . '</td>';
+            echo '<td colspan="4" class="profile-value">'.htmlspecialchars($employee->position ?? '-').'</td>';
             echo '</tr>';
 
             echo '<tr height="22">';
             echo '<td colspan="2" class="profile-label">Nomor Induk Pegawai (NIP)</td>';
-            echo '<td colspan="4" class="profile-value text-ms">' . htmlspecialchars($employee->employee_code) . '</td>';
+            echo '<td colspan="4" class="profile-value text-ms">'.htmlspecialchars($employee->employee_code).'</td>';
             echo '<td colspan="2" class="profile-label">Divisi / Departemen</td>';
-            echo '<td colspan="4" class="profile-value">' . htmlspecialchars($employee->department ?? '-') . '</td>';
+            echo '<td colspan="4" class="profile-value">'.htmlspecialchars($employee->department ?? '-').'</td>';
             echo '</tr>';
 
             echo '<tr height="22">';
             echo '<td colspan="2" class="profile-label">Email &amp; No. Kontak</td>';
-            echo '<td colspan="4" class="profile-value">' . htmlspecialchars(($employee->email ?? '-') . ' / ' . ($employee->phone_number ?? '-')) . '</td>';
+            echo '<td colspan="4" class="profile-value">'.htmlspecialchars(($employee->email ?? '-').' / '.($employee->phone_number ?? '-')).'</td>';
             echo '<td colspan="2" class="profile-label">Sisa Cuti Tahunan</td>';
-            echo '<td colspan="4" class="profile-value"><b>' . $sisaCuti . ' Hari</b> (Hak Kuota: ' . $quota . ' Hari)</td>';
+            echo '<td colspan="4" class="profile-value"><b>'.$sisaCuti.' Hari</b> (Hak Kuota: '.$quota.' Hari)</td>';
             echo '</tr>';
 
             echo '<tr height="22">';
             echo '<td colspan="2" class="profile-label">Periode Evaluasi</td>';
-            echo '<td colspan="4" class="profile-value">' . htmlspecialchars($periodeText) . '</td>';
+            echo '<td colspan="4" class="profile-value">'.htmlspecialchars($periodeText).'</td>';
             echo '<td colspan="2" class="profile-label">Waktu Dokumen Dibuat</td>';
-            echo '<td colspan="4" class="profile-value text-ms">' . htmlspecialchars($cetakText) . '</td>';
+            echo '<td colspan="4" class="profile-value text-ms">'.htmlspecialchars($cetakText).'</td>';
             echo '</tr>';
 
             // Baris 11: Spasi
@@ -1056,12 +1055,12 @@ class RekapAbsensiController extends Controller
             echo '</tr>';
 
             echo '<tr height="30">';
-            echo '<td colspan="2" class="card-blue card-value">' . $totWorkDaysAll . ' <span style="font-size: 8.5pt; font-weight: normal; color: #475569;">Hari</span></td>';
-            echo '<td colspan="2" class="card-green card-value" style="color: #065f46;">' . $totHadirAll . ' <span style="font-size: 8.5pt; font-weight: normal; color: #475569;">Hari</span></td>';
-            echo '<td colspan="2" class="card-amber card-value" style="color: #92400e;">' . $totTerlambatAll . ' <span style="font-size: 8.5pt; font-weight: normal; color: #475569;">Hari</span></td>';
-            echo '<td colspan="2" class="card-indigo card-value" style="color: #3730a3;">' . $totPresensiAll . ' <span style="font-size: 8.5pt; font-weight: normal; color: #475569;">Hari</span></td>';
-            echo '<td colspan="2" class="card-purple card-value" style="color: #6b21a8;">' . $totIzinAll . ' <span style="font-size: 8.5pt; font-weight: normal; color: #475569;">Hari</span></td>';
-            echo '<td colspan="2" class="card-green card-value" style="color: #065f46;">' . $persenKehadiranOverall . '%</td>';
+            echo '<td colspan="2" class="card-blue card-value">'.$totWorkDaysAll.' <span style="font-size: 8.5pt; font-weight: normal; color: #475569;">Hari</span></td>';
+            echo '<td colspan="2" class="card-green card-value" style="color: #065f46;">'.$totHadirAll.' <span style="font-size: 8.5pt; font-weight: normal; color: #475569;">Hari</span></td>';
+            echo '<td colspan="2" class="card-amber card-value" style="color: #92400e;">'.$totTerlambatAll.' <span style="font-size: 8.5pt; font-weight: normal; color: #475569;">Hari</span></td>';
+            echo '<td colspan="2" class="card-indigo card-value" style="color: #3730a3;">'.$totPresensiAll.' <span style="font-size: 8.5pt; font-weight: normal; color: #475569;">Hari</span></td>';
+            echo '<td colspan="2" class="card-purple card-value" style="color: #6b21a8;">'.$totIzinAll.' <span style="font-size: 8.5pt; font-weight: normal; color: #475569;">Hari</span></td>';
+            echo '<td colspan="2" class="card-green card-value" style="color: #065f46;">'.$persenKehadiranOverall.'%</td>';
             echo '</tr>';
 
             // Baris 14: Spasi
@@ -1090,19 +1089,19 @@ class RekapAbsensiController extends Controller
             $noBulan = 1;
             foreach ($monthlyData as $m) {
                 echo '<tr height="22">';
-                echo '<td class="td-center">' . $noBulan++ . '</td>';
-                echo '<td class="td-left font-bold">' . htmlspecialchars($m['month_label']) . '</td>';
-                echo '<td class="td-center">' . $m['work_days'] . '</td>';
-                echo '<td class="td-center" style="color: #11763e; font-weight: bold;">' . $m['hadir'] . '</td>';
-                echo '<td class="td-center" style="color: #b45309; font-weight: bold;">' . $m['terlambat'] . '</td>';
-                echo '<td class="td-center font-bold">' . $m['total_presensi'] . '</td>';
-                echo '<td class="td-center">' . ($m['sakit'] > 0 ? $m['sakit'] : '-') . '</td>';
-                echo '<td class="td-center">' . ($m['tahunan'] > 0 ? $m['tahunan'] : '-') . '</td>';
+                echo '<td class="td-center">'.$noBulan++.'</td>';
+                echo '<td class="td-left font-bold">'.htmlspecialchars($m['month_label']).'</td>';
+                echo '<td class="td-center">'.$m['work_days'].'</td>';
+                echo '<td class="td-center" style="color: #11763e; font-weight: bold;">'.$m['hadir'].'</td>';
+                echo '<td class="td-center" style="color: #b45309; font-weight: bold;">'.$m['terlambat'].'</td>';
+                echo '<td class="td-center font-bold">'.$m['total_presensi'].'</td>';
+                echo '<td class="td-center">'.($m['sakit'] > 0 ? $m['sakit'] : '-').'</td>';
+                echo '<td class="td-center">'.($m['tahunan'] > 0 ? $m['tahunan'] : '-').'</td>';
                 $lain = $m['menikah'] + $m['lainnya'];
-                echo '<td class="td-center">' . ($lain > 0 ? $lain : '-') . '</td>';
-                echo '<td class="td-center font-bold" style="color: #6b21a8;">' . ($m['total_izin'] > 0 ? $m['total_izin'] : '-') . '</td>';
-                echo '<td class="td-center" style="' . ($m['alpa'] > 0 ? 'color: #be123c; font-weight: bold;' : 'color: #64748b;') . '">' . ($m['alpa'] > 0 ? $m['alpa'] : '-') . '</td>';
-                echo '<td class="td-center font-bold">' . $m['persen_kehadiran'] . '%</td>';
+                echo '<td class="td-center">'.($lain > 0 ? $lain : '-').'</td>';
+                echo '<td class="td-center font-bold" style="color: #6b21a8;">'.($m['total_izin'] > 0 ? $m['total_izin'] : '-').'</td>';
+                echo '<td class="td-center" style="'.($m['alpa'] > 0 ? 'color: #be123c; font-weight: bold;' : 'color: #64748b;').'">'.($m['alpa'] > 0 ? $m['alpa'] : '-').'</td>';
+                echo '<td class="td-center font-bold">'.$m['persen_kehadiran'].'%</td>';
                 echo '</tr>';
             }
 
@@ -1110,16 +1109,16 @@ class RekapAbsensiController extends Controller
             $totLainAll = $totMenikahAll + $totLainnyaAll;
             echo '<tr height="24" class="td-total">';
             echo '<td colspan="2" class="td-center font-bold">TOTAL / RATA-RATA</td>';
-            echo '<td class="td-center font-bold">' . $totWorkDaysAll . '</td>';
-            echo '<td class="td-center font-bold" style="color: #11763e;">' . $totHadirAll . '</td>';
-            echo '<td class="td-center font-bold" style="color: #b45309;">' . $totTerlambatAll . '</td>';
-            echo '<td class="td-center font-bold">' . $totPresensiAll . '</td>';
-            echo '<td class="td-center font-bold">' . ($totSakitAll > 0 ? $totSakitAll : '-') . '</td>';
-            echo '<td class="td-center font-bold">' . ($totTahunanAll > 0 ? $totTahunanAll : '-') . '</td>';
-            echo '<td class="td-center font-bold">' . ($totLainAll > 0 ? $totLainAll : '-') . '</td>';
-            echo '<td class="td-center font-bold" style="color: #6b21a8;">' . ($totIzinAll > 0 ? $totIzinAll : '-') . '</td>';
-            echo '<td class="td-center font-bold" style="' . ($totAlpaAll > 0 ? 'color: #be123c;' : '') . '">' . ($totAlpaAll > 0 ? $totAlpaAll : '-') . '</td>';
-            echo '<td class="td-center font-bold">' . $persenKehadiranOverall . '%</td>';
+            echo '<td class="td-center font-bold">'.$totWorkDaysAll.'</td>';
+            echo '<td class="td-center font-bold" style="color: #11763e;">'.$totHadirAll.'</td>';
+            echo '<td class="td-center font-bold" style="color: #b45309;">'.$totTerlambatAll.'</td>';
+            echo '<td class="td-center font-bold">'.$totPresensiAll.'</td>';
+            echo '<td class="td-center font-bold">'.($totSakitAll > 0 ? $totSakitAll : '-').'</td>';
+            echo '<td class="td-center font-bold">'.($totTahunanAll > 0 ? $totTahunanAll : '-').'</td>';
+            echo '<td class="td-center font-bold">'.($totLainAll > 0 ? $totLainAll : '-').'</td>';
+            echo '<td class="td-center font-bold" style="color: #6b21a8;">'.($totIzinAll > 0 ? $totIzinAll : '-').'</td>';
+            echo '<td class="td-center font-bold" style="'.($totAlpaAll > 0 ? 'color: #be123c;' : '').'">'.($totAlpaAll > 0 ? $totAlpaAll : '-').'</td>';
+            echo '<td class="td-center font-bold">'.$persenKehadiranOverall.'%</td>';
             echo '</tr>';
 
             // Baris: Spasi
@@ -1154,17 +1153,17 @@ class RekapAbsensiController extends Controller
                     $tglStr = $attDate->locale('id')->translatedFormat('d/m/Y');
                     $hariStr = $attDate->locale('id')->translatedFormat('l');
 
-                    $inTime = $att->clock_in_time ? substr($att->clock_in_time, 0, 5) . ' WIB' : '-';
-                    $inDist = $att->clock_in_distance !== null ? $att->clock_in_distance . ' m dari kantor' : '-';
+                    $inTime = $att->clock_in_time ? substr($att->clock_in_time, 0, 5).' WIB' : '-';
+                    $inDist = $att->clock_in_distance !== null ? $att->clock_in_distance.' m dari kantor' : '-';
 
-                    $outTime = $att->clock_out_time ? substr($att->clock_out_time, 0, 5) . ' WIB' : 'Belum checkout';
-                    $outDist = $att->clock_out_distance !== null ? $att->clock_out_distance . ' m dari kantor' : '-';
+                    $outTime = $att->clock_out_time ? substr($att->clock_out_time, 0, 5).' WIB' : 'Belum checkout';
+                    $outDist = $att->clock_out_distance !== null ? $att->clock_out_distance.' m dari kantor' : '-';
 
                     $durasiKerja = '-';
                     if ($att->clock_in_time && $att->clock_out_time) {
                         try {
-                            $cin = Carbon::parse($att->date . ' ' . $att->clock_in_time);
-                            $cout = Carbon::parse($att->date . ' ' . $att->clock_out_time);
+                            $cin = Carbon::parse($att->date.' '.$att->clock_in_time);
+                            $cout = Carbon::parse($att->date.' '.$att->clock_out_time);
                             $diffMins = $cin->diffInMinutes($cout);
                             $hours = floor($diffMins / 60);
                             $mins = $diffMins % 60;
@@ -1185,15 +1184,15 @@ class RekapAbsensiController extends Controller
                     }
 
                     echo '<tr height="22">';
-                    echo '<td class="td-center">' . $noAtt++ . '</td>';
-                    echo '<td class="td-center text-ms">' . htmlspecialchars($tglStr) . '</td>';
-                    echo '<td class="td-center">' . htmlspecialchars($hariStr) . '</td>';
-                    echo '<td class="td-center text-ms font-bold">' . htmlspecialchars($inTime) . '</td>';
-                    echo '<td class="td-center text-ms">' . htmlspecialchars($inDist) . '</td>';
-                    echo '<td class="td-center text-ms ' . ($att->clock_out_time ? 'font-bold' : 'style="color: #64748b; font-style: italic;"') . '">' . htmlspecialchars($outTime) . '</td>';
-                    echo '<td class="td-center text-ms">' . htmlspecialchars($outDist) . '</td>';
-                    echo '<td class="td-center text-ms font-mono">' . htmlspecialchars($durasiKerja) . '</td>';
-                    echo '<td colspan="2" class="td-center font-bold" style="color: ' . $statusColor . ';">' . htmlspecialchars($statusPres) . '</td>';
+                    echo '<td class="td-center">'.$noAtt++.'</td>';
+                    echo '<td class="td-center text-ms">'.htmlspecialchars($tglStr).'</td>';
+                    echo '<td class="td-center">'.htmlspecialchars($hariStr).'</td>';
+                    echo '<td class="td-center text-ms font-bold">'.htmlspecialchars($inTime).'</td>';
+                    echo '<td class="td-center text-ms">'.htmlspecialchars($inDist).'</td>';
+                    echo '<td class="td-center text-ms '.($att->clock_out_time ? 'font-bold' : 'style="color: #64748b; font-style: italic;"').'">'.htmlspecialchars($outTime).'</td>';
+                    echo '<td class="td-center text-ms">'.htmlspecialchars($outDist).'</td>';
+                    echo '<td class="td-center text-ms font-mono">'.htmlspecialchars($durasiKerja).'</td>';
+                    echo '<td colspan="2" class="td-center font-bold" style="color: '.$statusColor.';">'.htmlspecialchars($statusPres).'</td>';
                     echo '<td colspan="2" class="td-center" style="color: #065f46; font-size: 9pt;">Tervalidasi Face-ID &amp; GPS</td>';
                     echo '</tr>';
                 }
@@ -1231,7 +1230,7 @@ class RekapAbsensiController extends Controller
 
                     $kategori = LeaveRequest::JENIS[$lv->jenis_cuti] ?? ucfirst($lv->jenis_cuti);
                     if ($lv->keterangan_jenis) {
-                        $kategori .= ' (' . $lv->keterangan_jenis . ')';
+                        $kategori .= ' ('.$lv->keterangan_jenis.')';
                     }
 
                     $stText = ucfirst($lv->status);
@@ -1248,14 +1247,14 @@ class RekapAbsensiController extends Controller
                     }
 
                     echo '<tr height="22">';
-                    echo '<td class="td-center">' . $noLv++ . '</td>';
-                    echo '<td class="td-center text-ms font-mono">' . htmlspecialchars($lv->kode_pengajuan) . '</td>';
-                    echo '<td colspan="2" class="td-left font-bold" style="color: #581c87;">' . htmlspecialchars($kategori) . '</td>';
-                    echo '<td colspan="2" class="td-center text-ms">' . htmlspecialchars($rentangTgl) . '</td>';
-                    echo '<td class="td-center font-bold">' . $lv->jumlah_hari . ' Hari</td>';
-                    echo '<td colspan="2" class="td-left">' . htmlspecialchars($lv->alasan ?: '-') . '</td>';
-                    echo '<td class="td-center" style="' . $stStyle . '">' . htmlspecialchars($stText) . '</td>';
-                    echo '<td colspan="2" class="td-left">' . htmlspecialchars($lv->catatan_persetujuan ?: '-') . '</td>';
+                    echo '<td class="td-center">'.$noLv++.'</td>';
+                    echo '<td class="td-center text-ms font-mono">'.htmlspecialchars($lv->kode_pengajuan).'</td>';
+                    echo '<td colspan="2" class="td-left font-bold" style="color: #581c87;">'.htmlspecialchars($kategori).'</td>';
+                    echo '<td colspan="2" class="td-center text-ms">'.htmlspecialchars($rentangTgl).'</td>';
+                    echo '<td class="td-center font-bold">'.$lv->jumlah_hari.' Hari</td>';
+                    echo '<td colspan="2" class="td-left">'.htmlspecialchars($lv->alasan ?: '-').'</td>';
+                    echo '<td class="td-center" style="'.$stStyle.'">'.htmlspecialchars($stText).'</td>';
+                    echo '<td colspan="2" class="td-left">'.htmlspecialchars($lv->catatan_persetujuan ?: '-').'</td>';
                     echo '</tr>';
                 }
             }
@@ -1279,13 +1278,13 @@ class RekapAbsensiController extends Controller
             echo '<tr height="55"><td colspan="12"></td></tr>';
 
             echo '<tr height="20">';
-            echo '<td colspan="4" class="td-sign-name">( ' . htmlspecialchars($employee->full_name) . ' )</td>';
+            echo '<td colspan="4" class="td-sign-name">( '.htmlspecialchars($employee->full_name).' )</td>';
             echo '<td colspan="4"></td>';
             echo '<td colspan="4" class="td-sign-name">( ............................................ )</td>';
             echo '</tr>';
 
             echo '<tr height="18">';
-            echo '<td colspan="4" class="td-sign-role">NIP: ' . htmlspecialchars($employee->employee_code) . '</td>';
+            echo '<td colspan="4" class="td-sign-role">NIP: '.htmlspecialchars($employee->employee_code).'</td>';
             echo '<td colspan="4"></td>';
             echo '<td colspan="4" class="td-sign-role">Manager / Supervisor HRD</td>';
             echo '</tr>';
@@ -1301,8 +1300,8 @@ class RekapAbsensiController extends Controller
      */
     public function exportPdf(Request $request)
     {
-        $startDate = $request->input('start_date', $request->input('date', date('Y-m-d')));
-        $endDate = $request->input('end_date', $startDate);
+        $startDate = $request->input('start_date', $request->input('date', Carbon::now()->startOfMonth()->toDateString()));
+        $endDate = $request->input('end_date', Carbon::parse($startDate)->endOfMonth()->toDateString());
 
         $query = Attendance::with('employee')
             ->whereBetween('date', [$startDate, $endDate]);
