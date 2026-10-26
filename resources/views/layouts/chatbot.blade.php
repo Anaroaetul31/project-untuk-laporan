@@ -42,26 +42,26 @@
                     <span>Pusat Bantuan Cepat</span>
                 </div>
                 <p class="text-xs text-slate-600">Pilih topik bantuan di bawah atau ketik langsung pertanyaan Anda:</p>
-                <div class="flex flex-wrap gap-1.5 pt-0.5">
-                    <button type="button" onclick="sendQuickPrompt('Cara melakukan absensi masuk')" class="inline-flex items-center gap-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="sendQuickPrompt('Cara melakukan absensi masuk')" class="flex items-center gap-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 px-2 py-2 rounded-xl text-[11px] font-medium transition-all shadow-2xs hover:shadow-xs cursor-pointer">
                         <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Cara Absen Masuk</span>
+                        <span class="whitespace-nowrap">Absen Masuk</span>
                     </button>
-                    <button type="button" onclick="sendQuickPrompt('Kapan dihitung terlambat?')" class="inline-flex items-center gap-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">
+                    <button type="button" onclick="sendQuickPrompt('Kapan dihitung terlambat?')" class="flex items-center gap-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 px-2 py-2 rounded-xl text-[11px] font-medium transition-all shadow-2xs hover:shadow-xs cursor-pointer">
                         <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Aturan Jam & Telat</span>
+                        <span class="whitespace-nowrap">Jam & Telat</span>
                     </button>
-                    <button type="button" onclick="sendQuickPrompt('Kenapa deteksi wajah saya gagal?')" class="inline-flex items-center gap-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">
+                    <button type="button" onclick="sendQuickPrompt('Kenapa deteksi wajah saya gagal?')" class="flex items-center gap-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 px-2 py-2 rounded-xl text-[11px] font-medium transition-all shadow-2xs hover:shadow-xs cursor-pointer">
                         <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path></svg>
-                        <span>Kendala Kamera</span>
+                        <span class="whitespace-nowrap">Kamera</span>
                     </button>
-                    <button type="button" onclick="sendQuickPrompt('Berapa meter radius kantor?')" class="inline-flex items-center gap-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">
+                    <button type="button" onclick="sendQuickPrompt('Berapa meter radius kantor?')" class="flex items-center gap-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 px-2 py-2 rounded-xl text-[11px] font-medium transition-all shadow-2xs hover:shadow-xs cursor-pointer">
                         <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
-                        <span>Radius GPS</span>
+                        <span class="whitespace-nowrap">Radius GPS</span>
                     </button>
-                    <button type="button" onclick="sendQuickPrompt('Cara melihat penggajian')" class="inline-flex items-center gap-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">
+                    <button type="button" onclick="sendQuickPrompt('Cara melihat penggajian')" class="col-span-2 flex items-center justify-center gap-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/90 hover:border-emerald-300 px-3 py-2 rounded-xl text-[11px] font-medium transition-all shadow-2xs hover:shadow-xs cursor-pointer text-center">
                         <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                        <span>Slip Gaji</span>
+                        <span class="whitespace-nowrap">Slip Gaji</span>
                     </button>
                 </div>
             </div>
@@ -80,10 +80,10 @@
     <!-- Tombol Launcher Mengambang -->
     <div class="flex items-center space-x-2.5 justify-end">
         <!-- Floating Tooltip / Invitation Bubble (Tampil di desktop lg: ke atas agar tidak menumpuk di atas tombol Presensi HP) -->
-        <button type="button" id="chatbot-badge-prompt" onclick="toggleChatbot()" class="hidden lg:flex items-center gap-2 bg-white text-slate-700 hover:text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-full shadow-md border border-slate-200/90 hover:border-emerald-300 hover:shadow-lg transition-all duration-300 cursor-pointer">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Bantuan Presensi & HRIS</span>
-            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+        <button type="button" id="chatbot-badge-prompt" onclick="toggleChatbot()" class="hidden lg:inline-flex items-center gap-2 bg-white text-slate-700 hover:text-emerald-700 text-xs font-semibold px-3.5 py-2 rounded-full shadow-md border border-slate-200/90 hover:border-emerald-300 hover:shadow-lg transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+            <span class="leading-none whitespace-nowrap">Bantuan Presensi & HRIS</span>
+            <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
         </button>
 
         <button type="button" id="chatbot-toggle-btn" onclick="toggleChatbot()" class="relative flex items-center justify-center w-12 h-12 bg-gradient-to-tr from-[#0e5c2b] to-[#16a34a] hover:from-[#0a4520] hover:to-[#15803d] text-white rounded-full shadow-lg shadow-emerald-950/30 hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none cursor-pointer group" title="Tanya Asisten Presensi">

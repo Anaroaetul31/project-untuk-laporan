@@ -273,10 +273,10 @@
                             <div class="min-w-0">
                                 <div class="font-bold text-slate-800 text-[13px] leading-tight truncate">{{ $absen->employee->full_name ?? '-' }}</div>
                                 <div class="text-[10px] text-slate-400 font-mono mt-0.5">{{ $absen->employee->employee_code ?? '-' }}</div>
-                                <div class="text-[11px] text-slate-500 flex items-center space-x-1 mt-0.5">
-                                    <span class="font-medium text-slate-600 truncate max-w-[125px]">{{ $absen->employee->position ?? '-' }}</span>
+                                <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
+                                    <span class="font-medium text-slate-600">{{ $absen->employee->position ?? '-' }}</span>
                                     <span class="text-slate-300">&bull;</span>
-                                    <span class="text-slate-400 truncate max-w-[110px]">{{ $absen->employee->department ?? '-' }}</span>
+                                    <span class="text-slate-400">{{ $absen->employee->department ?? '-' }}</span>
                                 </div>
                             </div>
                         </div>
