@@ -21,6 +21,7 @@ class Employee extends Authenticatable
         'face_descriptor',
         'password',
         'phone_number',
+        'address',
         'position',
         'department',
         'base_salary',
@@ -105,5 +106,49 @@ class Employee extends Authenticatable
     public function overtimeRequests()
     {
         return $this->hasMany(OvertimeRequest::class, 'employee_id');
+    }
+
+    /**
+     * Get the user account associated with the employee.
+     */
+    public function user()
+    {
+        return $this->hasOne(User::class, 'email', 'email');
+    }
+
+    /**
+     * Check if employee has specific role or one of multiple roles.
+     */
+    public function hasRole(string|array $roles): bool
+    {
+        $currentRole = strtolower($this->role ?? 'pegawai');
+
+        if (in_array($currentRole, ['admin', 'super_admin'], true)) {
+            return true;
+        }
+
+        if (is_array($roles)) {
+            $allowed = array_map('strtolower', $roles);
+
+            return in_array($currentRole, $allowed, true);
+        }
+
+        return $currentRole === strtolower($roles);
+    }
+
+    /**
+     * Check if employee is Admin.
+     */
+    public function isAdmin(): bool
+    {
+        return in_array(strtolower($this->role ?? 'pegawai'), ['admin', 'super_admin'], true);
+    }
+
+    /**
+     * Check if employee is HRD or Admin.
+     */
+    public function isHrd(): bool
+    {
+        return in_array(strtolower($this->role ?? 'pegawai'), ['admin', 'super_admin', 'hrd'], true);
     }
 }

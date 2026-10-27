@@ -428,10 +428,13 @@
                                 </span>
                             </div>
                         </div>
-                        <div class="shrink-0">
+                        <div class="shrink-0 flex items-center space-x-1.5">
                             <span class="bg-emerald-50 text-emerald-700 font-bold text-[10px] px-2.5 py-1 rounded-full border border-emerald-200 uppercase inline-block whitespace-nowrap">
                                 {{ $pay->status }}
                             </span>
+                            <a href="{{ route('penggajian.cetak', $pay->id) }}" target="_blank" class="p-1.5 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition-colors inline-flex items-center justify-center" title="Cetak Slip Gaji Karyawan">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                            </a>
                         </div>
                     </div>
 
@@ -489,7 +492,7 @@
                         <th class="px-6 py-4">Bonus & Tunjangan</th>
                         <th class="px-6 py-4">Potongan</th>
                         <th class="px-6 py-4">Total Bersih</th>
-                        <th class="px-6 py-4 text-right">Status</th>
+                        <th class="px-6 py-4 text-right">Status & Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -523,9 +526,15 @@
                             <td class="px-6 py-4 font-mono font-medium text-rose-500">-Rp {{ number_format($pay->deductions, 0, ',', '.') }}</td>
                             <td class="px-6 py-4 font-mono font-bold text-slate-900">Rp {{ number_format($pay->net_salary, 0, ',', '.') }}</td>
                             <td class="px-6 py-4 text-right">
-                                <span class="bg-emerald-50 text-emerald-700 font-bold text-[10px] px-2.5 py-1 rounded-full border border-emerald-200 uppercase">
-                                    {{ $pay->status }}
-                                </span>
+                                <div class="flex items-center justify-end space-x-2">
+                                    <span class="bg-emerald-50 text-emerald-700 font-bold text-[10px] px-2.5 py-1 rounded-full border border-emerald-200 uppercase">
+                                        {{ $pay->status }}
+                                    </span>
+                                    <a href="{{ route('penggajian.cetak', $pay->id) }}" target="_blank" class="p-1.5 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg border border-slate-200 hover:border-emerald-300 transition-colors inline-flex items-center space-x-1 text-xs font-semibold" title="Cetak Slip Gaji Karyawan">
+                                        <svg class="w-4 h-4 text-slate-500 hover:text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                                        <span class="text-[11px] font-medium hidden lg:inline">Slip</span>
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

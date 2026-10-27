@@ -25,6 +25,11 @@
                         <span>Pengajuan Cuti</span>
                     </a>
 
+                    <a href="{{ route('lembur.index') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('lembur*') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
+                        <svg class="w-4 h-4 {{ Request::is('lembur*') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Pengajuan Lembur</span>
+                    </a>
+
                     <a href="{{ route('tukar-shift.index') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('tukar-shift*') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
                         <svg class="w-4 h-4 {{ Request::is('tukar-shift*') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
                         <span>Tukar Shift</span>
@@ -36,11 +41,11 @@
                     </a>
                 </nav>
             </div>
-            <!-- Administrasi HRD (Contoh Menu Khusus HRD) -->
+            @if(auth()->check() && auth()->user()->isHrd())
+            <!-- Administrasi HRD -->
             <div class="mb-6">
                 <h3 class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">ADMINISTRASI HRD</h3>
                 <nav class="space-y-1">
-                    <!-- Gunakan if(auth()->user()->role == 'hrd') atau @role('hrd') nanti di sini -->
                     <a href="{{ route('hrd.divisi') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('hrd/divisi*') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
                         <svg class="w-4 h-4 {{ Request::is('hrd/divisi*') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                         <span>Data Divisi</span>
@@ -65,6 +70,10 @@
                         <svg class="w-4 h-4 {{ Request::is('hrd/approval-cuti*') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span>Persetujuan Cuti</span>
                     </a>
+                    <a href="{{ route('hrd.approval-lembur') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('hrd/approval-lembur*') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
+                        <svg class="w-4 h-4 {{ Request::is('hrd/approval-lembur*') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                        <span>Persetujuan Lembur</span>
+                    </a>
                     <a href="{{ route('hrd.rekap-absensi') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('hrd/rekap-absensi') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
                         <svg class="w-4 h-4 {{ Request::is('hrd/rekap-absensi') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
                         <span>Rekap Absensi</span>
@@ -73,17 +82,26 @@
                         <svg class="w-4 h-4 {{ Request::is('hrd/payroll') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span>Proses Penggajian</span>
                     </a>
+                    @if(auth()->check() && (auth()->user()->can('roles.kelola') || auth()->user()->isAdmin()))
+                    <a href="{{ route('hrd.roles.index') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('hrd/roles*') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
+                        <svg class="w-4 h-4 {{ Request::is('hrd/roles*') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        <span>Role & Hak Akses</span>
+                    </a>
+                    @endif
                 </nav>
             </div>
+            @endif
 
             <!-- Pengaturan & Bantuan -->
             <div>
                 <h3 class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">DUKUNGAN SISTEM</h3>
                 <nav class="space-y-1">
+                    @if(auth()->check() && auth()->user()->isHrd())
                     <a href="{{ route('pengaturan') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('pengaturan') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
                         <svg class="w-4 h-4 {{ Request::is('pengaturan') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                         <span>Pengaturan Kantor</span>
                     </a>
+                    @endif
                     <a href="{{ route('pengaturan-akun') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('pengaturan-akun') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
                         <svg class="w-4 h-4 {{ Request::is('pengaturan-akun') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
                         <span>Pengaturan Akun</span>

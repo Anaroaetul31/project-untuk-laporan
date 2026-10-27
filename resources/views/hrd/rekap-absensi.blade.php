@@ -76,53 +76,87 @@
         </div>
     </div>
 
-    <!-- Ringkasan Statistik -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        <!-- Card 1 -->
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center space-x-3 sm:space-x-4">
-            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+    <!-- Ringkasan Statistik Presensi & Kedisiplinan -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+        <!-- Card 1: Pegawai Aktif -->
+        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
             </div>
             <div class="min-w-0 flex-1">
-                <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Total Catatan</div>
-                <div class="text-lg sm:text-2xl font-black text-slate-800 leading-none mt-1 truncate">{{ $totalPresensi }} <span class="text-[10px] sm:text-xs font-semibold text-slate-400">Log</span></div>
+                <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider truncate">Pegawai</div>
+                <div class="text-base sm:text-xl font-black text-slate-800 leading-tight mt-0.5 truncate">{{ $totalPegawai }} <span class="text-[10px] font-semibold text-slate-400">Org</span></div>
             </div>
         </div>
 
-        <!-- Card 2 -->
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center space-x-3 sm:space-x-4">
-            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <!-- Card 2: Tepat Waktu -->
+        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
             <div class="min-w-0 flex-1">
-                <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Tepat Waktu</div>
-                <div class="text-lg sm:text-2xl font-black text-emerald-700 leading-none mt-1 truncate">{{ $totalHadir }} <span class="text-[10px] sm:text-xs font-semibold text-emerald-600">Kali</span></div>
+                <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider truncate">Tepat Waktu</div>
+                <div class="text-base sm:text-xl font-black text-emerald-700 leading-tight mt-0.5 truncate">{{ $totalHadir }} <span class="text-[10px] font-semibold text-emerald-600">Kali</span></div>
             </div>
         </div>
 
-        <!-- Card 3 -->
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center space-x-3 sm:space-x-4">
-            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <!-- Card 3: Terlambat -->
+        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
             <div class="min-w-0 flex-1">
-                <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Terlambat</div>
-                <div class="text-lg sm:text-2xl font-black text-amber-600 leading-none mt-1 truncate">{{ $totalTerlambat }} <span class="text-[10px] sm:text-xs font-semibold text-amber-500">Kali</span></div>
+                <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider truncate">Terlambat</div>
+                <div class="text-base sm:text-xl font-black text-amber-600 leading-tight mt-0.5 truncate">{{ $totalTerlambat }} <span class="text-[10px] font-semibold text-amber-500">Kali</span></div>
             </div>
         </div>
 
-        <!-- Card 4 -->
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center space-x-3 sm:space-x-4">
-            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+        <!-- Card 4: Izin & Cuti -->
+        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
             </div>
             <div class="min-w-0 flex-1">
-                <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">Kedisiplinan</div>
-                <div class="text-lg sm:text-2xl font-black text-purple-700 leading-none mt-1 truncate">
-                    {{ $totalPresensi > 0 ? round(($totalHadir / $totalPresensi) * 100) : 0 }}%
+                <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider truncate">Izin / Cuti</div>
+                <div class="text-base sm:text-xl font-black text-purple-700 leading-tight mt-0.5 truncate">{{ $totalIzinCuti ?? 0 }} <span class="text-[10px] font-semibold text-purple-500">Hari</span></div>
+            </div>
+        </div>
+
+        <!-- Card 5: Alpa (Bolos) -->
+        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3 {{ ($totalAlpa ?? 0) > 0 ? 'bg-rose-50/40 border-rose-200' : '' }}">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl {{ ($totalAlpa ?? 0) > 0 ? 'bg-rose-100 text-rose-700' : 'bg-rose-50 text-rose-500' }} flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+                <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider truncate">Alpa (Bolos)</div>
+                <div class="text-base sm:text-xl font-black {{ ($totalAlpa ?? 0) > 0 ? 'text-rose-700' : 'text-slate-700' }} leading-tight mt-0.5 truncate">{{ $totalAlpa ?? 0 }} <span class="text-[10px] font-semibold {{ ($totalAlpa ?? 0) > 0 ? 'text-rose-500' : 'text-slate-400' }}">Hari</span></div>
+            </div>
+        </div>
+
+        <!-- Card 6: Belum Absen / Kedisiplinan -->
+        @if(($totalBelumAbsen ?? 0) > 0)
+            <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3 bg-amber-50/30 border-amber-200">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider truncate">Belum Absen</div>
+                    <div class="text-base sm:text-xl font-black text-amber-700 leading-tight mt-0.5 truncate">{{ $totalBelumAbsen }} <span class="text-[10px] font-semibold text-amber-500">Org</span></div>
                 </div>
             </div>
-        </div>
+        @else
+            <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider truncate">Kedisiplinan</div>
+                    <div class="text-base sm:text-xl font-black text-indigo-700 leading-tight mt-0.5 truncate">
+                        {{ $totalPresensi > 0 ? round(($totalHadir / $totalPresensi) * 100) : 0 }}%
+                    </div>
+                </div>
+            </div>
+        @endif
     </div>
 
     <!-- Filter Bar & Data Table -->
@@ -202,7 +236,12 @@
                                 <input type="hidden" name="status" id="input-rekap-status" value="{{ request('status') }}">
                                 <button type="button" onclick="toggleRekapStatus(event)" class="w-full h-[38px] px-3 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-xl flex items-center justify-between transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                                     <span id="label-rekap-status" class="capitalize truncate pr-1">
-                                        @if(request('status') === 'hadir') Hadir @elseif(request('status') === 'terlambat') Terlambat @else Semua Status @endif
+                                        @if(request('status') === 'hadir') Hadir 
+                                        @elseif(request('status') === 'terlambat') Terlambat 
+                                        @elseif(request('status') === 'alpa') Alpa (Bolos)
+                                        @elseif(request('status') === 'belum_absen') Belum Absen
+                                        @elseif(request('status') === 'izin') Izin / Cuti
+                                        @else Semua Status @endif
                                     </span>
                                     <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0" id="chevron-rekap-status" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                                 </button>
@@ -230,6 +269,33 @@
                                         </div>
                                         @if(request('status') === 'terlambat')
                                             <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                                        @endif
+                                    </button>
+                                    <button type="button" onclick="selectRekapStatus('alpa')" class="w-full text-left px-3.5 py-2 hover:bg-rose-50 hover:text-rose-800 flex items-center justify-between {{ request('status') === 'alpa' ? 'font-bold text-rose-700 bg-rose-50/60' : 'text-slate-700' }}">
+                                        <div class="flex items-center space-x-2">
+                                            <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                                            <span>Alpa (Bolos)</span>
+                                        </div>
+                                        @if(request('status') === 'alpa')
+                                            <svg class="w-3.5 h-3.5 text-rose-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                                        @endif
+                                    </button>
+                                    <button type="button" onclick="selectRekapStatus('belum_absen')" class="w-full text-left px-3.5 py-2 hover:bg-amber-50 hover:text-amber-800 flex items-center justify-between {{ request('status') === 'belum_absen' ? 'font-bold text-amber-700 bg-amber-50/60' : 'text-slate-700' }}">
+                                        <div class="flex items-center space-x-2">
+                                            <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                                            <span>Belum Presensi</span>
+                                        </div>
+                                        @if(request('status') === 'belum_absen')
+                                            <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                                        @endif
+                                    </button>
+                                    <button type="button" onclick="selectRekapStatus('izin')" class="w-full text-left px-3.5 py-2 hover:bg-purple-50 hover:text-purple-800 flex items-center justify-between {{ request('status') === 'izin' ? 'font-bold text-purple-700 bg-purple-50/60' : 'text-slate-700' }}">
+                                        <div class="flex items-center space-x-2">
+                                            <span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span>
+                                            <span>Izin / Cuti</span>
+                                        </div>
+                                        @if(request('status') === 'izin')
+                                            <svg class="w-3.5 h-3.5 text-purple-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
                                         @endif
                                     </button>
                                 </div>
@@ -289,6 +355,18 @@
                                 <span class="bg-amber-50 text-amber-700 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-200/80 inline-flex items-center gap-1 shadow-2xs">
                                     <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Terlambat
                                 </span>
+                            @elseif($absen->status === 'alpa')
+                                <span class="bg-rose-50 text-rose-700 text-[10px] font-bold px-2.5 py-1 rounded-full border border-rose-200/80 inline-flex items-center gap-1 shadow-2xs">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Alpa (Bolos)
+                                </span>
+                            @elseif($absen->status === 'belum_absen')
+                                <span class="bg-amber-50 text-amber-700 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-200/80 inline-flex items-center gap-1 shadow-2xs">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Belum Presensi
+                                </span>
+                            @elseif(in_array($absen->status, ['sakit', 'tahunan', 'menikah', 'izin', 'cuti']))
+                                <span class="bg-purple-50 text-purple-700 text-[10px] font-bold px-2.5 py-1 rounded-full border border-purple-200/80 inline-flex items-center gap-1 shadow-2xs">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> {{ ucfirst($absen->status) }}
+                                </span>
                             @else
                                 <span class="bg-slate-100 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1">
                                     <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> {{ ucfirst($absen->status) }}
@@ -311,6 +389,10 @@
                                     <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Jam Masuk</span>
                                     @if($absen->clock_in_time)
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    @elseif($absen->status === 'alpa')
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                    @elseif($absen->status === 'belum_absen')
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
                                     @endif
                                 </div>
                                 @if($absen->clock_in_time)
@@ -321,6 +403,12 @@
                                             <span>{{ $absen->clock_in_distance }}m dari kantor</span>
                                         </div>
                                     @endif
+                                @elseif($absen->status === 'alpa')
+                                    <span class="text-rose-600 font-bold text-[11px]">Tidak Hadir (Alpa)</span>
+                                @elseif($absen->status === 'belum_absen')
+                                    <span class="text-amber-600 font-semibold text-[11px]">Belum Presensi</span>
+                                @elseif(in_array($absen->status, ['sakit', 'tahunan', 'menikah', 'izin', 'cuti']))
+                                    <span class="text-purple-700 font-bold text-[11px] truncate" title="{{ $absen->keterangan }}">{{ $absen->keterangan ?? ucfirst($absen->status) }}</span>
                                 @else
                                     <span class="text-slate-400 italic text-[11px]">-</span>
                                 @endif
@@ -342,11 +430,19 @@
                                             <span>{{ $absen->clock_out_distance }}m dari kantor</span>
                                         </div>
                                     @endif
-                                @else
+                                @elseif($absen->clock_in_time)
                                     <div class="text-slate-400 italic text-[11px] flex items-center space-x-1 mt-0.5">
                                         <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
                                         <span>Belum checkout</span>
                                     </div>
+                                @elseif($absen->status === 'alpa')
+                                    <span class="text-slate-400 italic text-[11px]">-</span>
+                                @elseif($absen->status === 'belum_absen')
+                                    <span class="text-slate-400 italic text-[11px]">Menunggu Masuk</span>
+                                @elseif(in_array($absen->status, ['sakit', 'tahunan', 'menikah', 'izin', 'cuti']))
+                                    <span class="text-purple-600 text-[11px]">Disetujui HRD</span>
+                                @else
+                                    <span class="text-slate-400 italic text-[11px]">-</span>
                                 @endif
                             </div>
                         </div>
@@ -431,6 +527,17 @@
                                             {{ $absen->clock_in_distance }}m dari kantor
                                         </div>
                                     @endif
+                                @elseif($absen->status === 'alpa')
+                                    <span class="text-rose-600 font-semibold text-xs flex items-center">
+                                        <svg class="w-3.5 h-3.5 mr-1 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                        Tidak Hadir (Alpa)
+                                    </span>
+                                @elseif($absen->status === 'belum_absen')
+                                    <span class="text-amber-600 font-medium italic text-xs">Belum Absen Masuk</span>
+                                @elseif(in_array($absen->status, ['sakit', 'tahunan', 'menikah', 'izin', 'cuti']))
+                                    <span class="text-purple-700 font-semibold text-xs block max-w-xs truncate" title="{{ $absen->keterangan }}">
+                                        {{ $absen->keterangan ?? ucfirst($absen->status) }}
+                                    </span>
                                 @else
                                     <span class="text-slate-400 italic">-</span>
                                 @endif
@@ -444,8 +551,16 @@
                                             {{ $absen->clock_out_distance }}m dari kantor
                                         </div>
                                     @endif
-                                @else
+                                @elseif($absen->clock_in_time)
                                     <span class="text-slate-400 italic">Belum checkout</span>
+                                @elseif($absen->status === 'alpa')
+                                    <span class="text-slate-400 italic">-</span>
+                                @elseif($absen->status === 'belum_absen')
+                                    <span class="text-slate-400 italic">Menunggu</span>
+                                @elseif(in_array($absen->status, ['sakit', 'tahunan', 'menikah', 'izin', 'cuti']))
+                                    <span class="text-purple-500 text-xs italic">Cuti/Izin Resmi</span>
+                                @else
+                                    <span class="text-slate-400 italic">-</span>
                                 @endif
                             </td>
                             <td class="px-6 py-4 text-center">
@@ -456,6 +571,18 @@
                                 @elseif($absen->status === 'terlambat')
                                     <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-3 py-1 rounded-full border border-amber-200">
                                         Terlambat
+                                    </span>
+                                @elseif($absen->status === 'alpa')
+                                    <span class="bg-rose-100 text-rose-800 text-[10px] font-bold px-3 py-1 rounded-full border border-rose-200">
+                                        Alpa (Bolos)
+                                    </span>
+                                @elseif($absen->status === 'belum_absen')
+                                    <span class="bg-amber-50 text-amber-700 text-[10px] font-bold px-3 py-1 rounded-full border border-amber-200">
+                                        Belum Presensi
+                                    </span>
+                                @elseif(in_array($absen->status, ['sakit', 'tahunan', 'menikah', 'izin', 'cuti']))
+                                    <span class="bg-purple-100 text-purple-800 text-[10px] font-bold px-3 py-1 rounded-full border border-purple-200">
+                                        {{ ucfirst($absen->status) }}
                                     </span>
                                 @else
                                     <span class="bg-slate-100 text-slate-700 text-[10px] font-bold px-3 py-1 rounded-full">
@@ -637,6 +764,9 @@
         if (label) {
             if (status === 'hadir') label.textContent = 'Hadir';
             else if (status === 'terlambat') label.textContent = 'Terlambat';
+            else if (status === 'alpa') label.textContent = 'Alpa (Bolos)';
+            else if (status === 'belum_absen') label.textContent = 'Belum Presensi';
+            else if (status === 'izin') label.textContent = 'Izin / Cuti';
             else label.textContent = 'Semua Status';
         }
         if (menu) menu.classList.add('hidden');

@@ -82,57 +82,100 @@ class EmployeeController extends Controller
         $next = $last ? ((int) substr($last, -4)) + 1 : 1;
         $employeeCode = "AD-{$year}-".str_pad((string) $next, 4, '0', STR_PAD_LEFT);
 
-        $password = $request->input('password', 'password123');
+        $rawPassword = $validated['password'];
+        $hashedPassword = Hash::make($rawPassword);
 
         $photoPath = $this->handlePhotoUpload($request);
         if ($photoPath) {
             $validated['photo'] = $photoPath;
         }
 
-        Employee::create($validated + [
-            'employee_code' => $employeeCode,
-            'password' => Hash::make($password),
-            'role' => 'pegawai',
-        ]);
+        $validated['employee_code'] = $employeeCode;
+        $validated['password'] = $hashedPassword;
+        $validated['role'] = $request->input('role', 'pegawai');
 
-        // Otomatis buat akun di tabel pengguna
+        Employee::create($validated);
+
+        // Otomatis buat akun di tabel pengguna dengan kata sandi yang diinput admin
         User::updateOrCreate(
             ['email' => $validated['email']],
             [
                 'nama' => $validated['full_name'],
-                'kata_sandi' => Hash::make('password123'),
+                'kata_sandi' => $hashedPassword,
             ]
         );
 
-        return redirect('/pegawai')->with('success', 'Pegawai berhasil ditambahkan dan Akun Pengguna dibuat (Sandi: password123)');
+        return redirect('/pegawai')->with('success', "Pegawai {$validated['full_name']} berhasil ditambahkan dan Akun Pengguna siap digunakan.");
     }
 
     public function update(Request $request, $id)
     {
         $employee = Employee::findOrFail($id);
+        $oldEmail = $employee->email;
 
         $dataToUpdate = $this->validateEmployee($request, $employee->id);
 
         if ($request->filled('password')) {
-            $dataToUpdate['password'] = Hash::make($request->password);
+            $hashedPassword = Hash::make($request->password);
+            $dataToUpdate['password'] = $hashedPassword;
+
+            // Sinkronisasi kata sandi ke tabel pengguna
+            User::where('email', $oldEmail)->update([
+                'kata_sandi' => $hashedPassword,
+            ]);
+        } else {
+            unset($dataToUpdate['password']);
         }
 
-        $photoPath = $this->handlePhotoUpload($request, $employee->photo);
+        if ($request->filled('role')) {
+            $newRole = $request->input('role');
+            if ($employee->role === 'admin' && $newRole !== 'admin') {
+                $otherAdminCount = Employee::where('role', 'admin')->where('id', '!=', $employee->id)->count();
+                if ($otherAdminCount === 0) {
+                    return back()->with('error', 'Tidak dapat mengubah peran satu-satunya Administrator di sistem.');
+                }
+            }
+            $dataToUpdate['role'] = $newRole;
+        }
+
         if ($photoPath) {
             $dataToUpdate['photo'] = $photoPath;
         }
 
         $employee->update($dataToUpdate);
 
-        return redirect('/pegawai')->with('success', 'Data pegawai berhasil diperbarui');
+        // Jika email atau nama berubah, sinkronkan ke tabel pengguna
+        User::where('email', $oldEmail)->update([
+            'email' => $dataToUpdate['email'],
+            'nama' => $dataToUpdate['full_name'],
+        ]);
+
+        return redirect('/pegawai')->with('success', 'Data pegawai berhasil diperbarui.');
     }
 
     public function destroy($id)
     {
         $employee = Employee::findOrFail($id);
 
+        // Proteksi: Tidak boleh menghapus akun diri sendiri yang sedang aktif login
+        if ($employee->email === Auth::user()->email) {
+            return redirect('/pegawai')->with('error', 'Anda tidak dapat menghapus profil pegawai Anda sendiri yang sedang aktif login.');
+        }
+
+        // Proteksi: Tidak boleh menghapus satu-satunya Admin di sistem
+        if ($employee->role === 'admin') {
+            $otherAdminCount = Employee::where('role', 'admin')->where('id', '!=', $employee->id)->count();
+            if ($otherAdminCount === 0) {
+                return redirect('/pegawai')->with('error', 'Tidak dapat menghapus satu-satunya Administrator di sistem.');
+            }
+        }
+
         if ($employee->photo && Storage::disk('public')->exists($employee->photo)) {
             Storage::disk('public')->delete($employee->photo);
+        }
+
+        if ($employee->face_photo && Storage::disk('public')->exists($employee->face_photo)) {
+            Storage::disk('public')->delete($employee->face_photo);
         }
 
         // Hapus juga akun penggunanya
@@ -179,23 +222,40 @@ class EmployeeController extends Controller
 
     private function validateEmployee(Request $request, ?int $ignoreId = null): array
     {
-        $validated = $request->validate([
+        $existingEmployee = $ignoreId ? Employee::find($ignoreId) : null;
+        $existingUser = $existingEmployee ? User::where('email', $existingEmployee->email)->first() : null;
+        $userIgnoreId = $existingUser ? $existingUser->id : null;
+
+        $rules = [
             'full_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:pegawai,email'.($ignoreId ? ",{$ignoreId}" : ''),
+            'email' => 'required|email|unique:pegawai,email'.($ignoreId ? ",{$ignoreId}" : '').'|unique:pengguna,email'.($userIgnoreId ? ",{$userIgnoreId}" : ''),
             'phone_number' => 'nullable|string|max:20',
+            'address' => 'nullable|string|max:1000',
             'position' => 'required|string|max:255',
             'department' => 'required|string|max:255',
+            'role' => 'nullable|string|in:admin,hrd,pegawai',
             'status' => 'required|string',
             'office_id' => 'nullable|integer',
             'join_date' => 'nullable|date',
             'annual_leave_quota' => 'nullable|integer|min:0|max:60',
-        ], [
+        ];
+
+        if (! $ignoreId) {
+            $rules['password'] = 'required|string|min:6|confirmed';
+        } elseif ($request->filled('password')) {
+            $rules['password'] = 'nullable|string|min:6|confirmed';
+        }
+
+        $validated = $request->validate($rules, [
             'full_name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
-            'email.unique' => 'Email ini sudah digunakan oleh pegawai lain.',
+            'email.unique' => 'Email ini sudah digunakan oleh akun lain.',
             'position.required' => 'Jabatan wajib diisi.',
             'department.required' => 'Divisi wajib dipilih.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
         $validated['office_id'] = $request->input('office_id', 1);

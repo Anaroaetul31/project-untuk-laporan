@@ -9,13 +9,16 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['nama', 'email', 'kata_sandi', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at', 'two_factor_wa_phone', 'notification_preferences'])]
 #[Hidden(['kata_sandi', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasRoles {
+        hasRole as spatieHasRole;
+    }
 
     protected $table = 'pengguna';
 
@@ -139,5 +142,73 @@ class User extends Authenticatable
         $decoded = json_decode($this->notification_preferences, true);
 
         return is_array($decoded) ? array_merge($defaults, $decoded) : $defaults;
+    }
+
+    /**
+     * Get the employee profile associated with the user.
+     */
+    public function employee()
+    {
+        return $this->hasOne(Employee::class, 'email', 'email');
+    }
+
+    /**
+     * Get the role attribute from the employee profile or Spatie roles.
+     */
+    public function getRoleAttribute(): string
+    {
+        $spatieRole = $this->roles->first()?->name;
+        if ($spatieRole) {
+            return $spatieRole;
+        }
+
+        return $this->employee?->role ?? 'pegawai';
+    }
+
+    /**
+     * Check if user has specific role or one of multiple roles (Spatie + Fallback).
+     */
+    public function hasRole(string|array|\Illuminate\Support\Collection $roles, ?string $guard = null): bool
+    {
+        $currentRole = strtolower($this->role);
+
+        // Super admin / admin typically has access to everything
+        if (in_array($currentRole, ['admin', 'super_admin'], true)) {
+            return true;
+        }
+
+        // 1. Cek Spatie Role
+        try {
+            if ($this->spatieHasRole($roles, $guard)) {
+                return true;
+            }
+        } catch (\Throwable $e) {
+            // Ignore error jika cache/tabel belum sinkron
+        }
+
+        // 2. Fallback cek employee role
+        if (is_array($roles) || $roles instanceof \Illuminate\Support\Collection) {
+            $allowed = collect($roles)->map(fn($r) => strtolower(is_string($r) ? $r : ($r->name ?? '')))->all();
+
+            return in_array($currentRole, $allowed, true);
+        }
+
+        return $currentRole === strtolower($roles);
+    }
+
+    /**
+     * Check if user is Admin.
+     */
+    public function isAdmin(): bool
+    {
+        return in_array(strtolower($this->role), ['admin', 'super_admin'], true);
+    }
+
+    /**
+     * Check if user is HRD or Admin.
+     */
+    public function isHrd(): bool
+    {
+        return in_array(strtolower($this->role), ['admin', 'super_admin', 'hrd'], true);
     }
 }

@@ -40,10 +40,12 @@
                     </svg>
                     <span>Sinkron Jadwal</span>
                 </button>
+                @if(auth()->user()?->isHrd())
                 <button type="button" onclick="openManagerAgendaModal()" class="flex-1 sm:flex-initial px-3 sm:px-4 py-2 sm:py-2.5 bg-white text-[#11763e] hover:bg-emerald-50 active:bg-emerald-100 font-bold text-xs rounded-xl inline-flex items-center justify-center space-x-1.5 sm:space-x-2 transition-all shadow-md group border border-white/20 cursor-pointer">
                     <svg class="w-4 h-4 text-[#11763e] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     <span>Tambah Agenda</span>
                 </button>
+                @endif
             </div>
         </div>
     </div>

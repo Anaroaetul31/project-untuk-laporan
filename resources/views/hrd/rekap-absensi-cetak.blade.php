@@ -76,18 +76,26 @@
         </div>
 
         <!-- INFO RINGKASAN -->
-        <div class="grid grid-cols-3 gap-4 mb-6 p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+        <div class="grid grid-cols-5 gap-3 mb-6 p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs">
             <div>
-                <span class="text-slate-500 block">Total Log Presensi:</span>
+                <span class="text-slate-500 block">Total Log Hadir:</span>
                 <strong class="text-slate-800 text-sm font-bold">{{ $totalPresensi }} Data</strong>
             </div>
             <div>
-                <span class="text-slate-500 block">Hadir Tepat Waktu:</span>
+                <span class="text-slate-500 block">Tepat Waktu:</span>
                 <strong class="text-emerald-700 text-sm font-bold">{{ $totalHadir }} Data</strong>
             </div>
             <div>
                 <span class="text-slate-500 block">Terlambat:</span>
                 <strong class="text-amber-700 text-sm font-bold">{{ $totalTerlambat }} Data</strong>
+            </div>
+            <div>
+                <span class="text-slate-500 block">Izin & Cuti:</span>
+                <strong class="text-purple-700 text-sm font-bold">{{ $totalIzin ?? 0 }} Data</strong>
+            </div>
+            <div>
+                <span class="text-slate-500 block">Alpa (Bolos):</span>
+                <strong class="text-rose-700 text-sm font-bold">{{ $totalAlpa ?? 0 }} Data</strong>
             </div>
         </div>
 
@@ -120,16 +128,32 @@
                             {{ \Carbon\Carbon::parse($absen->date)->format('d/m/Y') }}
                         </td>
                         <td class="p-2 border-r border-slate-200 text-center font-mono">
-                            {{ $absen->clock_in_time ? substr($absen->clock_in_time, 0, 5) : '-' }}
+                            @if($absen->clock_in_time)
+                                {{ substr($absen->clock_in_time, 0, 5) }}
+                            @elseif($absen->status === 'alpa')
+                                <span class="text-rose-600 font-bold text-[11px]">Alpa</span>
+                            @elseif($absen->status === 'belum_absen')
+                                <span class="text-amber-600 font-medium text-[11px]">Belum</span>
+                            @elseif(in_array($absen->status, ['sakit', 'tahunan', 'menikah', 'izin', 'cuti']))
+                                <span class="text-purple-600 font-semibold text-[11px]">{{ ucfirst($absen->status) }}</span>
+                            @else
+                                -
+                            @endif
                         </td>
                         <td class="p-2 border-r border-slate-200 text-center font-mono">
                             {{ $absen->clock_out_time ? substr($absen->clock_out_time, 0, 5) : '-' }}
                         </td>
                         <td class="p-2 text-center font-bold">
                             @if($absen->status === 'hadir')
-                                <span class="text-emerald-700">Hadir</span>
+                                <span class="text-emerald-700">Hadir Tepat Waktu</span>
                             @elseif($absen->status === 'terlambat')
                                 <span class="text-amber-700">Terlambat</span>
+                            @elseif($absen->status === 'alpa')
+                                <span class="text-rose-700">Alpa (Bolos)</span>
+                            @elseif($absen->status === 'belum_absen')
+                                <span class="text-amber-600">Belum Presensi</span>
+                            @elseif(in_array($absen->status, ['sakit', 'tahunan', 'menikah', 'izin', 'cuti']))
+                                <span class="text-purple-700">{{ ucfirst($absen->status) }}</span>
                             @else
                                 <span class="text-slate-700">{{ ucfirst($absen->status) }}</span>
                             @endif

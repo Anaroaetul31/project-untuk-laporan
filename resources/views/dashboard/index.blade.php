@@ -39,19 +39,53 @@
                 $remainingLeavePercentage = $quota > 0 ? round(($remainingLeave / $quota) * 100) : 0;
 
                 // Pengaturan Jadwal Shift & Clock-out Rules (Sesuai Manajemen Shift Terpasang)
-                $activeShiftName = $activeShift ? $activeShift->nama_shift : 'Shift Reguler Pagi';
+                $isHoliday = $isHoliday ?? ($scheduleToday && $scheduleToday->is_holiday);
+                $holidayName = $holidayName ?? ($scheduleToday ? $scheduleToday->holiday_name : 'Libur');
+                $activeShiftName = $isHoliday ? ('Libur (' . ($holidayName ?: 'Off') . ')') : ($activeShift ? $activeShift->nama_shift : 'Shift Reguler Pagi');
                 $jamMasukSetting = $activeShift ? $activeShift->jam_masuk : ($setting && $setting->jam_masuk ? $setting->jam_masuk : '08:00:00');
                 $jamPulangSetting = $activeShift ? $activeShift->jam_pulang : ($setting && $setting->jam_pulang ? $setting->jam_pulang : '16:00:00');
                 $isLintasHari = $activeShift ? (bool) $activeShift->lintas_hari : false;
                 $jamMasukFmt = date('H:i', strtotime($jamMasukSetting));
                 $jamPulangFmt = date('H:i', strtotime($jamPulangSetting));
                 
+                // Toleransi keterlambatan sesuai manajemen shift (default 15 menit)
+                $toleransiMenit = ($scheduleToday && $scheduleToday->toleransi_menit !== null) 
+                    ? (int) $scheduleToday->toleransi_menit 
+                    : ($activeShift ? (int) $activeShift->toleransi_menit : 15);
+                $batasToleransiTimestamp = strtotime($jamMasukSetting) + ($toleransiMenit * 60);
+                $batasToleransiStr = date('H:i:s', $batasToleransiTimestamp);
+                $batasToleransiFmt = date('H:i', $batasToleransiTimestamp);
+
+                // Window jam masuk: dibuka 60 menit sebelum shift mulai
+                $jamBukaMasukTimestamp = strtotime($jamMasukSetting) - (60 * 60);
+                $jamBukaMasukFmt = date('H:i', $jamBukaMasukTimestamp);
+                $jamBukaMasukStr = date('H:i:s', $jamBukaMasukTimestamp);
+                $jamPulangClean = date('H:i:s', strtotime($jamPulangSetting));
+
                 $currentTime = date('H:i:s');
                 $isAlreadyClockedIn = !empty($todayAttendance && $todayAttendance->clock_in_time);
                 $isAlreadyClockedOut = !empty($todayAttendance && $todayAttendance->clock_out_time);
-                $isCanClockOut = !$isAlreadyClockedOut && ($isLintasHari || ($currentTime >= date('H:i:s', strtotime($jamPulangSetting))));
-                $isPastJamMasuk = $currentTime >= date('H:i:s', strtotime($jamMasukSetting));
-                $isLateNotice = !$isAlreadyClockedIn && $isPastJamMasuk;
+
+                $isTooEarlyToClockIn = false;
+                $isShiftEnded = false;
+                if ($isHoliday) {
+                    $isTooEarlyToClockIn = false;
+                } elseif ($isLintasHari) {
+                    if ($currentTime >= $jamPulangClean && $currentTime < $jamBukaMasukStr) {
+                        $isTooEarlyToClockIn = true;
+                    }
+                } else {
+                    if ($currentTime < $jamBukaMasukStr) {
+                        $isTooEarlyToClockIn = true;
+                    } elseif ($currentTime > $jamPulangClean) {
+                        $isShiftEnded = true;
+                    }
+                }
+
+                $isCanClockOut = !$isAlreadyClockedOut && ($isLintasHari ? false : ($currentTime >= $jamPulangClean));
+                $isPastJamMasuk = !$isHoliday && ($currentTime >= date('H:i:s', strtotime($jamMasukSetting)));
+                $isWithinTolerance = !$isHoliday && !$isAlreadyClockedIn && ($currentTime >= date('H:i:s', strtotime($jamMasukSetting)) && $currentTime <= $batasToleransiStr);
+                $isLateNotice = !$isAlreadyClockedIn && !$isHoliday && ($currentTime > $batasToleransiStr) && !$isShiftEnded;
                 $isClockOutNotice = $isAlreadyClockedIn && !$isAlreadyClockedOut && $isCanClockOut;
             @endphp
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
@@ -223,7 +257,7 @@
         </a>
     </div>
 
-    <!-- Peringatan Jika Sudah Jam Masuk (08:00) Tapi Belum Absen -->
+    <!-- Peringatan Jika Sudah Lewat Batas Toleransi Jam Masuk Tapi Belum Absen -->
     <div id="alert-belum-absen" class="{{ $isLateNotice ? 'flex' : 'hidden' }} bg-gradient-to-r from-amber-500/10 via-rose-500/10 to-amber-500/10 border-2 border-amber-400/80 rounded-2xl p-4 sm:p-5 shadow-lg shadow-amber-500/5 flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all">
         <div class="flex items-start sm:items-center space-x-4">
             <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/30 animate-pulse">
@@ -233,17 +267,17 @@
             </div>
             <div>
                 <div class="flex items-center space-x-2">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white uppercase tracking-wider shadow-sm">
-                        Peringatan Presensi
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white uppercase tracking-wider shadow-sm">
+                        Peringatan Terlambat
                     </span>
                     <span class="text-xs font-bold text-rose-600 flex items-center">
                         <span class="w-2 h-2 rounded-full bg-rose-500 mr-1.5 animate-ping"></span>
-                        Sudah Lewat {{ $jamMasukFmt }} WIB
+                        Lewat Batas Toleransi {{ $batasToleransiFmt }} WIB
                     </span>
                 </div>
                 <h3 class="text-base font-bold text-slate-800 mt-1">Anda Belum Melakukan Presensi Masuk Hari Ini!</h3>
                 <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                    Jam kantor telah dimulai sejak pukul <strong class="text-slate-800">{{ $jamMasukFmt }} WIB</strong>. Harap segera catat kehadiran Anda melalui verifikasi biometrik agar tidak terhitung keterlambatan atau tidak hadir.
+                    Shift kerja Anda dimulai pukul <strong class="text-slate-800">{{ $jamMasukFmt }} WIB</strong> (toleransi {{ $toleransiMenit }} menit s/d <strong class="text-slate-800">{{ $batasToleransiFmt }} WIB</strong>). Karena telah melewati batas toleransi, kehadiran Anda saat ini akan tercatat sebagai <strong class="text-rose-600">Terlambat</strong>.
                 </p>
             </div>
         </div>
@@ -371,7 +405,11 @@
                 </div>
                 <div class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg flex items-center space-x-2 text-[11px] font-medium text-slate-600">
                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span>Jadwal Hari Ini: <strong class="text-slate-800">{{ $jamMasukFmt }} - {{ $jamPulangFmt }} WIB</strong></span>
+                    @if($isHoliday)
+                        <span>Jadwal Hari Ini: <strong class="text-rose-600">Libur Terjadwal ({{ $holidayName ?: 'Off' }})</strong></span>
+                    @else
+                        <span>Jadwal: <strong class="text-slate-800">{{ $jamMasukFmt }} - {{ $jamPulangFmt }} WIB</strong> <span class="text-slate-300 mx-1">|</span> Toleransi: <strong class="text-emerald-700">{{ $toleransiMenit }} Menit</strong></span>
+                    @endif
                 </div>
             </div>
 
@@ -407,20 +445,34 @@
                         </div>
                         <span>Jam Masuk (Check-In)</span>
                     </div>
-                    <div class="flex items-baseline space-x-1.5 mb-1.5 {{ $isAlreadyClockedIn ? '' : 'opacity-40' }}">
-                        <span class="text-2xl font-bold text-slate-800">{{ ($todayAttendance && $todayAttendance->clock_in_time) ? substr($todayAttendance->clock_in_time, 0, 5) : '08:00' }}</span>
-                        <span class="text-xs font-semibold text-slate-400">WIB</span>
+                    <div class="flex items-baseline space-x-1.5 mb-1.5 {{ $isAlreadyClockedIn ? '' : 'opacity-70' }}">
+                        <span class="text-2xl font-bold text-slate-800">{{ ($todayAttendance && $todayAttendance->clock_in_time) ? substr($todayAttendance->clock_in_time, 0, 5) : ($isHoliday ? 'LIBUR' : $jamMasukFmt) }}</span>
+                        @if(!$isHoliday)
+                            <span class="text-xs font-semibold text-slate-400">WIB</span>
+                        @endif
                     </div>
-                    <div id="checkin-status-label" class="flex items-center text-[10px] font-medium {{ $isAlreadyClockedIn ? 'text-emerald-600' : ($isLateNotice ? 'text-rose-600 font-bold' : 'text-slate-400') }}">
+                    <div id="checkin-status-label" class="flex items-center text-[10px] font-medium {{ $isAlreadyClockedIn ? 'text-emerald-600' : ($isHoliday ? 'text-blue-600' : ($isTooEarlyToClockIn ? 'text-amber-600 font-semibold' : ($isShiftEnded ? 'text-slate-500' : ($isWithinTolerance ? 'text-amber-600 font-bold' : ($isLateNotice ? 'text-rose-600 font-bold' : 'text-slate-500'))))) }}">
                         @if($isAlreadyClockedIn)
                             <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                             <span>{{ ($todayAttendance && $todayAttendance->status === 'terlambat') ? 'Terlambat Masuk' : 'Tepat Waktu (Biometrik Valid)' }}</span>
+                        @elseif($isHoliday)
+                            <svg class="w-3 h-3 mr-1 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <span>Jadwal Libur Kerja ({{ $holidayName ?: 'Off' }})</span>
+                        @elseif($isTooEarlyToClockIn)
+                            <svg class="w-3.5 h-3.5 mr-1 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>Belum Waktunya Masuk (Buka {{ $jamBukaMasukFmt }} WIB)</span>
+                        @elseif($isShiftEnded)
+                            <svg class="w-3.5 h-3.5 mr-1 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>Jam Shift Berakhir ({{ $jamPulangFmt }} WIB)</span>
+                        @elseif($isWithinTolerance)
+                            <svg class="w-3.5 h-3.5 mr-1 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>Masa Toleransi Masuk (s/d {{ $batasToleransiFmt }} WIB)</span>
                         @elseif($isLateNotice)
                             <svg class="w-3.5 h-3.5 mr-1 text-rose-600 shrink-0 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                            <span>Belum Absen (Lewat {{ $jamMasukFmt }} WIB)</span>
+                            <span>Terlambat (Lewat Toleransi {{ $batasToleransiFmt }} WIB)</span>
                         @else
-                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span>Belum Presensi Masuk</span>
+                            <svg class="w-3 h-3 mr-1 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>Presensi Dibuka (Toleransi {{ $toleransiMenit }} Menit)</span>
                         @endif
                     </div>
                 </div>
@@ -466,10 +518,27 @@
             <!-- Actions -->
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3" id="clockout-actions-wrapper">
                 @if(!$isAlreadyClockedIn)
-                    <a href="{{ route('absensi') }}" class="flex-1 bg-gradient-to-r from-emerald-700 via-emerald-600 to-[#0e5c2b] hover:from-emerald-800 hover:to-[#0a4520] text-white font-bold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all shadow-lg shadow-emerald-900/20 {{ $isLateNotice ? 'ring-2 ring-amber-400/70 animate-pulse' : '' }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
-                        <span>Presensi Masuk Sekarang</span>
-                    </a>
+                    @if($isHoliday)
+                        <button type="button" onclick="showLockedHolidayNotice('{{ $holidayName ?: 'Off' }}')" class="flex-1 bg-slate-100 hover:bg-slate-200/80 text-slate-500 font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all border border-slate-200 cursor-not-allowed group shadow-sm">
+                            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <span>Hari Ini Libur Terjadwal ({{ $holidayName ?: 'Off' }})</span>
+                        </button>
+                    @elseif($isTooEarlyToClockIn)
+                        <button type="button" id="btn-masuk-locked" onclick="showLockedClockInNotice('{{ $jamBukaMasukFmt }}', '{{ $jamMasukFmt }}', '{{ $activeShiftName }}')" class="flex-1 bg-slate-100 hover:bg-slate-200/80 text-slate-500 font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all border border-slate-200 cursor-not-allowed group shadow-sm" title="Belum waktunya masuk kerja">
+                            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                            <span>Belum Waktunya Masuk (Buka {{ $jamBukaMasukFmt }} WIB)</span>
+                        </button>
+                    @elseif($isShiftEnded)
+                        <button type="button" onclick="showShiftEndedNotice('{{ $jamPulangFmt }}')" class="flex-1 bg-slate-100 hover:bg-slate-200/80 text-rose-500 font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all border border-rose-200 cursor-not-allowed group shadow-sm">
+                            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+                            <span>Jam Shift Telah Berakhir</span>
+                        </button>
+                    @else
+                        <a href="{{ route('absensi') }}" id="btn-presensi-masuk-active" class="flex-1 bg-gradient-to-r from-emerald-700 via-emerald-600 to-[#0e5c2b] hover:from-emerald-800 hover:to-[#0a4520] text-white font-bold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all shadow-lg shadow-emerald-900/20 {{ $isLateNotice ? 'ring-2 ring-amber-400/70 animate-pulse' : '' }}">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+                            <span>Presensi Masuk Sekarang</span>
+                        </a>
+                    @endif
                 @elseif($isAlreadyClockedOut)
                     <div class="flex-1 flex flex-col gap-2">
                         <button type="button" disabled class="w-full bg-slate-100 border border-slate-200 text-slate-500 font-semibold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 cursor-not-allowed select-none">
@@ -706,26 +775,35 @@
     const jamPulangFmt = "{{ $jamPulangFmt }}";
     const jamMasukTarget = "{{ $jamMasukSetting }}";
     const jamMasukFmt = "{{ $jamMasukFmt }}";
+    const toleransiMenit = {{ $toleransiMenit }};
+    const batasToleransiTarget = "{{ $batasToleransiStr }}";
+    const batasToleransiFmt = "{{ $batasToleransiFmt }}";
+    const jamBukaMasukTarget = "{{ $jamBukaMasukStr }}";
+    const jamBukaMasukFmt = "{{ $jamBukaMasukFmt }}";
+    const isHoliday = {{ $isHoliday ? 'true' : 'false' }};
+    const isTooEarlyToClockIn = {{ $isTooEarlyToClockIn ? 'true' : 'false' }};
+    const isShiftEnded = {{ $isShiftEnded ? 'true' : 'false' }};
+    const activeShiftName = "{{ $activeShiftName }}";
     const isAlreadyClockedIn = {{ $isAlreadyClockedIn ? 'true' : 'false' }};
     const isAlreadyClockedOut = {{ $isAlreadyClockedOut ? 'true' : 'false' }};
     const isLateNotice = {{ $isLateNotice ? 'true' : 'false' }};
     const isClockOutNotice = {{ ($isAlreadyClockedIn && !$isAlreadyClockedOut && $isCanClockOut) ? 'true' : 'false' }};
     const absensiUrl = "{{ route('absensi') }}";
 
-    // Peringatan jika sudah lewat jam masuk (08:00) tapi belum absen
+    // Peringatan jika sudah lewat batas toleransi jam masuk tapi belum absen
     if (isLateNotice && !sessionStorage.getItem('dismissed_late_checkin_notice_' + '{{ date("Y-m-d") }}')) {
         setTimeout(() => {
             if (typeof Swal !== 'undefined') {
                 Swal.fire({
-                    title: 'Peringatan Presensi Masuk!',
+                    title: 'Peringatan Keterlambatan Masuk!',
                     html: `
                         <div class="p-2 text-center">
-                            <div class="w-16 h-16 bg-amber-50 text-amber-500 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-amber-200 shadow-sm animate-bounce">
+                            <div class="w-16 h-16 bg-rose-50 text-rose-500 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-rose-200 shadow-sm animate-bounce">
                                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                             </div>
-                            <p class="text-rose-600 font-extrabold text-sm mb-1 uppercase tracking-wider">Jam Masuk Telah Dimulai (${jamMasukFmt} WIB)</p>
+                            <p class="text-rose-600 font-extrabold text-sm mb-1 uppercase tracking-wider">Lewat Batas Toleransi (${batasToleransiFmt} WIB)</p>
                             <p class="text-slate-600 text-xs leading-relaxed mb-4">
-                                Anda tercatat <strong>belum melakukan presensi masuk</strong> hari ini. Harap segera catat kehadiran Anda melalui verifikasi biometrik agar tidak terhitung keterlambatan atau absen.
+                                Jam masuk shift Anda adalah pukul <strong>${jamMasukFmt} WIB</strong> dengan toleransi <strong>${toleransiMenit} menit</strong> (batas <strong>${batasToleransiFmt} WIB</strong>). Saat ini Anda telah melewati batas toleransi tersebut dan akan tercatat dengan status <strong>Terlambat</strong>.
                             </p>
                         </div>
                     `,
@@ -748,7 +826,95 @@
         }, 500);
     }
 
-        // Peringatan jika sudah lewat jam pulang (16:00) dan sudah masuk tapi belum absen pulang (Hanya jika belum ajukan lembur)
+    // Modal Peringatan Jika Masuk Terkunci (Belum Waktunya)
+    function showLockedClockInNotice(bukaJam, masukJam, shiftName) {
+        const targetBuka = bukaJam || jamBukaMasukFmt;
+        const targetMasuk = masukJam || jamMasukFmt;
+        const shift = shiftName || activeShiftName;
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Belum Waktunya Masuk Kerja!',
+                html: `
+                    <div class="p-2 text-center">
+                        <div class="w-16 h-16 bg-amber-50 text-amber-500 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-amber-200 shadow-sm animate-bounce">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <p class="text-amber-700 font-extrabold text-sm mb-1 uppercase tracking-wider">${shift}</p>
+                        <p class="text-slate-600 text-xs leading-relaxed mb-3">
+                            Jadwal kerja Anda dimulai pukul <strong>${targetMasuk} WIB</strong>. Presensi masuk baru dibuka <strong>60 menit sebelum shift dimulai</strong>, yaitu pukul:
+                        </p>
+                        <div class="inline-block bg-slate-100 border border-slate-200 rounded-xl px-4 py-2 font-mono text-xl font-bold text-slate-800 tracking-wider mb-2">
+                            ${targetBuka} WIB
+                        </div>
+                        <p class="text-xs text-slate-400 mt-2">
+                            Presensi di luar jadwal shift tidak diperkenankan sesuai sistem manajemen shift perusahaan.
+                        </p>
+                    </div>
+                `,
+                confirmButtonColor: '#0e5c2b',
+                confirmButtonText: 'Mengerti',
+                customClass: {
+                    popup: 'rounded-2xl shadow-2xl border border-slate-100'
+                }
+            });
+        } else {
+            alert(`Belum waktunya masuk kerja! Presensi masuk dibuka mulai jam ${targetBuka} WIB (Shift: ${targetMasuk} WIB).`);
+        }
+    }
+
+    // Modal Peringatan Hari Libur
+    function showLockedHolidayNotice(holidayName) {
+        const holiday = holidayName || 'Libur';
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Hari Libur / Off Terjadwal',
+                html: `
+                    <div class="p-2 text-center">
+                        <div class="w-16 h-16 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-blue-200 shadow-sm">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <p class="text-blue-700 font-extrabold text-sm mb-1 uppercase tracking-wider">${holiday}</p>
+                        <p class="text-slate-600 text-xs leading-relaxed mb-3">
+                            Hari ini Anda tidak memiliki jadwal shift operasional (Status: Libur / Off). Anda tidak perlu melakukan presensi kehadiran.
+                        </p>
+                    </div>
+                `,
+                confirmButtonColor: '#0e5c2b',
+                confirmButtonText: 'Tutup',
+                customClass: {
+                    popup: 'rounded-2xl shadow-2xl border border-slate-100'
+                }
+            });
+        }
+    }
+
+    // Modal Shift Berakhir
+    function showShiftEndedNotice(pulangJam) {
+        const targetPulang = pulangJam || jamPulangFmt;
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Jam Shift Telah Berakhir',
+                html: `
+                    <div class="p-2 text-center">
+                        <div class="w-16 h-16 bg-rose-50 text-rose-500 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-rose-200 shadow-sm">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+                        </div>
+                        <p class="text-rose-700 font-extrabold text-sm mb-1 uppercase tracking-wider">Shift Selesai Pukul ${targetPulang} WIB</p>
+                        <p class="text-slate-600 text-xs leading-relaxed mb-3">
+                            Waktu operasional shift kerja ini telah berakhir. Jika Anda mengalami kendala saat presensi, silakan hubungi tim HRD.
+                        </p>
+                    </div>
+                `,
+                confirmButtonColor: '#0e5c2b',
+                confirmButtonText: 'Tutup',
+                customClass: {
+                    popup: 'rounded-2xl shadow-2xl border border-slate-100'
+                }
+            });
+        }
+    }
+
+    // Peringatan jika sudah lewat jam pulang dan sudah masuk tapi belum absen pulang
     function showClockOutReminderPopup() {
         if (typeof Swal !== 'undefined') {
             Swal.fire({
@@ -824,8 +990,36 @@
 
     window.showClockOutReminderPopup = showClockOutReminderPopup;
     window.showLockedClockOutNotice = showLockedClockOutNotice;
+    window.showLockedClockInNotice = showLockedClockInNotice;
+    window.showLockedHolidayNotice = showLockedHolidayNotice;
+    window.showShiftEndedNotice = showShiftEndedNotice;
 
     let hasTriggeredDynamicClockOutPopup = false;
+
+    function checkDynamicClockInUnlock(currentTimeStr) {
+        if (isAlreadyClockedIn || isHoliday) return;
+        const lockedMasukBtn = document.getElementById('btn-masuk-locked');
+        if (lockedMasukBtn && currentTimeStr >= jamBukaMasukTarget && currentTimeStr <= jamPulangTarget) {
+            const newAnchor = document.createElement('a');
+            newAnchor.href = absensiUrl;
+            newAnchor.id = 'btn-presensi-masuk-active';
+            newAnchor.className = 'flex-1 bg-gradient-to-r from-emerald-700 via-emerald-600 to-[#0e5c2b] hover:from-emerald-800 hover:to-[#0a4520] text-white font-bold py-3.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all shadow-lg shadow-emerald-900/20';
+            newAnchor.innerHTML = `
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+                <span>Presensi Masuk Sekarang</span>
+            `;
+            lockedMasukBtn.replaceWith(newAnchor);
+
+            const statusLabel = document.getElementById('checkin-status-label');
+            if (statusLabel) {
+                statusLabel.className = 'flex items-center text-[10px] font-medium text-emerald-600';
+                statusLabel.innerHTML = `
+                    <svg class="w-3 h-3 mr-1 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>Presensi Dibuka (s/d ${jamPulangFmt} WIB)</span>
+                `;
+            }
+        }
+    }
 
     function checkDynamicClockOutUnlock(currentTimeStr) {
         if (isAlreadyClockedOut) return;
@@ -883,15 +1077,30 @@
     function checkDynamicLateCheckIn(timeString) {
         if (isAlreadyClockedIn) return;
         const targetMasuk = jamMasukTarget.length === 5 ? jamMasukTarget + ':00' : jamMasukTarget;
+        const targetBatasToleransi = batasToleransiTarget.length === 5 ? batasToleransiTarget + ':00' : batasToleransiTarget;
+        
+        // Highlight check-in card saat sudah masuk jam kerja shift
         if (timeString >= targetMasuk) {
+            const checkinBox = document.getElementById('checkin-box');
+            if (checkinBox && !checkinBox.classList.contains('border-amber-300')) {
+                checkinBox.className = 'border border-amber-300 bg-amber-50/60 ring-2 ring-amber-400/20 rounded-xl p-4 transition-all';
+            }
+        }
+
+        // Tampilkan alert keterlambatan jika telah melebihi batas toleransi shift
+        if (timeString > targetBatasToleransi) {
             const alertBanner = document.getElementById('alert-belum-absen');
             if (alertBanner && alertBanner.classList.contains('hidden')) {
                 alertBanner.classList.remove('hidden');
                 alertBanner.classList.add('flex');
             }
-            const checkinBox = document.getElementById('checkin-box');
-            if (checkinBox && !checkinBox.classList.contains('border-amber-300')) {
-                checkinBox.className = 'border border-amber-300 bg-amber-50/60 ring-2 ring-amber-400/20 rounded-xl p-4 transition-all';
+            const statusLabel = document.getElementById('checkin-status-label');
+            if (statusLabel && !statusLabel.classList.contains('text-rose-600')) {
+                statusLabel.className = 'flex items-center text-[10px] font-bold text-rose-600';
+                statusLabel.innerHTML = `
+                    <svg class="w-3.5 h-3.5 mr-1 text-rose-600 shrink-0 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    <span>Terlambat (Lewat Toleransi ${batasToleransiFmt} WIB)</span>
+                `;
             }
         }
     }
@@ -908,6 +1117,7 @@
             clockElement.textContent = timeString;
         }
 
+        checkDynamicClockInUnlock(timeString);
         checkDynamicClockOutUnlock(timeString);
         checkDynamicLateCheckIn(timeString);
     }

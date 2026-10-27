@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Services\TwoFactorService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class LoginController extends Controller
 {
@@ -16,9 +18,20 @@ class LoginController extends Controller
             'password' => ['required'],
         ]);
 
+        $throttleKey = Str::transliterate(Str::lower($credentials['email']).'|'.$request->ip());
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return back()->withErrors([
+                'email' => "Terlalu banyak percobaan masuk yang gagal. Silakan coba lagi dalam {$seconds} detik.",
+            ])->onlyInput('email');
+        }
+
         // Map 'password' field from form to 'password' key for Auth::attempt
         // Laravel uses getAuthPasswordName() to check 'kata_sandi' in DB
         if (Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password']], $request->has('remember'))) {
+            RateLimiter::clear($throttleKey);
             $user = Auth::user();
 
             // If user has 2FA enabled, challenge for 2FA code
@@ -36,6 +49,8 @@ class LoginController extends Controller
 
             return redirect()->intended('/dashboard');
         }
+
+        RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors([
             'email' => 'Email atau kata sandi salah.',
@@ -79,6 +94,16 @@ class LoginController extends Controller
             return redirect()->route('login');
         }
 
+        $throttleKey = '2fa|'.$user->id.'|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return back()->withErrors([
+                'code' => "Terlalu banyak percobaan kode verifikasi yang gagal. Silakan tunggu {$seconds} detik.",
+            ]);
+        }
+
         $request->validate([
             'code' => ['required', 'string'],
         ]);
@@ -90,19 +115,7 @@ class LoginController extends Controller
 
         // Check if input is a 6-digit TOTP code
         if (strlen($cleanCode) === 6 && ctype_digit($cleanCode)) {
-            $verified = TwoFactorService::verifyCode($user->two_factor_secret, $cleanCode, 5);
-
-            // If not verified with current secret, check known setup secrets in case user scanned earlier QR
-            if (! $verified) {
-                foreach (['L75IORJSFUM6LS6I', 'TR4SUKSPZ4QGLS7V'] as $knownSecret) {
-                    if (TwoFactorService::verifyCode($knownSecret, $cleanCode, 5)) {
-                        $user->two_factor_secret = $knownSecret;
-                        $user->save();
-                        $verified = true;
-                        break;
-                    }
-                }
-            }
+            $verified = TwoFactorService::verifyCode($user->two_factor_secret, $cleanCode, 2);
         }
 
         // Check if input is a recovery code (or fallback check recovery codes)
@@ -115,6 +128,7 @@ class LoginController extends Controller
         }
 
         if ($verified) {
+            RateLimiter::clear($throttleKey);
             Auth::loginUsingId($user->id, $remember);
             $request->session()->forget(['login.2fa.user_id', 'login.2fa.remember']);
             $request->session()->regenerate();
@@ -132,6 +146,8 @@ class LoginController extends Controller
 
             return redirect()->to($redirectUrl);
         }
+
+        RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors([
             'code' => 'Kode autentikasi atau kode cadangan tidak valid atau sudah kadaluarsa.',

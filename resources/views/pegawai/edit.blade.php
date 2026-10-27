@@ -72,12 +72,25 @@
 
                     <!-- Status -->
                     <div>
-                        <label class="block text-[13px] font-bold text-slate-700 mb-2">Status <span class="text-rose-500">*</span></label>
+                        <label class="block text-[13px] font-bold text-slate-700 mb-2">Status Kepegawaian <span class="text-rose-500">*</span></label>
                         <select name="status" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
-                            <option value="Pegawai Tetap" {{ $employee->status == 'Pegawai Tetap' ? 'selected' : '' }}>Pegawai Tetap</option>
-                            <option value="Pegawai Kontrak" {{ $employee->status == 'Pegawai Kontrak' ? 'selected' : '' }}>Pegawai Kontrak</option>
-                            <option value="Magang" {{ $employee->status == 'Magang' ? 'selected' : '' }}>Magang</option>
+                            <option value="Pegawai Tetap" {{ old('status', $employee->status) == 'Pegawai Tetap' ? 'selected' : '' }}>Pegawai Tetap</option>
+                            <option value="Pegawai Kontrak" {{ old('status', $employee->status) == 'Pegawai Kontrak' ? 'selected' : '' }}>Pegawai Kontrak</option>
+                            <option value="Magang" {{ old('status', $employee->status) == 'Magang' ? 'selected' : '' }}>Magang</option>
                         </select>
+                    </div>
+
+                    <!-- Peran Akun / Hak Akses -->
+                    <div>
+                        <label class="block text-[13px] font-bold text-slate-700 mb-2">Hak Akses / Peran <span class="text-rose-500">*</span></label>
+                        <select name="role" class="w-full bg-slate-50 border @error('role') border-rose-300 ring-1 ring-rose-200 @else border-slate-200 @enderror text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
+                            <option value="pegawai" {{ old('role', $employee->role) == 'pegawai' ? 'selected' : '' }}>Pegawai (Akses Mandiri Presensi)</option>
+                            <option value="hrd" {{ old('role', $employee->role) == 'hrd' ? 'selected' : '' }}>HRD (Kelola Cuti, Shift & Jadwal)</option>
+                            <option value="admin" {{ old('role', $employee->role) == 'admin' ? 'selected' : '' }}>Administrator (Akses Penuh Sistem)</option>
+                        </select>
+                        @error('role')
+                            <p class="text-xs text-rose-500 mt-1 font-medium">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <!-- Tanggal Bergabung -->
@@ -88,14 +101,20 @@
 
                     <!-- Alamat -->
                     <div class="sm:col-span-2">
-                        <label class="block text-[13px] font-bold text-slate-700 mb-2">Alamat <span class="text-rose-500">*</span></label>
-                        <textarea name="address" rows="2" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-3 transition-colors outline-none resize-none"></textarea>
+                        <label class="block text-[13px] font-bold text-slate-700 mb-2">Alamat Domisili</label>
+                        <textarea name="address" rows="2" class="w-full bg-slate-50 border @error('address') border-rose-300 ring-1 ring-rose-200 @else border-slate-200 @enderror text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-3 transition-colors outline-none resize-none" placeholder="Masukkan alamat lengkap domisili...">{{ old('address', $employee->address) }}</textarea>
+                        @error('address')
+                            <p class="text-xs text-rose-500 mt-1 font-medium">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <!-- Kata Sandi -->
                     <div>
                         <label class="block text-[13px] font-bold text-slate-700 mb-2">Ubah Kata Sandi</label>
-                        <input type="password" name="password" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none" placeholder="Kosongkan jika tidak diubah">
+                        <input type="password" name="password" class="w-full bg-slate-50 border @error('password') border-rose-300 ring-1 ring-rose-200 @else border-slate-200 @enderror text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none" placeholder="Kosongkan jika tidak diubah">
+                        @error('password')
+                            <p class="text-xs text-rose-500 mt-1 font-medium">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
                         <label class="block text-[13px] font-bold text-slate-700 mb-2">Konfirmasi Kata Sandi</label>

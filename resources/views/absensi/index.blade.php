@@ -21,6 +21,34 @@
         'clock_out_time' => $todayAttendance->clock_out_time,
         'status' => $todayAttendance->status,
     ] : null;
+
+    $shiftName = $pengaturan_absensi['nama_shift'] ?? 'Reguler';
+    $shiftJamMasuk = substr($pengaturan_absensi['jam_masuk'] ?? '08:00', 0, 5);
+    $shiftJamPulang = substr($pengaturan_absensi['jam_pulang'] ?? '16:00', 0, 5);
+    $shiftJamBuka = substr($pengaturan_absensi['jam_buka_masuk'] ?? '07:00', 0, 5);
+    $shiftToleransi = (int) ($pengaturan_absensi['toleransi_menit'] ?? 15);
+    $shiftLintasHari = !empty($pengaturan_absensi['lintas_hari']);
+    $shiftIsHoliday = !empty($pengaturan_absensi['is_holiday']);
+    $shiftHolidayName = $pengaturan_absensi['holiday_name'] ?? 'Libur (Off)';
+
+    $nowTime = date('H:i:s');
+    $jamMasukClean = strlen($pengaturan_absensi['jam_masuk'] ?? '08:00:00') === 5 ? ($pengaturan_absensi['jam_masuk'] . ':00') : ($pengaturan_absensi['jam_masuk'] ?? '08:00:00');
+    $jamPulangClean = strlen($pengaturan_absensi['jam_pulang'] ?? '16:00:00') === 5 ? ($pengaturan_absensi['jam_pulang'] . ':00') : ($pengaturan_absensi['jam_pulang'] ?? '16:00:00');
+    $jamBukaClean = strlen($pengaturan_absensi['jam_buka_masuk'] ?? '07:00:00') === 5 ? ($pengaturan_absensi['jam_buka_masuk'] . ':00') : ($pengaturan_absensi['jam_buka_masuk'] ?? '07:00:00');
+
+    $isTooEarlyMasuk = false;
+    $isEndedMasuk = false;
+    if (!$shiftLintasHari) {
+        if ($nowTime < $jamBukaClean) {
+            $isTooEarlyMasuk = true;
+        } elseif ($nowTime > $jamPulangClean) {
+            $isEndedMasuk = true;
+        }
+    } else {
+        if ($nowTime >= $jamPulangClean && $nowTime < $jamBukaClean) {
+            $isTooEarlyMasuk = true;
+        }
+    }
 @endphp
 <div class="space-y-4 sm:space-y-6">
     <!-- Banner -->
@@ -40,7 +68,7 @@
             <div class="flex-1 w-full md:w-auto pr-0 md:pr-8">
                 <div class="flex items-center justify-between sm:block mb-1.5 sm:mb-6">
                     <h1 class="text-xs font-bold uppercase tracking-wider text-emerald-200 sm:text-3xl lg:text-[32px] sm:font-extrabold sm:text-white sm:normal-case sm:tracking-tight leading-tight">Presensi Pengenalan Wajah</h1>
-                    <span class="sm:hidden text-[10px] bg-black/20 text-emerald-200 font-semibold px-2 py-0.5 rounded-full border border-white/10">Shift Pagi</span>
+                    <span class="sm:hidden text-[10px] bg-black/20 text-emerald-200 font-semibold px-2 py-0.5 rounded-full border border-white/10">{{ $shiftIsHoliday ? $shiftHolidayName : ($shiftName . ' • Tol. ' . $shiftToleransi . 'm') }}</span>
                 </div>
                 
                 <!-- Time, Date, Shift -->
@@ -62,7 +90,11 @@
                         <!-- Shift -->
                         <div class="hidden sm:flex items-center text-white">
                             <svg class="w-3.5 h-3.5 sm:w-5 sm:h-5 mr-1.5 sm:mr-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #10b981; stroke-width: 2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span class="text-xs sm:text-[15px] font-bold tracking-wide">Shift <span style="color: #34d399;" class="mx-1">&bull;</span> Reguler Pagi</span>
+                            @if($shiftIsHoliday)
+                                <span class="text-xs sm:text-[15px] font-bold tracking-wide text-rose-200">Jadwal <span class="text-white mx-1">&bull;</span> {{ $shiftHolidayName }}</span>
+                            @else
+                                <span class="text-xs sm:text-[15px] font-bold tracking-wide">Shift <span style="color: #34d399;" class="mx-1">&bull;</span> {{ $shiftName }} <span class="text-emerald-100 font-semibold text-xs sm:text-sm">({{ $shiftJamMasuk }} - {{ $shiftJamPulang }} WIB &bull; Toleransi {{ $shiftToleransi }} Menit{{ $shiftLintasHari ? ' • Lintas Hari' : '' }})</span></span>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -100,8 +132,71 @@
                 </div>
             </div>
 
-            <!-- Notification / Status Banner jika sudah absen -->
+            <!-- Notification / Status Banner jika sudah absen atau di luar jadwal shift -->
             <div id="attendance-status-banner-container">
+            @if($shiftIsHoliday && !$hasClockedIn)
+                <div class="bg-rose-50 border border-rose-300 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between text-slate-800 shadow-xs mb-1">
+                    <div class="flex items-center space-x-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-xs sm:text-sm font-extrabold text-rose-950">Hari Ini Jadwal Libur (Off)</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
+                                    {{ $shiftHolidayName }}
+                                </span>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5">
+                                Berdasarkan jadwal Manajemen Shift, hari ini Anda tidak memiliki jadwal kerja aktif. Anda tidak perlu melakukan presensi masuk.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            @elseif($isTooEarlyMasuk && !$hasClockedIn)
+                <div id="shift-too-early-banner" class="bg-gradient-to-r from-amber-500/15 via-amber-400/10 to-amber-500/15 border border-amber-400/70 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between text-slate-800 shadow-xs mb-1">
+                    <div class="flex items-center space-x-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-xs sm:text-sm font-extrabold text-amber-950">Belum Waktunya Masuk Kerja</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                                    {{ $shiftName }} ({{ $shiftJamMasuk }} - {{ $shiftJamPulang }} WIB)
+                                </span>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5">
+                                Presensi masuk baru dibuka mulai pukul <strong>{{ $shiftJamBuka }} WIB</strong> (1 jam sebelum jam shift). Silakan kembali saat jam presensi dibuka.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="shrink-0 ml-2 hidden sm:block">
+                        <span class="text-[10px] font-bold text-amber-800 bg-white/90 border border-amber-300 px-2.5 py-1 rounded-xl shadow-xs">
+                            Buka: {{ $shiftJamBuka }} WIB
+                        </span>
+                    </div>
+                </div>
+            @elseif($isEndedMasuk && !$hasClockedIn)
+                <div id="shift-ended-banner" class="bg-rose-50 border border-rose-300 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between text-slate-800 shadow-xs mb-1">
+                    <div class="flex items-center space-x-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-xs sm:text-sm font-extrabold text-rose-950">Jam Shift Telah Berakhir</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-900 border border-rose-300">
+                                    {{ $shiftName }}
+                                </span>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5">
+                                Jam operasional shift {{ $shiftName }} hari ini telah berakhir pada pukul <strong>{{ $shiftJamPulang }} WIB</strong>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            @endif
             @if($hasClockedIn && !$hasClockedOut)
                 <div class="bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-emerald-500/15 border border-emerald-500/40 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between text-slate-800 shadow-xs animate-in fade-in duration-300">
                     <div class="flex items-center space-x-3 min-w-0">
@@ -201,8 +296,8 @@
                     </div>
                 </div>
 
-                <!-- Alert Banner: Wajah Tidak Dikenali / Bukan Pemilik Akun -->
-                <div id="face-alert-banner" class="hidden absolute top-2.5 sm:top-4 inset-x-2.5 sm:inset-x-6 z-30 transition-all duration-300">
+                <!-- Alert Banner: Wajah Tertutup (Masker, Tangan, Kain, atau Penutup Lainnya) -->
+                <div id="face-covered-banner" class="hidden absolute top-2.5 sm:top-4 inset-x-2.5 sm:inset-x-6 z-30 transition-all duration-300">
                     <div class="backdrop-blur-md bg-rose-950/90 border border-rose-500/60 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 shadow-2xl flex items-center justify-between text-white animate-pulse">
                         <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
                             <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-rose-600/30 border border-rose-500/50 text-rose-400 flex items-center justify-center shrink-0">
@@ -211,10 +306,33 @@
                             <div class="min-w-0">
                                 <div class="text-[11px] sm:text-xs font-black text-rose-300 uppercase tracking-wider flex items-center space-x-1.5">
                                     <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping inline-block"></span>
-                                    <span>Wajah Tidak Dikenali!</span>
+                                    <span>Wajah Tertutup!</span>
                                 </div>
                                 <div class="text-[10px] sm:text-[12px] text-rose-100/95 font-medium truncate sm:whitespace-normal">
-                                    Bukan akun <strong class="text-white">{{ $employee ? $employee->full_name : 'ini' }}</strong>. Wajib gunakan akun masing-masing!
+                                    Wajah ditutup masker/tangan/benda lain. Buka penutup wajah agar dapat presensi!
+                                </div>
+                            </div>
+                        </div>
+                        <span class="shrink-0 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-bold bg-rose-500/30 text-rose-200 border border-rose-500/50">
+                            Ditolak
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Alert Banner: Wajah Tidak Cocok / Bukan Pemilik Akun -->
+                <div id="face-alert-banner" class="hidden absolute top-2.5 sm:top-4 inset-x-2.5 sm:inset-x-6 z-30 transition-all duration-300">
+                    <div class="backdrop-blur-md bg-rose-950/90 border border-rose-500/60 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 shadow-2xl flex items-center justify-between text-white animate-pulse">
+                        <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-rose-600/30 border border-rose-500/50 text-rose-400 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[11px] sm:text-xs font-black text-rose-300 uppercase tracking-wider flex items-center space-x-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping inline-block"></span>
+                                    <span>Wajah Tidak Cocok!</span>
+                                </div>
+                                <div class="text-[10px] sm:text-[12px] text-rose-100/95 font-medium truncate sm:whitespace-normal">
+                                    Wajah tidak sesuai dengan akun <strong class="text-white">{{ $employee ? $employee->full_name : 'ini' }}</strong>. Wajib gunakan akun masing-masing!
                                 </div>
                             </div>
                         </div>
@@ -272,46 +390,9 @@
                     </div>
                 </div>
                 
-                <!-- Face Scanner Box -->
-                <div id="face-scanner-box">
-                    <div class="relative w-full h-full">
-                        <!-- Corners (Thin green strokes) -->
-                        <div class="scanner-corner top-0 left-0 border-t-2 border-l-2 rounded-tl-lg"></div>
-                        <div class="scanner-corner top-0 right-0 border-t-2 border-r-2 rounded-tr-lg"></div>
-                        <div class="scanner-corner bottom-0 left-0 border-b-2 border-l-2 rounded-bl-lg"></div>
-                        <div class="scanner-corner bottom-0 right-0 border-b-2 border-r-2 rounded-br-lg"></div>
-                        
-                        <!-- Face Mesh Overlay Mock (Circular with elements inside) -->
-                        <div class="absolute inset-0 flex items-center justify-center" style="opacity: 0.6;">
-                            <!-- Large Circle -->
-                            <div class="scanner-circle-lg absolute border rounded-full border-dashed" style="border-color: rgba(52, 211, 153, 0.4);"></div>
-                            <div class="scanner-circle-sm absolute border rounded-full" style="border-color: rgba(52, 211, 153, 0.2);"></div>
-                            
-                            <!-- Vertical/Horizontal Crosshairs faintly -->
-                            <div class="scanner-crosshair-v absolute" style="background-color: rgba(52, 211, 153, 0.2);"></div>
-                            <div class="scanner-crosshair-h absolute" style="background-color: rgba(52, 211, 153, 0.2);"></div>
-
-                            <!-- Eyes -->
-                            <div class="scanner-eye-left absolute border rounded-lg flex items-center justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
-                                <div class="w-1.5 h-1.5 rounded-full" style="background-color: #34d399;"></div>
-                            </div>
-                            <div class="scanner-eye-right absolute border rounded-lg flex items-center justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
-                                <div class="w-1.5 h-1.5 rounded-full" style="background-color: #34d399;"></div>
-                            </div>
-                            
-                            <!-- Nose line connecting to mouth -->
-                            <div class="scanner-nose absolute border-b border-l rounded-bl-md" style="border-color: rgba(52, 211, 153, 0.5);"></div>
-                            
-                            <!-- Mouth -->
-                            <div class="scanner-mouth absolute border-b-2 rounded-full flex justify-center" style="border-color: rgba(52, 211, 153, 0.8);">
-                                <div class="scanner-mouth-dot w-1.5 h-1.5 rounded-full" style="background-color: #34d399;"></div>
-                            </div>
-                        </div>
-                        
-                        <!-- Scanning line -->
-                        <div class="scanner-laser absolute left-0 right-0 h-0.5" style="background-color: #34d399; box-shadow: 0 0 12px rgba(52,211,153,1); animation: scan 3s ease-in-out infinite;"></div>
-                    </div>
-                </div>
+                <!-- Biometric 3D Wireframe Mesh & Corner Brackets Overlay Canvas (Sesuai Referensi Foto) -->
+                <canvas id="biometric-mesh-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-25"></canvas>
+                <div id="face-scanner-box" class="hidden"></div>
 
                 <!-- Bottom Metrics -->
                 <div class="absolute bottom-2 sm:bottom-4 inset-x-0 flex justify-center z-20 pointer-events-none">
@@ -335,7 +416,7 @@
                 </div>
                 <div id="check-mask" class="flex items-center justify-center sm:justify-start text-[11px] sm:text-xs font-semibold text-slate-400 transition-colors py-1">
                     <svg class="w-4 h-4 mr-2 shrink-0 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-width="2" stroke-dasharray="3 3"></circle></svg>
-                    <span class="leading-tight">Tanpa Masker</span>
+                    <span class="leading-tight">Wajah Terbuka</span>
                 </div>
                 <div id="check-liveness" class="flex items-center justify-center sm:justify-start text-[11px] sm:text-xs font-semibold text-slate-400 transition-colors py-1">
                     <svg class="w-4 h-4 mr-2 shrink-0 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-width="2" stroke-dasharray="3 3"></circle></svg>
@@ -443,7 +524,13 @@
                          data-lng="{{ $pengaturan_absensi['kantor_lng'] ?? ($setting->kantor_lng ?? 108.5430765) }}" 
                          data-radius="{{ $pengaturan_absensi['radius_toleransi'] ?? ($setting->radius_toleransi ?? 500) }}"
                          data-jam-masuk="{{ $pengaturan_absensi['jam_masuk'] ?? ($setting->jam_masuk ?? '08:00:00') }}"
-                         data-jam-pulang="{{ $pengaturan_absensi['jam_pulang'] ?? ($setting->jam_pulang ?? '16:00:00') }}">
+                         data-jam-pulang="{{ $pengaturan_absensi['jam_pulang'] ?? ($setting->jam_pulang ?? '16:00:00') }}"
+                         data-jam-buka-masuk="{{ $pengaturan_absensi['jam_buka_masuk'] ?? '07:00:00' }}"
+                         data-nama-shift="{{ $pengaturan_absensi['nama_shift'] ?? 'Reguler' }}"
+                         data-toleransi-menit="{{ $shiftToleransi }}"
+                         data-lintas-hari="{{ !empty($pengaturan_absensi['lintas_hari']) ? '1' : '0' }}"
+                         data-is-holiday="{{ !empty($pengaturan_absensi['is_holiday']) ? '1' : '0' }}"
+                         data-holiday-name="{{ $pengaturan_absensi['holiday_name'] ?? '' }}">
                         <div class="absolute bottom-2 left-2 right-2 bg-white/90 backdrop-blur border border-slate-200 rounded-lg p-2 font-mono text-slate-700 flex items-center shadow-sm" style="z-index: 400; font-size: 10px;">
                             <svg class="w-3.5 h-3.5 text-slate-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
                             Koordinat: -6.2088° S, 106.8206° E
@@ -651,183 +738,11 @@
     50% { top: 100%; opacity: 1; }
 }
 
-/* ── Face Scanner Box (Mobile First: Default < 640px) ── */
-#face-scanner-box {
-    position: absolute;
+/* ── Biometric Overlay Canvas (Hardware-Accelerated 60 FPS) ── */
+#biometric-mesh-canvas {
+    will-change: transform;
     pointer-events: none;
     z-index: 25;
-    will-change: transform;
-    top: 50%;
-    left: 50%;
-    width: 190px;
-    height: 190px;
-    transform: translate(-50%, -50%);
-    opacity: 0.5;
-    transition: opacity 0.3s ease;
-}
-
-.scanner-corner {
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    border-color: #34d399;
-}
-
-.scanner-circle-lg {
-    width: 144px;
-    height: 144px;
-}
-
-.scanner-circle-sm {
-    width: 108px;
-    height: 108px;
-}
-
-.scanner-crosshair-v {
-    width: 1px;
-    height: 144px;
-}
-
-.scanner-crosshair-h {
-    height: 1px;
-    width: 144px;
-}
-
-.scanner-eye-left {
-    top: 62px;
-    left: 44px;
-    width: 24px;
-    height: 14px;
-}
-
-.scanner-eye-right {
-    top: 62px;
-    right: 44px;
-    width: 24px;
-    height: 14px;
-}
-
-.scanner-nose {
-    top: 80px;
-    width: 14px;
-    height: 18px;
-    transform: translateX(-2px);
-}
-
-.scanner-mouth {
-    bottom: 52px;
-    width: 36px;
-    height: 14px;
-}
-
-.scanner-mouth-dot {
-    margin-top: 8px;
-}
-
-/* ── Face Scanner Box (Desktop: sm >= 640px) ── */
-@media (min-width: 640px) {
-    #face-scanner-box {
-        width: 300px;
-        height: 300px;
-    }
-
-    .scanner-corner {
-        width: 32px;
-        height: 32px;
-    }
-
-    .scanner-circle-lg {
-        width: 256px;
-        height: 256px;
-    }
-
-    .scanner-circle-sm {
-        width: 192px;
-        height: 192px;
-    }
-
-    .scanner-crosshair-v {
-        width: 1px;
-        height: 256px;
-    }
-
-    .scanner-crosshair-h {
-        height: 1px;
-        width: 256px;
-    }
-
-    .scanner-eye-left {
-        top: 112px;
-        left: 80px;
-        width: 40px;
-        height: 24px;
-    }
-
-    .scanner-eye-right {
-        top: 112px;
-        right: 80px;
-        width: 40px;
-        height: 24px;
-    }
-
-    .scanner-nose {
-        top: 144px;
-        width: 24px;
-        height: 32px;
-        transform: translateX(-3px);
-    }
-
-    .scanner-mouth {
-        bottom: 96px;
-        width: 64px;
-        height: 24px;
-    }
-
-    .scanner-mouth-dot {
-        margin-top: 20px;
-    }
-}
-
-/* ── Invalid / Unrecognized Face (RED ALERT STATE) ── */
-#face-scanner-box.scanner-box-invalid .scanner-corner {
-    border-color: #ef4444 !important;
-}
-#face-scanner-box.scanner-box-invalid .scanner-circle-lg {
-    border-color: rgba(239, 68, 68, 0.6) !important;
-}
-#face-scanner-box.scanner-box-invalid .scanner-circle-sm {
-    border-color: rgba(239, 68, 68, 0.35) !important;
-}
-#face-scanner-box.scanner-box-invalid .scanner-crosshair-v,
-#face-scanner-box.scanner-box-invalid .scanner-crosshair-h {
-    background-color: rgba(239, 68, 68, 0.35) !important;
-}
-#face-scanner-box.scanner-box-invalid .scanner-eye-left,
-#face-scanner-box.scanner-box-invalid .scanner-eye-right {
-    border-color: rgba(239, 68, 68, 0.9) !important;
-}
-#face-scanner-box.scanner-box-invalid .scanner-eye-left > div,
-#face-scanner-box.scanner-box-invalid .scanner-eye-right > div {
-    background-color: #ef4444 !important;
-}
-#face-scanner-box.scanner-box-invalid .scanner-nose {
-    border-color: rgba(239, 68, 68, 0.7) !important;
-}
-#face-scanner-box.scanner-box-invalid .scanner-mouth {
-    border-color: rgba(239, 68, 68, 0.9) !important;
-}
-#face-scanner-box.scanner-box-invalid .scanner-mouth-dot {
-    background-color: #ef4444 !important;
-}
-#face-scanner-box.scanner-box-invalid .scanner-laser {
-    background-color: #ef4444 !important;
-    box-shadow: 0 0 16px rgba(239, 68, 68, 1) !important;
-}
-
-/* Red Pulsing Aura when invalid */
-#face-scanner-box.scanner-box-invalid {
-    box-shadow: 0 0 35px rgba(239, 68, 68, 0.45);
-    border-radius: 20px;
 }
 
 /* Shake Animation when blocked/ngeyel */
@@ -836,8 +751,23 @@
     20%, 60% { margin-left: -10px; }
     40%, 80% { margin-left: 10px; }
 }
-.scanner-shake {
-    animation: shakeBox 0.5s ease-in-out !important;
+/* GPU-Accelerated Ultra-Smooth Spinner (60-120fps hardware composited, zero stutter) */
+.gpu-spinner {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    margin-right: 8px;
+    flex-shrink: 0;
+    border: 2.5px solid rgba(37, 99, 235, 0.2);
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: gpu-spin 0.75s linear infinite;
+    will-change: transform;
+    transform: translateZ(0);
+}
+@keyframes gpu-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }
 </style>
 
@@ -856,7 +786,12 @@
         descriptor: @json($registeredDescriptor),
         hasRegisteredFace: {{ $hasRegisteredFace ? 'true' : 'false' }},
         preferences: @json($userPreferences),
-        todayAttendance: @json($todayAttendanceData)
+        todayAttendance: @json($todayAttendanceData),
+        shift: @json($pengaturan_absensi),
+        isHoliday: {{ $shiftIsHoliday ? 'true' : 'false' }},
+        holidayName: @json($shiftHolidayName),
+        isTooEarlyMasuk: {{ $isTooEarlyMasuk ? 'true' : 'false' }},
+        isEndedMasuk: {{ $isEndedMasuk ? 'true' : 'false' }}
     };
 
 </script>

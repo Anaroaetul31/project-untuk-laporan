@@ -337,10 +337,18 @@ class AgendaController extends Controller
     }
 
     /**
-     * Menyimpan agenda baru oleh Manajer
+     * Menyimpan agenda baru oleh HRD / Admin
      */
     public function store(Request $request)
     {
+        $user = auth()->user();
+        if (! $user || ! $user->isHrd()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya HRD atau Administrator yang memiliki hak akses untuk menambah agenda resmi perusahaan.',
+            ], 403);
+        }
+
         $validated = $request->validate([
             'judul' => 'required|string|max:150',
             'tanggal' => 'required|date',
@@ -350,9 +358,8 @@ class AgendaController extends Controller
             'deskripsi' => 'nullable|string|max:500',
         ]);
 
-        $user = auth()->user();
         $employee = Employee::where('email', $user->email)->first();
-        $createdByName = $employee ? $employee->full_name : ($user->nama ?? 'Manajer');
+        $createdByName = $employee ? $employee->full_name : ($user->nama ?? 'HRD / Admin');
 
         $agenda = Agenda::create($validated + [
             'created_by' => $createdByName,
@@ -366,10 +373,18 @@ class AgendaController extends Controller
     }
 
     /**
-     * Menghapus agenda
+     * Menghapus agenda resmi
      */
     public function destroy($id)
     {
+        $user = auth()->user();
+        if (! $user || ! $user->isHrd()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya HRD atau Administrator yang memiliki hak akses untuk menghapus agenda.',
+            ], 403);
+        }
+
         $agenda = Agenda::findOrFail($id);
         $agenda->delete();
 

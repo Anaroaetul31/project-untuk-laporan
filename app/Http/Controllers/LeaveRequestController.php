@@ -22,8 +22,19 @@ class LeaveRequestController extends Controller
 {
     public function index()
     {
+        $currentEmployee = Employee::where('email', Auth::user()->email)->first();
+        $isAdmin = Auth::user()?->isHrd() ?? false;
+
         $employees = Employee::orderBy('full_name')->get();
-        $requests = LeaveRequest::with('employee')->latest()->get();
+
+        // Pegawai biasa hanya melihat riwayat pengajuan cutinya sendiri
+        if ($isAdmin) {
+            $requests = LeaveRequest::with('employee')->latest()->get();
+        } else {
+            $requests = $currentEmployee
+                ? LeaveRequest::with('employee')->where('employee_id', $currentEmployee->id)->latest()->get()
+                : collect();
+        }
 
         $activeRequest = $requests->firstWhere('status', 'menunggu');
 
@@ -43,16 +54,12 @@ class LeaveRequestController extends Controller
             ->take(5)
             ->get();
 
-        // Sisa cuti pegawai yang emailnya sama dengan akun yang login (jika ada)
-        $currentEmployee = Employee::where('email', Auth::user()->email)->first();
         $remainingLeave = $currentEmployee?->remainingAnnualLeave();
-
         $quota = $currentEmployee ? (int) $currentEmployee->annual_leave_quota : 12;
         $usedLeave = $currentEmployee ? $currentEmployee->leaveRequests()->where('jenis_cuti', 'tahunan')->whereIn('status', ['menunggu', 'disetujui'])->whereYear('tanggal_mulai', now()->year)->sum('jumlah_hari') : 0;
         $sickLeave = $currentEmployee ? $currentEmployee->leaveRequests()->where('jenis_cuti', 'sakit')->whereIn('status', ['menunggu', 'disetujui'])->whereYear('tanggal_mulai', now()->year)->sum('jumlah_hari') : 0;
-        $isAdmin = $currentEmployee && in_array($currentEmployee->role, ['admin', 'super_admin']);
 
-        // Jika admin, berikan semua pengajuan yang sedang menunggu
+        // Jika admin/hrd, berikan semua pengajuan yang sedang menunggu
         $allRequests = $isAdmin ? LeaveRequest::with('employee')->latest()->get() : collect();
 
         return view('cuti.index', compact(
@@ -561,6 +568,13 @@ class LeaveRequestController extends Controller
 
     public function destroy(LeaveRequest $leave)
     {
+        $currentEmployee = Employee::where('email', Auth::user()?->email)->first();
+        $canDelete = (Auth::user()?->isHrd()) || ($currentEmployee && $leave->employee_id === $currentEmployee->id);
+
+        if (! $canDelete) {
+            return back()->with('error', 'Anda tidak memiliki hak akses untuk membatalkan pengajuan cuti ini.');
+        }
+
         if ($leave->status !== 'menunggu') {
             return back()->with('error', 'Hanya pengajuan yang masih menunggu yang dapat dibatalkan.');
         }

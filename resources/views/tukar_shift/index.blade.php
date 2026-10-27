@@ -59,7 +59,7 @@
         </div>
     @endif
 
-    @if($errors->any())
+    @if(isset($errors) && $errors->any())
         <div class="bg-rose-50 border border-rose-200 text-rose-800 p-4 rounded-xl text-xs space-y-1 shadow-sm">
             <div class="font-bold">Harap periksa isian formulir:</div>
             <ul class="list-disc list-inside">
@@ -309,6 +309,17 @@
         <form action="{{ route('tukar-shift.store') }}" method="POST" class="p-6 space-y-4">
             @csrf
 
+            @if(isset($errors) && $errors->any())
+                <div class="bg-rose-50 border border-rose-200 text-rose-800 p-3.5 rounded-xl text-xs space-y-1">
+                    <div class="font-bold">Gagal mengajukan tukar shift:</div>
+                    <ul class="list-disc list-inside">
+                        @foreach($errors->all() as $err)
+                            <li>{{ $err }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <!-- 1. Pilih Jadwal Saya -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">
@@ -317,8 +328,8 @@
                 <select name="pengaju_jadwal_id" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 font-semibold focus:bg-white focus:ring-1 focus:ring-emerald-500">
                     <option value="">-- Pilih Jadwal Anda --</option>
                     @foreach($mySchedules as $sched)
-                        <option value="{{ $sched->id }}">
-                            {{ $sched->date->locale('id')->translatedFormat('l, d M Y') }} &bull; {{ $sched->shift_name ?? ($sched->shift->nama_shift ?? 'Shift') }} ({{ substr($sched->start_time, 0, 5) }} - {{ substr($sched->end_time, 0, 5) }} WIB)
+                        <option value="{{ $sched->id }}" {{ old('pengaju_jadwal_id') == $sched->id ? 'selected' : '' }}>
+                            {{ $sched->date->locale('id')->translatedFormat('l, d M Y') }} &bull; {{ $sched->shift_name ?? ($sched->shift->nama_shift ?? 'Shift') }} ({{ substr($sched->start_time ?? ($sched->shift->jam_masuk ?? ''), 0, 5) }} - {{ substr($sched->end_time ?? ($sched->shift->jam_pulang ?? ''), 0, 5) }} WIB)
                         </option>
                     @endforeach
                 </select>
@@ -335,11 +346,14 @@
                 <select name="rekan_id" id="rekanSelect" onchange="loadColleagueSchedules(this.value)" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 font-semibold focus:bg-white focus:ring-1 focus:ring-emerald-500">
                     <option value="">-- Pilih Rekan Kerja --</option>
                     @foreach($colleagues as $col)
-                        <option value="{{ $col->id }}">
+                        <option value="{{ $col->id }}" {{ old('rekan_id') == $col->id ? 'selected' : '' }}>
                             {{ $col->full_name }} ({{ $col->employee_code ?? '-' }} - {{ $col->department ?? 'Umum' }})
                         </option>
                     @endforeach
                 </select>
+                @if($colleagues->isEmpty())
+                    <p class="text-[11px] text-amber-600 mt-1">Belum ada data rekan kerja aktif yang tersedia.</p>
+                @endif
             </div>
 
             <!-- 3. Pilih Jadwal Rekan Kerja (Loaded Dynamically) -->
@@ -351,6 +365,7 @@
                     <option value="">-- Silakan pilih rekan kerja terlebih dahulu --</option>
                 </select>
                 <p id="rekanLoadingNotice" class="text-[11px] text-emerald-600 mt-1 hidden">Memuat jadwal rekan kerja...</p>
+                <p id="rekanEmptyNotice" class="text-[11px] text-amber-600 mt-1 hidden">Rekan ini belum memiliki jadwal shift mendatang yang tersedia.</p>
             </div>
 
             <!-- 4. Alasan Tukar -->
@@ -358,7 +373,7 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">
                     4. Alasan Penukaran Shift <span class="text-rose-500">*</span>
                 </label>
-                <textarea name="alasan" rows="3" required placeholder="Contoh: Ada keperluan keluarga mendadak pada tanggal tersebut dan sudah sepakat dengan rekan untuk bertukar shift." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:bg-white focus:ring-1 focus:ring-emerald-500"></textarea>
+                <textarea name="alasan" rows="3" required placeholder="Contoh: Ada keperluan keluarga mendadak pada tanggal tersebut dan sudah sepakat dengan rekan untuk bertukar shift." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:bg-white focus:ring-1 focus:ring-emerald-500">{{ old('alasan') }}</textarea>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
@@ -377,9 +392,12 @@
         document.getElementById('modalCreateShiftSwap').classList.add('hidden');
     }
 
-    function loadColleagueSchedules(colleagueId) {
+    function loadColleagueSchedules(colleagueId, selectedJadwalId = null) {
         const select = document.getElementById('rekanJadwalSelect');
         const loading = document.getElementById('rekanLoadingNotice');
+        const emptyNotice = document.getElementById('rekanEmptyNotice');
+
+        if (emptyNotice) emptyNotice.classList.add('hidden');
 
         if (!colleagueId) {
             select.innerHTML = '<option value="">-- Silakan pilih rekan kerja terlebih dahulu --</option>';
@@ -390,7 +408,12 @@
         loading.classList.remove('hidden');
         select.disabled = true;
 
-        fetch('{{ route('tukar-shift.jadwal-rekan') }}?colleague_id=' + colleagueId)
+        fetch('{{ route('tukar-shift.jadwal-rekan') }}?colleague_id=' + encodeURIComponent(colleagueId), {
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
             .then(res => res.json())
             .then(data => {
                 loading.classList.add('hidden');
@@ -403,10 +426,14 @@
                         const opt = document.createElement('option');
                         opt.value = s.id;
                         opt.textContent = `${s.formatted_date} • ${s.shift_name} (${s.jam})`;
+                        if (selectedJadwalId && String(s.id) === String(selectedJadwalId)) {
+                            opt.selected = true;
+                        }
                         select.appendChild(opt);
                     });
                 } else {
                     select.innerHTML = '<option value="">Rekan ini belum memiliki jadwal shift mendatang</option>';
+                    if (emptyNotice) emptyNotice.classList.remove('hidden');
                 }
             })
             .catch(err => {
@@ -415,6 +442,15 @@
                 select.innerHTML = '<option value="">Gagal memuat jadwal rekan</option>';
             });
     }
+
+    @if(isset($errors) && $errors->any())
+        document.addEventListener('DOMContentLoaded', function() {
+            openCreateSwapModal();
+            @if(old('rekan_id'))
+                loadColleagueSchedules("{{ old('rekan_id') }}", "{{ old('rekan_jadwal_id') }}");
+            @endif
+        });
+    @endif
 
     function confirmPeerRespond(id, action) {
         const isApprove = action === 'approve';

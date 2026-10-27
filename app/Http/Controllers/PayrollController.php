@@ -113,52 +113,72 @@ class PayrollController extends Controller
      */
     public function cetak(Request $request, ?int $id = null)
     {
-        $employee = Employee::where('email', Auth::user()->email)->first();
-        if (! $employee) {
-            abort(404, 'Data karyawan tidak ditemukan.');
-        }
-
+        $user = Auth::user();
         $payroll = null;
+        $employee = null;
+
         if ($id) {
-            $payroll = Payroll::where('employee_id', $employee->id)->find($id);
-        }
-
-        $monthParam = $request->query('month');
-        $selectedDate = null;
-        if ($monthParam) {
-            try {
-                $selectedDate = Carbon::createFromFormat('Y-m', $monthParam)->startOfMonth();
-            } catch (\Exception $e) {
-                $selectedDate = Carbon::now()->startOfMonth();
+            if ($user && $user->isHrd()) {
+                // HRD / Admin dapat mencetak slip gaji karyawan manapun berdasarkan ID
+                $payroll = Payroll::with('employee')->findOrFail($id);
+                $employee = $payroll->employee;
+            } else {
+                // Pegawai biasa hanya dapat mencetak slip gaji miliknya sendiri
+                $employee = Employee::where('email', $user?->email)->first();
+                if (! $employee) {
+                    abort(404, 'Data profil pegawai Anda tidak ditemukan.');
+                }
+                $payroll = Payroll::where('employee_id', $employee->id)->findOrFail($id);
             }
-        }
+        } else {
+            // Tanpa ID: ambil data pegawai yang sedang login
+            $employee = Employee::where('email', $user?->email)->first();
+            if (! $employee) {
+                abort(404, 'Data karyawan tidak ditemukan.');
+            }
 
-        if (! $payroll && $selectedDate) {
-            $startOfMonth = $selectedDate->copy()->startOfMonth()->toDateString();
-            $endOfMonth = $selectedDate->copy()->endOfMonth()->toDateString();
+            $monthParam = $request->query('month');
+            $selectedDate = null;
+            if ($monthParam) {
+                try {
+                    $selectedDate = Carbon::createFromFormat('Y-m', $monthParam)->startOfMonth();
+                } catch (\Exception $e) {
+                    $selectedDate = Carbon::now()->startOfMonth();
+                }
+            }
 
-            $payroll = Payroll::where('employee_id', $employee->id)
-                ->where(function ($q) use ($startOfMonth, $endOfMonth) {
-                    $q->whereBetween('period_end', [$startOfMonth, $endOfMonth])
-                        ->orWhereBetween('period_start', [$startOfMonth, $endOfMonth]);
-                })
-                ->orderBy('period_end', 'desc')
-                ->first();
-        }
+            if ($selectedDate) {
+                $startOfMonth = $selectedDate->copy()->startOfMonth()->toDateString();
+                $endOfMonth = $selectedDate->copy()->endOfMonth()->toDateString();
 
-        // Jika tidak ada parameter month dan id, ambil payroll terakhir karyawan
-        if (! $payroll && ! $monthParam && ! $id) {
-            $payroll = Payroll::where('employee_id', $employee->id)
-                ->orderBy('period_end', 'desc')
-                ->first();
+                $payroll = Payroll::where('employee_id', $employee->id)
+                    ->where(function ($q) use ($startOfMonth, $endOfMonth) {
+                        $q->whereBetween('period_end', [$startOfMonth, $endOfMonth])
+                            ->orWhereBetween('period_start', [$startOfMonth, $endOfMonth]);
+                    })
+                    ->orderBy('period_end', 'desc')
+                    ->first();
+            }
+
+            // Jika tidak ada parameter month dan id, ambil payroll terakhir karyawan
+            if (! $payroll && ! $monthParam) {
+                $payroll = Payroll::where('employee_id', $employee->id)
+                    ->orderBy('period_end', 'desc')
+                    ->first();
+            }
         }
 
         // Jika memang belum ada data payroll untuk periode tersebut, jangan buat data palsu
         if (! $payroll) {
-            $periodeNama = $selectedDate ? $selectedDate->locale('id')->translatedFormat('F Y') : 'bulan yang dipilih';
+            $monthParam = $request->query('month');
+            $periodeNama = ! empty($monthParam) ? Carbon::parse($monthParam.'-01')->locale('id')->translatedFormat('F Y') : 'bulan yang dipilih';
 
             return redirect()->route('penggajian.index', ['month' => $monthParam ?? date('Y-m')])
                 ->with('error', "Slip gaji untuk periode {$periodeNama} belum tersedia karena belum diproses atau diterbitkan oleh bagian HRD / Keuangan.");
+        }
+
+        if (! $employee && $payroll->employee) {
+            $employee = $payroll->employee;
         }
 
         $setting = Setting::first();

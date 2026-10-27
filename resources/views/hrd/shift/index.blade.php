@@ -3,71 +3,77 @@
 @section('content')
 <div class="space-y-4 sm:space-y-6 pb-12">
     <!-- Header Banner -->
-    <div class="relative bg-[#11763e] rounded-2xl p-5 sm:p-8 overflow-hidden shadow-lg">
+    <div class="relative bg-[#11763e] rounded-2xl p-4 sm:p-8 overflow-hidden shadow-lg">
         <div class="absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-white/5 pointer-events-none"></div>
         <div class="absolute -bottom-48 left-1/4 w-[480px] h-[480px] rounded-full bg-black/5 pointer-events-none"></div>
 
-        <div class="relative z-10 mb-3 sm:mb-4">
+        <div class="relative z-10 mb-2.5 sm:mb-4">
             <span class="bg-black/20 text-emerald-50 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide inline-flex items-center">
-                Administrasi HRD &bull; Pengaturan Jam Operasional & Shift
+                <span class="hidden sm:inline">Administrasi HRD &bull; Pengaturan Jam Operasional & Shift</span>
+                <span class="sm:hidden">Administrasi HRD &bull; Jam Operasional & Shift</span>
             </span>
         </div>
 
-        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 w-full">
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 sm:gap-6 w-full">
             <div class="max-w-2xl">
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-white mb-2 tracking-tight">Manajemen Shift & Jadwal</h1>
-                <p class="text-emerald-50/90 text-xs sm:text-sm leading-relaxed mb-4">
+                <h1 class="text-xl sm:text-3xl font-extrabold text-white mb-1.5 sm:mb-2 tracking-tight">Manajemen Shift & Jadwal</h1>
+                <p class="text-emerald-50/90 text-xs sm:text-sm leading-relaxed mb-3 sm:mb-4">
                     Kelola master shift, toleransi keterlambatan khusus per shift, dukungan shift malam lintas hari, dan penugasan jadwal kerja pegawai.
                 </p>
-                <div class="flex flex-wrap items-center gap-4 text-xs text-emerald-100 font-medium">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:gap-4 text-[11px] sm:text-xs text-emerald-100 font-medium">
                     <div class="flex items-center space-x-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
-                        <span>{{ $totalShifts }} Master Shift Aktif</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-300 shrink-0"></span>
+                        <span class="hidden sm:inline">{{ $totalShifts }} Master Shift Aktif</span>
+                        <span class="sm:hidden">{{ $totalShifts }} Shift Aktif</span>
                     </div>
                     <div class="flex items-center space-x-1.5">
-                        <span class="w-2 h-2 rounded-full bg-amber-300"></span>
-                        <span>{{ $nightShiftCount }} Shift Lintas Hari</span>
+                        <span class="w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
+                        <span class="hidden sm:inline">{{ $nightShiftCount }} Shift Lintas Hari</span>
+                        <span class="sm:hidden">{{ $nightShiftCount }} Shift Malam</span>
                     </div>
                     <div class="flex items-center space-x-1.5">
-                        <span class="w-2 h-2 rounded-full bg-blue-300"></span>
-                        <span>{{ $totalSchedulesThisMonth }} Jadwal Terplot Bulan Ini</span>
+                        <span class="w-2 h-2 rounded-full bg-blue-300 shrink-0"></span>
+                        <span class="hidden sm:inline">{{ $totalSchedulesThisMonth }} Jadwal Terplot Bulan Ini</span>
+                        <span class="sm:hidden">{{ $totalSchedulesThisMonth }} Terplot Bulan Ini</span>
                     </div>
                 </div>
             </div>
 
             <!-- Right: Action Buttons (2x2 Balanced Grid) -->
             <div class="shrink-0 w-full lg:w-[380px]">
-                <div class="grid grid-cols-2 gap-2.5 sm:gap-3 w-full">
+                <div class="grid grid-cols-2 gap-2 sm:gap-3 w-full">
                     <!-- 1. Generate Otomatis (Aksen Amber) -->
-                    <button type="button" onclick="openAutoGenerateModal()" class="flex items-center justify-center space-x-1.5 sm:space-x-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-900 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold shadow-sm hover:shadow transition-all cursor-pointer">
-                        <svg class="w-4 h-4 text-slate-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button type="button" onclick="openAutoGenerateModal()" class="flex items-center justify-center space-x-1 sm:space-x-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-900 px-2 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-[13px] font-bold shadow-sm hover:shadow transition-all cursor-pointer">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                         </svg>
-                        <span class="truncate">Generate Otomatis</span>
+                        <span class="hidden sm:inline truncate">Generate Otomatis</span>
+                        <span class="sm:hidden whitespace-nowrap">Auto Generate</span>
                     </button>
 
                     <!-- 2. Tambah Master Shift (Aksen Putih) -->
-                    <button type="button" onclick="openAddShiftModal()" class="flex items-center justify-center space-x-1.5 sm:space-x-2 bg-white text-emerald-950 hover:bg-emerald-50 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold shadow-sm hover:shadow transition-all cursor-pointer">
-                        <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button type="button" onclick="openAddShiftModal()" class="flex items-center justify-center space-x-1 sm:space-x-2 bg-white text-emerald-950 hover:bg-emerald-50 px-2 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-[13px] font-bold shadow-sm hover:shadow transition-all cursor-pointer">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                         </svg>
-                        <span class="truncate">Tambah Shift</span>
+                        <span class="whitespace-nowrap">Tambah Shift</span>
                     </button>
 
                     <!-- 3. Tugaskan Jadwal (Aksen Hijau Gelap) -->
-                    <button type="button" onclick="openAssignModal()" class="flex items-center justify-center space-x-1.5 sm:space-x-2 bg-emerald-800/90 hover:bg-emerald-900 text-white border border-white/20 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold shadow-sm transition-all cursor-pointer">
-                        <svg class="w-4 h-4 text-emerald-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button type="button" onclick="openAssignModal()" class="flex items-center justify-center space-x-1 sm:space-x-2 bg-emerald-800/90 hover:bg-emerald-900 text-white border border-white/20 px-2 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-[13px] font-bold shadow-sm transition-all cursor-pointer">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                         </svg>
-                        <span class="truncate">Tugaskan Jadwal</span>
+                        <span class="hidden sm:inline truncate">Tugaskan Jadwal</span>
+                        <span class="sm:hidden whitespace-nowrap">Plot Jadwal</span>
                     </button>
 
                     <!-- 4. Export Excel (Aksen Kaca Elegan) -->
-                    <a href="{{ route('hrd.shift.export-excel', request()->all()) }}" class="flex items-center justify-center space-x-1.5 sm:space-x-2 bg-black/20 hover:bg-black/30 text-white border border-white/20 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold transition-all cursor-pointer">
-                        <svg class="w-4 h-4 text-emerald-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <a href="{{ route('hrd.shift.export-excel', request()->all()) }}" class="flex items-center justify-center space-x-1 sm:space-x-2 bg-black/20 hover:bg-black/30 text-white border border-white/20 px-2 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-[13px] font-bold transition-all cursor-pointer">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                         </svg>
-                        <span class="truncate">Export Excel</span>
+                        <span class="whitespace-nowrap">Export Excel</span>
                     </a>
                 </div>
             </div>
@@ -76,7 +82,7 @@
 
     <!-- Alert Notifications -->
     @if(session('success'))
-        <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3.5 rounded-xl text-xs font-semibold flex items-center space-x-3 shadow-sm">
+        <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 sm:py-3.5 rounded-xl text-xs font-semibold flex items-center space-x-3 shadow-sm">
             <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             <span>{{ session('success') }}</span>
         </div>
@@ -94,18 +100,20 @@
     @endif
 
     <!-- TAB NAVIGATOR (Responsive on mobile, unchanged on desktop) -->
-    <div class="flex items-center space-x-2 border-b border-slate-200 pb-3 overflow-x-auto no-scrollbar">
+    <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:space-x-2 sm:border-b sm:border-slate-200 sm:pb-3">
         <a href="{{ route('hrd.shift.index', array_merge(request()->except('page', 'swap_page'), ['tab' => 'jadwal'])) }}"
-           class="inline-flex items-center space-x-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0 {{ ($activeTab ?? 'jadwal') === 'jadwal' ? 'bg-[#11763e] text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' }}">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-            <span>Plotting Jadwal & Master Shift</span>
+           class="inline-flex items-center justify-center space-x-1.5 sm:space-x-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-center {{ ($activeTab ?? 'jadwal') === 'jadwal' ? 'bg-[#11763e] text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            <span class="hidden sm:inline">Plotting Jadwal & Master Shift</span>
+            <span class="sm:hidden">Jadwal & Shift</span>
         </a>
         <a href="{{ route('hrd.shift.index', array_merge(request()->except('page', 'swap_page'), ['tab' => 'tukar_shift'])) }}"
-           class="inline-flex items-center space-x-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0 {{ ($activeTab ?? 'jadwal') === 'tukar_shift' ? 'bg-[#11763e] text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' }}">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
-            <span>Persetujuan Tukar Shift</span>
+           class="inline-flex items-center justify-center space-x-1.5 sm:space-x-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-center {{ ($activeTab ?? 'jadwal') === 'tukar_shift' ? 'bg-[#11763e] text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' }}">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+            <span class="hidden sm:inline">Persetujuan Tukar Shift</span>
+            <span class="sm:hidden">Tukar Shift</span>
             @if(($pendingHrdSwapCount ?? 0) > 0)
-                <span class="bg-rose-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full animate-pulse">
+                <span class="bg-rose-500 text-white text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full animate-pulse ml-1 shrink-0">
                     {{ $pendingHrdSwapCount }}
                 </span>
             @endif
@@ -115,26 +123,33 @@
     @if(($activeTab ?? 'jadwal') === 'jadwal')
     <!-- SECTION 1: MASTER DATA SHIFT -->
     <div class="bg-white rounded-2xl p-4 sm:p-5 md:p-6 border border-slate-200 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-5">
-            <div class="flex items-start sm:items-center space-x-3">
-                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5 sm:mt-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5">
+            <div class="flex items-start sm:items-center justify-between sm:justify-start gap-2.5 w-full sm:w-auto">
+                <div class="flex items-start sm:items-center space-x-2.5 sm:space-x-3 min-w-0">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5 sm:mt-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="text-sm sm:text-lg font-bold text-slate-800 truncate">Master Data Shift Kerja</h2>
+                        <p class="text-[11px] sm:text-xs text-slate-500 line-clamp-1 sm:line-clamp-none">Konfigurasi jam masuk, jam pulang, toleransi keterlambatan, dan penanda lintas hari.</p>
+                    </div>
                 </div>
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-800">Master Data Shift Kerja</h2>
-                    <p class="text-xs text-slate-500">Konfigurasi jam masuk, jam pulang, toleransi keterlambatan, dan penanda lintas hari.</p>
-                </div>
+                <!-- Tombol Mobile: + Shift Baru di sebelah kanan header agar rapi -->
+                <button type="button" onclick="openAddShiftModal()" class="sm:hidden text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer shrink-0 whitespace-nowrap">
+                    + Shift Baru
+                </button>
             </div>
-            <button type="button" onclick="openAddShiftModal()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3.5 py-2 sm:py-1.5 rounded-lg transition-colors cursor-pointer inline-flex items-center justify-center space-x-1 self-start sm:self-auto shrink-0 whitespace-nowrap">
+            <!-- Tombol Desktop: + Shift Baru -->
+            <button type="button" onclick="openAddShiftModal()" class="hidden sm:inline-flex text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer items-center justify-center space-x-1 shrink-0 whitespace-nowrap">
                 <span>+ Shift Baru</span>
             </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             @forelse($shifts as $shift)
-                <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 hover:bg-white hover:border-slate-300 transition-all flex flex-col justify-between group shadow-xs">
+                <div class="border border-slate-200 rounded-xl p-3.5 sm:p-4 bg-slate-50/50 hover:bg-white hover:border-slate-300 transition-all flex flex-col justify-between group shadow-xs">
                     <div>
-                        <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center justify-between mb-2 sm:mb-2.5">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold text-white shadow-xs" style="background-color: {{ $shift->warna }}">
                                 {{ $shift->kode_shift ?? 'SHIFT' }}
                             </span>
@@ -148,13 +163,15 @@
                             @endif
                         </div>
 
-                        <h3 class="text-sm font-bold text-slate-800 mb-1 group-hover:text-emerald-700 transition-colors">{{ $shift->nama_shift }}</h3>
-                        <div class="text-lg font-black text-slate-900 tracking-tight mb-2">
-                            {{ substr($shift->jam_masuk, 0, 5) }} - {{ substr($shift->jam_pulang, 0, 5) }}
-                            <span class="text-xs font-semibold text-slate-500">WIB</span>
+                        <div class="flex items-baseline justify-between sm:block mb-1 sm:mb-2">
+                            <h3 class="text-sm font-bold text-slate-800 group-hover:text-emerald-700 transition-colors">{{ $shift->nama_shift }}</h3>
+                            <div class="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                                {{ substr($shift->jam_masuk, 0, 5) }} - {{ substr($shift->jam_pulang, 0, 5) }}
+                                <span class="text-[11px] sm:text-xs font-semibold text-slate-500">WIB</span>
+                            </div>
                         </div>
 
-                        <div class="space-y-1.5 text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-100 mb-3">
+                        <div class="space-y-1 sm:space-y-1.5 text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-100 mb-2.5 sm:mb-3">
                             <div class="flex items-center justify-between text-[11px]">
                                 <span class="text-slate-400">Toleransi Masuk:</span>
                                 <span class="font-bold text-emerald-700">{{ $shift->toleransi_menit }} Menit</span>

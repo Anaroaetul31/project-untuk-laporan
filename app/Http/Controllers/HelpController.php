@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Employee;
+use App\Models\Schedule;
 use App\Models\Setting;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -40,11 +41,11 @@ class HelpController extends Controller
         $jamPulang = $setting && $setting->jam_pulang ? substr($setting->jam_pulang, 0, 5) : '16:00';
         $namaKantor = $setting && $setting->nama_kantor ? $setting->nama_kantor : 'CV Akses Digital';
         $radius = $setting && $setting->radius_toleransi ? $setting->radius_toleransi : 500;
-        $latKantor = $setting && $setting->latitude ? $setting->latitude : '-6.200000';
-        $lngKantor = $setting && $setting->longitude ? $setting->longitude : '106.816666';
+        $latKantor = $setting && $setting->kantor_lat ? $setting->kantor_lat : '-6.7103751';
+        $lngKantor = $setting && $setting->kantor_lng ? $setting->kantor_lng : '108.5429418';
 
         // Deteksi Shift Pegawai jika ada
-        $scheduleToday = $employee ? \App\Models\Schedule::with('shift')->where('employee_id', $employee->id)->where('date', Carbon::today()->toDateString())->first() : null;
+        $scheduleToday = $employee ? Schedule::with('shift')->where('employee_id', $employee->id)->where('date', Carbon::today()->toDateString())->first() : null;
         $activeShift = ($scheduleToday && $scheduleToday->shift) ? $scheduleToday->shift : ($employee && $employee->default_shift_id ? $employee->defaultShift : null);
         $shiftName = $activeShift ? $activeShift->nama_shift : 'Reguler Kantor';
         $toleransiMenit = $activeShift ? (int) $activeShift->toleransi_menit : 15;
@@ -84,7 +85,7 @@ class HelpController extends Controller
                 ."• **Status Terlambat:** Jika presensi masuk dilakukan **lewat dari {$toleransiMenit} menit setelah jam {$jamMasuk} WIB**, sistem otomatis mencatat status **Terlambat** beserta selisih menitnya.\n"
                 ."• **Presensi Pulang:** Tombol presensi pulang dibuka mulai pukul **{$jamPulang} WIB**."
                 .$overnightNote."\n\n"
-                ."Catatan: Disarankan melakukan presensi sebelum jam masuk agar kehadiran tercatat tepat waktu.";
+                .'Catatan: Disarankan melakukan presensi sebelum jam masuk agar kehadiran tercatat tepat waktu.';
             $suggestions = ['Cara absen masuk', 'Radius lokasi kantor', 'Kendala kamera wajah'];
         }
 

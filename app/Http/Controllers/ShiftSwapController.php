@@ -9,6 +9,7 @@ use App\Models\ShiftSwap;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class ShiftSwapController extends Controller
 {
@@ -37,7 +38,10 @@ class ShiftSwapController extends Controller
 
         // Daftar rekan kerja aktif (selain diri sendiri)
         $colleagues = Employee::where('id', '!=', $employee->id)
-            ->where('status', 'aktif')
+            ->where(function ($q) {
+                $q->whereNotIn('status', ['Nonaktif', 'Resign'])
+                    ->orWhereNull('status');
+            })
             ->orderBy('full_name', 'asc')
             ->get();
 
@@ -101,7 +105,7 @@ class ShiftSwapController extends Controller
                     'formatted_date' => $s->date->locale('id')->translatedFormat('l, d M Y'),
                     'shift_id' => $s->shift_id,
                     'shift_name' => $s->shift_name ?? ($s->shift->nama_shift ?? 'Shift'),
-                    'jam' => substr($s->start_time ?? ($s->shift->jam_masuk ?? ''), 0, 5) . ' - ' . substr($s->end_time ?? ($s->shift->jam_pulang ?? ''), 0, 5) . ' WIB',
+                    'jam' => substr($s->start_time ?? ($s->shift->jam_masuk ?? ''), 0, 5).' - '.substr($s->end_time ?? ($s->shift->jam_pulang ?? ''), 0, 5).' WIB',
                     'warna' => $s->shift->warna ?? '#10b981',
                     'lintas_hari' => (bool) ($s->lintas_hari || ($s->shift && $s->shift->lintas_hari)),
                 ];
@@ -126,12 +130,17 @@ class ShiftSwapController extends Controller
 
         $validated = $request->validate([
             'pengaju_jadwal_id' => 'required|exists:jadwal_kerja,id',
-            'rekan_id' => 'required|exists:pegawai,id|different:pengaju_id',
+            'rekan_id' => [
+                'required',
+                'exists:pegawai,id',
+                Rule::notIn([$employee->id]),
+            ],
             'rekan_jadwal_id' => 'required|exists:jadwal_kerja,id',
             'alasan' => 'required|string|max:500',
         ], [
             'pengaju_jadwal_id.required' => 'Pilih jadwal shift Anda yang ingin ditukar.',
             'rekan_id.required' => 'Pilih rekan kerja yang ingin diajak tukar shift.',
+            'rekan_id.not_in' => 'Anda tidak dapat bertukar shift dengan diri sendiri.',
             'rekan_jadwal_id.required' => 'Pilih jadwal shift rekan yang ingin Anda gantikan.',
             'alasan.required' => 'Alasan penukaran shift wajib diisi.',
         ]);
@@ -144,10 +153,14 @@ class ShiftSwapController extends Controller
             ->where('employee_id', $validated['rekan_id'])
             ->firstOrFail();
 
+        if ($mySchedule->id === $peerSchedule->id) {
+            return redirect()->back()->with('error', 'Jadwal yang dipilih untuk ditukar tidak boleh sama.');
+        }
+
         // Cek apakah jadwal tersebut sudah pernah diajukan dan masih berstatus aktif
         $existing = ShiftSwap::where(function ($q) use ($mySchedule, $peerSchedule) {
-            $q->where('pengaju_jadwal_id', $mySchedule->id)
-                ->orWhere('rekan_jadwal_id', $peerSchedule->id);
+            $q->whereIn('pengaju_jadwal_id', [$mySchedule->id, $peerSchedule->id])
+                ->orWhereIn('rekan_jadwal_id', [$mySchedule->id, $peerSchedule->id]);
         })->whereIn('status_akhir', ['menunggu_rekan', 'menunggu_hrd'])->first();
 
         if ($existing) {
@@ -155,10 +168,10 @@ class ShiftSwapController extends Controller
         }
 
         // Generate Kode Pengajuan Unik: TS-YYYYMM-XXXX
-        $prefix = 'TS-' . date('Ym') . '-';
-        $latest = ShiftSwap::where('kode_pengajuan', 'LIKE', $prefix . '%')->latest('id')->first();
+        $prefix = 'TS-'.date('Ym').'-';
+        $latest = ShiftSwap::where('kode_pengajuan', 'LIKE', $prefix.'%')->latest('id')->first();
         $nextNum = $latest ? ((int) substr($latest->kode_pengajuan, -4) + 1) : 1;
-        $kodePengajuan = $prefix . str_pad($nextNum, 4, '0', STR_PAD_LEFT);
+        $kodePengajuan = $prefix.str_pad($nextNum, 4, '0', STR_PAD_LEFT);
 
         ShiftSwap::create([
             'kode_pengajuan' => $kodePengajuan,
@@ -301,7 +314,7 @@ class ShiftSwapController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return redirect()->back()->with('error', 'Gagal memproses pertukaran jadwal: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal memproses pertukaran jadwal: '.$e->getMessage());
         }
     }
 
