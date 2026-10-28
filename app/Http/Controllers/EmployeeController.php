@@ -278,6 +278,16 @@ class EmployeeController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
+        if (! empty($validated['phone_number'])) {
+            $phone = preg_replace('/[^0-9]/', '', (string) $validated['phone_number']);
+            if (str_starts_with($phone, '62')) {
+                $phone = '0'.substr($phone, 2);
+            } elseif (! str_starts_with($phone, '0')) {
+                $phone = '0'.$phone;
+            }
+            $validated['phone_number'] = $phone;
+        }
+
         $validated['office_id'] = $request->input('office_id', 1);
         $validated['annual_leave_quota'] = $validated['annual_leave_quota'] ?? 12;
 

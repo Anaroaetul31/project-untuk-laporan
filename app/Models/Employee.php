@@ -106,4 +106,24 @@ class Employee extends Authenticatable
     {
         return $this->hasMany(OvertimeRequest::class, 'employee_id');
     }
+
+    /**
+     * Accessor: Pastikan nomor telepon selalu berawalan '0' saat ditampilkan
+     */
+    public function getPhoneNumberAttribute($value): ?string
+    {
+        if (empty($value)) {
+            return null;
+        }
+
+        $cleaned = preg_replace('/[^0-9]/', '', (string) $value);
+        if (str_starts_with($cleaned, '62')) {
+            return '0' . substr($cleaned, 2);
+        }
+        if (! str_starts_with($cleaned, '0')) {
+            return '0' . $cleaned;
+        }
+
+        return $cleaned;
+    }
 }
