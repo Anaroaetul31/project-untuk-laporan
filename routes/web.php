@@ -9,6 +9,7 @@ use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\RekapAbsensiController;
+use App\Http\Controllers\RolePermissionController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\ShiftSwapController;
@@ -953,6 +954,13 @@ Route::prefix('hrd')->middleware('auth')->group(function () {
     // Persetujuan Tukar Shift oleh HRD
     Route::post('/shift/swap/{id}/approve', [ShiftSwapController::class, 'hrdApprove'])->name('hrd.shift.swap.approve');
     Route::post('/shift/swap/{id}/reject', [ShiftSwapController::class, 'hrdReject'])->name('hrd.shift.swap.reject');
+
+    // Manajemen Role & Hak Akses (Permissions Spatie)
+    Route::get('/roles', [RolePermissionController::class, 'index'])->name('hrd.roles.index');
+    Route::post('/roles', [RolePermissionController::class, 'storeRole'])->name('hrd.roles.store');
+    Route::delete('/roles/{id}', [RolePermissionController::class, 'destroyRole'])->name('hrd.roles.destroy');
+    Route::put('/roles/{id}/permissions', [RolePermissionController::class, 'updateRolePermissions'])->name('hrd.roles.update-permissions');
+    Route::post('/roles/assign-user', [RolePermissionController::class, 'assignUserRole'])->name('hrd.roles.assign-user');
 });
 
 // Tukar Shift Pegawai (Shift Swap Antar Karyawan)

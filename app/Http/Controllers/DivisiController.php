@@ -104,8 +104,9 @@ class DivisiController extends Controller
 
         $divisi->update($validated);
 
-        // Jika nama divisi diubah, perbarui juga pegawai terkait agar sinkron
+        // Jika nama divisi diubah, perbarui juga data jabatan dan pegawai terkait agar selalu sinkron
         if ($oldName !== $validated['nama_divisi']) {
+            Jabatan::where('divisi', $oldName)->update(['divisi' => $validated['nama_divisi']]);
             Employee::where('department', $oldName)->update(['department' => $validated['nama_divisi']]);
         }
 

@@ -184,74 +184,63 @@
         <div class="block md:hidden space-y-3">
             @forelse($jabatans as $index => $item)
                 <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-emerald-300 transition-colors shadow-sm">
-                    <!-- Header: Nomor, Nama Jabatan & Status -->
-                    <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[11px] font-bold text-slate-400 font-mono">#{{ $index + 1 }}</span>
-                                <h3 class="font-bold text-slate-800 text-[14px] leading-snug">{{ $item->nama_jabatan }}</h3>
+                    <div class="flex items-start justify-between gap-2 mb-2.5">
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[11px] font-bold text-slate-400">#{{ $index + 1 }}</span>
+                                <h3 class="font-bold text-slate-800 text-sm leading-snug">{{ $item->nama_jabatan }}</h3>
                             </div>
                             @if($item->deskripsi)
                                 <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">{{ $item->deskripsi }}</p>
                             @endif
                         </div>
-                        @if($item->status === 'aktif')
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0 whitespace-nowrap shadow-2xs">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        @if(strtolower($item->status ?? '') === 'aktif')
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1"></span>
                                 Aktif
                             </span>
                         @else
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0 whitespace-nowrap">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mr-1"></span>
                                 Nonaktif
                             </span>
                         @endif
                     </div>
 
-                    <!-- Body: Grid Info (Divisi, Kode, Gaji Pokok, Pegawai) -->
-                    <div class="grid grid-cols-2 gap-2.5 py-3">
-                        <div class="bg-slate-50/80 border border-slate-100 rounded-xl p-2.5 flex flex-col justify-between">
-                            <span class="text-[9.5px] uppercase font-bold text-slate-400 tracking-wider block mb-1">Divisi</span>
-                            <div class="font-bold text-emerald-800 text-xs leading-snug break-words">
-                                {{ $item->divisi ?: '-' }}
-                            </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs py-2.5 my-2 border-y border-slate-100 bg-slate-50/60 rounded-lg px-2.5">
+                        <div>
+                            <div class="text-[10px] uppercase font-bold text-slate-400">Divisi</div>
+                            <div class="font-semibold text-emerald-800 truncate">{{ $item->divisi ?: '-' }}</div>
                         </div>
-                        <div class="bg-slate-50/80 border border-slate-100 rounded-xl p-2.5 flex flex-col justify-between">
-                            <span class="text-[9.5px] uppercase font-bold text-slate-400 tracking-wider block mb-1">Kode</span>
-                            <div>
-                                <span class="bg-white text-slate-700 font-mono text-[11px] px-2 py-0.5 rounded-md font-bold border border-slate-200 shadow-2xs inline-block">
-                                    {{ $item->kode_jabatan }}
-                                </span>
-                            </div>
+                        <div>
+                            <div class="text-[10px] uppercase font-bold text-slate-400">Kode</div>
+                            <div class="font-mono font-semibold text-slate-700">{{ $item->kode_jabatan }}</div>
                         </div>
-                        <div class="bg-slate-50/80 border border-slate-100 rounded-xl p-2.5 flex flex-col justify-between">
-                            <span class="text-[9.5px] uppercase font-bold text-slate-400 tracking-wider block mb-1">Gaji Pokok</span>
-                            <div class="font-mono font-bold text-slate-800 text-xs leading-snug">
-                                Rp {{ number_format($item->gaji_pokok, 0, ',', '.') }}
-                            </div>
+                        <div>
+                            <div class="text-[10px] uppercase font-bold text-slate-400">Gaji Pokok</div>
+                            <div class="font-mono font-bold text-slate-800 text-[11px]">Rp {{ number_format($item->gaji_pokok, 0, ',', '.') }}</div>
                         </div>
-                        <div class="bg-slate-50/80 border border-slate-100 rounded-xl p-2.5 flex flex-col justify-between">
-                            <span class="text-[9.5px] uppercase font-bold text-slate-400 tracking-wider block mb-1">Pegawai</span>
-                            <div class="inline-flex items-center text-xs font-bold {{ $item->total_pegawai > 0 ? 'text-emerald-700' : 'text-slate-500' }}">
-                                <svg class="w-3.5 h-3.5 mr-1 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                                <span>{{ $item->total_pegawai }} Orang</span>
+                        <div>
+                            <div class="text-[10px] uppercase font-bold text-slate-400">Pegawai</div>
+                            <div class="font-semibold text-slate-700 flex items-center">
+                                <svg class="w-3.5 h-3.5 mr-1 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                {{ $item->total_pegawai }} Orang
                             </div>
                         </div>
                     </div>
 
-                    <!-- Footer: Tombol Aksi -->
-                    <div class="pt-2.5 border-t border-slate-100 flex items-center justify-end gap-2">
+                    <div class="flex items-center justify-end space-x-2 pt-1">
                         <button type="button" 
                                 onclick='openEditModal(@json($item))'
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-xl transition-all cursor-pointer shadow-2xs">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                            <span>Edit</span>
+                                class="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors">
+                            <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            Edit
                         </button>
                         <button type="button" 
                                 onclick="openDeleteModal('{{ $item->id }}', '{{ addslashes($item->nama_jabatan) }}', {{ $item->total_pegawai }})"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 rounded-xl transition-all cursor-pointer shadow-2xs">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                            <span>Hapus</span>
+                                class="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors">
+                            <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            Hapus
                         </button>
                     </div>
                 </div>
@@ -285,7 +274,7 @@
                             <td class="py-4 px-4">
                                 <div class="font-bold text-slate-800">{{ $item->nama_jabatan }}</div>
                                 @if($item->deskripsi)
-                                    <div class="text-[11px] text-slate-400 max-w-xs truncate mt-0.5">{{ $item->deskripsi }}</div>
+                                    <div class="text-[11px] text-slate-500 mt-1 leading-relaxed">{{ $item->deskripsi }}</div>
                                 @endif
                             </td>
                             <td class="py-4 px-4">
@@ -308,7 +297,7 @@
                                 </span>
                             </td>
                             <td class="py-4 px-4 text-center">
-                                @if($item->status === 'aktif')
+                                @if(strtolower($item->status ?? '') === 'aktif')
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
                                         Aktif
