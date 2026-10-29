@@ -438,17 +438,17 @@
         <div class="h-full">
             <!-- Validasi Sensor Card -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden h-full flex flex-col">
-                <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <div class="p-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mr-3">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
                         </div>
-                        <div class="min-w-0">
-                            <h3 class="text-xs sm:text-sm font-bold text-slate-800 leading-tight">Cek Lokasi GPS</h3>
-                            <p class="text-slate-500 text-[10px] truncate mt-0.5">Mengecek posisi Anda di area kantor</p>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800">Cek Lokasi GPS</h3>
+                            <p class="text-slate-500" style="font-size: 10px;">Mengecek apakah Anda berada di area kantor</p>
                         </div>
                     </div>
-                    <div class="bg-emerald-50 text-emerald-700 font-bold px-2.5 py-1 rounded-full border border-emerald-200/90 text-[10px] whitespace-nowrap shrink-0 shadow-2xs">
+                    <div class="bg-emerald-50 text-emerald-700 font-bold px-2 py-1 rounded-full border border-emerald-200" style="font-size: 10px;">
                         Sinyal GPS Bagus
                     </div>
                 </div>
@@ -456,62 +456,60 @@
                 <div class="p-5 flex flex-col flex-1 gap-5">
                     <!-- Status Radius Box -->
                     <?php $setting = \App\Models\Setting::first(); ?>
-                    <div id="status-radius-box" class="border rounded-2xl p-3.5 sm:p-4 flex items-start gap-3 relative overflow-hidden transition-all duration-300 shrink-0" style="background-color: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2);">
-                        <div class="absolute right-0 top-0 w-24 h-24 bg-emerald-100 rounded-full blur-2xl -mr-10 -mt-10 opacity-60 pointer-events-none"></div>
+                    <div id="status-radius-box" class="border rounded-xl p-4 flex items-start relative overflow-hidden transition-colors duration-300 shrink-0" style="background-color: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2);">
+                        <div class="absolute right-0 top-0 w-24 h-24 bg-emerald-100 rounded-full blur-2xl -mr-10 -mt-10 opacity-60"></div>
                         
-                        <div id="status-radius-icon-box" class="w-9 h-9 rounded-xl bg-white border border-emerald-200 flex items-center justify-center shrink-0 shadow-xs z-10">
-                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        <div id="status-radius-icon-box" class="w-10 h-10 rounded-full bg-white border border-emerald-200 flex items-center justify-center mr-3 shrink-0 shadow-sm z-10">
+                            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                         </div>
-                        <div class="z-10 min-w-0 flex-1">
-                            <h4 id="status-radius-title" class="text-xs sm:text-sm font-bold text-emerald-800 leading-snug">Menghitung Jarak...</h4>
-                            <p id="status-radius-jarak" class="text-slate-600 text-[11px] mt-0.5 leading-tight">Mencari sinyal GPS...</p>
-                            <p class="text-slate-400 text-[10px] mt-1 leading-tight">Batas radius kantor: {{ $setting->radius_toleransi ?? 500 }}m</p>
+                        <div class="z-10">
+                            <h4 id="status-radius-title" class="text-sm font-bold text-emerald-800">Menghitung Jarak...</h4>
+                            <p id="status-radius-jarak" class="text-slate-600 mt-1" style="font-size: 11px;">Mencari sinyal GPS...</p>
+                            <p class="text-slate-400 mt-0.5" style="font-size: 10px;">Jarak maksimal dari kantor: {{ $setting->radius_toleransi ?? 500 }} meter</p>
                         </div>
-                        <div class="z-10 shrink-0 flex items-center">
-                            <span class="inline-flex items-center gap-1 bg-emerald-100/90 text-emerald-800 text-[10px] font-bold px-2 py-1 rounded-lg border border-emerald-200/80 shadow-2xs whitespace-nowrap">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                Akurasi Bagus
-                            </span>
+                        <div class="ml-auto z-10 flex flex-col items-end">
+                            <span class="text-white font-bold px-2 py-0.5 rounded uppercase tracking-wider mb-1" style="background-color: #0f3d2e; font-size: 10px;">Akurasi</span>
+                            <span class="bg-emerald-500 text-white font-bold px-2 py-0.5 rounded" style="font-size: 10px;">Bagus</span>
                         </div>
                     </div>
 
                     <!-- Location Details -->
-                    <div class="space-y-3 pt-1 shrink-0 text-xs">
-                        <div class="flex items-start gap-2.5">
-                            <svg class="w-4 h-4 text-slate-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                            <div class="min-w-0 flex-1">
+                    <div class="space-y-4 pt-1 shrink-0">
+                        <div class="flex items-start">
+                            <svg class="w-4 h-4 text-slate-400 mr-3 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <div>
                                 <h5 class="text-xs font-bold text-slate-800">{{ $setting->nama_kantor ?? 'CV Akses Digital' }}</h5>
-                                <p class="text-slate-500 mt-0.5 text-[11px] leading-relaxed">Jl. Tuparev, Kedawung, Cirebon, Jawa Barat 45153</p>
+                                <p class="text-slate-500 mt-0.5 leading-relaxed" style="font-size: 11px;">Jl. Tuparev, Kedawung, Cirebon, Jawa Barat 45153</p>
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center text-slate-500 shrink-0">
-                                <svg class="w-4 h-4 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path></svg>
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center text-slate-500">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path></svg>
                                 Internet Aktif:
                             </div>
-                            <span id="network-status" class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded text-[11px] truncate text-right">Mendeteksi Jaringan...</span>
+                            <span id="network-status" class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">Mendeteksi Jaringan...</span>
                         </div>
 
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center text-slate-500 shrink-0">
-                                <svg class="w-4 h-4 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center text-slate-500">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
                                 Keamanan Data:
                             </div>
-                            <span class="font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded text-[11px] whitespace-nowrap">Aman & Rahasia</span>
+                            <span class="font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded">Aman & Rahasia</span>
                         </div>
 
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center text-slate-500 shrink-0">
-                                <svg class="w-4 h-4 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center text-slate-500">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 Shift Aktif:
                             </div>
-                            <span class="font-semibold px-2 py-0.5 rounded-lg text-[10.5px] shadow-2xs text-white max-w-[210px] truncate text-right" style="background-color: {{ $pengaturan_absensi['warna_shift'] ?? '#10b981' }}">
-                                {{ $pengaturan_absensi['nama_shift'] ?? 'Reguler' }} ({{ substr($pengaturan_absensi['jam_masuk'] ?? '08:00', 0, 5) }} - {{ substr($pengaturan_absensi['jam_pulang'] ?? '16:00', 0, 5) }})
+                            <span class="font-bold px-2 py-0.5 rounded text-[11px] shadow-2xs text-white" style="background-color: {{ $pengaturan_absensi['warna_shift'] ?? '#10b981' }}">
+                                {{ $pengaturan_absensi['nama_shift'] ?? 'Reguler' }} ({{ substr($pengaturan_absensi['jam_masuk'] ?? '08:00', 0, 5) }} - {{ substr($pengaturan_absensi['jam_pulang'] ?? '16:00', 0, 5) }} WIB{{ !empty($pengaturan_absensi['lintas_hari']) ? ' • Lintas Hari' : '' }})
                             </span>
                         </div>
                         @if(!empty($pengaturan_absensi['toleransi_menit']))
-                        <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                        <div class="flex items-center justify-between text-[11px] text-slate-500">
                             <span class="text-slate-400">Toleransi Masuk:</span>
                             <span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
                                 {{ $pengaturan_absensi['toleransi_menit'] }} Menit

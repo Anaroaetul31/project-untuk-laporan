@@ -125,7 +125,7 @@ class AttendanceController extends Controller
                 }
             }
 
-            if (!$isHoliday && !$activeShift && $employee->default_shift_id) {
+            if (! $isHoliday && ! $activeShift && $employee->default_shift_id) {
                 $activeShift = Shift::find($employee->default_shift_id);
             }
 
@@ -169,7 +169,7 @@ class AttendanceController extends Controller
 
             // Batas waktu buka presensi masuk (60 menit sebelum jam masuk shift)
             $jamMasukSetting = $pengaturan_absensi['jam_masuk'];
-            $jamMasukClean = strlen($jamMasukSetting) === 5 ? $jamMasukSetting . ':00' : $jamMasukSetting;
+            $jamMasukClean = strlen($jamMasukSetting) === 5 ? $jamMasukSetting.':00' : $jamMasukSetting;
             $pengaturan_absensi['jam_buka_masuk'] = Carbon::createFromFormat('H:i:s', $jamMasukClean)->subMinutes(60)->format('H:i:s');
             $pengaturan_absensi['is_holiday'] = $isHoliday;
             $pengaturan_absensi['holiday_name'] = $holidayName;
@@ -343,7 +343,7 @@ class AttendanceController extends Controller
             }
         }
 
-        if (!$isHoliday && !$activeShift && $employee->default_shift_id) {
+        if (! $isHoliday && ! $activeShift && $employee->default_shift_id) {
             $activeShift = Shift::find($employee->default_shift_id);
         }
 

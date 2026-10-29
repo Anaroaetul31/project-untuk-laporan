@@ -145,7 +145,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the employee profile associated with the user.
+     * Relasi ke model Employee berdasarkan email
      */
     public function employee()
     {
@@ -172,8 +172,8 @@ class User extends Authenticatable
     {
         $currentRole = strtolower($this->role);
 
-        // Super admin / admin typically has access to everything
-        if (in_array($currentRole, ['admin', 'super_admin'], true)) {
+        // Super admin, admin, and manager have access to everything
+        if (in_array($currentRole, ['admin', 'super_admin', 'manager'], true)) {
             return true;
         }
 
@@ -197,18 +197,18 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user is Admin.
+     * Check if user is Admin / Manager.
      */
     public function isAdmin(): bool
     {
-        return in_array(strtolower($this->role), ['admin', 'super_admin'], true);
+        return in_array(strtolower($this->role), ['admin', 'super_admin', 'manager'], true);
     }
 
     /**
-     * Check if user is HRD or Admin.
+     * Check if user is HRD, Manager, or Admin.
      */
     public function isHrd(): bool
     {
-        return in_array(strtolower($this->role), ['admin', 'super_admin', 'hrd'], true);
+        return in_array(strtolower($this->role), ['admin', 'super_admin', 'manager', 'hrd'], true);
     }
 }
