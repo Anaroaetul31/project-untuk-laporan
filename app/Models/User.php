@@ -141,4 +141,12 @@ class User extends Authenticatable
 
         return is_array($decoded) ? array_merge($defaults, $decoded) : $defaults;
     }
+
+    /**
+     * Relasi ke model Employee berdasarkan email
+     */
+    public function employee()
+    {
+        return $this->hasOne(Employee::class, 'email', 'email');
+    }
 }
