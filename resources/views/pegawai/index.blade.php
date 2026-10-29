@@ -70,16 +70,16 @@
                 <div class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-none mb-1.5 sm:mb-2">{{ $totalEmployees ?? $employees->total() }}</div>
                 <div class="text-[9px] sm:text-[10px] font-bold bg-emerald-50 text-emerald-600 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-emerald-100/50 inline-block">Terdaftar</div>
             </div>
-            <div class="border-t border-slate-50 pt-2 sm:pt-3 flex items-start space-x-1.5 sm:space-x-2">
-                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                <span class="text-[10px] sm:text-[11px] text-slate-500 leading-tight">100% Terverifikasi<span class="hidden sm:inline"><br>Biometrik</span></span>
+            <div class="border-t border-slate-50 pt-2 sm:pt-3 flex items-center space-x-1.5 sm:space-x-2">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                <span class="text-[10px] sm:text-[11px] text-slate-500 leading-tight">Data Terverifikasi</span>
             </div>
         </div>
 
         <!-- Card 2: HADIR DI KANTOR (WFO) -->
         <div class="metric-card bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-emerald-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-2 sm:mb-4">
-                <span class="text-[9px] sm:text-[10px] font-bold text-emerald-700 uppercase tracking-wider leading-tight">HADIR (WFO)</span>
+                <span class="text-[9px] sm:text-[10px] font-bold text-emerald-700 uppercase tracking-wider leading-tight">BEKERJA DI KANTOR (WFO)</span>
                 <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                     <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                 </div>
@@ -88,51 +88,54 @@
                 <div class="text-2xl sm:text-4xl font-extrabold text-emerald-600 leading-none">{{ $totalWfo ?? 0 }}</div>
                 <div class="text-[10px] sm:text-[11px] font-semibold text-slate-400 mb-0.5 sm:mb-1 truncate">/ {{ $totalEmployees ?? $employees->total() }} Pegawai</div>
             </div>
+            @php
+                $pctWfo = ($totalEmployees > 0) ? round((($totalWfo ?? 0) / $totalEmployees) * 100) : 0;
+            @endphp
             <div class="w-full h-1 sm:h-1.5 bg-slate-100 rounded-full mb-2 sm:mb-3 overflow-hidden">
-                <div class="h-full bg-emerald-600 rounded-full w-[94.5%]"></div>
+                <div class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: {{ $pctWfo }}%"></div>
             </div>
-            <div class="border-t border-slate-50 pt-2 sm:pt-3 flex items-start justify-between">
-                <div class="flex items-start space-x-1 sm:space-x-1.5">
-                    <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1 shrink-0"></div>
-                    <span class="text-[9px] sm:text-[10px] text-emerald-600 font-medium leading-tight">94.5% Keterisian</span>
+            <div class="border-t border-slate-50 pt-2 sm:pt-3 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-500">
+                <div class="flex items-center space-x-1 sm:space-x-1.5">
+                    <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></div>
+                    <span class="text-emerald-700 font-semibold">{{ $pctWfo }}% Dari Total</span>
                 </div>
-                <span class="text-[9px] sm:text-[10px] text-emerald-600 font-medium leading-tight text-right hidden sm:block">Menara Astra Lt.<br>28</span>
+                <span class="text-slate-400 truncate">Lokasi Kantor</span>
             </div>
         </div>
 
         <!-- Card 3: KERJA REMOTE (WFH) -->
         <div class="metric-card bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-blue-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-2 sm:mb-4">
-                <span class="text-[9px] sm:text-[10px] font-bold text-blue-700 uppercase tracking-wider leading-tight sm:mt-1">REMOTE (WFH)</span>
+                <span class="text-[9px] sm:text-[10px] font-bold text-blue-700 uppercase tracking-wider leading-tight sm:mt-1">KERJA JARAK JAUH (WFH)</span>
                 <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                     <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                 </div>
             </div>
             <div class="flex items-center space-x-2 sm:space-x-3 mb-2 sm:mb-5 mt-1 sm:mt-2">
                 <div class="text-2xl sm:text-4xl font-extrabold text-blue-600 leading-none">{{ $totalWfh ?? 0 }}</div>
-                <div class="text-[9px] sm:text-[10px] font-bold bg-blue-50 text-blue-600 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-blue-100/50">Remote</div>
+                <div class="text-[9px] sm:text-[10px] font-bold bg-blue-50 text-blue-600 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-blue-100/50">Pegawai Remote</div>
             </div>
             <div class="border-t border-slate-50 pt-2 sm:pt-3 flex items-center space-x-1.5 sm:space-x-2">
-                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                <span class="text-[10px] sm:text-[11px] text-slate-500 leading-tight truncate">IP Aman</span>
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-[10px] sm:text-[11px] text-slate-500 leading-tight truncate">Akses Presensi Online</span>
             </div>
         </div>
 
         <!-- Card 4: IZIN & CUTI -->
         <div class="metric-card bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-amber-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-amber-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
             <div class="flex justify-between items-start mb-2 sm:mb-4">
-                <span class="text-[9px] sm:text-[10px] font-bold text-amber-700 uppercase tracking-wider leading-tight sm:mt-1">IZIN & CUTI</span>
+                <span class="text-[9px] sm:text-[10px] font-bold text-amber-700 uppercase tracking-wider leading-tight sm:mt-1">SEDANG CUTI</span>
                 <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                     <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 12l4 4m0-4l-4 4"></path></svg>
                 </div>
             </div>
             <div class="flex items-center space-x-2 sm:space-x-3 mb-2 sm:mb-5 mt-1 sm:mt-2">
                 <div class="text-2xl sm:text-4xl font-extrabold text-amber-500 leading-none">{{ $totalCuti ?? 0 }}</div>
-                <div class="text-[9px] sm:text-[10px] font-bold bg-amber-50 text-amber-600 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-amber-100/50">Cuti</div>
+                <div class="text-[9px] sm:text-[10px] font-bold bg-amber-50 text-amber-600 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-amber-100/50">Pegawai Cuti</div>
             </div>
             <div class="border-t border-slate-50 pt-2 sm:pt-3 flex items-center space-x-1.5 sm:space-x-2">
-                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-14 0 9 9 0 0118 0z"></path></svg>
-                <span class="text-[10px] sm:text-[11px] text-slate-500 leading-tight truncate">Dari sistem</span>
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-[10px] sm:text-[11px] text-slate-500 leading-tight truncate">Izin Resmi Disetujui</span>
             </div>
         </div>
     </div>
@@ -407,26 +410,18 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                         </a>
 
-                        <!-- 3-Dots Dropdown Menu -->
-                        <div class="relative dropdown-container">
-                            <button type="button" onclick="toggleDropdown(this, event)" class="hover:text-slate-700 transition-colors p-1 rounded focus:outline-none" title="Pilihan Lain">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path></svg>
+                        <a href="{{ route('pegawai.edit', $employee->id) }}" class="hover:text-emerald-600 transition-colors p-1" title="Ubah Data Pegawai">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        </a>
+
+                        <!-- Direct Delete Trash Button -->
+                        <form action="{{ route('pegawai.destroy', $employee->id) }}" method="POST" class="inline delete-form" data-name="{{ $employee->full_name }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="hover:text-rose-600 transition-colors p-1 text-slate-400 hover:bg-rose-50 rounded-lg cursor-pointer" title="Hapus Pegawai">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                             </button>
-                            <div class="dropdown-menu hidden absolute right-0 bottom-full mb-2 w-36 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-30 text-xs">
-                                <a href="{{ route('pegawai.edit', $employee->id) }}" class="block w-full text-left px-3 py-1.5 text-slate-700 hover:bg-slate-50 flex items-center space-x-2 font-medium">
-                                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                                    <span>Ubah Data</span>
-                                </a>
-                                <form action="{{ route('pegawai.destroy', $employee->id) }}" method="POST" class="block w-full" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data {{ $employee->full_name }}?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="w-full text-left px-3 py-1.5 text-rose-600 hover:bg-rose-50 flex items-center space-x-2 font-medium">
-                                        <svg class="w-3.5 h-3.5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                        <span>Hapus</span>
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
+                        </form>
                     </div>
             </div>
             @empty
@@ -542,10 +537,10 @@
                             <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                             <span>Ubah</span>
                         </a>
-                        <form action="{{ route('pegawai.destroy', $employee->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data {{ $employee->full_name }}?');">
+                        <form action="{{ route('pegawai.destroy', $employee->id) }}" method="POST" class="inline delete-form" data-name="{{ $employee->full_name }}">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="w-8 h-8 text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/60 rounded-xl transition-colors flex items-center justify-center" title="Hapus">
+                            <button type="submit" class="w-8 h-8 text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/60 rounded-xl transition-colors flex items-center justify-center cursor-pointer" title="Hapus">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                             </button>
                         </form>
@@ -660,10 +655,10 @@
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     <span>Ubah</span>
                                 </a>
-                                <form action="{{ route('pegawai.destroy', $employee->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data {{ $employee->full_name }}?');">
+                                <form action="{{ route('pegawai.destroy', $employee->id) }}" method="POST" class="inline delete-form" data-name="{{ $employee->full_name }}">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="w-8 h-8 text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 rounded-lg transition-colors flex items-center justify-center shadow-2xs" title="Hapus">
+                                    <button type="submit" class="w-8 h-8 text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 rounded-lg transition-colors flex items-center justify-center shadow-2xs cursor-pointer" title="Hapus">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                     </button>
                                 </form>

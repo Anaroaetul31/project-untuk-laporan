@@ -34,30 +34,30 @@ class RolePermissionController extends Controller
         // Label manusiawi untuk permission
         $permissionLabels = [
             'presensi.masuk-pulang' => 'Absen Masuk & Pulang Biometrik',
-            'presensi.lihat-semua'  => 'Lihat Status Presensi Seluruh Pegawai',
-            'rekap.lihat'           => 'Akses Menu Rekap Absensi',
-            'rekap.export'          => 'Download Rekap Excel & PDF',
-            'shift.lihat'           => 'Lihat Jadwal Shift & Kalender',
-            'shift.kelola'          => 'Tambah, Edit & Hapus Master Shift',
-            'shift.plotting'        => 'Plotting / Menugaskan Shift Karyawan',
-            'shift.tukar'           => 'Mengajukan Tukar Shift Antar Rekan',
-            'shift.approval-tukar'  => 'Approval (Setujui/Tolak) Tukar Shift',
-            'cuti.ajukan'           => 'Mengajukan Cuti Mandiri',
-            'cuti.kelola'           => 'Lihat Daftar Permohonan Cuti',
-            'cuti.approve'          => 'Approval (Setujui/Tolak) Cuti',
-            'lembur.ajukan'         => 'Mengajukan Lembur Mandiri',
-            'lembur.kelola'         => 'Lihat Daftar Pengajuan Lembur',
-            'lembur.approve'        => 'Approval (Setujui/Tolak) Lembur',
-            'payroll.lihat-slip'    => 'Lihat & Download Slip Gaji Pribadi',
-            'payroll.kelola'        => 'Akses Menu Penggajian Karyawan',
-            'payroll.generate'      => 'Generate Penggajian Bulanan',
-            'payroll.cetak'         => 'Cetak Slip & Laporan Gaji',
-            'pegawai.lihat'         => 'Lihat Master Data Pegawai',
-            'pegawai.kelola'        => 'Tambah, Edit & Hapus Pegawai',
-            'jabatan.kelola'        => 'Kelola Master Jabatan',
-            'divisi.kelola'         => 'Kelola Master Divisi',
-            'pengaturan.kantor'     => 'Kelola Lokasi, Radius & Jam Kantor',
-            'roles.kelola'          => 'Kelola Hak Akses & Matriks Role',
+            'presensi.lihat-semua' => 'Lihat Status Presensi Seluruh Pegawai',
+            'rekap.lihat' => 'Akses Menu Rekap Absensi',
+            'rekap.export' => 'Download Rekap Excel & PDF',
+            'shift.lihat' => 'Lihat Jadwal Shift & Kalender',
+            'shift.kelola' => 'Tambah, Edit & Hapus Master Shift',
+            'shift.plotting' => 'Plotting / Menugaskan Shift Karyawan',
+            'shift.tukar' => 'Mengajukan Tukar Shift Antar Rekan',
+            'shift.approval-tukar' => 'Approval (Setujui/Tolak) Tukar Shift',
+            'cuti.ajukan' => 'Mengajukan Cuti Mandiri',
+            'cuti.kelola' => 'Lihat Daftar Permohonan Cuti',
+            'cuti.approve' => 'Approval (Setujui/Tolak) Cuti',
+            'lembur.ajukan' => 'Mengajukan Lembur Mandiri',
+            'lembur.kelola' => 'Lihat Daftar Pengajuan Lembur',
+            'lembur.approve' => 'Approval (Setujui/Tolak) Lembur',
+            'payroll.lihat-slip' => 'Lihat & Download Slip Gaji Pribadi',
+            'payroll.kelola' => 'Akses Menu Penggajian Karyawan',
+            'payroll.generate' => 'Generate Penggajian Bulanan',
+            'payroll.cetak' => 'Cetak Slip & Laporan Gaji',
+            'pegawai.lihat' => 'Lihat Master Data Pegawai',
+            'pegawai.kelola' => 'Tambah, Edit & Hapus Pegawai',
+            'jabatan.kelola' => 'Kelola Master Jabatan',
+            'divisi.kelola' => 'Kelola Master Divisi',
+            'pengaturan.kantor' => 'Kelola Lokasi, Radius & Jam Kantor',
+            'roles.kelola' => 'Kelola Hak Akses & Matriks Role',
         ];
 
         // Daftar Pegawai/User untuk Tab Penetapan Role
@@ -142,7 +142,7 @@ class RolePermissionController extends Controller
     {
         $role = Role::findOrFail($id);
 
-        if (in_array(strtolower($role->name), ['admin', 'pegawai', 'super_admin'], true)) {
+        if (in_array(strtolower($role->name), ['admin', 'super_admin'], true)) {
             return redirect()->back()->with('error', "Role sistem bawaan ({$role->name}) tidak boleh dihapus!");
         }
 

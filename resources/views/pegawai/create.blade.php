@@ -98,9 +98,26 @@
                     <div>
                         <label class="block text-[13px] font-bold text-slate-700 mb-2">Hak Akses / Peran <span class="text-rose-500">*</span></label>
                         <select name="role" class="w-full bg-slate-50 border @error('role') border-rose-300 ring-1 ring-rose-200 @else border-slate-200 @enderror text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
-                            <option value="pegawai" {{ old('role', 'pegawai') == 'pegawai' ? 'selected' : '' }}>Pegawai (Akses Mandiri Presensi)</option>
-                            <option value="hrd" {{ old('role') == 'hrd' ? 'selected' : '' }}>HRD (Kelola Cuti, Shift & Jadwal)</option>
-                            <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Administrator (Akses Penuh Sistem)</option>
+                            @php
+                                $roleLabels = [
+                                    'admin' => 'Admin (Akses Penuh Sistem)',
+                                    'hrd' => 'HRD (Kelola Cuti, Shift & Jadwal)',
+                                    'manager' => 'Manager (Persetujuan & Monitoring Divisi)',
+                                    'pegawai' => 'Pegawai (Akses Mandiri Presensi)',
+                                ];
+                            @endphp
+                            @if(isset($roles) && $roles->count() > 0)
+                                @foreach($roles as $r)
+                                    <option value="{{ $r->name }}" {{ old('role', 'pegawai') == $r->name ? 'selected' : '' }}>
+                                         {{ $roleLabels[$r->name] ?? ucfirst($r->name) }}
+                                    </option>
+                                @endforeach
+                            @else
+                                <option value="pegawai" {{ old('role', 'pegawai') == 'pegawai' ? 'selected' : '' }}>Pegawai (Akses Mandiri Presensi)</option>
+                                <option value="manager" {{ old('role') == 'manager' ? 'selected' : '' }}>Manager (Persetujuan & Monitoring Divisi)</option>
+                                <option value="hrd" {{ old('role') == 'hrd' ? 'selected' : '' }}>HRD (Kelola Cuti, Shift & Jadwal)</option>
+                                <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Admin (Akses Penuh Sistem)</option>
+                            @endif
                         </select>
                         @error('role')
                             <p class="text-xs text-rose-500 mt-1 font-medium">{{ $message }}</p>

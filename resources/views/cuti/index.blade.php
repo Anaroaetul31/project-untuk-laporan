@@ -133,11 +133,27 @@
         .cuti-card.active svg.text-amber-500 {
             color: #a7f3d0 !important;
         }
-        .cuti-card .card-decoration { opacity: 0; transition: opacity 0.3s; }
-        .cuti-card.active .card-decoration { opacity: 0.1; }
-        .cuti-card.active svg path.text-slate-100 { stroke: rgba(255,255,255,0.2) !important; }
-        .cuti-card.active svg path.text-emerald-500 { stroke: white !important; }
-        .cuti-card.active .bg-emerald-500 { background-color: white !important; }
+        .btn-action-animated {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .btn-action-animated:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px -2px rgba(0, 0, 0, 0.12);
+        }
+        .btn-action-animated:active {
+            transform: scale(0.94) translateY(1px) !important;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+        }
+        #btn-submit-cuti:hover {
+            background-color: #0a4520 !important;
+            box-shadow: 0 8px 20px -3px rgba(14, 92, 43, 0.4) !important;
+        }
+        #btn-reset:active {
+            background-color: #f1f5f9 !important;
+            border-color: #94a3b8 !important;
+        }
     </style>
 
     <script>
@@ -557,107 +573,109 @@
     </script>
 
     <!-- 4 Summary Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <!-- Card 1: Hak Cuti -->
-        <div onclick="selectCutiCard(this)" class="cuti-card border rounded-2xl p-3.5 sm:p-5 shadow-sm flex flex-col relative overflow-hidden">
-            <div class="flex justify-between items-start mb-2 sm:mb-4 relative z-10">
-                <div class="min-w-0 pr-1">
-                    <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 truncate">Total Alokasi 2025</div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">Hak Cuti Tahunan</div>
+        <div onclick="selectCutiCard(this)" class="cuti-card border rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-col justify-between relative overflow-hidden cursor-pointer min-h-[140px] sm:min-h-[155px]">
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Alokasi 2025</span>
+                    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </div>
                 </div>
-                <div class="p-1.5 sm:p-2 bg-emerald-50 text-emerald-600 rounded-lg sm:rounded-xl shrink-0">
-                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <div class="text-xs sm:text-sm font-bold text-slate-800 leading-tight">Hak Cuti Tahunan</div>
+            </div>
+
+            <div class="my-auto pt-2 pb-1">
+                <div class="flex items-baseline gap-1.5">
+                    <span class="text-2xl sm:text-3xl font-black text-slate-800 leading-none">12</span>
+                    <span class="text-[11px] font-semibold text-slate-400">Hari</span>
                 </div>
             </div>
-            <div class="flex items-baseline space-x-1.5 sm:space-x-3 mb-3 sm:mb-6 relative z-10 flex-wrap">
-                <div class="text-2xl sm:text-4xl font-black text-slate-800 leading-none">12</div>
-                <div class="text-[10px] sm:text-xs font-semibold text-slate-400">Hari/Thn</div>
-                <div class="text-[9px] sm:text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 sm:px-3 sm:py-1.5 rounded-full ml-auto text-center leading-tight">Penuh</div>
-            </div>
-            <div class="mt-auto relative z-10">
-                <div class="h-1.5 w-full bg-emerald-600 rounded-full"></div>
+
+            <div class="pt-2 border-t border-slate-100/80 flex items-center justify-between gap-2">
+                <span class="text-[10px] text-slate-400">Status Kuota</span>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100 whitespace-nowrap">100% Penuh</span>
             </div>
         </div>
 
         <!-- Card 2: Cuti Terpakai -->
-        <div onclick="selectCutiCard(this)" class="cuti-card border rounded-2xl p-3.5 sm:p-5 shadow-sm flex flex-col relative overflow-hidden">
-            <div class="flex justify-between items-start mb-2 sm:mb-4 relative z-10">
-                <div class="min-w-0 pr-1">
-                    <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 truncate">Realisasi Cuti</div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">Cuti Terpakai</div>
+        <div onclick="selectCutiCard(this)" class="cuti-card border rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-col justify-between relative overflow-hidden cursor-pointer min-h-[140px] sm:min-h-[155px]">
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Realisasi Cuti</span>
+                    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
                 </div>
-                <div class="p-1.5 sm:p-2 bg-amber-50 text-amber-600 rounded-lg sm:rounded-xl shrink-0">
-                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <div class="text-xs sm:text-sm font-bold text-slate-800 leading-tight">Cuti Terpakai</div>
+            </div>
+
+            <div class="my-auto pt-2 pb-1">
+                <div class="flex items-baseline gap-1.5">
+                    <span class="text-2xl sm:text-3xl font-black text-amber-500 leading-none">3</span>
+                    <span class="text-[11px] font-semibold text-slate-400">Hari (25%)</span>
                 </div>
             </div>
-            <div class="flex items-baseline space-x-1.5 sm:space-x-2 mb-3 sm:mb-6 relative z-10 flex-wrap">
-                <div class="text-2xl sm:text-4xl font-black text-amber-500 leading-none">3</div>
-                <div class="text-[10px] sm:text-xs font-bold text-slate-400">Hari (25%)</div>
-                <div class="text-[9px] sm:text-[10px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 sm:px-2.5 sm:py-1.5 rounded-full ml-auto border border-amber-200/50">Disetujui</div>
-            </div>
-            <div class="mt-auto relative z-10">
-                <div class="h-1.5 w-full bg-slate-100 rounded-full flex">
-                    <div class="h-full bg-amber-500 rounded-full w-1/4"></div>
-                </div>
+
+            <div class="pt-2 border-t border-slate-100/80 flex items-center justify-between gap-2">
+                <span class="text-[10px] text-slate-400">Persetujuan</span>
+                <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60 whitespace-nowrap">Disetujui</span>
             </div>
         </div>
 
-        <!-- Card 3: Sisa Kuota (Green Card) -->
-        <div onclick="selectCutiCard(this)" class="cuti-card active border rounded-2xl p-3.5 sm:p-5 shadow-sm flex flex-col relative overflow-hidden">
-            <!-- Decoration -->
+        <!-- Card 3: Sisa Kuota (Active Green Card) -->
+        <div onclick="selectCutiCard(this)" class="cuti-card active border rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-col justify-between relative overflow-hidden cursor-pointer min-h-[140px] sm:min-h-[155px]">
             <div class="card-decoration absolute -bottom-10 -right-10 w-32 h-32 bg-white rounded-full blur-2xl pointer-events-none"></div>
             
-            <div class="flex justify-between items-start mb-2 sm:mb-4 relative z-10">
-                <div class="min-w-0 pr-1">
-                    <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 truncate">Saldo Siap Pakai</div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-800 leading-tight truncate">Sisa Kuota Aktif</div>
+            <div class="relative z-10">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Saldo Cuti</span>
+                    <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full whitespace-nowrap shadow-2xs">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        <span>Tersedia</span>
+                    </span>
                 </div>
-                <div class="text-[9px] sm:text-[10px] font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 sm:py-1 rounded-full flex items-center space-x-1 shadow-sm shrink-0">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span>Tersedia</span>
-                </div>
+                <div class="text-xs sm:text-sm font-bold text-slate-800 leading-tight">Sisa Kuota Cuti</div>
             </div>
-            <div class="flex items-end justify-between mb-2 sm:mb-4 mt-auto relative z-10">
-                <div class="flex items-baseline space-x-1.5">
-                    <div class="text-3xl sm:text-5xl font-black text-slate-800 leading-none">9</div>
-                    <div class="text-[10px] sm:text-xs font-semibold text-slate-400">Hari Kerja</div>
+
+            <div class="my-auto pt-2 pb-1 relative z-10 flex items-center justify-between">
+                <div class="flex items-baseline gap-1.5">
+                    <span class="text-2xl sm:text-3xl font-black text-slate-800 leading-none">9</span>
+                    <span class="text-[11px] font-semibold text-slate-400">Hari Kerja</span>
                 </div>
-                <!-- Circular progress -->
-                <div class="relative w-8 h-8 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
-                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                        <path class="text-slate-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4"/>
-                        <path class="text-emerald-500" stroke-dasharray="75, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-                    </svg>
-                    <div class="absolute inset-0 flex items-center justify-center text-[9px] sm:text-[10px] font-bold text-slate-800">75%</div>
-                </div>
+                <!-- Circular Indicator Simple -->
+                <span class="text-[11px] font-black px-2 py-0.5 rounded-lg bg-white/20 border border-white/30 text-white">75%</span>
             </div>
-            <div class="text-[9px] font-medium text-slate-400 relative z-10 truncate">
-                Berlaku s.d. 31 Des 2025
+
+            <div class="pt-2 border-t border-slate-100/20 flex items-center justify-between gap-2 text-[10px] text-slate-400 relative z-10">
+                <span>Masa Berlaku</span>
+                <span class="font-medium whitespace-nowrap">31 Des 2025</span>
             </div>
         </div>
 
-        <!-- Card 4: Izin Sakit -->
-        <div onclick="selectCutiCard(this)" class="cuti-card border rounded-2xl p-3.5 sm:p-5 shadow-sm flex flex-col relative overflow-hidden">
-            <div class="flex justify-between items-start mb-2 sm:mb-4 relative z-10">
-                <div class="min-w-0 pr-1">
-                    <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 truncate">Catatan Khusus</div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">Izin Sakit & Khusus</div>
+        <!-- Card 4: Izin Sakit & Khusus -->
+        <div onclick="selectCutiCard(this)" class="cuti-card border rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-col justify-between relative overflow-hidden cursor-pointer min-h-[140px] sm:min-h-[155px]">
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Izin Khusus</span>
+                    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-indigo-50 text-indigo-500 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    </div>
                 </div>
-                <div class="p-1.5 sm:p-2 bg-indigo-50 text-indigo-500 rounded-lg sm:rounded-xl shrink-0">
-                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                <div class="text-xs sm:text-sm font-bold text-slate-800 leading-tight">Sakit &amp; Darurat</div>
+            </div>
+
+            <div class="my-auto pt-2 pb-1">
+                <div class="flex items-baseline gap-1.5">
+                    <span class="text-2xl sm:text-3xl font-black text-slate-800 leading-none">1</span>
+                    <span class="text-[11px] font-semibold text-slate-400">Hari Terpakai</span>
                 </div>
             </div>
-            <div class="flex items-baseline space-x-1.5 sm:space-x-2 mb-2 sm:mb-4 relative z-10 flex-wrap">
-                <div class="text-2xl sm:text-4xl font-black text-slate-800 leading-none">1</div>
-                <div class="text-[10px] sm:text-xs font-semibold text-slate-400">Hari Terpakai</div>
-                <div class="text-[9px] sm:text-[10px] font-bold bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full ml-auto border border-emerald-100 flex items-center space-x-1">
-                    <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span>Valid</span>
-                </div>
-            </div>
-            <div class="mt-auto flex items-start space-x-1 text-[9px] text-slate-400 leading-tight relative z-10 truncate">
-                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span class="truncate">Kuota sakit terpisah</span>
+
+            <div class="pt-2 border-t border-slate-100/80 flex items-center justify-between gap-2">
+                <span class="text-[10px] text-slate-400">Status</span>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100 whitespace-nowrap">✓ Terverifikasi</span>
             </div>
         </div>
     </div>
@@ -686,19 +704,25 @@
                     <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-3">Nama Pegawai <span class="text-red-500">*</span></label>
                     <input type="hidden" name="employee_id" id="employee_id_hidden" value="{{ $currentEmployee?->id }}" required>
                     
-                    <div class="w-full bg-slate-50/80 border border-slate-200 text-slate-700 text-[13px] font-medium rounded-xl p-3.5 flex items-center justify-between shadow-xs">
-                        <div class="flex items-center space-x-3 truncate">
-                            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">
+                    <div class="w-full bg-slate-50/80 border border-slate-200 text-slate-700 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 shadow-2xs">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-full bg-emerald-100/80 text-emerald-700 flex items-center justify-center font-bold text-sm shrink-0 border border-emerald-200/60 shadow-2xs">
                                 {{ strtoupper(substr($currentEmployee ? $currentEmployee->full_name : (Auth::user()->nama ?? 'U'), 0, 1)) }}
                             </div>
-                            <div class="truncate">
-                                <span class="font-bold text-slate-800">{{ $currentEmployee ? $currentEmployee->full_name : (Auth::user()->nama ?? 'User') }}</span>
-                                <span class="text-slate-400 font-normal"> — {{ $currentEmployee ? $currentEmployee->position : 'Pegawai' }}</span>
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-800 text-[13px] sm:text-sm leading-snug">
+                                    {{ $currentEmployee ? $currentEmployee->full_name : (Auth::user()->nama ?? 'User') }}
+                                </div>
+                                <div class="text-[11px] text-slate-400 font-medium leading-none mt-1">
+                                    {{ $currentEmployee ? $currentEmployee->position : 'Pegawai' }}
+                                </div>
                             </div>
                         </div>
-                        <div class="flex items-center space-x-2 shrink-0 ml-2">
-                            <span class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 font-bold px-2 py-0.5 rounded-md">Akun Aktif</span>
-                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        <div class="shrink-0 flex items-center">
+                            <span class="inline-flex items-center gap-1.5 text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200/90 font-bold px-2.5 py-1 rounded-full whitespace-nowrap shadow-2xs">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                Akun Aktif
+                            </span>
                         </div>
                     </div>
                     @if (!$currentEmployee)
@@ -777,19 +801,23 @@
                         </div>
                     </div>
 
-                    <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3.5 flex flex-col md:flex-row justify-between md:items-center gap-3">
-                        <div class="flex items-center space-x-3">
-                            <div class="bg-emerald-500 text-white p-2 rounded-lg">
+                    <div class="bg-emerald-50 border border-emerald-100/90 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-xs">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                             </div>
-                            <div>
-                                <div class="text-[12px] font-bold text-emerald-800 mb-0.5">Total Durasi Pengajuan</div>
-                                <div class="text-[10px] font-medium text-emerald-600" id="durasi-detail">Pilih tanggal mulai dan selesai cuti</div>
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-[13px] font-bold text-emerald-900 leading-tight">Total Durasi Pengajuan</div>
+                                <div class="text-[11px] font-medium text-emerald-700/80 mt-0.5 truncate" id="durasi-detail">Pilih tanggal mulai dan selesai cuti</div>
                             </div>
                         </div>
-                        <div class="flex items-center space-x-3">
-                            <div class="text-[10px] font-bold text-emerald-700 bg-white border border-emerald-200 px-3 py-1.5 rounded-md shadow-sm">Sabtu &amp; Minggu Tidak Dihitung</div>
-                            <div class="bg-[#0e5c2b] text-white text-[13px] font-bold px-4 py-2 rounded-lg shadow-sm" id="durasi-total">0 Hari Kerja</div>
+                        <div class="flex items-center gap-2 shrink-0 self-stretch sm:self-auto justify-between sm:justify-end">
+                            <span class="text-[10px] sm:text-[11px] font-semibold text-emerald-700 bg-white border border-emerald-200/90 px-2.5 py-1.5 rounded-xl shadow-2xs whitespace-nowrap">
+                                Sabtu &amp; Minggu Libur
+                            </span>
+                            <div class="bg-[#0e5c2b] text-white text-xs sm:text-[13px] font-bold px-3.5 py-1.5 rounded-xl shadow-xs whitespace-nowrap" id="durasi-total">
+                                0 Hari Kerja
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -805,9 +833,12 @@
 
                 <!-- Berkas -->
                 <div>
-                    <div class="flex justify-between items-center mb-4">
-                        <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider">Berkas Pendukung / Surat Keterangan</label>
-                        <span class="text-emerald-500 text-[10px] font-bold">Wajib untuk Cuti Menikah / Sakit</span>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-3">
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">Berkas Pendukung</label>
+                        <span class="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full text-[10px] font-semibold w-fit whitespace-nowrap">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Wajib untuk Sakit &amp; Cuti Khusus
+                        </span>
                     </div>
 
                     <div class="space-y-3">
@@ -840,14 +871,14 @@
                 </div>
 
                 <!-- Tombol -->
-                <div class="border-t border-slate-100 pt-6 flex flex-col md:flex-row items-center justify-end mt-8">
-                    <div class="flex w-full md:w-auto space-x-3">
-                        <button type="reset" id="btn-reset" class="flex-1 md:flex-none px-6 py-3.5 text-[13px] font-bold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors">Batal</button>
-                        <button type="submit" class="flex-1 md:flex-none px-8 py-3.5 text-[13px] font-bold text-white bg-[#0e5c2b] rounded-xl hover:bg-[#0a4520] transition-colors shadow-lg shadow-green-900/20 flex items-center justify-center space-x-2">
-                            <span>Kirim Pengajuan Cuti</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                        </button>
-                    </div>
+                <div class="border-t border-slate-100 pt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 mt-6">
+                    <button type="reset" id="btn-reset" class="btn-action-animated px-5 py-2.5 text-xs sm:text-[13px] font-semibold text-slate-700 bg-white border-2 border-slate-300 hover:border-slate-400 hover:bg-slate-50 rounded-xl cursor-pointer text-center whitespace-nowrap shadow-xs select-none">
+                        Batal
+                    </button>
+                    <button type="submit" id="btn-submit-cuti" class="btn-action-animated px-6 py-2.5 text-xs sm:text-[13px] font-bold text-white bg-[#0e5c2b] rounded-xl shadow-md shadow-green-900/20 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap select-none group">
+                        <span>Kirim Pengajuan Cuti</span>
+                        <svg class="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1 group-active:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
                 </div>
             </form>
         </div>

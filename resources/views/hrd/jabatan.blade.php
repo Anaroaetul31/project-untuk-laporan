@@ -194,7 +194,7 @@
                                 <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">{{ $item->deskripsi }}</p>
                             @endif
                         </div>
-                        @if($item->status === 'aktif')
+                        @if(strtolower($item->status ?? '') === 'aktif')
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1"></span>
                                 Aktif
@@ -274,7 +274,7 @@
                             <td class="py-4 px-4">
                                 <div class="font-bold text-slate-800">{{ $item->nama_jabatan }}</div>
                                 @if($item->deskripsi)
-                                    <div class="text-[11px] text-slate-400 max-w-xs truncate mt-0.5">{{ $item->deskripsi }}</div>
+                                    <div class="text-[11px] text-slate-500 mt-1 leading-relaxed">{{ $item->deskripsi }}</div>
                                 @endif
                             </td>
                             <td class="py-4 px-4">
@@ -297,7 +297,7 @@
                                 </span>
                             </td>
                             <td class="py-4 px-4 text-center">
-                                @if($item->status === 'aktif')
+                                @if(strtolower($item->status ?? '') === 'aktif')
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
                                         Aktif

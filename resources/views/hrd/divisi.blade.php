@@ -253,7 +253,7 @@
                             <td class="py-4 px-4">
                                 <div class="font-bold text-slate-800">{{ $item->nama_divisi }}</div>
                                 @if($item->deskripsi)
-                                    <div class="text-[11px] text-slate-400 max-w-xs truncate mt-0.5">{{ $item->deskripsi }}</div>
+                                    <div class="text-[11px] text-slate-500 mt-1 leading-relaxed">{{ $item->deskripsi }}</div>
                                 @endif
                             </td>
                             <td class="py-4 px-4">

@@ -20,8 +20,8 @@ class RekapAbsensiController extends Controller
      */
     public function index(Request $request)
     {
-        $startDate = $request->input('start_date', $request->input('date', date('Y-m-d')));
-        $endDate = $request->input('end_date', $startDate);
+        $startDate = $request->input('start_date', $request->input('date', Carbon::now()->startOfMonth()->toDateString()));
+        $endDate = $request->input('end_date', Carbon::parse($startDate)->endOfMonth()->toDateString());
 
         $rawCollection = $this->buildUnifiedAttendances($request, $startDate, $endDate);
 
@@ -1338,8 +1338,8 @@ class RekapAbsensiController extends Controller
      */
     public function exportPdf(Request $request)
     {
-        $startDate = $request->input('start_date', $request->input('date', date('Y-m-d')));
-        $endDate = $request->input('end_date', $startDate);
+        $startDate = $request->input('start_date', $request->input('date', Carbon::now()->startOfMonth()->toDateString()));
+        $endDate = $request->input('end_date', Carbon::parse($startDate)->endOfMonth()->toDateString());
 
         $attendances = $this->buildUnifiedAttendances($request, $startDate, $endDate);
 

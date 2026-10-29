@@ -19,7 +19,7 @@
     $isToday = ($startDate === $todayStr && $endDate === $todayStr);
     $isThisWeek = ($startDate === $startOfWeekStr && $endDate === $endOfWeekStr);
     $isThisMonth = ($startDate === $startOfMonthStr && $endDate === $endOfMonthStr);
-    $hasActiveFilter = request('search') || request('department') || request('status') || ($startDate !== $todayStr || $endDate !== $todayStr);
+    $hasActiveFilter = request('search') || request('department') || request('status') || ($startDate !== $startOfMonthStr || $endDate !== $endOfMonthStr);
 @endphp
 <div class="space-y-4 sm:space-y-6 pb-24 sm:pb-10">
     <!-- Banner -->
@@ -41,15 +41,15 @@
             </span>
         </div>
 
-        <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-6 w-full">
-            <div class="max-w-xl">
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 sm:gap-6 w-full">
+            <div class="w-full lg:max-w-xl">
                 <h1 class="text-xl sm:text-3xl font-extrabold text-white mb-1.5 sm:mb-2 tracking-tight leading-snug">
                     Rekap & Laporan Absensi
                 </h1>
                 <p class="hidden sm:block text-emerald-50/90 text-xs sm:text-[13px] font-normal leading-relaxed mb-3 sm:mb-4">
                     Pantau kehadiran karyawan harian atau periodik, validasi catatan biometrik, serta ekspor data ke Excel dan PDF untuk payroll.
                 </p>
-                <div class="inline-flex flex-wrap items-center gap-2 sm:gap-3 text-[10px] sm:text-[11px] text-emerald-100 font-medium bg-black/15 px-3 py-1.5 rounded-xl border border-white/10">
+                <div class="inline-flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-3 text-[10px] sm:text-[11px] text-emerald-100 font-medium bg-black/15 px-3 py-2 rounded-xl border border-white/10 w-full sm:w-auto">
                     <span class="flex items-center space-x-1.5">
                         <svg class="w-3.5 h-3.5 text-emerald-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         <span>Periode: <strong class="text-white">{{ \Carbon\Carbon::parse($startDate)->format('d M Y') }} &ndash; {{ \Carbon\Carbon::parse($endDate)->format('d M Y') }}</strong></span>
@@ -62,15 +62,15 @@
                 </div>
             </div>
 
-            <!-- Tombol Aksi Ekspor Excel (Format Template Matriks) & Cetak PDF -->
-            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0 self-stretch sm:self-auto justify-start sm:justify-end">
-                <a href="{{ route('hrd.rekap-absensi.export-excel', request()->all()) }}" class="inline-flex items-center justify-center space-x-2 px-4 py-2.5 bg-white hover:bg-emerald-50 active:scale-95 text-emerald-900 rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-950/20 border border-white/20 cursor-pointer" title="Unduh File Excel Format Matriks Rekap Kehadiran">
+            <!-- Tombol Aksi Ekspor Excel & Cetak PDF -->
+            <div class="flex flex-row items-center gap-2 sm:gap-2.5 shrink-0 w-full lg:w-auto">
+                <a href="{{ route('hrd.rekap-absensi.export-excel', request()->all()) }}" class="flex-1 lg:flex-none inline-flex items-center justify-center space-x-2 px-3.5 sm:px-4 py-2.5 bg-white hover:bg-emerald-50 active:scale-95 text-emerald-900 rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-950/20 border border-white/20 cursor-pointer" title="Unduh File Excel Format Matriks Rekap Kehadiran">
                     <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                    <span>Unduh Rekap Excel</span>
+                    <span class="whitespace-nowrap">Unduh Excel</span>
                 </a>
-                <a href="{{ route('hrd.rekap-absensi.export-pdf', request()->all()) }}" target="_blank" class="inline-flex items-center justify-center space-x-2 px-4 py-2.5 bg-emerald-800/80 hover:bg-emerald-900 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-950/20 border border-white/10 cursor-pointer" title="Cetak Dokumen Resmi atau Simpan PDF">
+                <a href="{{ route('hrd.rekap-absensi.export-pdf', request()->all()) }}" target="_blank" class="flex-1 lg:flex-none inline-flex items-center justify-center space-x-2 px-3.5 sm:px-4 py-2.5 bg-emerald-800/80 hover:bg-emerald-900 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-950/20 border border-white/10 cursor-pointer" title="Cetak Dokumen Resmi atau Simpan PDF">
                     <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                    <span>Cetak PDF</span>
+                    <span class="whitespace-nowrap">Cetak PDF</span>
                 </a>
             </div>
         </div>
@@ -339,10 +339,10 @@
                             <div class="min-w-0">
                                 <div class="font-bold text-slate-800 text-[13px] leading-tight truncate">{{ $absen->employee->full_name ?? '-' }}</div>
                                 <div class="text-[10px] text-slate-400 font-mono mt-0.5">{{ $absen->employee->employee_code ?? '-' }}</div>
-                                <div class="text-[11px] text-slate-500 flex items-center space-x-1 mt-0.5">
-                                    <span class="font-medium text-slate-600 truncate max-w-[125px]">{{ $absen->employee->position ?? '-' }}</span>
+                                <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
+                                    <span class="font-medium text-slate-600">{{ $absen->employee->position ?? '-' }}</span>
                                     <span class="text-slate-300">&bull;</span>
-                                    <span class="text-slate-400 truncate max-w-[110px]">{{ $absen->employee->department ?? '-' }}</span>
+                                    <span class="text-slate-400">{{ $absen->employee->department ?? '-' }}</span>
                                 </div>
                             </div>
                         </div>

@@ -46,6 +46,7 @@
             <div class="mb-6">
                 <h3 class="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">ADMINISTRASI HRD</h3>
                 <nav class="space-y-1">
+
                     <a href="{{ route('hrd.divisi') }}" class="flex items-center space-x-3 px-3 py-2.5 {{ Request::is('hrd/divisi*') ? 'bg-[#11763e] text-white shadow-md shadow-emerald-900/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent' }} rounded-lg font-medium text-[13px] transition-colors group">
                         <svg class="w-4 h-4 {{ Request::is('hrd/divisi*') ? 'text-white' : 'text-slate-400 group-hover:text-slate-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                         <span>Data Divisi</span>

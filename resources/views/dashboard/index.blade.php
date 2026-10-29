@@ -157,9 +157,9 @@
                 <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-medium text-slate-500">
                     <span class="flex items-center truncate mr-1">
                         <svg class="w-2.5 h-2.5 mr-1 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                        {{ $ontimeCount ?? 0 }} Tepat
+                        {{ $ontimeCount ?? 0 }} Tepat Waktu
                     </span>
-                    <span class="text-emerald-600 font-bold shrink-0">{{ $daysPresent ?? 0 }} Masuk</span>
+                    <span class="text-emerald-600 font-bold shrink-0">{{ $daysPresent ?? 0 }} Hari Masuk</span>
                 </div>
             </div>
         </div>
@@ -181,8 +181,8 @@
                     <div class="bg-teal-500 h-full rounded-full transition-all duration-500" style="width: {{ $remainingLeavePercentage }}%"></div>
                 </div>
                 <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-medium text-slate-500">
-                    <span class="truncate mr-1">Pakai: {{ $usedLeave }} H</span>
-                    <span class="text-teal-600 font-bold shrink-0">{{ $remainingLeavePercentage }}% Sedia</span>
+                    <span class="truncate mr-1">Terpakai: {{ $usedLeave }} Hari</span>
+                    <span class="text-teal-600 font-bold shrink-0">Sisa {{ $remainingLeave }} Hari</span>
                 </div>
             </div>
         </div>
@@ -208,8 +208,8 @@
                     <div class="bg-blue-500 h-full rounded-full transition-all duration-500" style="width: {{ $hourPercentage }}%"></div>
                 </div>
                 <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-medium text-slate-500">
-                    <span class="truncate mr-1">Target 160 Jam</span>
-                    <span class="text-blue-600 font-bold shrink-0">{{ $daysPresent ?? 0 }} Hari Hadir</span>
+                    <span class="truncate mr-1">Target: 160 Jam</span>
+                    <span class="text-blue-600 font-bold shrink-0">Hadir {{ $daysPresent ?? 0 }} Hari</span>
                 </div>
             </div>
         </div>

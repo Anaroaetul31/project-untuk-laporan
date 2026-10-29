@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -18,6 +19,7 @@ use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Spatie\Permission\Models\Role;
 
 class EmployeeController extends Controller
 {
@@ -60,8 +62,9 @@ class EmployeeController extends Controller
     {
         $jabatans = Jabatan::where('status', 'aktif')->orderBy('nama_jabatan')->get();
         $divisis = Divisi::where('status', 'aktif')->orderBy('nama_divisi')->get();
+        $roles = Role::orderBy('id')->get();
 
-        return view('pegawai.create', compact('jabatans', 'divisis'));
+        return view('pegawai.create', compact('jabatans', 'divisis', 'roles'));
     }
 
     public function edit($id)
@@ -69,8 +72,9 @@ class EmployeeController extends Controller
         $employee = Employee::findOrFail($id);
         $jabatans = Jabatan::where('status', 'aktif')->orderBy('nama_jabatan')->get();
         $divisis = Divisi::where('status', 'aktif')->orderBy('nama_divisi')->get();
+        $roles = Role::orderBy('id')->get();
 
-        return view('pegawai.edit', compact('employee', 'jabatans', 'divisis'));
+        return view('pegawai.edit', compact('employee', 'jabatans', 'divisis', 'roles'));
     }
 
     public function store(Request $request)
@@ -92,12 +96,13 @@ class EmployeeController extends Controller
 
         $validated['employee_code'] = $employeeCode;
         $validated['password'] = $hashedPassword;
-        $validated['role'] = $request->input('role', 'pegawai');
+        $chosenRole = $request->input('role', 'pegawai');
+        $validated['role'] = $chosenRole;
 
         Employee::create($validated);
 
         // Otomatis buat akun di tabel pengguna dengan kata sandi yang diinput admin
-        User::updateOrCreate(
+        $user = User::updateOrCreate(
             ['email' => $validated['email']],
             [
                 'nama' => $validated['full_name'],
@@ -105,6 +110,10 @@ class EmployeeController extends Controller
             ]
         );
 
+        // Sinkronisasi Spatie Role ke Akun Pengguna
+        if ($user && Role::where('name', $chosenRole)->exists()) {
+            $user->syncRoles([$chosenRole]);
+        }
         return redirect('/pegawai')->with('success', "Pegawai {$validated['full_name']} berhasil ditambahkan dan Akun Pengguna siap digunakan.");
     }
 
@@ -127,6 +136,7 @@ class EmployeeController extends Controller
             unset($dataToUpdate['password']);
         }
 
+        $newRole = null;
         if ($request->filled('role')) {
             $newRole = $request->input('role');
             if ($employee->role === 'admin' && $newRole !== 'admin') {
@@ -145,10 +155,18 @@ class EmployeeController extends Controller
         $employee->update($dataToUpdate);
 
         // Jika email atau nama berubah, sinkronkan ke tabel pengguna
-        User::where('email', $oldEmail)->update([
-            'email' => $dataToUpdate['email'],
-            'nama' => $dataToUpdate['full_name'],
-        ]);
+        $user = User::where('email', $oldEmail)->first();
+        if ($user) {
+            $user->update([
+                'email' => $dataToUpdate['email'],
+                'nama' => $dataToUpdate['full_name'],
+            ]);
+
+            // Sinkronkan role pengguna jika role diperbarui
+            if ($newRole && Role::where('name', $newRole)->exists()) {
+                $user->syncRoles([$newRole]);
+            }
+        }
 
         return redirect('/pegawai')->with('success', 'Data pegawai berhasil diperbarui.');
     }
@@ -233,7 +251,7 @@ class EmployeeController extends Controller
             'address' => 'nullable|string|max:1000',
             'position' => 'required|string|max:255',
             'department' => 'required|string|max:255',
-            'role' => 'nullable|string|in:admin,hrd,pegawai',
+            'role' => 'nullable|string|exists:roles,name',
             'status' => 'required|string',
             'office_id' => 'nullable|integer',
             'join_date' => 'nullable|date',
@@ -257,6 +275,16 @@ class EmployeeController extends Controller
             'password.min' => 'Kata sandi minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
+
+        if (! empty($validated['phone_number'])) {
+            $phone = preg_replace('/[^0-9]/', '', (string) $validated['phone_number']);
+            if (str_starts_with($phone, '62')) {
+                $phone = '0'.substr($phone, 2);
+            } elseif (! str_starts_with($phone, '0')) {
+                $phone = '0'.$phone;
+            }
+            $validated['phone_number'] = $phone;
+        }
 
         $validated['office_id'] = $request->input('office_id', 1);
         $validated['annual_leave_quota'] = $validated['annual_leave_quota'] ?? 12;

@@ -112,17 +112,21 @@
 
     <!-- Ringkasan Presensi -->
     <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm mt-6">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
-            <div class="flex flex-col">
-                <div class="flex items-center space-x-2 mb-1">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-                    <h3 class="text-[15px] font-bold text-slate-800">Ringkasan Presensi & Rekapitulasi Kerja Karyawan</h3>
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-5 border-b border-slate-100 mb-6">
+            <div class="flex items-start md:items-center gap-3 min-w-0">
+                <div class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/60 flex items-center justify-center shrink-0 shadow-2xs mt-0.5 md:mt-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
                 </div>
-                <p class="text-[11px] text-slate-500 md:ml-6">Data kehadiran tervalidasi &bull; Periode {{ $selectedDate->copy()->startOfMonth()->format('d M') }} - {{ $selectedDate->copy()->endOfMonth()->format('d M Y') }}</p>
+                <div class="min-w-0">
+                    <h3 class="text-sm sm:text-[15px] font-bold text-slate-800 leading-snug">Ringkasan Presensi &amp; Rekapitulasi Kerja Karyawan</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Data kehadiran tervalidasi &bull; Periode {{ $selectedDate->copy()->startOfMonth()->format('d M') }} &ndash; {{ $selectedDate->copy()->endOfMonth()->format('d M Y') }}</p>
+                </div>
             </div>
-            <div class="bg-slate-50 text-slate-500 px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center space-x-1.5 border border-slate-200 mt-4 md:mt-0">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span>{{ $currentPayroll ? 'Gaji Selesai Dihitung' : 'Menunggu Proses Penggajian' }}</span>
+            <div class="shrink-0 self-start md:self-auto pt-1 md:pt-0">
+                <div class="inline-flex items-center gap-1.5 {{ $currentPayroll ? 'bg-emerald-50 text-emerald-800 border-emerald-200/80' : 'bg-slate-50 text-slate-600 border-slate-200/90' }} px-3 py-1.5 rounded-xl text-[10px] font-bold border shadow-2xs whitespace-nowrap">
+                    <span class="w-1.5 h-1.5 rounded-full {{ $currentPayroll ? 'bg-emerald-500' : 'bg-amber-400' }}"></span>
+                    <span>{{ $currentPayroll ? 'Gaji Selesai Dihitung' : 'Menunggu Proses Penggajian' }}</span>
+                </div>
             </div>
         </div>
 
@@ -205,10 +209,8 @@
 
     <!-- Proporsi Finansial & Rincian -->
     <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mt-6">
-        <div class="flex flex-col md:flex-row justify-between items-end mb-6">
-            <div>
-                <h3 class="text-[15px] font-bold text-slate-800 mb-1">Rincian Gaji</h3>
-            </div>
+        <div class="mb-6 text-center md:text-left">
+            <h3 class="text-[15px] font-bold text-slate-800">Rincian Gaji</h3>
         </div>
 
         <!-- Two Columns -->
