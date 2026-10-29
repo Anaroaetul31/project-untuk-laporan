@@ -158,10 +158,80 @@ document.addEventListener('DOMContentLoaded', async function() {
     const btnSubmitText = document.getElementById('btn-submit-text');
     const btnSubmit = document.getElementById('btn-submit');
 
+    function checkJamMasukStatus() {
+        const mapContainer = document.getElementById('mini-map');
+        const isHoliday = mapContainer?.dataset?.isHoliday === '1';
+        const holidayName = mapContainer?.dataset?.holidayName || 'Libur (Off)';
+        const namaShift = mapContainer?.dataset?.namaShift || 'Reguler';
+        const jamMasukRaw = mapContainer?.dataset?.jamMasuk || '08:00:00';
+        const jamPulangRaw = mapContainer?.dataset?.jamPulang || '16:00:00';
+        const jamBukaRaw = mapContainer?.dataset?.jamBukaMasuk || '07:00:00';
+        const toleransiMenit = parseInt(mapContainer?.dataset?.toleransiMenit || '15', 10);
+        const isLintasHari = mapContainer?.dataset?.lintasHari === '1';
+
+        const jamMasukClean = jamMasukRaw.length === 5 ? jamMasukRaw + ':00' : jamMasukRaw;
+        const jamPulangClean = jamPulangRaw.length === 5 ? jamPulangRaw + ':00' : jamPulangRaw;
+        const jamBukaClean = jamBukaRaw.length === 5 ? jamBukaRaw + ':00' : jamBukaRaw;
+
+        // Hitung batas waktu toleransi keterlambatan
+        const [jmH, jmM] = jamMasukClean.substring(0, 5).split(':').map(Number);
+        const batasDate = new Date();
+        batasDate.setHours(jmH, jmM + toleransiMenit, 0, 0);
+        const batasToleransiClean = [
+            String(batasDate.getHours()).padStart(2, '0'),
+            String(batasDate.getMinutes()).padStart(2, '0'),
+            '00'
+        ].join(':');
+
+        const now = new Date();
+        const currentTime = [
+            String(now.getHours()).padStart(2, '0'),
+            String(now.getMinutes()).padStart(2, '0'),
+            String(now.getSeconds()).padStart(2, '0')
+        ].join(':');
+
+        let isTooEarly = false;
+        let isShiftEnded = false;
+
+        if (!isLintasHari) {
+            if (currentTime < jamBukaClean) {
+                isTooEarly = true;
+            } else if (currentTime > jamPulangClean) {
+                isShiftEnded = true;
+            }
+        } else {
+            // Shift malam lintas hari (contoh 23:00 - 07:00, jam buka 22:00)
+            if (currentTime >= jamPulangClean && currentTime < jamBukaClean) {
+                isTooEarly = true;
+            }
+        }
+
+        const isWithinTolerance = currentTime >= jamMasukClean && currentTime <= batasToleransiClean;
+        const isLate = currentTime > batasToleransiClean && !isShiftEnded;
+
+        return {
+            isHoliday,
+            holidayName,
+            isTooEarly,
+            isShiftEnded,
+            toleransiMenit,
+            isWithinTolerance,
+            isLate,
+            jamMasukFormatted: jamMasukClean.substring(0, 5),
+            jamPulangFormatted: jamPulangClean.substring(0, 5),
+            jamBukaFormatted: jamBukaClean.substring(0, 5),
+            batasToleransiFormatted: batasToleransiClean.substring(0, 5),
+            namaShift,
+            isLintasHari
+        };
+    }
+
     function checkJamPulangStatus() {
         const mapContainer = document.getElementById('mini-map');
         const jamPulangRaw = mapContainer?.dataset?.jamPulang || '16:00:00';
         const jamPulangClean = jamPulangRaw.length === 5 ? jamPulangRaw + ':00' : jamPulangRaw;
+        const isLintasHari = mapContainer?.dataset?.lintasHari === '1';
+        const namaShift = mapContainer?.dataset?.namaShift || 'Reguler';
         
         const now = new Date();
         const currentTime = [
@@ -170,8 +240,17 @@ document.addEventListener('DOMContentLoaded', async function() {
             String(now.getSeconds()).padStart(2, '0')
         ].join(':');
 
+        let isEarly = false;
+        if (isLintasHari) {
+            isEarly = true;
+        } else {
+            isEarly = currentTime < jamPulangClean;
+        }
+
         return {
-            isEarly: currentTime < jamPulangClean,
+            isEarly,
+            isLintasHari,
+            namaShift,
             jamPulangFormatted: jamPulangClean.substring(0, 5)
         };
     }
@@ -221,16 +300,51 @@ document.addEventListener('DOMContentLoaded', async function() {
                         btnSubmit.style.opacity = '0.75';
                     }
                 } else {
-                    btnSubmitText.textContent = 'Ambil Foto & Catat Kehadiran Masuk';
-                    if (btnSubmit) {
-                        btnSubmit.disabled = false;
-                        btnSubmit.style.opacity = '1';
+                    const statusMasuk = checkJamMasukStatus();
+                    if (statusMasuk.isHoliday) {
+                        btnSubmitText.textContent = `Jadwal Libur (${statusMasuk.holidayName})`;
+                        if (btnSubmit) {
+                            btnSubmit.disabled = true;
+                            btnSubmit.style.opacity = '0.65';
+                        }
+                    } else if (statusMasuk.isTooEarly) {
+                        btnSubmitText.textContent = `Belum Waktunya Masuk (Buka ${statusMasuk.jamBukaFormatted} WIB)`;
+                        if (btnSubmit) {
+                            btnSubmit.disabled = true;
+                            btnSubmit.style.opacity = '0.65';
+                        }
+                    } else if (statusMasuk.isShiftEnded) {
+                        btnSubmitText.textContent = `Shift ${statusMasuk.namaShift} Telah Berakhir`;
+                        if (btnSubmit) {
+                            btnSubmit.disabled = true;
+                            btnSubmit.style.opacity = '0.65';
+                        }
+                    } else if (statusMasuk.isWithinTolerance) {
+                        btnSubmitText.textContent = `Ambil Foto Masuk (Masa Toleransi s/d ${statusMasuk.batasToleransiFormatted} WIB)`;
+                        if (btnSubmit) {
+                            btnSubmit.disabled = false;
+                            btnSubmit.style.opacity = '1';
+                        }
+                    } else if (statusMasuk.isLate) {
+                        btnSubmitText.textContent = `Ambil Foto Masuk (Terlambat • Batas ${statusMasuk.batasToleransiFormatted} WIB)`;
+                        if (btnSubmit) {
+                            btnSubmit.disabled = false;
+                            btnSubmit.style.opacity = '1';
+                        }
+                    } else {
+                        btnSubmitText.textContent = 'Ambil Foto & Catat Kehadiran Masuk';
+                        if (btnSubmit) {
+                            btnSubmit.disabled = false;
+                            btnSubmit.style.opacity = '1';
+                        }
                     }
                 }
             } else {
                 const status = checkJamPulangStatus();
                 if (status.isEarly) {
-                    btnSubmitText.textContent = `Presensi Pulang (Dibuka Pukul ${status.jamPulangFormatted} WIB)`;
+                    btnSubmitText.textContent = status.isLintasHari 
+                        ? `Presensi Pulang (Besok Pukul ${status.jamPulangFormatted} WIB)` 
+                        : `Presensi Pulang (Dibuka Pukul ${status.jamPulangFormatted} WIB)`;
                 } else {
                     btnSubmitText.textContent = 'Ambil Foto & Catat Kehadiran Pulang';
                 }
@@ -244,6 +358,116 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     // Set Initial Tab State based on current attendance progress
     setTabState(!hasClockedInToday);
+
+    function syncSubmitButtonWithFaceStatus() {
+        if (!btnSubmit || !btnSubmitText) return;
+
+        // 1. Jika hari ini sudah presensi pulang / selesai
+        if (hasClockedOutToday || currentMode === 'selesai') {
+            btnSubmit.disabled = true;
+            btnSubmit.style.opacity = '0.65';
+            btnSubmit.style.cursor = 'not-allowed';
+            btnSubmitText.textContent = 'Presensi Hari Ini Telah Selesai';
+            return;
+        }
+
+        // 2. Jika tab masuk tapi sudah presensi masuk
+        if (currentMode === 'masuk' && hasClockedInToday) {
+            btnSubmit.disabled = true;
+            btnSubmit.style.opacity = '0.65';
+            btnSubmit.style.cursor = 'not-allowed';
+            btnSubmitText.textContent = `Sudah Presensi Masuk (${todayAttendance.clock_in_time.substring(0, 5)} WIB)`;
+            return;
+        }
+
+        // Validasi shift masuk jika tab masuk
+        if (currentMode === 'masuk') {
+            const statusMasuk = checkJamMasukStatus();
+            if (statusMasuk.isHoliday) {
+                btnSubmit.disabled = true;
+                btnSubmit.style.opacity = '0.65';
+                btnSubmit.style.cursor = 'not-allowed';
+                btnSubmitText.textContent = `Jadwal Libur (${statusMasuk.holidayName})`;
+                return;
+            }
+            if (statusMasuk.isTooEarly) {
+                btnSubmit.disabled = true;
+                btnSubmit.style.opacity = '0.65';
+                btnSubmit.style.cursor = 'not-allowed';
+                btnSubmitText.textContent = `Belum Waktunya Masuk (Buka ${statusMasuk.jamBukaFormatted} WIB)`;
+                return;
+            }
+            if (statusMasuk.isShiftEnded) {
+                btnSubmit.disabled = true;
+                btnSubmit.style.opacity = '0.65';
+                btnSubmit.style.cursor = 'not-allowed';
+                btnSubmitText.textContent = `Shift ${statusMasuk.namaShift} Telah Berakhir`;
+                return;
+            }
+        }
+
+        // 3. Jika tab pulang tapi belum masuk
+        if (currentMode === 'pulang' && !hasClockedInToday) {
+            btnSubmit.disabled = true;
+            btnSubmit.style.opacity = '0.65';
+            btnSubmit.style.cursor = 'not-allowed';
+            btnSubmitText.textContent = 'Belum Melakukan Presensi Masuk';
+            return;
+        }
+
+        // 4. Jika tab pulang tapi belum masuk jam pulang
+        if (currentMode === 'pulang') {
+            const status = checkJamPulangStatus();
+            if (status.isEarly) {
+                btnSubmit.disabled = true;
+                btnSubmit.style.opacity = '0.65';
+                btnSubmit.style.cursor = 'not-allowed';
+                btnSubmitText.textContent = status.isLintasHari 
+                    ? `Presensi Pulang (Besok Pukul ${status.jamPulangFormatted} WIB)` 
+                    : `Presensi Pulang (Dibuka Pukul ${status.jamPulangFormatted} WIB)`;
+                return;
+            }
+        }
+
+        // ── 5. KONDISI BIOMETRIK & PENUTUP WAJAH SECARA REALTIME ──
+        if (!isFaceInFrame) {
+            btnSubmit.disabled = false;
+            btnSubmit.style.opacity = '0.7';
+            btnSubmit.style.backgroundColor = '#64748b';
+            btnSubmit.style.cursor = 'pointer';
+            btnSubmitText.textContent = 'Posisikan Wajah Menghadap Kamera...';
+            return;
+        }
+
+        if (!isNoMask) {
+            btnSubmit.disabled = false;
+            btnSubmit.style.opacity = '0.9';
+            btnSubmit.style.backgroundColor = '#e11d48';
+            btnSubmit.style.cursor = 'pointer';
+            btnSubmitText.textContent = 'Presensi Ditolak (Wajah Tertutup)';
+            return;
+        }
+
+        if (!isFaceMatched) {
+            btnSubmit.disabled = false;
+            btnSubmit.style.opacity = '0.9';
+            btnSubmit.style.backgroundColor = '#e11d48';
+            btnSubmit.style.cursor = 'pointer';
+            btnSubmitText.textContent = 'Presensi Ditolak (Wajah Tidak Cocok)';
+            return;
+        }
+
+        // WAJAH TERBUKA & COCOK DENGAN AKUN TERDAFTAR (SIAP ABSEN!)
+        btnSubmit.disabled = false;
+        btnSubmit.style.opacity = '1';
+        btnSubmit.style.backgroundColor = '#10a365';
+        btnSubmit.style.cursor = 'pointer';
+        if (currentMode === 'masuk') {
+            btnSubmitText.textContent = 'Ambil Foto & Catat Kehadiran Masuk';
+        } else {
+            btnSubmitText.textContent = 'Ambil Foto & Catat Kehadiran Pulang';
+        }
+    }
 
     if (tabMasuk && tabPulang) {
         tabMasuk.addEventListener('click', () => {
@@ -267,6 +491,59 @@ document.addEventListener('DOMContentLoaded', async function() {
                 }
                 return;
             }
+
+            const statusMasuk = checkJamMasukStatus();
+            if (statusMasuk.isHoliday) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: 'Jadwal Libur (Off)!',
+                        text: `Hari ini adalah jadwal ${statusMasuk.holidayName} Anda sesuai Manajemen Shift. Anda tidak perlu melakukan presensi masuk.`,
+                        icon: 'info',
+                        confirmButtonColor: '#0c6a46',
+                        confirmButtonText: 'Mengerti'
+                    });
+                }
+                setTabState(true);
+                return;
+            }
+            if (statusMasuk.isTooEarly) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: 'Belum Waktunya Masuk Kerja!',
+                        html: `<div class="p-2 text-center">
+                            <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <h4 class="text-slate-900 font-extrabold text-base mb-1">Presensi Belum Dibuka</h4>
+                            <p class="text-slate-600 text-xs mb-3">
+                                Shift Anda hari ini: <strong>${statusMasuk.namaShift} (${statusMasuk.jamMasukFormatted} - ${statusMasuk.jamPulangFormatted} WIB)</strong>.
+                            </p>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-800 text-xs font-semibold leading-relaxed">
+                                Presensi masuk baru dibuka mulai pukul <strong>${statusMasuk.jamBukaFormatted} WIB</strong> (1 jam sebelum jam shift).
+                            </div>
+                        </div>`,
+                        icon: 'warning',
+                        confirmButtonColor: '#0c6a46',
+                        confirmButtonText: 'Saya Mengerti'
+                    });
+                }
+                setTabState(true);
+                return;
+            }
+            if (statusMasuk.isShiftEnded) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: 'Jam Shift Telah Berakhir!',
+                        text: `Jam kerja shift ${statusMasuk.namaShift} hari ini telah berakhir pada pukul ${statusMasuk.jamPulangFormatted} WIB.`,
+                        icon: 'error',
+                        confirmButtonColor: '#dc2626',
+                        confirmButtonText: 'Tutup'
+                    });
+                }
+                setTabState(true);
+                return;
+            }
+
             setTabState(true);
         });
 
@@ -292,11 +569,11 @@ document.addEventListener('DOMContentLoaded', async function() {
                     Swal.fire({
                         title: 'Belum Waktunya Pulang!',
                         html: `<div class="p-2 text-center">
-                            <p class="text-slate-600 text-sm mb-3">Presensi pulang baru dapat dilakukan mulai pukul:</p>
+                            <p class="text-slate-600 text-sm mb-3">Presensi pulang untuk <strong>${status.namaShift}</strong> baru dapat dilakukan mulai pukul:</p>
                             <div class="inline-block bg-slate-100 border border-slate-200 rounded-xl px-4 py-2 font-mono text-xl font-bold text-slate-800 tracking-wider mb-2">
                                 ${status.jamPulangFormatted} WIB
                             </div>
-                            <p class="text-xs text-slate-400">Sesuai dengan pengaturan kantor.</p>
+                            <p class="text-xs text-slate-400">Sesuai jadwal Manajemen Shift${status.isLintasHari ? ' (lintas hari / besok pagi)' : ''}.</p>
                         </div>`,
                         icon: 'warning',
                         confirmButtonColor: '#0c6a46',
@@ -314,7 +591,14 @@ document.addEventListener('DOMContentLoaded', async function() {
     // 3. Webcam Initialization & Real-Time Biometric Face Recognition
     const video = document.getElementById('webcam');
     const overlay = document.getElementById('camera-overlay');
+    const meshCanvas = document.getElementById('biometric-mesh-canvas');
+    const meshCtx = meshCanvas ? meshCanvas.getContext('2d') : null;
     const scannerBox = document.getElementById('face-scanner-box');
+    const scannerCenterGuide = document.getElementById('scanner-center-guide');
+    const scannerDynamicLandmarks = document.getElementById('scanner-dynamic-landmarks');
+    const scannerEyeL = document.getElementById('scanner-eye-l');
+    const scannerEyeR = document.getElementById('scanner-eye-r');
+    const scannerNoseDot = document.getElementById('scanner-nose-dot');
     const nodesStatus = document.getElementById('nodes-status');
     const depthStatus = document.getElementById('depth-status');
 
@@ -376,11 +660,28 @@ document.addEventListener('DOMContentLoaded', async function() {
         return (v1 + v2) / (2.0 * h);
     }
 
+    function setStatusText(nodeText, depthText, nodeColor = '#34d399', depthColor = '#fff') {
+        if (nodesStatus) {
+            if (nodesStatus.textContent !== nodeText) nodesStatus.textContent = nodeText;
+            if (nodesStatus.style.color !== nodeColor) nodesStatus.style.color = nodeColor;
+        }
+        if (depthStatus) {
+            if (depthStatus.textContent !== depthText) depthStatus.textContent = depthText;
+            if (depthStatus.style.color !== depthColor) depthStatus.style.color = depthColor;
+        }
+    }
+
     function updateLivenessUI(status, label) {
         const el = document.getElementById('check-liveness');
         const hud = document.getElementById('liveness-hud');
         const hudText = document.getElementById('liveness-text');
         const hudDot = document.getElementById('liveness-dot');
+
+        const stateKey = `${status}_${label || ''}`;
+        if (el && el.dataset.renderedState === stateKey) {
+            return;
+        }
+        if (el) el.dataset.renderedState = stateKey;
 
         if (status === 'disabled') {
             if (el) {
@@ -425,12 +726,6 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     }
 
-    // Inisialisasi status indikator awal bertahap (Sequential Pipeline)
-    updateCheckUI('check-light', 'loading', 'Cahaya Cukup');
-    updateCheckUI('check-face', 'pending', 'Wajah Sesuai');
-    updateCheckUI('check-mask', 'pending', 'Tanpa Masker');
-    updateLivenessUI(isAntiSpoofingEnabled ? 'pending' : 'disabled');
-
     function updateCheckUI(elementId, state, customLabel) {
         const el = document.getElementById(elementId);
         if(!el) return;
@@ -438,16 +733,29 @@ document.addEventListener('DOMContentLoaded', async function() {
         let defaultLabel = '';
         if (elementId === 'check-light') defaultLabel = 'Cahaya Cukup';
         else if (elementId === 'check-face') defaultLabel = 'Wajah Sesuai';
-        else if (elementId === 'check-mask') defaultLabel = 'Tanpa Masker';
+        else if (elementId === 'check-mask') defaultLabel = 'Wajah Terbuka';
 
         const label = customLabel || defaultLabel;
+        const stateKey = `${state}_${label}`;
+
+        // Cegah DOM re-render jika state dan label tidak berubah
+        if (el.dataset.renderedState === stateKey) {
+            return;
+        }
+        el.dataset.renderedState = stateKey;
 
         if (state === 'valid' || state === true) {
             el.style.color = '#1e293b';
             el.innerHTML = `<svg class="w-4 h-4 mr-2 shrink-0 text-emerald-500 animate-in fade-in zoom-in-75 duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span class="leading-tight font-semibold text-slate-800">${label}</span>`;
         } else if (state === 'loading') {
             el.style.color = '#2563eb';
-            el.innerHTML = `<svg class="animate-spin w-4 h-4 mr-2 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span class="leading-tight font-semibold text-blue-600">${label}</span>`;
+            const existingSpinner = el.querySelector('.gpu-spinner');
+            const existingLabel = el.querySelector('.status-label');
+            if (existingSpinner && existingLabel) {
+                if (existingLabel.textContent !== label) existingLabel.textContent = label;
+            } else {
+                el.innerHTML = `<span class="gpu-spinner"></span><span class="status-label leading-tight font-semibold text-blue-600">${label}</span>`;
+            }
         } else if (state === 'pending') {
             el.style.color = '#94a3b8';
             el.innerHTML = `<svg class="w-4 h-4 mr-2 shrink-0 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-width="2" stroke-dasharray="3 3"></circle></svg><span class="leading-tight text-slate-400">${label}</span>`;
@@ -457,6 +765,12 @@ document.addEventListener('DOMContentLoaded', async function() {
             el.innerHTML = `<svg class="w-4 h-4 mr-2 shrink-0 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg><span class="leading-tight font-semibold text-rose-600">${label}</span>`;
         }
     }
+
+    // Inisialisasi status indikator awal
+    updateCheckUI('check-light', 'loading', 'Memeriksa Cahaya...');
+    updateCheckUI('check-face', 'pending', 'Wajah Sesuai');
+    updateCheckUI('check-mask', 'pending', 'Wajah Terbuka');
+    updateLivenessUI(isAntiSpoofingEnabled ? 'pending' : 'disabled');
 
     const lightCanvas = document.createElement('canvas');
     lightCanvas.width = 32;
@@ -478,6 +792,253 @@ document.addEventListener('DOMContentLoaded', async function() {
         } catch (e) {
             return true;
         }
+    }
+
+    const maskCanvas = document.createElement('canvas');
+    maskCanvas.width = 32;
+    maskCanvas.height = 32;
+    const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+
+    function getSampledRGB(videoEl, centerX, centerY, radius = 10) {
+        if (!videoEl || !videoEl.videoWidth) return null;
+        try {
+            const sx = Math.max(0, Math.min(videoEl.videoWidth - 1, centerX - radius));
+            const sy = Math.max(0, Math.min(videoEl.videoHeight - 1, centerY - radius));
+            const sw = Math.max(2, Math.min(radius * 2, videoEl.videoWidth - sx));
+            const sh = Math.max(2, Math.min(radius * 2, videoEl.videoHeight - sy));
+
+            maskCtx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, 16, 16);
+            const data = maskCtx.getImageData(0, 0, 16, 16).data;
+            let rSum = 0, gSum = 0, bSum = 0;
+            const count = data.length / 4;
+            for (let i = 0; i < data.length; i += 4) {
+                rSum += data[i];
+                gSum += data[i + 1];
+                bSum += data[i + 2];
+            }
+            if (count === 0) return null;
+            const r = rSum / count;
+            const g = gSum / count;
+            const b = bSum / count;
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            return { r, g, b, lum };
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0, l = (max + min) / 2;
+
+        if (max !== min) {
+            const d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            switch (max) {
+                case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                case g: h = (b - r) / d + 2; break;
+                case b: h = (r - g) / d + 4; break;
+            }
+            h /= 6;
+        }
+        return { h: h * 360, s, l };
+    }
+
+    let maskCoveredStreak = 0;
+    let maskOpenStreak = 0;
+    let isCurrentlyCovered = false;
+
+    function resetMaskDetectionState() {
+        maskCoveredStreak = 0;
+        maskOpenStreak = 0;
+        isCurrentlyCovered = false;
+    }
+
+    function recordMaskResult(frameCovered, isImmediate) {
+        if (isImmediate) {
+            return isCurrentlyCovered || frameCovered;
+        }
+
+        if (frameCovered) {
+            maskCoveredStreak++;
+            maskOpenStreak = 0;
+            // Langsung aktif dalam 1 frame untuk respon seketika dan perlindungan ketat
+            if (maskCoveredStreak >= 1) {
+                isCurrentlyCovered = true;
+            }
+        } else {
+            maskOpenStreak++;
+            maskCoveredStreak = 0;
+            // Wajib 4 frame bersih berturut-turut (~300ms) untuk melepas status tertutup,
+            // sehingga menghilangkan fluktuasi (kadang benar kadang salah) saat bergerak
+            if (maskOpenStreak >= 4) {
+                isCurrentlyCovered = false;
+            }
+        }
+
+        return isCurrentlyCovered;
+    }
+
+    function checkIsWearingMask(videoEl, landmarks, isImmediate = false) {
+        if (!landmarks || !videoEl || !videoEl.videoWidth) return false;
+
+        const pts = landmarks.positions;
+        const mouth = landmarks.getMouth();
+        const nose = landmarks.getNose();
+        
+        // 0. Jika mulut sama sekali tidak terdeteksi oleh landmark model -> jelas tertutup
+        if (!pts || !mouth || mouth.length === 0 || pts.length < 68) {
+            return recordMaskResult(true, isImmediate);
+        }
+
+        // 1. Ekstraksi Geometri Mata (Center Left Eye, Center Right Eye, Interocular Distance)
+        const eyeL = { x: (pts[36].x + pts[39].x) / 2, y: (pts[36].y + pts[39].y) / 2 };
+        const eyeR = { x: (pts[42].x + pts[45].x) / 2, y: (pts[42].y + pts[45].y) / 2 };
+        const eyeDist = Math.hypot(eyeR.x - eyeL.x, eyeR.y - eyeL.y);
+        
+        // Jika resolusi mata terlalu kecil, lewati
+        if (eyeDist < 12) return false;
+
+        const eyeMidX = (eyeL.x + eyeR.x) / 2;
+        const eyeMidY = (eyeL.y + eyeR.y) / 2;
+
+        // 2. Posisi Landmark Nyata vs Posisi Anatomis Ideal
+        const chinPt = pts[8];
+        
+        // Rata-rata titik mulut landmark
+        let mouthX = 0, mouthY = 0;
+        for (let i = 0; i < mouth.length; i++) {
+            mouthX += mouth[i].x;
+            mouthY += mouth[i].y;
+        }
+        mouthX /= mouth.length;
+        mouthY /= mouth.length;
+
+        // Proporsi Geometri Wajah Terhadap Jarak Antar Mata (Interocular Distance)
+        const chinRatio = (chinPt.y - eyeMidY) / eyeDist;
+        const mouthRatio = (mouthY - eyeMidY) / eyeDist;
+        const chinMouthDist = (chinPt.y - mouthY) / eyeDist;
+
+        // ── LAPISAN 1: DETEKSI GEOMETRI ANOMALI / TERPOTONG (Pasti Tertutup Baju / Penutup Gelap) ──
+        // Pada tengkorak manusia normal:
+        // - chinRatio selalu >= 1.20 (rata-rata 1.40 - 1.70).
+        // - mouthRatio selalu >= 0.80 (rata-rata 1.00 - 1.25).
+        // - chinMouthDist selalu >= 0.22 (rata-rata 0.35 - 0.55).
+        // Jika baju/masker hitam menutupi wajah bawah, detector memotong kotak wajah di atas kerah,
+        // sehingga dagu dan mulut terpampat drastis ke hidung (chinRatio < 1.08 atau mouthRatio < 0.72):
+        if (chinRatio < 1.08 || mouthRatio < 0.72 || chinMouthDist < 0.16) {
+            return recordMaskResult(true, isImmediate);
+        }
+
+        // ── LAPISAN 2: PENGAMBILAN SAMPEL WARNA PIKSEL ──
+        // Patokan Kulit Asli di Dahi (Uncovered Skin):
+        const foreheadY = Math.max(2, eyeMidY - (0.42 * eyeDist));
+        const skinColor = getSampledRGB(videoEl, eyeMidX, foreheadY, 8) || 
+                          getSampledRGB(videoEl, pts[27].x, pts[27].y, 6);
+
+        // Sampel di Titik Mulut Landmark (di mana model mengira mulut berada)
+        const landmarkMouthColor = getSampledRGB(videoEl, mouthX, mouthY, 10);
+        if (!landmarkMouthColor) return recordMaskResult(false, isImmediate);
+
+        // Sampel di Posisi Anatomis Wajah Bawah (di mana mulut dan dagu seharusnya berada secara fisiologis)
+        const anatMouthX = eyeMidX;
+        const anatMouthY = eyeMidY + (1.15 * eyeDist);
+        const anatMouthColor = getSampledRGB(videoEl, anatMouthX, anatMouthY, 10) || landmarkMouthColor;
+
+        // Sampel di Posisi Philtrum / Atas Bibir (0.90 * eyeDist)
+        const anatPhiltrumY = eyeMidY + (0.90 * eyeDist);
+        const anatPhiltrumColor = getSampledRGB(videoEl, eyeMidX, anatPhiltrumY, 8) || landmarkMouthColor;
+
+        // Sampel di Celah Bibir Dalam (titik 62 atau tengah landmark mulut)
+        const lipGapPt = (pts && pts[62]) ? pts[62] : { x: mouthX, y: mouthY };
+        const lipGapColor = lipGapPt ? getSampledRGB(videoEl, lipGapPt.x, lipGapPt.y, 6) : landmarkMouthColor;
+
+        // Sampel Bawah Hidung (titik 33)
+        const noseBasePt = (pts && pts[33]) ? pts[33] : (nose && nose.length > 6 ? nose[6] : null);
+        const noseBaseColor = noseBasePt ? getSampledRGB(videoEl, noseBasePt.x, noseBasePt.y, 8) : null;
+
+        // Evaluasi apakah suatu sampel warna piksel mencirikan penutup wajah / masker / baju
+        function isColorCovered(c) {
+            if (!c) return false;
+            const hsl = rgbToHsl(c.r, c.g, c.b);
+            const range = Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b);
+
+            // A. Penutup Gelap / Kain / Kaos / Kerah Baju Hitam / Masker Hitam
+            // 1. Nilai luminansi absolut rendah
+            if (c.lum < 58 || (c.lum < 68 && c.r < 65)) {
+                return true;
+            }
+            // 2. Kontras kuat dengan dahi/kulit asli: dahi terang kulit, tapi area mulut gelap kain
+            if (skinColor && (skinColor.lum - c.lum > 36) && c.lum < 80) {
+                return true;
+            }
+
+            // B. Masker Medis Biru / Cyan / Toska
+            if ((c.b > c.r + 3 && c.b > 45) || (hsl.h >= 150 && hsl.h <= 260 && hsl.s > 0.15)) {
+                return true;
+            }
+
+            // C. Masker Medis Hijau
+            if ((c.g > c.r + 5 && c.g > 55) || (hsl.h >= 75 && hsl.h < 150 && hsl.s > 0.18)) {
+                return true;
+            }
+
+            // D. Penutup Putih / Terang Monokrom (Masker Putih / Kertas / Tisu / KN95)
+            // Kulit manusia selalu memiliki saturasi merah (c.r - c.g >= 14).
+            // Masker putih/kertas memiliki warna monokrom netral (range kecil & merah rendah).
+            if (c.lum > 130 && range < 18 && (c.r - c.g < 14)) {
+                return true;
+            }
+
+            // E. Masker / Kain Berwarna Asing (Kuning, Ungu, Oranye terang, Motif)
+            // Bibir manusia berada pada rentang hue merah/oranye kulit (335° - 360° atau 0° - 32°).
+            if (hsl.s > 0.20 && (hsl.h > 35 && hsl.h < 335)) {
+                return true;
+            }
+
+            // F. Kain Merah Mencolok Buatan (Saturasi tinggi dan datar tanpa celah bibir)
+            if (hsl.s > 0.52 && (c.lum - lipGapColor.lum < 4)) {
+                return true;
+            }
+
+            return false;
+        }
+
+        let frameCovered = false;
+
+        // Cek sampel di posisi mulut anatomis, landmark mulut, dan philtrum
+        if (isColorCovered(anatMouthColor) || 
+            isColorCovered(landmarkMouthColor) || 
+            isColorCovered(anatPhiltrumColor)) {
+            frameCovered = true;
+        }
+
+        // G. Tangan / Jari Menutupi Mulut (Warna mirip kulit tangan tetapi menutupi bibir)
+        if (!frameCovered) {
+            const mouthRedness = landmarkMouthColor.r - landmarkMouthColor.g;
+            const skinRedness = skinColor ? (skinColor.r - skinColor.g) : 18;
+            const noseRedness = noseBaseColor ? (noseBaseColor.r - noseBaseColor.g) : skinRedness;
+
+            const rednessOverSkin = mouthRedness - skinRedness;
+            const rednessOverNose = mouthRedness - noseRedness;
+            const gapDrop = landmarkMouthColor.lum - lipGapColor.lum;
+
+            // Kulit bibir asli memiliki kontras vaskularisasi alami (kemerahan > kulit & bayangan celah bibir).
+            // Tangan yang menempel di depan mulut memiliki permukaan datar (gapDrop < 4) dan tanpa kemerahan bibir.
+            if (rednessOverSkin <= 5 && rednessOverNose <= 5 && gapDrop < 4) {
+                frameCovered = true;
+            } else if (noseBaseColor && gapDrop < 4 && rednessOverSkin <= 6) {
+                const noseMouthDist = Math.abs(landmarkMouthColor.r - noseBaseColor.r) + 
+                                      Math.abs(landmarkMouthColor.g - noseBaseColor.g) + 
+                                      Math.abs(landmarkMouthColor.b - noseBaseColor.b);
+                if (noseMouthDist < 12) {
+                    frameCovered = true;
+                }
+            }
+        }
+
+        return recordMaskResult(frameCovered, isImmediate);
     }
 
     function captureVideoFrame(videoEl) {
@@ -791,19 +1352,35 @@ document.addEventListener('DOMContentLoaded', async function() {
                     }
                 };
 
+                let videoReadyProcessed = false;
+
                 const onVideoReady = () => {
-                    video.width = video.videoWidth || 640;
-                    video.height = video.videoHeight || 480;
+                    if (videoReadyProcessed) return;
+                    videoReadyProcessed = true;
+
+                    if (video) {
+                        video.width = video.videoWidth || 640;
+                        video.height = video.videoHeight || 480;
+                    }
                     hideOverlay();
 
-                    // Pipeline bertahap: Cahaya dicek duluan, lainnya menunggu (pending)
-                    updateCheckUI('check-light', 'loading', 'Memeriksa Cahaya...');
-                    updateCheckUI('check-face', 'pending', 'Wajah Sesuai');
+                    // 1. Cek pencahayaan kamera secara instan (hanya 1ms tanpa beban AI)
+                    isLightingSufficient = checkLighting(video);
+                    if (isLightingSufficient) {
+                        updateCheckUI('check-light', true, 'Cahaya Cukup');
+                        if (!faceModelsLoaded) {
+                            updateCheckUI('check-face', 'loading', 'Memuat AI...');
+                            setStatusText("MEMUAT AI BIOMETRIK...", "MENYIAPKAN DETEKTOR", '#38bdf8', '#fff');
+                        } else {
+                            updateCheckUI('check-face', 'loading', 'Posisikan Wajah');
+                            setStatusText("MENCARI WAJAH...", "POSISIKAN WAJAH DI FRAME", '#64748b', '#94a3b8');
+                        }
+                    } else {
+                        updateCheckUI('check-light', false, 'Pencahayaan Kurang');
+                        setStatusText("PENCAHAYAAN KURANG", "CARI TEMPAT LEBIH TERANG", '#ef4444', '#fca5a5');
+                    }
                     updateCheckUI('check-mask', 'pending', 'Tanpa Masker');
                     updateLivenessUI(isAntiSpoofingEnabled ? 'pending' : 'disabled');
-
-                    if (nodesStatus) { nodesStatus.textContent = "MEMERIKSA CAHAYA..."; nodesStatus.style.color = '#38bdf8'; }
-                    if (depthStatus) { depthStatus.textContent = "POSISIKAN DI TEMPAT TERANG"; depthStatus.style.color = '#fff'; }
                 };
 
                 video.addEventListener('loadedmetadata', onVideoReady, { once: true });
@@ -820,8 +1397,8 @@ document.addEventListener('DOMContentLoaded', async function() {
                     onVideoReady();
                 }
 
-                // Guaranteed safety fallback: overlay ALWAYS disappears within 800ms of acquiring stream
-                setTimeout(onVideoReady, 800);
+                // Safety fallback
+                setTimeout(onVideoReady, 600);
             }
         } catch (err) {
             console.error("Camera acquisition failed:", err);
@@ -831,21 +1408,368 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     }
 
-    let targetBoxX = 0, targetBoxY = 0;
-    let currentBoxX = 0, currentBoxY = 0;
-
-    function animateBox() {
-        if (scannerBox) {
-            currentBoxX += (targetBoxX - currentBoxX) * 0.12;
-            currentBoxY += (targetBoxY - currentBoxY) * 0.12;
-            scannerBox.style.transform = `translate3d(calc(-50% + ${currentBoxX}px), calc(-50% + ${currentBoxY}px), 0)`;
+    let fastDetectorOptions = null;
+    function getDetectorOptions() {
+        if (!fastDetectorOptions && typeof faceapi !== 'undefined' && faceapi.TinyFaceDetectorOptions) {
+            fastDetectorOptions = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.15 });
         }
-        requestAnimationFrame(animateBox);
+        return fastDetectorOptions || new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.15 });
     }
-    animateBox();
 
-    // Load Face API model weights secara bertahap agar super instan & ringan:
-    // Tahap 1: Load detector & landmark (~270KB total) agar kamera langsung aktif responsif tanpa delay
+    // ── BIOMETRIC 3D WIREFRAME MESH GRAPH (Sesuai Referensi Foto) ──
+    // 33 Nodes Kunci & 67 Edges Geometris: Dahi, Pelipis, Alis, Mata, Hidung, Pipi, Bibir, Rahang, Dagu
+    const BIOMETRIC_MESH_EDGES = [
+        ['f_m', 'f_l'], ['f_m', 'f_r'],
+        ['f_l', 'temple_l'], ['f_r', 'temple_r'],
+        ['f_l', 'brow_l_mid'], ['f_r', 'brow_r_mid'],
+        ['f_m', 'nose_top'],
+        ['brow_l_out', 'brow_l_mid'], ['brow_l_mid', 'brow_l_in'],
+        ['brow_r_in', 'brow_r_mid'], ['brow_r_mid', 'brow_r_out'],
+        ['temple_l', 'brow_l_out'], ['temple_r', 'brow_r_out'],
+        ['brow_l_in', 'nose_top'], ['brow_r_in', 'nose_top'],
+        ['brow_l_out', 'eye_l_out'], ['brow_l_mid', 'eye_l_top'], ['brow_l_in', 'eye_l_in'],
+        ['brow_r_in', 'eye_r_in'], ['brow_r_mid', 'eye_r_top'], ['brow_r_out', 'eye_r_out'],
+        ['eye_l_out', 'eye_l_top'], ['eye_l_top', 'eye_l_in'], ['eye_l_in', 'eye_l_bot'], ['eye_l_bot', 'eye_l_out'],
+        ['eye_r_in', 'eye_r_top'], ['eye_r_top', 'eye_r_out'], ['eye_r_out', 'eye_r_bot'], ['eye_r_bot', 'eye_r_in'],
+        ['nose_top', 'nose_mid'], ['nose_mid', 'nose_tip'],
+        ['nose_top', 'eye_l_in'], ['nose_top', 'eye_r_in'],
+        ['nose_mid', 'nose_l'], ['nose_mid', 'nose_r'],
+        ['nose_tip', 'nose_l'], ['nose_tip', 'nose_r'],
+        ['eye_l_in', 'nose_l'], ['eye_r_in', 'nose_r'],
+        ['eye_l_bot', 'cheek_l'], ['eye_r_bot', 'cheek_r'],
+        ['temple_l', 'cheek_l'], ['temple_r', 'cheek_r'],
+        ['eye_l_out', 'cheek_l'], ['eye_r_out', 'cheek_r'],
+        ['nose_l', 'cheek_l'], ['nose_r', 'cheek_r'],
+        ['cheek_l', 'jaw_l'], ['cheek_r', 'jaw_r'],
+        ['cheek_l', 'mouth_l'], ['cheek_r', 'mouth_r'],
+        ['nose_l', 'mouth_l'], ['nose_r', 'mouth_r'],
+        ['nose_tip', 'mouth_top'],
+        ['mouth_l', 'mouth_top'], ['mouth_top', 'mouth_r'],
+        ['mouth_l', 'mouth_bot'], ['mouth_bot', 'mouth_r'],
+        ['mouth_l', 'jaw_l'], ['mouth_r', 'jaw_r'],
+        ['jaw_l', 'chin'], ['jaw_r', 'chin'],
+        ['mouth_l', 'chin'], ['mouth_r', 'chin'],
+        ['mouth_bot', 'chin'],
+        ['temple_l', 'jaw_l'], ['temple_r', 'jaw_r']
+    ];
+
+    function extractBiometricNodes(landmarks, scale, offsetX, offsetY, videoW) {
+        if (!landmarks || !landmarks.positions) return null;
+        const pts = landmarks.positions;
+        if (!pts || pts.length < 68) return null;
+
+        const toScreen = (pt) => ({
+            x: ((videoW - pt.x) * scale) - offsetX,
+            y: (pt.y * scale) - offsetY
+        });
+
+        const chin = toScreen(pts[8]);
+        const jaw_l = toScreen(pts[4]);
+        const jaw_r = toScreen(pts[12]);
+        const temple_l = toScreen(pts[0]);
+        const temple_r = toScreen(pts[16]);
+
+        // Eyebrows (video mirrored horizontally)
+        const brow_l_out = toScreen(pts[17]);
+        const brow_l_mid = toScreen(pts[19]);
+        const brow_l_in  = toScreen(pts[21]);
+        const brow_r_in  = toScreen(pts[22]);
+        const brow_r_mid = toScreen(pts[24]);
+        const brow_r_out = toScreen(pts[26]);
+
+        // Nose
+        const nose_top = toScreen(pts[27]);
+        const nose_mid = toScreen(pts[29]);
+        const nose_tip = toScreen(pts[30]);
+        const nose_l   = toScreen(pts[31]);
+        const nose_r   = toScreen(pts[35]);
+
+        // Eyes
+        const eye_l_out = toScreen(pts[36]);
+        const eye_l_top = toScreen(pts[38]);
+        const eye_l_in  = toScreen(pts[39]);
+        const eye_l_bot = toScreen(pts[41]);
+
+        const eye_r_in  = toScreen(pts[42]);
+        const eye_r_top = toScreen(pts[44]);
+        const eye_r_out = toScreen(pts[45]);
+        const eye_r_bot = toScreen(pts[47]);
+
+        // Mouth
+        const mouth_l   = toScreen(pts[48]);
+        const mouth_top = toScreen(pts[51]);
+        const mouth_r   = toScreen(pts[54]);
+        const mouth_bot = toScreen(pts[57]);
+
+        // Cheeks (interpolated naturally between temple, eye bottom and nose wings)
+        const cheek_l = {
+            x: toScreen(pts[2]).x * 0.62 + nose_l.x * 0.38,
+            y: eye_l_bot.y * 0.52 + nose_l.y * 0.48
+        };
+        const cheek_r = {
+            x: toScreen(pts[14]).x * 0.62 + nose_r.x * 0.38,
+            y: eye_r_bot.y * 0.52 + nose_r.y * 0.48
+        };
+
+        // Forehead (proyeksi geometris di atas dahi sesuai foto referensi)
+        const faceHeight = Math.max(75, chin.y - ((brow_l_mid.y + brow_r_mid.y) / 2));
+        const foreheadUp = faceHeight * 0.32;
+
+        const f_m = {
+            x: (brow_l_in.x + brow_r_in.x) / 2,
+            y: Math.min(brow_l_in.y, brow_r_in.y) - foreheadUp
+        };
+        const f_l = {
+            x: brow_l_mid.x * 0.94 + temple_l.x * 0.06,
+            y: brow_l_mid.y - (foreheadUp * 0.88)
+        };
+        const f_r = {
+            x: brow_r_mid.x * 0.94 + temple_r.x * 0.06,
+            y: brow_r_mid.y - (foreheadUp * 0.88)
+        };
+
+        return {
+            f_l, f_m, f_r,
+            temple_l, temple_r,
+            brow_l_out, brow_l_mid, brow_l_in,
+            brow_r_in, brow_r_mid, brow_r_out,
+            eye_l_out, eye_l_top, eye_l_in, eye_l_bot,
+            eye_r_in, eye_r_top, eye_r_out, eye_r_bot,
+            nose_top, nose_mid, nose_tip, nose_l, nose_r,
+            cheek_l, cheek_r,
+            mouth_l, mouth_top, mouth_r, mouth_bot,
+            jaw_l, jaw_r, chin
+        };
+    }
+
+    // State Pelacakan Biometrik Overlay
+    let currentBracket = { x: 0, y: 0, w: 0, h: 0, opacity: 0 };
+    let targetBracket = { x: 0, y: 0, w: 0, h: 0, opacity: 0 };
+    let currentMeshNodes = null;
+    let targetMeshNodes = null;
+    let meshAlpha = 0;
+    let laserScanY = 0;
+    let laserScanDir = 1;
+    let scannerVisualState = 'idle'; // 'idle' | 'scanning' | 'valid' | 'invalid'
+
+    // Loop Animasi Canvas 60 FPS Ultra-Mulus (Hardware Accelerated)
+    function renderBiometricOverlay() {
+        if (!meshCanvas || !meshCtx) {
+            requestAnimationFrame(renderBiometricOverlay);
+            return;
+        }
+
+        const container = meshCanvas.parentElement;
+        if (!container) {
+            requestAnimationFrame(renderBiometricOverlay);
+            return;
+        }
+
+        const width = container.clientWidth || 640;
+        const height = container.clientHeight || 420;
+
+        // Auto-scale canvas dengan Retina / DevicePixelRatio agar garis tajam kristal
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetCanvasW = Math.round(width * dpr);
+        const targetCanvasH = Math.round(height * dpr);
+        if (meshCanvas.width !== targetCanvasW || meshCanvas.height !== targetCanvasH) {
+            meshCanvas.width = targetCanvasW;
+            meshCanvas.height = targetCanvasH;
+        }
+
+        meshCtx.save();
+        meshCtx.scale(dpr, dpr);
+        meshCtx.clearRect(0, 0, width, height);
+
+        // Inisialisasi posisi awal jika baru pertama kali jalan
+        if (currentBracket.w === 0 && targetBracket.w > 0) {
+            currentBracket = Object.assign({}, targetBracket);
+        } else if (targetBracket.w > 0) {
+            currentBracket.x += (targetBracket.x - currentBracket.x) * 0.38;
+            currentBracket.y += (targetBracket.y - currentBracket.y) * 0.38;
+            currentBracket.w += (targetBracket.w - currentBracket.w) * 0.32;
+            currentBracket.h += (targetBracket.h - currentBracket.h) * 0.32;
+            currentBracket.opacity += (targetBracket.opacity - currentBracket.opacity) * 0.25;
+        }
+
+        // Tentukan skema warna & efek sesuai status pemindaian
+        let bracketColor = '#ffffff';
+        let glowColor = 'rgba(56, 189, 248, 0.75)'; // Sian futuristik halus
+        let nodeColor = '#ffffff';
+        let edgeColor = 'rgba(255, 255, 255, 0.85)';
+
+        if (scannerVisualState === 'valid') {
+            // Wajah Sesuai & Terverifikasi: Hijau Zamrud Bercahaya
+            bracketColor = '#10b981';
+            glowColor = 'rgba(16, 185, 129, 0.9)';
+            nodeColor = '#ecfdf5';
+            edgeColor = 'rgba(16, 185, 129, 0.9)';
+        } else if (scannerVisualState === 'invalid') {
+            // Masker Terdeteksi / Wajah Tidak Cocok: Merah Peringatan
+            bracketColor = '#ef4444';
+            glowColor = 'rgba(239, 68, 68, 0.9)';
+            nodeColor = '#fee2e2';
+            edgeColor = 'rgba(239, 68, 68, 0.9)';
+        } else if (scannerVisualState === 'scanning') {
+            // Sedang Melacak & Memindai: Putih Bersih Bercahaya (Persis Foto Referensi)
+            bracketColor = '#ffffff';
+            glowColor = 'rgba(56, 189, 248, 0.8)';
+            nodeColor = '#ffffff';
+            edgeColor = 'rgba(255, 255, 255, 0.9)';
+        } else {
+            // Standby / Idle (Mencari Wajah): Denyut Lembut Putih
+            const pulse = 0.45 + (Math.sin(Date.now() / 420) * 0.18);
+            bracketColor = `rgba(255, 255, 255, ${pulse})`;
+            glowColor = 'rgba(255, 255, 255, 0.25)';
+            nodeColor = `rgba(255, 255, 255, ${pulse})`;
+            edgeColor = `rgba(255, 255, 255, ${pulse * 0.8})`;
+        }
+
+        // ── 1. GAMBAR 4 CORNER FRAMING BRACKETS [ ] ──
+        const bx = currentBracket.x;
+        const by = currentBracket.y;
+        const bw = currentBracket.w;
+        const bh = currentBracket.h;
+        const arm = Math.max(20, Math.min(38, bw * 0.16));
+
+        if (bw > 30 && bh > 30 && currentBracket.opacity > 0.05) {
+            meshCtx.save();
+            meshCtx.globalAlpha = Math.min(1, Math.max(0, currentBracket.opacity));
+            meshCtx.strokeStyle = bracketColor;
+            meshCtx.lineWidth = Math.max(2.6, Math.min(3.6, bw * 0.015));
+            meshCtx.lineCap = 'square';
+            meshCtx.shadowColor = glowColor;
+            meshCtx.shadowBlur = 12;
+
+            // Sudut Kiri Atas ┌
+            meshCtx.beginPath();
+            meshCtx.moveTo(bx, by + arm);
+            meshCtx.lineTo(bx, by);
+            meshCtx.lineTo(bx + arm, by);
+            meshCtx.stroke();
+
+            // Sudut Kanan Atas ┐
+            meshCtx.beginPath();
+            meshCtx.moveTo(bx + bw - arm, by);
+            meshCtx.lineTo(bx + bw, by);
+            meshCtx.lineTo(bx + bw, by + arm);
+            meshCtx.stroke();
+
+            // Sudut Kiri Bawah └
+            meshCtx.beginPath();
+            meshCtx.moveTo(bx, by + bh - arm);
+            meshCtx.lineTo(bx, by + bh);
+            meshCtx.lineTo(bx + arm, by + bh);
+            meshCtx.stroke();
+
+            // Sudut Kanan Bawah ┘
+            meshCtx.beginPath();
+            meshCtx.moveTo(bx + bw - arm, by + bh);
+            meshCtx.lineTo(bx + bw, by + bh);
+            meshCtx.lineTo(bx + bw, by + bh - arm);
+            meshCtx.stroke();
+
+            // Laser Scanline Pemindai Halus Vertikal
+            if (scannerVisualState === 'scanning' || scannerVisualState === 'valid') {
+                laserScanY += 0.014 * laserScanDir;
+                if (laserScanY >= 1) { laserScanY = 1; laserScanDir = -1; }
+                else if (laserScanY <= 0) { laserScanY = 0; laserScanDir = 1; }
+
+                const ly = by + (bh * laserScanY);
+                const laserGrad = meshCtx.createLinearGradient(bx, ly, bx + bw, ly);
+                laserGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+                laserGrad.addColorStop(0.2, bracketColor);
+                laserGrad.addColorStop(0.5, '#ffffff');
+                laserGrad.addColorStop(0.8, bracketColor);
+                laserGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+                meshCtx.strokeStyle = laserGrad;
+                meshCtx.lineWidth = 2.2;
+                meshCtx.shadowColor = glowColor;
+                meshCtx.shadowBlur = 16;
+                meshCtx.beginPath();
+                meshCtx.moveTo(bx + 6, ly);
+                meshCtx.lineTo(bx + bw - 6, ly);
+                meshCtx.stroke();
+            }
+
+            // Label bantuan saat mencari wajah
+            if (scannerVisualState === 'idle') {
+                meshCtx.shadowBlur = 4;
+                meshCtx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+                meshCtx.font = '600 11px system-ui, -apple-system, sans-serif';
+                meshCtx.textAlign = 'center';
+                meshCtx.fillText('POSISIKAN WAJAH DI SINI', bx + (bw / 2), by + (bh / 2) + 4);
+            }
+
+            meshCtx.restore();
+        }
+
+        // ── 2. GAMBAR BIOMETRIC 3D WIREFRAME MESH (POLIGON & NODES) ──
+        if (targetMeshNodes) {
+            if (!currentMeshNodes) {
+                currentMeshNodes = {};
+                for (const k in targetMeshNodes) {
+                    currentMeshNodes[k] = { x: targetMeshNodes[k].x, y: targetMeshNodes[k].y };
+                }
+            } else {
+                for (const k in targetMeshNodes) {
+                    if (!currentMeshNodes[k]) {
+                        currentMeshNodes[k] = { x: targetMeshNodes[k].x, y: targetMeshNodes[k].y };
+                    } else {
+                        currentMeshNodes[k].x += (targetMeshNodes[k].x - currentMeshNodes[k].x) * 0.45;
+                        currentMeshNodes[k].y += (targetMeshNodes[k].y - currentMeshNodes[k].y) * 0.45;
+                    }
+                }
+            }
+            meshAlpha = Math.min(1, meshAlpha + 0.18);
+        } else {
+            meshAlpha = Math.max(0, meshAlpha - 0.18);
+            if (meshAlpha === 0) currentMeshNodes = null;
+        }
+
+        if (currentMeshNodes && meshAlpha > 0.02) {
+            meshCtx.save();
+            meshCtx.globalAlpha = meshAlpha;
+
+            // A. Gambar Garis-garis Segitiga Wireframe Poligon
+            meshCtx.strokeStyle = edgeColor;
+            meshCtx.lineWidth = 1.35;
+            meshCtx.shadowColor = glowColor;
+            meshCtx.shadowBlur = 6;
+            meshCtx.beginPath();
+            for (const [aKey, bKey] of BIOMETRIC_MESH_EDGES) {
+                const a = currentMeshNodes[aKey];
+                const b = currentMeshNodes[bKey];
+                if (a && b) {
+                    meshCtx.moveTo(a.x, a.y);
+                    meshCtx.lineTo(b.x, b.y);
+                }
+            }
+            meshCtx.stroke();
+
+            // B. Gambar Titik-titik Bulat Bercahaya (Nodes Penanda Biometrik)
+            meshCtx.fillStyle = nodeColor;
+            meshCtx.shadowColor = glowColor;
+            meshCtx.shadowBlur = 8;
+            for (const key in currentMeshNodes) {
+                const pt = currentMeshNodes[key];
+                if (pt) {
+                    meshCtx.beginPath();
+                    meshCtx.arc(pt.x, pt.y, 2.7, 0, Math.PI * 2);
+                    meshCtx.fill();
+                }
+            }
+
+            meshCtx.restore();
+        }
+
+        meshCtx.restore();
+        requestAnimationFrame(renderBiometricOverlay);
+    }
+    renderBiometricOverlay();
+
+    // Load Face API model weights secara bertahap & responsif
     if (typeof faceapi !== 'undefined') {
         Promise.all([
             faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
@@ -853,21 +1777,34 @@ document.addEventListener('DOMContentLoaded', async function() {
         ]).then(() => {
             faceModelsLoaded = true;
 
-            // Tahap 2: Load recognition model (6.4MB) di background tanpa memblokir kamera/UI
+            if (video && video.readyState >= 2 && isLightingSufficient) {
+                updateCheckUI('check-face', 'loading', 'Posisikan Wajah');
+                setStatusText("MENCARI WAJAH...", "POSISIKAN WAJAH DI FRAME", '#64748b', '#94a3b8');
+            }
+
+            // Tahap 2: Load recognition model di background tanpa memblokir thread UI
             faceapi.nets.faceRecognitionNet.loadFromUri('/models').then(() => {
                 recognitionModelLoaded = true;
 
-                // Jika profile photo ada tapi descriptor belum di DB, ekstrak dari foto
                 if (!registeredDescriptor && biometricData.photoUrl) {
                     extractDescriptorFromPhoto(biometricData.photoUrl);
                 }
             }).catch(err => console.warn("RecognitionNet background load notice:", err));
-        }).catch(err => console.warn("AI Face Tracking failed to load weights:", err));
+        }).catch(err => {
+            console.warn("AI Face Tracking failed to load weights:", err);
+            setStatusText("GAGAL MEMUAT AI", "REFRESH HALAMAN", '#ef4444', '#fca5a5');
+        });
     }
 
     let isDetecting = false;
     let lastBiometricCheck = 0;
     let cachedDescriptor = null;
+    let lastTrackedBox = null;
+    let lastLightCheckTime = 0;
+    let lastFaceDetectedTime = 0;
+    let consecutiveFaceFrames = 0;
+    let consecutiveMissedFrames = 0;
+    let failedMatchAttempts = 0;
 
     async function trackFace() {
         if (isDetecting || !faceModelsLoaded) return;
@@ -875,209 +1812,261 @@ document.addEventListener('DOMContentLoaded', async function() {
             return;
         }
 
-        if (video.width !== video.videoWidth) {
-            video.width = video.videoWidth;
-            video.height = video.videoHeight;
-        }
-
         isDetecting = true;
         try {
-            // ── TAHAP 1: VALIDASI CAHAYA (Pertama) ──
-            isLightingSufficient = checkLighting(video);
+            const now = Date.now();
+
+            // ── TAHAP 1: VALIDASI CAHAYA (Pengecekan berkala tiap 3 detik agar ringan) ──
+            if (now - lastLightCheckTime > 3000) {
+                lastLightCheckTime = now;
+                isLightingSufficient = checkLighting(video);
+            }
+
             if (!isLightingSufficient) {
                 updateCheckUI('check-light', false, 'Pencahayaan Kurang');
                 updateCheckUI('check-face', 'pending', 'Wajah Sesuai');
-                updateCheckUI('check-mask', 'pending', 'Tanpa Masker');
+                updateCheckUI('check-mask', 'pending', 'Wajah Terbuka');
                 updateLivenessUI(isAntiSpoofingEnabled ? 'pending' : 'disabled');
-
-                if (nodesStatus) { nodesStatus.textContent = "PENCAHAYAAN KURANG"; nodesStatus.style.color = '#ef4444'; }
-                if (depthStatus) { depthStatus.textContent = "CARI TEMPAT LEBIH TERANG"; depthStatus.style.color = '#fca5a5'; }
+                setStatusText("PENCAHAYAAN KURANG", "CARI TEMPAT LEBIH TERANG", '#ef4444', '#fca5a5');
                 return;
             }
 
-            // Tahap 1 Selesai -> Centang Hijau!
             updateCheckUI('check-light', true, 'Cahaya Cukup');
 
-            // ── TAHAP 2: DETEKSI & PENCOCOKAN WAJAH (Kedua) ──
-            const now = Date.now();
-            const needBiometric = (now - lastBiometricCheck > 3500);
+            // ── TAHAP 2: DETEKSI & PENCOCOKAN WAJAH SECARA REALTIME & RESPONSIF ──
+            // Selalu verifikasi biometrik secara berkala dan responsif:
+            // - Jika belum cocok / mencari: periksa tiap 120ms
+            // - Jika sudah cocok: periksa ulang tiap 220ms (sehingga saat wajah berganti ke orang lain langsung terdeteksi seketika)
+            // - Jika baru pertama kali / baru muncul kembali: periksa langsung seketika
+            const biometricInterval = isFaceMatched ? 220 : 120;
+            const canCheckBiometric = registeredDescriptor && recognitionModelLoaded && (
+                (now - lastBiometricCheck >= biometricInterval) || !lastBiometricCheck
+            );
 
             let detection = null;
-            if (needBiometric && registeredDescriptor && recognitionModelLoaded) {
+            const detectorOpts = getDetectorOptions();
+            if (canCheckBiometric) {
                 detection = await faceapi.detectSingleFace(
                     video,
-                    new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.25 })
+                    detectorOpts
                 ).withFaceLandmarks(true).withFaceDescriptor();
+
                 if (detection && detection.descriptor) {
                     cachedDescriptor = detection.descriptor;
                     lastBiometricCheck = now;
-                } else {
-                    lastBiometricCheck = now - 2500;
                 }
             } else {
                 detection = await faceapi.detectSingleFace(
                     video,
-                    new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.25 })
+                    detectorOpts
                 ).withFaceLandmarks(true);
             }
 
             const alertBanner = document.getElementById('face-alert-banner');
+            const coveredBanner = document.getElementById('face-covered-banner');
 
             if (!detection) {
+                consecutiveMissedFrames++;
+                consecutiveFaceFrames = 0;
+
+                // Toleransi Tracking (Hysteresis): Jika deteksi luput sesaat (<= 2 frame / ~80ms):
+                // JANGAN langsung mereset posisi kotak dan UI agar scanner tidak tersentak
+                if (consecutiveMissedFrames <= 2 && isFaceInFrame) {
+                    return;
+                }
+
                 isFaceInFrame = false;
+                hasLandmarkPoints = false;
                 isFaceMatched = false;
+                cachedDescriptor = null;
+                lastTrackedBox = null;
+                lastBiometricCheck = 0;
+                failedMatchAttempts = 0;
+                resetMaskDetectionState();
+
                 updateCheckUI('check-face', 'loading', 'Posisikan Wajah');
-                updateCheckUI('check-mask', 'pending', 'Tanpa Masker');
+                updateCheckUI('check-mask', 'pending', 'Wajah Terbuka');
                 updateLivenessUI(isAntiSpoofingEnabled ? 'pending' : 'disabled');
 
                 if (isAutoPresensiRunning) {
                     cancelAutoPresensiCountdown(false);
                 }
 
-                if (nodesStatus) {
-                    nodesStatus.textContent = "MENCARI WAJAH...";
-                    nodesStatus.style.color = '#64748b';
-                }
-                if (depthStatus) {
-                    depthStatus.textContent = "POSISIKAN WAJAH DI FRAME";
-                    depthStatus.style.color = '#94a3b8';
-                }
+                setStatusText("MENCARI WAJAH...", "POSISIKAN WAJAH DI FRAME", '#64748b', '#94a3b8');
 
-                if (scannerBox) {
-                    targetBoxX = 0;
-                    targetBoxY = 0;
-                    scannerBox.style.opacity = '0.5';
-                    scannerBox.classList.remove('scanner-box-invalid', 'scanner-box-valid');
-                }
+                // Mode Idle: Bracket standby di tengah kamera dengan denyut lembut
+                const container = video.parentElement || video;
+                const containerW = container.clientWidth || video.clientWidth || 640;
+                const containerH = container.clientHeight || video.clientHeight || 420;
+                const defW = containerW < 640 ? 170 : 210;
+                const defH = Math.round(defW * 1.25);
+
+                targetBracket = {
+                    x: (containerW - defW) / 2,
+                    y: (containerH - defH) / 2,
+                    w: defW,
+                    h: defH,
+                    opacity: 0.65
+                };
+                targetMeshNodes = null;
+                scannerVisualState = 'idle';
+
+                if (nodesStatus) nodesStatus.textContent = "MENCARI WAJAH...";
+                if (depthStatus) depthStatus.textContent = "--";
                 if (alertBanner) alertBanner.classList.add('hidden');
+                if (coveredBanner) coveredBanner.classList.add('hidden');
+                syncSubmitButtonWithFaceStatus();
                 return;
             }
 
+            // Wajah terdeteksi di frame!
+            consecutiveFaceFrames++;
+            consecutiveMissedFrames = 0;
+            lastFaceDetectedTime = now;
             isFaceInFrame = true;
+
             const box = detection.box || (detection.detection && detection.detection.box);
+            const container = video.parentElement || video;
+            const containerW = container.clientWidth || video.clientWidth || 640;
+            const containerH = container.clientHeight || video.clientHeight || 420;
+            const videoW = video.videoWidth;
+            const videoH = video.videoHeight;
+
+            // Deteksi jika wajah berpindah secara signifikan atau orang berganti: picu cek biometrik segera
             if (box) {
-                const faceCenterX = box.x + (box.width / 2);
-                const faceCenterY = box.y + (box.height / 2);
-
-                const mirroredFaceCenterX = video.videoWidth - faceCenterX;
-                const scaleX = video.clientWidth / video.videoWidth;
-                const scaleY = video.clientHeight / video.videoHeight;
-                const scale = Math.max(scaleX, scaleY);
-
-                const displayWidth = video.videoWidth * scale;
-                const displayHeight = video.videoHeight * scale;
-                const offsetX = (displayWidth - video.clientWidth) / 2;
-                const offsetY = (displayHeight - video.clientHeight) / 2;
-
-                const mappedX = (mirroredFaceCenterX * scale) - offsetX;
-                const mappedY = (faceCenterY * scale) - offsetY;
-
-                targetBoxX = mappedX - (video.clientWidth / 2);
-                targetBoxY = mappedY - (video.clientHeight / 2);
-
-                if (scannerBox) {
-                    scannerBox.style.opacity = '1';
+                const boxCenterX = box.x + (box.width / 2);
+                const boxCenterY = box.y + (box.height / 2);
+                if (lastTrackedBox) {
+                    const distMoved = Math.hypot(boxCenterX - lastTrackedBox.x, boxCenterY - lastTrackedBox.y);
+                    const sizeDelta = Math.abs(box.width - lastTrackedBox.w);
+                    if (distMoved > 45 || sizeDelta > 35) {
+                        lastBiometricCheck = 0;
+                    }
                 }
+                lastTrackedBox = { x: boxCenterX, y: boxCenterY, w: box.width };
             }
 
-            // Validasi Biometrik Wajah
+            const scale = Math.max(containerW / videoW, containerH / videoH);
+            const displayW = videoW * scale;
+            const displayH = videoH * scale;
+            const offsetX = (displayW - containerW) / 2;
+            const offsetY = (displayH - containerH) / 2;
+
+            if (box && videoW > 0) {
+                // Koordinat wajah di layar (memperhitungkan efek mirror webcam scale-x-[-1])
+                const rawFaceCenterX = videoW - (box.x + (box.width / 2));
+                const rawFaceCenterY = box.y + (box.height / 2);
+
+                const screenFaceCenterX = (rawFaceCenterX * scale) - offsetX;
+                const screenFaceCenterY = (rawFaceCenterY * scale) - offsetY;
+                const screenFaceW = box.width * scale;
+                const screenFaceH = box.height * scale;
+
+                // Proporsi ideal 4 Corner Brackets membingkai kepala pas (sesuai referensi foto user)
+                const rawTargetW = Math.max(130, Math.min(containerW * 0.78, screenFaceW * 1.25));
+                const rawTargetH = Math.max(160, Math.min(containerH * 0.86, screenFaceH * 1.34));
+
+                targetBracket.w = rawTargetW;
+                targetBracket.h = rawTargetH;
+                targetBracket.x = screenFaceCenterX - (rawTargetW / 2);
+                targetBracket.y = screenFaceCenterY - (rawTargetH * 0.52);
+                targetBracket.opacity = 1;
+
+                // Clamping agar 4 corner brackets tetap utuh di dalam viewport
+                targetBracket.x = Math.max(4, Math.min(containerW - targetBracket.w - 4, targetBracket.x));
+                targetBracket.y = Math.max(4, Math.min(containerH - targetBracket.h - 4, targetBracket.y));
+
+                // Ekstraksi 3D Wireframe Mesh & Nodes Biometrik
+                if (detection.landmarks) {
+                    targetMeshNodes = extractBiometricNodes(detection.landmarks, scale, offsetX, offsetY, videoW);
+                }
+
+                if (nodesStatus) nodesStatus.textContent = "33 NODES AKTIF";
+                if (depthStatus) depthStatus.textContent = `${Math.round(screenFaceW)}px`;
+            }
+
+            // ── TAHAP 2A: EVALUASI PENUTUP WAJAH (Masker, Tangan, Kain, Buku, Apapun) ──
+            const landmarks = detection.landmarks;
+            const isCoverDetected = checkIsWearingMask(video, landmarks);
+            isNoMask = !isCoverDetected;
+
+            if (isCoverDetected) {
+                // Wajah tertutup: batalkan verifikasi dan tolak presensi seketika
+                isFaceMatched = false;
+                cachedDescriptor = null;
+                failedMatchAttempts = 0;
+                scannerVisualState = 'invalid';
+
+                setStatusText("WAJAH TERTUTUP!", "BUKA PENUTUP WAJAH / MASKER", '#ef4444', '#fca5a5');
+                if (alertBanner) alertBanner.classList.add('hidden');
+                if (coveredBanner) coveredBanner.classList.remove('hidden');
+                updateCheckUI('check-mask', false, 'Wajah Tertutup');
+                updateCheckUI('check-face', 'loading', 'Buka Penutup Wajah...');
+                updateLivenessUI(isAntiSpoofingEnabled ? 'pending' : 'disabled');
+                if (isAutoPresensiRunning) {
+                    cancelAutoPresensiCountdown(false);
+                }
+                syncSubmitButtonWithFaceStatus();
+                return;
+            }
+
+            if (coveredBanner) coveredBanner.classList.add('hidden');
+            // Jika wajah terbuka (tidak tertutup) -> centang hijau Wajah Terbuka!
+            updateCheckUI('check-mask', true, 'Wajah Terbuka');
+
+            // ── TAHAP 2B: VALIDASI KECOCOKAN BIOMETRIK WAJAH DENGAN AKUN ──
             const descriptorToCheck = detection.descriptor || cachedDescriptor;
             if (registeredDescriptor && descriptorToCheck) {
                 faceMatchDistance = faceapi.euclideanDistance(descriptorToCheck, registeredDescriptor);
-                isFaceMatched = (faceMatchDistance < 0.52);
+                isFaceMatched = (faceMatchDistance < 0.53);
 
                 if (isFaceMatched) {
-                    if (scannerBox) {
-                        scannerBox.classList.remove('scanner-box-invalid');
-                        scannerBox.classList.add('scanner-box-valid');
-                    }
-                    if (nodesStatus) {
-                        nodesStatus.textContent = `WAJAH: COCOK (${accountOwnerName.toUpperCase()})`;
-                        nodesStatus.style.color = '#10b981';
-                    }
-                    if (depthStatus) {
-                        depthStatus.textContent = "AKUN TERVERIFIKASI";
-                        depthStatus.style.color = '#34d399';
-                    }
+                    // Wajah cocok dengan akun yang terdaftar
+                    failedMatchAttempts = 0;
+                    scannerVisualState = 'valid';
+                    setStatusText(`WAJAH: COCOK (${accountOwnerName.toUpperCase()})`, "TERVERIFIKASI (MATA & BIOMETRIK)", '#10b981', '#34d399');
                     if (alertBanner) alertBanner.classList.add('hidden');
+                    if (coveredBanner) coveredBanner.classList.add('hidden');
                     updateCheckUI('check-face', true, 'Wajah Sesuai');
+                    syncSubmitButtonWithFaceStatus();
                 } else {
-                    if (scannerBox) {
-                        scannerBox.classList.remove('scanner-box-valid');
-                        scannerBox.classList.add('scanner-box-invalid');
-                    }
-                    if (nodesStatus) {
-                        nodesStatus.textContent = "WAJAH: TIDAK DIKENALI!";
-                        nodesStatus.style.color = '#ef4444';
-                    }
-                    if (depthStatus) {
-                        depthStatus.textContent = "BUKAN PEMILIK AKUN";
-                        depthStatus.style.color = '#ef4444';
-                    }
+                    // Wajah TIDAK cocok / Bukan pemilik akun
+                    failedMatchAttempts++;
+                    scannerVisualState = 'invalid';
+                    setStatusText("WAJAH: TIDAK COCOK!", `BUKAN PEMILIK AKUN (${accountOwnerName.toUpperCase()})`, '#ef4444', '#ef4444');
                     if (alertBanner) alertBanner.classList.remove('hidden');
+                    if (coveredBanner) coveredBanner.classList.add('hidden');
                     updateCheckUI('check-face', false, 'Wajah Tidak Cocok');
-                    updateCheckUI('check-mask', 'pending', 'Tanpa Masker');
                     updateLivenessUI(isAntiSpoofingEnabled ? 'pending' : 'disabled');
+                    if (isAutoPresensiRunning) {
+                        cancelAutoPresensiCountdown(false);
+                    }
+                    syncSubmitButtonWithFaceStatus();
                     return;
                 }
             } else if (!registeredDescriptor) {
-                if (scannerBox) {
-                    scannerBox.classList.remove('scanner-box-invalid', 'scanner-box-valid');
+                if (!biometricData.hasRegisteredFace && !biometricData.photoUrl) {
+                    scannerVisualState = 'scanning';
+                    setStatusText("WAJAH: BELUM TERDAFTAR", "BELUM DAFTAR BIOMETRIK", '#f59e0b', '#ffffff');
+                    updateCheckUI('check-face', false, 'Belum Terdaftar');
+                    updateLivenessUI(isAntiSpoofingEnabled ? 'pending' : 'disabled');
+                    syncSubmitButtonWithFaceStatus();
+                    return;
+                } else {
+                    scannerVisualState = 'scanning';
+                    updateCheckUI('check-face', 'loading', 'Memverifikasi...');
+                    updateLivenessUI(isAntiSpoofingEnabled ? 'pending' : 'disabled');
+                    setStatusText("MEMVERIFIKASI BIOMETRIK...", "MENCOCOKKAN PROFIL", '#38bdf8', '#ffffff');
+                    syncSubmitButtonWithFaceStatus();
                 }
-                if (nodesStatus) {
-                    nodesStatus.textContent = "WAJAH: BELUM TERDAFTAR";
-                    nodesStatus.style.color = '#f59e0b';
-                }
-                if (depthStatus) {
-                    depthStatus.textContent = "BELUM DAFTAR BIOMETRIK";
-                    depthStatus.style.color = '#ffffff';
-                }
-                updateCheckUI('check-face', false, 'Belum Terdaftar');
-                updateCheckUI('check-mask', 'pending', 'Tanpa Masker');
-                updateLivenessUI(isAntiSpoofingEnabled ? 'pending' : 'disabled');
-                return;
             } else if (registeredDescriptor && !descriptorToCheck) {
+                scannerVisualState = 'scanning';
                 updateCheckUI('check-face', 'loading', 'Memverifikasi...');
-                updateCheckUI('check-mask', 'pending', 'Tanpa Masker');
                 updateLivenessUI(isAntiSpoofingEnabled ? 'pending' : 'disabled');
-                if (scannerBox) scannerBox.classList.remove('scanner-box-invalid');
-                if (nodesStatus) {
-                    nodesStatus.textContent = "MEMINDAI IDENTITAS WAJAH...";
-                    nodesStatus.style.color = '#38bdf8';
-                }
-                if (depthStatus) {
-                    depthStatus.textContent = "MOHON TETAP DI DEPAN KAMERA";
-                    depthStatus.style.color = '#94a3b8';
-                }
+                setStatusText("MEMINDAI IDENTITAS WAJAH...", "MOHON TETAP DI DEPAN KAMERA", '#38bdf8', '#94a3b8');
+                syncSubmitButtonWithFaceStatus();
                 return;
             }
-
-            // ── TAHAP 3: EVALUASI MASKER (Ketiga) ──
-            const landmarks = detection.landmarks;
-            if (landmarks) {
-                const nose = landmarks.getNose();
-                const jawOutline = landmarks.getJawOutline();
-                isNoMask = !!(nose && jawOutline && nose.length > 0 && jawOutline.length > 0);
-            } else {
-                isNoMask = true;
-            }
-
-            if (!isNoMask) {
-                updateCheckUI('check-mask', false, 'Lepas Masker');
-                updateLivenessUI(isAntiSpoofingEnabled ? 'pending' : 'disabled');
-                if (nodesStatus) {
-                    nodesStatus.textContent = "MASKER TERDETEKSI";
-                    nodesStatus.style.color = '#ef4444';
-                }
-                if (depthStatus) {
-                    depthStatus.textContent = "HARAP BUKA MASKER ANDA";
-                    depthStatus.style.color = '#fca5a5';
-                }
-                return;
-            }
-
-            // Tahap 3 Selesai -> Centang Hijau!
-            updateCheckUI('check-mask', true, 'Tanpa Masker');
 
             // ── TAHAP 4: EVALUASI 3D LIVENESS / KEDIP MATA (Keempat) ──
             if (isAntiSpoofingEnabled) {
@@ -1093,17 +2082,9 @@ document.addEventListener('DOMContentLoaded', async function() {
                     earHistory.push(avgEAR);
                     if (earHistory.length > 25) earHistory.shift();
 
-                    // Baseline EAR saat mata terbuka
                     const recentMaxEAR = earHistory.length >= 2 ? Math.max(...earHistory) : 0.25;
-
-                    // Deteksi penutupan mata:
-                    // 1. EAR turun di bawah 0.245 (sangat realistis untuk berbagai webcam/bentuk mata)
-                    // 2. ATAU salah satu mata turun < 0.23
-                    // 3. ATAU terjadi penurunan relatif >= 18% dari resting EAR
                     const isClosedNow = (avgEAR < 0.245) || (minEAR < 0.23) || (recentMaxEAR > 0.18 && avgEAR < recentMaxEAR * 0.82);
 
-                    // Deteksi micro-motion kepala/wajah (pose liveness fallback)
-                    // Jika user berada di depan kamera dan melakukan gerakan alami (kedip atau gerak mikro hidung)
                     if (nose && nose[3]) {
                         poseHistory.push({ x: nose[3].x, y: nose[3].y, time: Date.now() });
                         if (poseHistory.length > 20) poseHistory.shift();
@@ -1115,7 +2096,6 @@ document.addEventListener('DOMContentLoaded', async function() {
                         const newest = poseHistory[poseHistory.length - 1];
                         const moveDist = Math.sqrt(Math.pow(newest.x - oldest.x, 2) + Math.pow(newest.y - oldest.y, 2));
                         const timeSpan = newest.time - oldest.time;
-                        // Gerakan alami mikro antara 3px s/d 40px dalam 400ms - 3000ms
                         if (moveDist > 3.5 && moveDist < 45 && timeSpan > 400 && timeSpan < 3000) {
                             hasNaturalMicroMotion = true;
                         }
@@ -1127,11 +2107,9 @@ document.addEventListener('DOMContentLoaded', async function() {
                             lastEyeClosedTime = Date.now();
                         }
                     } else if (eyeWasClosed) {
-                        // Mata terbuka kembali
                         const isReopenedNow = (avgEAR >= 0.21) || (avgEAR > recentMaxEAR * 0.84);
                         const blinkDuration = Date.now() - lastEyeClosedTime;
 
-                        // Durasi kedipan wajar (50ms s/d 3000ms)
                         if (isReopenedNow && blinkDuration >= 50 && blinkDuration < 3000) {
                             eyeWasClosed = false;
                             lastEyeClosedTime = 0;
@@ -1143,7 +2121,6 @@ document.addEventListener('DOMContentLoaded', async function() {
                             lastEyeClosedTime = 0;
                         }
                     } else if (hasNaturalMicroMotion && earHistory.length >= 10) {
-                        // Jika ada variasi bukaan mata (misal setengah kedip) disertai gerakan mikro alami
                         const earRange = Math.max(...earHistory) - Math.min(...earHistory);
                         if (earRange > 0.035) {
                             isLivenessPassed = true;
@@ -1177,20 +2154,22 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     }
 
-    // Jeda dinamis: cepat (80ms) saat menunggu kedip agar responsif, 180ms saat memindai wajah & masker, 350ms saat santai
+    // Jeda dinamis yang seimbang dan ringan pada CPU agar gerakan video 100% mulus tanpa patah-patah
     async function runTrackingLoop() {
+        let loopInterval = 50; // Responsif (~20-25 FPS) agar pergerakan kotak hijau langsung mengikuti wajah seketika
         try {
             await trackFace();
+            if (isFaceInFrame) {
+                loopInterval = 40; // Sangat responsif saat wajah aktif di frame
+            } else {
+                loopInterval = 75; // Lebih hemat saat mencari wajah
+            }
         } catch (e) {
             console.error("trackFace loop error:", e);
+            loopInterval = 100;
+        } finally {
+            setTimeout(runTrackingLoop, loopInterval);
         }
-        let loopInterval = 350;
-        if (!isLivenessPassed && isAntiSpoofingEnabled && isFaceInFrame && isFaceMatched && isNoMask) {
-            loopInterval = 80;
-        } else if (!isFaceMatched || !isNoMask) {
-            loopInterval = 180;
-        }
-        setTimeout(runTrackingLoop, loopInterval);
     }
     runTrackingLoop();
 
@@ -1212,6 +2191,11 @@ document.addEventListener('DOMContentLoaded', async function() {
         if (currentMode === 'pulang' && hasClockedOutToday) return;
 
         if (currentMode === 'selesai') return;
+
+        if (currentMode === 'masuk') {
+            const statusMasuk = checkJamMasukStatus();
+            if (statusMasuk.isHoliday || statusMasuk.isTooEarly || statusMasuk.isShiftEnded) return;
+        }
 
         if (currentMode === 'pulang') {
             const status = checkJamPulangStatus();
@@ -1309,17 +2293,62 @@ document.addEventListener('DOMContentLoaded', async function() {
             return;
         }
 
-        if (currentMode === 'masuk' && hasClockedInToday) {
-            Swal.fire({
-                title: 'Sudah Presensi Masuk!',
-                text: `Anda sudah melakukan presensi masuk hari ini pada pukul ${todayAttendance.clock_in_time.substring(0, 5)} WIB.`,
-                icon: 'info',
-                confirmButtonColor: '#0c6a46',
-                confirmButtonText: 'Presensi Pulang'
-            }).then(() => {
-                setTabState(false);
-            });
-            return;
+        if (currentMode === 'masuk') {
+            if (hasClockedInToday) {
+                Swal.fire({
+                    title: 'Sudah Presensi Masuk!',
+                    text: `Anda sudah melakukan presensi masuk hari ini pada pukul ${todayAttendance.clock_in_time.substring(0, 5)} WIB.`,
+                    icon: 'info',
+                    confirmButtonColor: '#0c6a46',
+                    confirmButtonText: 'Presensi Pulang'
+                }).then(() => {
+                    setTabState(false);
+                });
+                return;
+            }
+
+            const statusMasuk = checkJamMasukStatus();
+            if (statusMasuk.isHoliday) {
+                Swal.fire({
+                    title: 'Jadwal Libur (Off)!',
+                    text: `Hari ini adalah jadwal ${statusMasuk.holidayName} Anda sesuai Manajemen Shift. Anda tidak perlu melakukan presensi masuk.`,
+                    icon: 'info',
+                    confirmButtonColor: '#0c6a46',
+                    confirmButtonText: 'Mengerti'
+                });
+                return;
+            }
+            if (statusMasuk.isTooEarly) {
+                Swal.fire({
+                    title: 'Belum Waktunya Masuk Kerja!',
+                    html: `<div class="p-2 text-center">
+                        <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <h4 class="text-slate-900 font-extrabold text-base mb-1">Presensi Belum Dibuka</h4>
+                        <p class="text-slate-600 text-xs mb-3">
+                            Shift Anda hari ini: <strong>${statusMasuk.namaShift} (${statusMasuk.jamMasukFormatted} - ${statusMasuk.jamPulangFormatted} WIB)</strong>.
+                        </p>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-800 text-xs font-semibold leading-relaxed">
+                            Presensi masuk baru dibuka mulai pukul <strong>${statusMasuk.jamBukaFormatted} WIB</strong> (1 jam sebelum jam shift).
+                        </div>
+                    </div>`,
+                    icon: 'warning',
+                    confirmButtonColor: '#0c6a46',
+                    confirmButtonText: 'Saya Mengerti'
+                });
+                return;
+            }
+            if (statusMasuk.isShiftEnded) {
+                Swal.fire({
+                    title: 'Jam Shift Telah Berakhir!',
+                    text: `Jam kerja shift ${statusMasuk.namaShift} hari ini telah berakhir pada pukul ${statusMasuk.jamPulangFormatted} WIB.`,
+                    icon: 'error',
+                    confirmButtonColor: '#dc2626',
+                    confirmButtonText: 'Tutup'
+                });
+                return;
+            }
         }
 
         if (!userMarker) {
@@ -1378,6 +2407,29 @@ document.addEventListener('DOMContentLoaded', async function() {
                 text: 'Pastikan pencahayaan cukup terang agar wajah terlihat jelas.',
                 icon: 'warning',
                 confirmButtonColor: '#0c6a46'
+            });
+            return;
+        }
+
+        // Cek penutup wajah (tangan, masker, kain, atau benda penutup)
+        if (!isNoMask) {
+            Swal.fire({
+                title: 'Wajah Tertutup!',
+                html: `<div class="p-2.5 text-center">
+                    <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3.5 shadow-sm">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    </div>
+                    <h4 class="text-slate-900 font-extrabold text-base sm:text-lg mb-1">Presensi Ditolak!</h4>
+                    <p class="text-slate-600 text-xs sm:text-sm mb-3">
+                        Wajah Anda terdeteksi tertutup (masker, tangan, kain, atau penutup wajah).
+                    </p>
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-rose-800 text-[11px] sm:text-xs font-semibold leading-relaxed">
+                        Harap buka penutup wajah Anda secara penuh menghadap kamera agar sistem dapat memvalidasi presensi.
+                    </div>
+                </div>`,
+                icon: 'error',
+                confirmButtonColor: '#dc2626',
+                confirmButtonText: 'Buka Penutup Wajah'
             });
             return;
         }
@@ -1482,9 +2534,39 @@ document.addEventListener('DOMContentLoaded', async function() {
                 return;
             }
 
+            // Cek apakah saat verifikasi final wajah tertutup (masker/tangan/kain)
+            if (checkIsWearingMask(video, detection.landmarks, true)) {
+                isSubmitting = false;
+                isNoMask = false;
+                const coveredBanner = document.getElementById('face-covered-banner');
+                if (coveredBanner) coveredBanner.classList.remove('hidden');
+                updateCheckUI('check-mask', false, 'Wajah Tertutup');
+                syncSubmitButtonWithFaceStatus();
+
+                Swal.fire({
+                    title: 'Wajah Tertutup!',
+                    html: `<div class="p-2.5 text-center">
+                        <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3.5 shadow-sm">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        </div>
+                        <h4 class="text-slate-900 font-extrabold text-base sm:text-lg mb-1">Presensi Ditolak!</h4>
+                        <p class="text-slate-600 text-xs sm:text-sm mb-3">
+                            Wajah Anda terdeteksi tertutup (masker, tangan, kain, atau penutup wajah).
+                        </p>
+                        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-rose-800 text-[11px] sm:text-xs font-semibold leading-relaxed">
+                            Harap buka penutup wajah Anda secara penuh menghadap kamera agar sistem dapat memvalidasi presensi.
+                        </div>
+                    </div>`,
+                    icon: 'error',
+                    confirmButtonColor: '#dc2626',
+                    confirmButtonText: 'Buka Penutup Wajah'
+                });
+                return;
+            }
+
             // Cek biometrik cocok atau tidak
             faceMatchDistance = faceapi.euclideanDistance(detection.descriptor, registeredDescriptor);
-            isFaceMatched = (faceMatchDistance < 0.55);
+            isFaceMatched = (faceMatchDistance < 0.53);
 
             if (!isFaceMatched) {
                 isSubmitting = false;
@@ -1493,22 +2575,22 @@ document.addEventListener('DOMContentLoaded', async function() {
                     scannerBox.classList.add('scanner-box-invalid', 'scanner-shake');
                     setTimeout(() => scannerBox.classList.remove('scanner-shake'), 600);
                 }
-                if (nodesStatus) { nodesStatus.textContent = "WAJAH: TIDAK DIKENALI!"; nodesStatus.style.color = '#ef4444'; }
+                if (nodesStatus) { nodesStatus.textContent = "WAJAH: TIDAK COCOK!"; nodesStatus.style.color = '#ef4444'; }
                 if (depthStatus) { depthStatus.textContent = "BUKAN PEMILIK AKUN"; depthStatus.style.color = '#ef4444'; }
-                updateCheckUI('check-face', false);
+                updateCheckUI('check-face', false, 'Wajah Tidak Cocok');
 
                 const alertBanner = document.getElementById('face-alert-banner');
                 if (alertBanner) alertBanner.classList.remove('hidden');
 
                 Swal.fire({
-                    title: 'Wajah Tidak Dikenali!',
+                    title: 'Wajah Tidak Cocok!',
                     html: `<div class="p-2.5 text-center">
                         <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3.5 shadow-sm">
                             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
                         </div>
                         <h4 class="text-slate-900 font-extrabold text-base sm:text-lg mb-1">Presensi Ditolak!</h4>
                         <p class="text-slate-600 text-xs sm:text-sm mb-3">
-                            Wajah Anda <strong>tidak sesuai</strong> dengan akun terdaftar <strong>${accountOwnerName}</strong>.
+                            Wajah Anda <strong>tidak cocok</strong> dengan data biometrik akun terdaftar <strong>${accountOwnerName}</strong>.
                         </p>
                         <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-rose-800 text-[11px] sm:text-xs font-semibold leading-relaxed">
                             Setiap karyawan wajib melakukan presensi menggunakan akun masing-masing yang telah terdaftar.
@@ -1688,7 +2770,137 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
 
     if (btnSubmit) {
-        btnSubmit.addEventListener('click', () => executeAttendanceSubmission(false));
+        btnSubmit.addEventListener('click', (e) => {
+            e.preventDefault();
+
+            // 0. Cek aturan jam shift masuk / pulang
+            if (currentMode === 'masuk') {
+                const statusMasuk = checkJamMasukStatus();
+                if (statusMasuk.isHoliday) {
+                    Swal.fire({
+                        title: 'Jadwal Libur (Off)!',
+                        text: `Hari ini adalah jadwal ${statusMasuk.holidayName} Anda sesuai Manajemen Shift. Anda tidak perlu melakukan presensi masuk.`,
+                        icon: 'info',
+                        confirmButtonColor: '#0c6a46',
+                        confirmButtonText: 'Mengerti'
+                    });
+                    return;
+                }
+                if (statusMasuk.isTooEarly) {
+                    Swal.fire({
+                        title: 'Belum Waktunya Masuk Kerja!',
+                        html: `<div class="p-2 text-center">
+                            <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <h4 class="text-slate-900 font-extrabold text-base mb-1">Presensi Belum Dibuka</h4>
+                            <p class="text-slate-600 text-xs mb-3">
+                                Shift Anda hari ini: <strong>${statusMasuk.namaShift} (${statusMasuk.jamMasukFormatted} - ${statusMasuk.jamPulangFormatted} WIB)</strong>.
+                            </p>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-800 text-xs font-semibold leading-relaxed">
+                                Presensi masuk baru dibuka mulai pukul <strong>${statusMasuk.jamBukaFormatted} WIB</strong> (1 jam sebelum jam shift).
+                            </div>
+                        </div>`,
+                        icon: 'warning',
+                        confirmButtonColor: '#0c6a46',
+                        confirmButtonText: 'Saya Mengerti'
+                    });
+                    return;
+                }
+                if (statusMasuk.isShiftEnded) {
+                    Swal.fire({
+                        title: 'Jam Shift Telah Berakhir!',
+                        text: `Jam kerja shift ${statusMasuk.namaShift} hari ini telah berakhir pada pukul ${statusMasuk.jamPulangFormatted} WIB.`,
+                        icon: 'error',
+                        confirmButtonColor: '#dc2626',
+                        confirmButtonText: 'Tutup'
+                    });
+                    return;
+                }
+            } else if (currentMode === 'pulang') {
+                const statusPulang = checkJamPulangStatus();
+                if (statusPulang.isEarly) {
+                    Swal.fire({
+                        title: 'Belum Waktunya Pulang!',
+                        html: `<div class="p-2 text-center">
+                            <p class="text-slate-600 text-sm mb-3">Presensi pulang untuk <strong>${statusPulang.namaShift}</strong> baru dapat dilakukan mulai pukul:</p>
+                            <div class="inline-block bg-slate-100 border border-slate-200 rounded-xl px-4 py-2 font-mono text-xl font-bold text-slate-800 tracking-wider mb-2">
+                                ${statusPulang.jamPulangFormatted} WIB
+                            </div>
+                            <p class="text-xs text-slate-400">Sesuai jadwal Manajemen Shift${statusPulang.isLintasHari ? ' (lintas hari / besok pagi)' : ''}.</p>
+                        </div>`,
+                        icon: 'warning',
+                        confirmButtonColor: '#0c6a46',
+                        confirmButtonText: 'Mengerti'
+                    });
+                    return;
+                }
+            }
+
+            // 1. Cek apakah ada wajah di depan kamera
+            if (!isFaceInFrame) {
+                Swal.fire({
+                    title: 'Wajah Belum Terdeteksi!',
+                    text: 'Silakan posisikan wajah Anda di depan kamera untuk melakukan presensi.',
+                    icon: 'warning',
+                    confirmButtonColor: '#0c6a46',
+                    confirmButtonText: 'Mengerti'
+                });
+                return;
+            }
+
+            // 2. Cek apakah wajah tertutup (masker, tangan, kain, atau penutup wajah)
+            if (!isNoMask) {
+                Swal.fire({
+                    title: 'Wajah Tertutup!',
+                    html: `<div class="p-2.5 text-center">
+                        <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3.5 shadow-sm">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        </div>
+                        <h4 class="text-slate-900 font-extrabold text-base sm:text-lg mb-1">Presensi Ditolak!</h4>
+                        <p class="text-slate-600 text-xs sm:text-sm mb-3">
+                            Wajah Anda terdeteksi tertutup (masker, tangan, kain, atau penutup wajah).
+                        </p>
+                        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-rose-800 text-[11px] sm:text-xs font-semibold leading-relaxed">
+                            Harap buka penutup wajah Anda secara penuh menghadap kamera agar sistem dapat memvalidasi presensi.
+                        </div>
+                    </div>`,
+                    icon: 'error',
+                    confirmButtonColor: '#dc2626',
+                    confirmButtonText: 'Buka Penutup Wajah'
+                });
+                return;
+            }
+
+            // 3. Cek apakah wajah sesuai dengan data biometrik akun terdaftar
+            if (!isFaceMatched) {
+                const alertBanner = document.getElementById('face-alert-banner');
+                if (alertBanner) alertBanner.classList.remove('hidden');
+
+                Swal.fire({
+                    title: 'Wajah Tidak Cocok!',
+                    html: `<div class="p-2.5 text-center">
+                        <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3.5 shadow-sm">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+                        </div>
+                        <h4 class="text-slate-900 font-extrabold text-base sm:text-lg mb-1">Bukan Pemilik Akun!</h4>
+                        <p class="text-slate-600 text-xs sm:text-sm mb-3">
+                            Wajah Anda <strong>tidak sesuai</strong> dengan data biometrik akun terdaftar <strong>${accountOwnerName}</strong>.
+                        </p>
+                        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-rose-800 text-[11px] sm:text-xs font-semibold leading-relaxed">
+                            Setiap pegawai wajib melakukan presensi menggunakan akun pribadinya masing-masing!
+                        </div>
+                    </div>`,
+                    icon: 'error',
+                    confirmButtonColor: '#dc2626',
+                    confirmButtonText: 'Tutup'
+                });
+                return;
+            }
+
+            // 4. Lulus validasi: Wajah terbuka & cocok dengan akun!
+            executeAttendanceSubmission(false);
+        });
     }
 
     // 5. Leaflet Geolocation Map Update
