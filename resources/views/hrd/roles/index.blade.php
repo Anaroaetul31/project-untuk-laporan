@@ -16,25 +16,25 @@
 
         <div class="relative z-10 mb-2 sm:mb-3">
             <span class="bg-black/20 text-emerald-100 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide inline-flex items-center border border-white/10">
-                <span>Pengaturan Akses Pengguna</span>
+                <span>Role & Permission Management</span>
             </span>
         </div>
 
         <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 w-full">
             <div class="max-w-2xl">
-                <h1 class="text-xl sm:text-3xl font-extrabold text-white mb-1 tracking-tight">Peran & Hak Akses</h1>
+                <h1 class="text-xl sm:text-3xl font-extrabold text-white mb-1 tracking-tight">Role & Permission</h1>
                 <p class="text-emerald-50/90 text-xs sm:text-sm leading-relaxed mb-3">
-                    Tentukan apa saja yang boleh dibuka dan dilakukan oleh setiap peran (Admin, HRD, Manajer, Pegawai) di dalam aplikasi.
+                    Atur wewenang pengguna secara fleksibel dan aman. Tentukan permission (izin tindakan) untuk setiap role di sistem absensi.
                 </p>
                 <div class="flex flex-wrap items-center gap-4 text-xs text-emerald-100 font-medium">
                     <span class="flex items-center space-x-1.5">
                         <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                        <span>{{ $roles->count() }} Peran</span>
+                        <span>{{ $roles->count() }} Role Aktif</span>
                     </span>
                     <span class="text-emerald-400/60">&bull;</span>
                     <span class="flex items-center space-x-1.5">
                         <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                        <span>{{ \Spatie\Permission\Models\Permission::count() }} Hak Akses Tersedia</span>
+                        <span>{{ \Spatie\Permission\Models\Permission::count() }} Permission Terdaftar</span>
                     </span>
                     <span class="text-emerald-400/60">&bull;</span>
                     <span class="flex items-center space-x-1.5">
@@ -47,7 +47,7 @@
             <!-- Quick Action: Tambah Role Baru -->
             <button type="button" onclick="document.getElementById('modal-tambah-role').classList.remove('hidden')" class="px-4 py-2.5 bg-white hover:bg-emerald-50 text-[#11763e] font-bold text-xs rounded-xl shadow-md transition-all flex items-center space-x-2 shrink-0 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                <span>Tambah Peran Baru</span>
+                <span>Tambah Role Baru</span>
             </button>
         </div>
     </div>
@@ -78,22 +78,22 @@
         <a href="{{ route('hrd.roles.index', ['tab' => 'matriks', 'role_id' => $selectedRoleId]) }}" 
            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 transition-all flex-1 sm:flex-initial {{ $currentTab === 'matriks' ? 'bg-[#11763e] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-            <span class="whitespace-nowrap">Atur Hak Akses Peran</span>
+            <span class="whitespace-nowrap">Matriks Role & Permission</span>
         </a>
         <a href="{{ route('hrd.roles.index', ['tab' => 'roles']) }}" 
            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 transition-all flex-1 sm:flex-initial {{ $currentTab === 'roles' ? 'bg-[#11763e] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-            <span class="whitespace-nowrap">Daftar Peran ({{ $roles->count() }})</span>
+            <span class="whitespace-nowrap">Daftar Role ({{ $roles->count() }})</span>
         </a>
         <a href="{{ route('hrd.roles.index', ['tab' => 'users']) }}" 
            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 transition-all flex-1 sm:flex-initial {{ $currentTab === 'users' ? 'bg-[#11763e] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-            <span class="whitespace-nowrap">Pilih Peran untuk Pegawai</span>
+            <span class="whitespace-nowrap">Penetapan Role Pegawai</span>
         </a>
     </div>
 
     <!-- ========================================== -->
-    <!-- TAB 1: ATUR HAK AKSES PERAN                -->
+    <!-- TAB 1: MATRIKS ROLE & PERMISSION           -->
     <!-- ========================================== -->
     @if($currentTab === 'matriks')
     <div class="space-y-6">
@@ -106,9 +106,9 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <h3 class="text-sm font-bold text-slate-800 leading-tight">Pilih Peran yang Ingin Diatur</h3>
+                    <h3 class="text-sm font-bold text-slate-800 leading-tight">Pilih Role untuk Dikonfigurasi</h3>
                     <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                        Klik salah satu peran di samping untuk menentukan apa saja yang boleh mereka akses.
+                        Klik salah satu role di samping untuk mengatur hak akses dan permission-nya.
                     </p>
                 </div>
             </div>
@@ -141,12 +141,12 @@
                     <div>
                         <div class="flex items-center space-x-2 mb-1">
                             <span class="px-2.5 py-0.5 bg-emerald-100 text-[#11763e] text-[10px] font-extrabold uppercase rounded-full tracking-wider">
-                                Peran: {{ $selectedRole->name }}
+                                Role: {{ $selectedRole->name }}
                             </span>
-                            <span class="text-xs text-slate-500 font-medium">{{ $selectedRole->permissions->count() }} dari {{ \Spatie\Permission\Models\Permission::count() }} izin aktif</span>
+                            <span class="text-xs text-slate-500 font-medium">{{ $selectedRole->permissions->count() }} dari {{ \Spatie\Permission\Models\Permission::count() }} permission aktif</span>
                         </div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Hak Akses untuk: <span class="capitalize text-emerald-800">{{ $selectedRole->name }}</span></h2>
-                        <p class="text-xs text-slate-500">Beri tanda centang pada fitur yang boleh digunakan. Lalu klik tombol Simpan.</p>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Konfigurasi Permission: <span class="capitalize text-emerald-800">{{ $selectedRole->name }}</span></h2>
+                        <p class="text-xs text-slate-500">Beri tanda centang pada permission yang diizinkan untuk role ini, lalu klik Simpan Perubahan.</p>
                     </div>
 
                     <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
@@ -207,7 +207,7 @@
                 <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
                     <button type="submit" class="px-6 py-3 bg-[#11763e] hover:bg-[#0a4520] text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center space-x-2 cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                        <span>Simpan Hak Akses Peran '{{ $selectedRole->name }}'</span>
+                        <span>Simpan Permission Role '{{ $selectedRole->name }}'</span>
                     </button>
                 </div>
             </div>
@@ -255,7 +255,7 @@
 
                 <div class="mt-4 pt-2 flex items-center gap-2">
                     <a href="{{ route('hrd.roles.index', ['tab' => 'matriks', 'role_id' => $role->id]) }}" class="flex-1 py-2 bg-[#11763e] hover:bg-[#0a4520] text-white font-bold text-xs rounded-xl text-center transition-colors">
-                        Atur Hak Akses
+                        Atur Permission
                     </a>
                     @if(!$isSystemRole)
                     <form method="POST" action="{{ route('hrd.roles.destroy', $role->id) }}" id="form-delete-role-{{ $role->id }}">
