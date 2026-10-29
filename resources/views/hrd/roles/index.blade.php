@@ -16,30 +16,30 @@
 
         <div class="relative z-10 mb-2 sm:mb-3">
             <span class="bg-black/20 text-emerald-100 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide inline-flex items-center border border-white/10">
-                <span>Manajemen Hak Akses &bull; Spatie Role-Based Access Control (RBAC)</span>
+                <span>Pengaturan Akses Pengguna</span>
             </span>
         </div>
 
         <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 w-full">
             <div class="max-w-2xl">
-                <h1 class="text-xl sm:text-3xl font-extrabold text-white mb-1 tracking-tight">Manajemen Role & Hak Akses</h1>
+                <h1 class="text-xl sm:text-3xl font-extrabold text-white mb-1 tracking-tight">Peran & Hak Akses</h1>
                 <p class="text-emerald-50/90 text-xs sm:text-sm leading-relaxed mb-3">
-                    Atur wewenang pengguna secara fleksibel dan aman. Tentukan izin tindakan (permissions) untuk setiap jabatan/peran (roles) di sistem absensi.
+                    Tentukan apa saja yang boleh dibuka dan dilakukan oleh setiap peran (Admin, HRD, Manajer, Pegawai) di dalam aplikasi.
                 </p>
                 <div class="flex flex-wrap items-center gap-4 text-xs text-emerald-100 font-medium">
                     <span class="flex items-center space-x-1.5">
                         <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                        <span>{{ $roles->count() }} Role Aktif</span>
+                        <span>{{ $roles->count() }} Peran</span>
                     </span>
                     <span class="text-emerald-400/60">&bull;</span>
                     <span class="flex items-center space-x-1.5">
                         <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                        <span>{{ \Spatie\Permission\Models\Permission::count() }} Permissions Terdaftar</span>
+                        <span>{{ \Spatie\Permission\Models\Permission::count() }} Hak Akses Tersedia</span>
                     </span>
                     <span class="text-emerald-400/60">&bull;</span>
                     <span class="flex items-center space-x-1.5">
                         <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                        <span>{{ \App\Models\User::count() }} Pengguna Terdaftar</span>
+                        <span>{{ \App\Models\User::count() }} Akun Terdaftar</span>
                     </span>
                 </div>
             </div>
@@ -47,7 +47,7 @@
             <!-- Quick Action: Tambah Role Baru -->
             <button type="button" onclick="document.getElementById('modal-tambah-role').classList.remove('hidden')" class="px-4 py-2.5 bg-white hover:bg-emerald-50 text-[#11763e] font-bold text-xs rounded-xl shadow-md transition-all flex items-center space-x-2 shrink-0 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                <span>Tambah Role Baru</span>
+                <span>Tambah Peran Baru</span>
             </button>
         </div>
     </div>
@@ -73,31 +73,31 @@
     </div>
     @endif
 
-    <!-- Tab Navigation (Modern Clean Segmented Pills) -->
+    <!-- Tab Navigation -->
     <div class="bg-white p-1.5 sm:p-2 rounded-2xl border border-slate-200 shadow-2xs inline-flex flex-wrap sm:flex-nowrap items-center gap-1.5 w-full sm:w-auto">
         <a href="{{ route('hrd.roles.index', ['tab' => 'matriks', 'role_id' => $selectedRoleId]) }}" 
            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 transition-all flex-1 sm:flex-initial {{ $currentTab === 'matriks' ? 'bg-[#11763e] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-            <span class="whitespace-nowrap">Matriks Hak Akses (Permissions)</span>
+            <span class="whitespace-nowrap">Atur Hak Akses Peran</span>
         </a>
         <a href="{{ route('hrd.roles.index', ['tab' => 'roles']) }}" 
            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 transition-all flex-1 sm:flex-initial {{ $currentTab === 'roles' ? 'bg-[#11763e] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-            <span class="whitespace-nowrap">Daftar Role ({{ $roles->count() }})</span>
+            <span class="whitespace-nowrap">Daftar Peran ({{ $roles->count() }})</span>
         </a>
         <a href="{{ route('hrd.roles.index', ['tab' => 'users']) }}" 
            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center space-x-2 transition-all flex-1 sm:flex-initial {{ $currentTab === 'users' ? 'bg-[#11763e] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-            <span class="whitespace-nowrap">Penetapan Role Pegawai</span>
+            <span class="whitespace-nowrap">Pilih Peran untuk Pegawai</span>
         </a>
     </div>
 
     <!-- ========================================== -->
-    <!-- TAB 1: MATRIKS HAK AKSES                   -->
+    <!-- TAB 1: ATUR HAK AKSES PERAN                -->
     <!-- ========================================== -->
     @if($currentTab === 'matriks')
     <div class="space-y-6">
-        <!-- Role Selector (Clean, Single Row & Aesthetic Alignment) -->
+        <!-- Role Selector -->
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex items-center space-x-3.5 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#11763e] flex items-center justify-center shrink-0 border border-emerald-100">
@@ -106,14 +106,14 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <h3 class="text-sm font-bold text-slate-800 leading-tight">Pilih Role untuk Dikonfigurasi</h3>
+                    <h3 class="text-sm font-bold text-slate-800 leading-tight">Pilih Peran yang Ingin Diatur</h3>
                     <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                        Pilih salah satu peran pengguna untuk mengatur hak aksesnya.
+                        Klik salah satu peran di samping untuk menentukan apa saja yang boleh mereka akses.
                     </p>
                 </div>
             </div>
 
-            <!-- Role Pills (Clean Row with Smooth Hover & Active States) -->
+            <!-- Role Pills -->
             <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
                 @foreach($roles as $r)
                 @php
@@ -123,7 +123,7 @@
                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all inline-flex items-center space-x-2 shrink-0 border {{ $isSelected ? 'bg-[#11763e] border-[#11763e] text-white shadow-xs scale-[1.02]' : 'bg-slate-50/80 hover:bg-slate-100 text-slate-700 border-slate-200/90 hover:border-slate-300' }}">
                     <span class="capitalize">{{ $r->name }}</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-mono tracking-tight font-semibold {{ $isSelected ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-600' }}">
-                        {{ $r->permissions->count() }} izin
+                        {{ $r->permissions->count() }} izin aktif
                     </span>
                 </a>
                 @endforeach
@@ -141,24 +141,24 @@
                     <div>
                         <div class="flex items-center space-x-2 mb-1">
                             <span class="px-2.5 py-0.5 bg-emerald-100 text-[#11763e] text-[10px] font-extrabold uppercase rounded-full tracking-wider">
-                                Role: {{ $selectedRole->name }}
+                                Peran: {{ $selectedRole->name }}
                             </span>
-                            <span class="text-xs text-slate-400">Total {{ $selectedRole->permissions->count() }} dari {{ \Spatie\Permission\Models\Permission::count() }} izin aktif</span>
+                            <span class="text-xs text-slate-500 font-medium">{{ $selectedRole->permissions->count() }} dari {{ \Spatie\Permission\Models\Permission::count() }} izin aktif</span>
                         </div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Konfigurasi Hak Akses &bull; <span class="capitalize">{{ $selectedRole->name }}</span></h2>
-                        <p class="text-xs text-slate-500">Centang izin yang diizinkan untuk pengguna dengan role ini. Klik tombol simpan setelah selesai.</p>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Hak Akses untuk: <span class="capitalize text-emerald-800">{{ $selectedRole->name }}</span></h2>
+                        <p class="text-xs text-slate-500">Beri tanda centang pada fitur yang boleh digunakan. Lalu klik tombol Simpan.</p>
                     </div>
 
                     <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
                         <button type="button" onclick="toggleSelectAllPermissions(true)" class="flex-1 sm:flex-initial px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs rounded-xl transition-colors cursor-pointer text-center whitespace-nowrap">
-                            Pilih Semua
+                            Centang Semua
                         </button>
                         <button type="button" onclick="toggleSelectAllPermissions(false)" class="flex-1 sm:flex-initial px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs rounded-xl transition-colors cursor-pointer text-center whitespace-nowrap">
-                            Batal Semua
+                            Hapus Centang
                         </button>
                         <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-[#11763e] hover:bg-[#0a4520] text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center space-x-1.5 cursor-pointer whitespace-nowrap">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                            <span>Simpan Hak Akses</span>
+                            <span>Simpan Perubahan</span>
                         </button>
                     </div>
                 </div>
@@ -175,9 +175,9 @@
                                 <span class="text-[11px] text-slate-400 font-mono shrink-0">({{ $groupItems->count() }} izin)</span>
                             </div>
                             <div class="flex items-center space-x-2 text-[11px] shrink-0 ml-auto sm:ml-0">
-                                <button type="button" onclick="toggleGroupCheckboxes('{{ Str::slug($groupTitle) }}', true)" class="text-emerald-700 hover:underline font-semibold cursor-pointer">Pilih Modul</button>
+                                <button type="button" onclick="toggleGroupCheckboxes('{{ Str::slug($groupTitle) }}', true)" class="text-emerald-700 hover:underline font-semibold cursor-pointer">Centang Bagian Ini</button>
                                 <span class="text-slate-300">|</span>
-                                <button type="button" onclick="toggleGroupCheckboxes('{{ Str::slug($groupTitle) }}', false)" class="text-slate-400 hover:underline font-semibold cursor-pointer">Lepas Modul</button>
+                                <button type="button" onclick="toggleGroupCheckboxes('{{ Str::slug($groupTitle) }}', false)" class="text-slate-400 hover:underline font-semibold cursor-pointer">Hapus Centang</button>
                             </div>
                         </div>
 
@@ -207,7 +207,7 @@
                 <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
                     <button type="submit" class="px-6 py-3 bg-[#11763e] hover:bg-[#0a4520] text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center space-x-2 cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                        <span>Simpan Hak Akses Role '{{ $selectedRole->name }}'</span>
+                        <span>Simpan Hak Akses Peran '{{ $selectedRole->name }}'</span>
                     </button>
                 </div>
             </div>
