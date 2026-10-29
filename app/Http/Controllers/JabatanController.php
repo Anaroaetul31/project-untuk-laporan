@@ -8,7 +8,6 @@ use App\Models\Jabatan;
 use App\Models\Setting;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -18,76 +17,6 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class JabatanController extends Controller
 {
-    public function __construct()
-    {
-        $this->ensureTableExists();
-    }
-
-    /**
-     * Memastikan tabel jabatan ada dan memiliki data awal
-     */
-    private function ensureTableExists()
-    {
-        if (! Schema::hasTable('jabatan')) {
-            Schema::create('jabatan', function ($table) {
-                $table->id();
-                $table->string('nama_jabatan', 100);
-                $table->string('kode_jabatan', 50)->unique();
-                $table->decimal('gaji_pokok', 15, 2)->default(0);
-                $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
-                $table->text('deskripsi')->nullable();
-                $table->timestamps();
-            });
-
-            Jabatan::insert([
-                [
-                    'nama_jabatan' => 'Direktur Utama',
-                    'kode_jabatan' => 'DIR-01',
-                    'gaji_pokok' => 25000000,
-                    'status' => 'aktif',
-                    'deskripsi' => 'Pimpinan tertinggi operasional perusahaan',
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ],
-                [
-                    'nama_jabatan' => 'Manager HRD & Personalia',
-                    'kode_jabatan' => 'MGR-HR',
-                    'gaji_pokok' => 12000000,
-                    'status' => 'aktif',
-                    'deskripsi' => 'Pengelola manajemen talenta dan administrasi kepegawaian',
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ],
-                [
-                    'nama_jabatan' => 'Software Engineer',
-                    'kode_jabatan' => 'ENG-01',
-                    'gaji_pokok' => 9500000,
-                    'status' => 'aktif',
-                    'deskripsi' => 'Pengembangan dan pemeliharaan sistem aplikasi perusahaan',
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ],
-                [
-                    'nama_jabatan' => 'Staf Keuangan',
-                    'kode_jabatan' => 'FIN-02',
-                    'gaji_pokok' => 6500000,
-                    'status' => 'aktif',
-                    'deskripsi' => 'Pencatatan transaksi dan pelaporan pembukuan keuangan',
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ],
-                [
-                    'nama_jabatan' => 'Staf Operasional',
-                    'kode_jabatan' => 'OPS-01',
-                    'gaji_pokok' => 5500000,
-                    'status' => 'aktif',
-                    'deskripsi' => 'Pelaksana operasional harian kantor',
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ],
-            ]);
-        }
-    }
 
     /**
      * Menampilkan daftar jabatan

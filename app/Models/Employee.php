@@ -46,13 +46,7 @@ class Employee extends Authenticatable
         'remember_token',
     ];
 
-    /**
-     * Get the office location associated with the employee.
-     */
-    public function office()
-    {
-        return $this->belongsTo(OfficeLocation::class, 'office_id');
-    }
+
 
     /**
      * Get the default shift for the employee.

@@ -16,7 +16,9 @@ return new class extends Migration
                 $table->id();
                 $table->string('nama_jabatan', 100);
                 $table->string('kode_jabatan', 50)->unique();
+                $table->string('divisi', 100)->nullable();
                 $table->decimal('gaji_pokok', 15, 2)->default(0);
+                $table->decimal('tunjangan', 15, 2)->default(0);
                 $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
                 $table->text('deskripsi')->nullable();
                 $table->timestamps();

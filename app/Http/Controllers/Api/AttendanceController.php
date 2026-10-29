@@ -37,30 +37,30 @@ class AttendanceController extends Controller
     public function clockIn(Request $request)
     {
         $request->validate([
-            'employee_id' => 'required|exists:employees,id',
+            'employee_id' => 'required|exists:pegawai,id',
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
             'photo' => 'required|image|max:2048', // Maksimal 2MB
         ]);
 
-        $employee = Employee::with('office')->findOrFail($request->employee_id);
-        $office = $employee->office;
-
-        if (! $office) {
-            return response()->json(['message' => 'Lokasi kantor pegawai belum diatur.'], 400);
-        }
+        $employee = Employee::findOrFail($request->employee_id);
+        $setting = Setting::first();
+        $kantorLat = $setting && $setting->kantor_lat ? (float) $setting->kantor_lat : -6.2088;
+        $kantorLng = $setting && $setting->kantor_lng ? (float) $setting->kantor_lng : 106.8456;
+        $maxRadius = $setting && $setting->radius_toleransi ? (int) $setting->radius_toleransi : 500;
 
         // 1. Hitung Jarak
         $distance = $this->calculateDistance(
-            $office->latitude, $office->longitude,
-            $request->latitude, $request->longitude
+            $kantorLat, $kantorLng,
+            (float) $request->latitude, (float) $request->longitude
         );
 
         // 2. Validasi Radius
-        if ($distance > $office->radius_allowed) {
+        if ($distance > $maxRadius) {
             return response()->json([
                 'message' => 'Anda berada di luar jangkauan kantor.',
                 'distance' => round($distance).' meter',
+                'max_radius' => $maxRadius.' meter',
             ], 403);
         }
 

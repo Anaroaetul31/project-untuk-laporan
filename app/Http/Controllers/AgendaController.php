@@ -12,10 +12,6 @@ use Illuminate\Http\Request;
 
 class AgendaController extends Controller
 {
-    public function __construct()
-    {
-        Agenda::ensureTableExists();
-    }
 
     /**
      * Halaman tampilan Kalender & Agenda Kerja Perusahaan (seperti notifikasi untuk semua karyawan)
