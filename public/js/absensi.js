@@ -932,23 +932,20 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
 
         // ── LAPISAN 2: PENGAMBILAN SAMPEL WARNA PIKSEL ──
-        // Patokan Kulit Asli di Dahi (Uncovered Skin):
-        const foreheadY = Math.max(2, eyeMidY - (0.42 * eyeDist));
-        const skinColor = getSampledRGB(videoEl, eyeMidX, foreheadY, 8) || 
-                          getSampledRGB(videoEl, pts[27].x, pts[27].y, 6);
+        // Patokan Kulit Asli: gunakan batang hidung (pts[27-30]) yang selalu bebas dari jilbab/rambut,
+        // fallback ke dahi hanya jika berada di area kulit
+        const skinColor = getSampledRGB(videoEl, pts[28].x, pts[28].y, 6) ||
+                          getSampledRGB(videoEl, pts[27].x, pts[27].y, 6) ||
+                          getSampledRGB(videoEl, eyeMidX, Math.max(2, eyeMidY - (0.35 * eyeDist)), 6);
 
-        // Sampel di Titik Mulut Landmark (di mana model mengira mulut berada)
-        const landmarkMouthColor = getSampledRGB(videoEl, mouthX, mouthY, 10);
+        // Sampel di Titik Mulut Landmark (di mana model mendeteksi bibir)
+        const landmarkMouthColor = getSampledRGB(videoEl, mouthX, mouthY, 8);
         if (!landmarkMouthColor) return recordMaskResult(false, isImmediate);
 
-        // Sampel di Posisi Anatomis Wajah Bawah (di mana mulut dan dagu seharusnya berada secara fisiologis)
+        // Sampel di Posisi Anatomis Wajah Bawah
         const anatMouthX = eyeMidX;
         const anatMouthY = eyeMidY + (1.15 * eyeDist);
-        const anatMouthColor = getSampledRGB(videoEl, anatMouthX, anatMouthY, 10) || landmarkMouthColor;
-
-        // Sampel di Posisi Philtrum / Atas Bibir (0.90 * eyeDist)
-        const anatPhiltrumY = eyeMidY + (0.90 * eyeDist);
-        const anatPhiltrumColor = getSampledRGB(videoEl, eyeMidX, anatPhiltrumY, 8) || landmarkMouthColor;
+        const anatMouthColor = getSampledRGB(videoEl, anatMouthX, anatMouthY, 8) || landmarkMouthColor;
 
         // Sampel di Celah Bibir Dalam (titik 62 atau tengah landmark mulut)
         const lipGapPt = (pts && pts[62]) ? pts[62] : { x: mouthX, y: mouthY };
@@ -956,49 +953,42 @@ document.addEventListener('DOMContentLoaded', async function() {
 
         // Sampel Bawah Hidung (titik 33)
         const noseBasePt = (pts && pts[33]) ? pts[33] : (nose && nose.length > 6 ? nose[6] : null);
-        const noseBaseColor = noseBasePt ? getSampledRGB(videoEl, noseBasePt.x, noseBasePt.y, 8) : null;
+        const noseBaseColor = noseBasePt ? getSampledRGB(videoEl, noseBasePt.x, noseBasePt.y, 6) : null;
 
-        // Evaluasi apakah suatu sampel warna piksel mencirikan penutup wajah / masker / baju
+        // Evaluasi apakah suatu sampel warna piksel mencirikan penutup wajah / masker / kain
         function isColorCovered(c) {
             if (!c) return false;
             const hsl = rgbToHsl(c.r, c.g, c.b);
             const range = Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b);
 
-            // A. Penutup Gelap / Kain / Kaos / Kerah Baju Hitam / Masker Hitam
-            // 1. Nilai luminansi absolut rendah
-            if (c.lum < 58 || (c.lum < 68 && c.r < 65)) {
+            // A. Penutup Gelap / Masker Hitam Pekat (bukan bayangan alami bibir/wajah)
+            // Masker hitam memiliki luminansi sangat rendah (< 38)
+            if (c.lum < 38) {
                 return true;
             }
-            // 2. Kontras kuat dengan dahi/kulit asli: dahi terang kulit, tapi area mulut gelap kain
-            if (skinColor && (skinColor.lum - c.lum > 36) && c.lum < 80) {
+            // Kontras ekstrem jika kulit terang tetapi mulut gelap pekat kain hitam
+            if (skinColor && skinColor.lum > 90 && (skinColor.lum - c.lum > 65) && c.lum < 48) {
                 return true;
             }
 
             // B. Masker Medis Biru / Cyan / Toska
-            if ((c.b > c.r + 3 && c.b > 45) || (hsl.h >= 150 && hsl.h <= 260 && hsl.s > 0.15)) {
+            if ((c.b > c.r + 15 && c.b > 50) || (hsl.h >= 160 && hsl.h <= 250 && hsl.s > 0.25)) {
                 return true;
             }
 
             // C. Masker Medis Hijau
-            if ((c.g > c.r + 5 && c.g > 55) || (hsl.h >= 75 && hsl.h < 150 && hsl.s > 0.18)) {
+            if ((c.g > c.r + 15 && c.g > 60) || (hsl.h >= 80 && hsl.h < 155 && hsl.s > 0.25)) {
                 return true;
             }
 
             // D. Penutup Putih / Terang Monokrom (Masker Putih / Kertas / Tisu / KN95)
-            // Kulit manusia selalu memiliki saturasi merah (c.r - c.g >= 14).
-            // Masker putih/kertas memiliki warna monokrom netral (range kecil & merah rendah).
-            if (c.lum > 130 && range < 18 && (c.r - c.g < 14)) {
+            // Kulit manusia selalu memiliki saturasi merah (c.r - c.g >= 12).
+            if (c.lum > 140 && range < 14 && (c.r - c.g < 8)) {
                 return true;
             }
 
-            // E. Masker / Kain Berwarna Asing (Kuning, Ungu, Oranye terang, Motif)
-            // Bibir manusia berada pada rentang hue merah/oranye kulit (335° - 360° atau 0° - 32°).
-            if (hsl.s > 0.20 && (hsl.h > 35 && hsl.h < 335)) {
-                return true;
-            }
-
-            // F. Kain Merah Mencolok Buatan (Saturasi tinggi dan datar tanpa celah bibir)
-            if (hsl.s > 0.52 && (c.lum - lipGapColor.lum < 4)) {
+            // E. Masker / Kain Berwarna Asing (Kuning terang, Ungu, Hijau)
+            if (hsl.s > 0.35 && (hsl.h > 45 && hsl.h < 320)) {
                 return true;
             }
 
@@ -1007,34 +997,20 @@ document.addEventListener('DOMContentLoaded', async function() {
 
         let frameCovered = false;
 
-        // Cek sampel di posisi mulut anatomis, landmark mulut, dan philtrum
-        if (isColorCovered(anatMouthColor) || 
-            isColorCovered(landmarkMouthColor) || 
-            isColorCovered(anatPhiltrumColor)) {
+        // Periksa apakah area bibir/mulut terbukti tertutup warna masker
+        if (isColorCovered(landmarkMouthColor) && isColorCovered(anatMouthColor)) {
             frameCovered = true;
         }
 
-        // G. Tangan / Jari Menutupi Mulut (Warna mirip kulit tangan tetapi menutupi bibir)
-        if (!frameCovered) {
+        // F. Penutup Tangan yang Menutupi Seluruh Bibir
+        if (!frameCovered && noseBaseColor && lipGapColor) {
             const mouthRedness = landmarkMouthColor.r - landmarkMouthColor.g;
-            const skinRedness = skinColor ? (skinColor.r - skinColor.g) : 18;
-            const noseRedness = noseBaseColor ? (noseBaseColor.r - noseBaseColor.g) : skinRedness;
+            const noseRedness = noseBaseColor.r - noseBaseColor.g;
+            const gapDrop = Math.abs(landmarkMouthColor.lum - lipGapColor.lum);
 
-            const rednessOverSkin = mouthRedness - skinRedness;
-            const rednessOverNose = mouthRedness - noseRedness;
-            const gapDrop = landmarkMouthColor.lum - lipGapColor.lum;
-
-            // Kulit bibir asli memiliki kontras vaskularisasi alami (kemerahan > kulit & bayangan celah bibir).
-            // Tangan yang menempel di depan mulut memiliki permukaan datar (gapDrop < 4) dan tanpa kemerahan bibir.
-            if (rednessOverSkin <= 5 && rednessOverNose <= 5 && gapDrop < 4) {
+            // Jika tidak ada celah bibir sama sekali dan warna datar menutupi mulut seperti punggung tangan
+            if (mouthRedness < 4 && noseRedness < 4 && gapDrop < 2 && landmarkMouthColor.lum > 60) {
                 frameCovered = true;
-            } else if (noseBaseColor && gapDrop < 4 && rednessOverSkin <= 6) {
-                const noseMouthDist = Math.abs(landmarkMouthColor.r - noseBaseColor.r) + 
-                                      Math.abs(landmarkMouthColor.g - noseBaseColor.g) + 
-                                      Math.abs(landmarkMouthColor.b - noseBaseColor.b);
-                if (noseMouthDist < 12) {
-                    frameCovered = true;
-                }
             }
         }
 
