@@ -97,10 +97,10 @@
     <!-- ========================================== -->
     @if($currentTab === 'matriks')
     <div class="space-y-6">
-        <!-- Role Selector (Clean & Compact) -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-4">
-            <div class="flex items-start sm:items-center space-x-3 sm:space-x-3.5 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#11763e] flex items-center justify-center shrink-0 border border-emerald-100 mt-0.5 sm:mt-0">
+        <!-- Role Selector (Clean, Single Row & Aesthetic Alignment) -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-center space-x-3.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#11763e] flex items-center justify-center shrink-0 border border-emerald-100">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
                     </svg>
@@ -108,22 +108,21 @@
                 <div class="min-w-0">
                     <h3 class="text-sm font-bold text-slate-800 leading-tight">Pilih Role untuk Dikonfigurasi</h3>
                     <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                        <span class="sm:hidden">Pilih salah satu peran pengguna di bawah untuk mengatur hak aksesnya.</span>
-                        <span class="hidden sm:inline">Pilih salah satu peran pengguna di samping untuk mengatur hak aksesnya.</span>
+                        Pilih salah satu peran pengguna untuk mengatur hak aksesnya.
                     </p>
                 </div>
             </div>
 
-            <!-- Role Tabs / Buttons (Grid 2 Kolom di Mobile, Horizontal di Desktop) -->
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto">
+            <!-- Role Pills (Clean Row with Smooth Hover & Active States) -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
                 @foreach($roles as $r)
                 @php
                     $isSelected = $selectedRoleId === $r->id;
                 @endphp
                 <a href="{{ route('hrd.roles.index', ['tab' => 'matriks', 'role_id' => $r->id]) }}" 
-                   class="px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between sm:justify-start space-x-1.5 sm:space-x-2 border {{ $isSelected ? 'bg-[#11763e] border-[#11763e] text-white shadow-xs' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200' }}">
-                    <span class="capitalize truncate">{{ $r->name }}</span>
-                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono shrink-0 {{ $isSelected ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-600' }}">
+                   class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all inline-flex items-center space-x-2 shrink-0 border {{ $isSelected ? 'bg-[#11763e] border-[#11763e] text-white shadow-xs scale-[1.02]' : 'bg-slate-50/80 hover:bg-slate-100 text-slate-700 border-slate-200/90 hover:border-slate-300' }}">
+                    <span class="capitalize">{{ $r->name }}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-mono tracking-tight font-semibold {{ $isSelected ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-600' }}">
                         {{ $r->permissions->count() }} izin
                     </span>
                 </a>
