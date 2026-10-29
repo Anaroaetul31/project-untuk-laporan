@@ -100,9 +100,8 @@
                         <select name="role" class="w-full bg-slate-50 border @error('role') border-rose-300 ring-1 ring-rose-200 @else border-slate-200 @enderror text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
                             @php
                                 $roleLabels = [
-                                    'admin' => 'Admin (Akses Penuh Sistem)',
+                                    'manager' => 'Manager (Akses Penuh Sistem & Pengelolaan)',
                                     'hrd' => 'HRD (Kelola Cuti, Shift & Jadwal)',
-                                    'manager' => 'Manager (Persetujuan & Monitoring Divisi)',
                                     'pegawai' => 'Pegawai (Akses Mandiri Presensi)',
                                 ];
                             @endphp
@@ -114,9 +113,8 @@
                                 @endforeach
                             @else
                                 <option value="pegawai" {{ old('role', 'pegawai') == 'pegawai' ? 'selected' : '' }}>Pegawai (Akses Mandiri Presensi)</option>
-                                <option value="manager" {{ old('role') == 'manager' ? 'selected' : '' }}>Manager (Persetujuan & Monitoring Divisi)</option>
+                                <option value="manager" {{ old('role') == 'manager' ? 'selected' : '' }}>Manager (Akses Penuh Sistem & Pengelolaan)</option>
                                 <option value="hrd" {{ old('role') == 'hrd' ? 'selected' : '' }}>HRD (Kelola Cuti, Shift & Jadwal)</option>
-                                <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Admin (Akses Penuh Sistem)</option>
                             @endif
                         </select>
                         @error('role')

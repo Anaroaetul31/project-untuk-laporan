@@ -142,8 +142,8 @@ class RolePermissionController extends Controller
     {
         $role = Role::findOrFail($id);
 
-        if (in_array(strtolower($role->name), ['admin', 'super_admin'], true)) {
-            return redirect()->back()->with('error', "Role sistem bawaan ({$role->name}) tidak boleh dihapus!");
+        if (in_array(strtolower($role->name), ['manager', 'admin', 'super_admin'], true)) {
+            return redirect()->back()->with('error', "Role sistem utama ({$role->name}) tidak boleh dihapus!");
         }
 
         if ($role->users()->count() > 0) {

@@ -316,7 +316,7 @@
                             <div class="text-[10px] text-slate-400">{{ $u->employee?->position ?? 'Staf' }}</div>
                         </td>
                         <td class="py-3.5 px-4">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider {{ in_array($userRoleName, ['admin', 'super_admin']) ? 'bg-rose-100 text-rose-700' : ($userRoleName === 'hrd' ? 'bg-amber-100 text-amber-800' : ($userRoleName === 'manager' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-800')) }}">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider {{ in_array($userRoleName, ['manager', 'admin', 'super_admin']) ? 'bg-emerald-100 text-[#11763e]' : ($userRoleName === 'hrd' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700') }}">
                                 {{ $userRoleName }}
                             </span>
                         </td>

@@ -50,7 +50,7 @@ class LeaveRequestController extends Controller
         $quota = $currentEmployee ? (int) $currentEmployee->annual_leave_quota : 12;
         $usedLeave = $currentEmployee ? $currentEmployee->leaveRequests()->where('jenis_cuti', 'tahunan')->whereIn('status', ['menunggu', 'disetujui'])->whereYear('tanggal_mulai', now()->year)->sum('jumlah_hari') : 0;
         $sickLeave = $currentEmployee ? $currentEmployee->leaveRequests()->where('jenis_cuti', 'sakit')->whereIn('status', ['menunggu', 'disetujui'])->whereYear('tanggal_mulai', now()->year)->sum('jumlah_hari') : 0;
-        $isAdmin = $currentEmployee && in_array($currentEmployee->role, ['admin', 'super_admin']);
+        $isAdmin = $currentEmployee && in_array($currentEmployee->role, ['manager', 'admin', 'super_admin']);
 
         // Jika admin, berikan semua pengajuan yang sedang menunggu
         $allRequests = $isAdmin ? LeaveRequest::with('employee')->latest()->get() : collect();

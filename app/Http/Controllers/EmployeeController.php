@@ -140,10 +140,10 @@ class EmployeeController extends Controller
         $newRole = null;
         if ($request->filled('role')) {
             $newRole = $request->input('role');
-            if ($employee->role === 'admin' && $newRole !== 'admin') {
-                $otherAdminCount = Employee::where('role', 'admin')->where('id', '!=', $employee->id)->count();
-                if ($otherAdminCount === 0) {
-                    return back()->with('error', 'Tidak dapat mengubah peran satu-satunya Administrator di sistem.');
+            if (in_array($employee->role, ['manager', 'admin']) && ! in_array($newRole, ['manager', 'admin'])) {
+                $otherManagerCount = Employee::whereIn('role', ['manager', 'admin'])->where('id', '!=', $employee->id)->count();
+                if ($otherManagerCount === 0) {
+                    return back()->with('error', 'Tidak dapat mengubah peran satu-satunya Manager / Admin penanggung jawab sistem.');
                 }
             }
             $dataToUpdate['role'] = $newRole;
@@ -182,11 +182,11 @@ class EmployeeController extends Controller
             return redirect('/pegawai')->with('error', 'Anda tidak dapat menghapus profil pegawai Anda sendiri yang sedang aktif login.');
         }
 
-        // Proteksi: Tidak boleh menghapus satu-satunya Admin di sistem
-        if ($employee->role === 'admin') {
-            $otherAdminCount = Employee::where('role', 'admin')->where('id', '!=', $employee->id)->count();
-            if ($otherAdminCount === 0) {
-                return redirect('/pegawai')->with('error', 'Tidak dapat menghapus satu-satunya Administrator di sistem.');
+        // Proteksi: Tidak boleh menghapus satu-satunya Manager / Admin di sistem
+        if (in_array($employee->role, ['manager', 'admin'])) {
+            $otherManagerCount = Employee::whereIn('role', ['manager', 'admin'])->where('id', '!=', $employee->id)->count();
+            if ($otherManagerCount === 0) {
+                return redirect('/pegawai')->with('error', 'Tidak dapat menghapus satu-satunya Manager / Admin penanggung jawab sistem.');
             }
         }
 
