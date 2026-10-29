@@ -139,12 +139,6 @@
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
                 <div class="p-4 sm:p-6 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <div class="flex items-center space-x-2 mb-1">
-                            <span class="px-2.5 py-0.5 bg-emerald-100 text-[#11763e] text-[10px] font-extrabold uppercase rounded-full tracking-wider">
-                                Role: {{ $selectedRole->name }}
-                            </span>
-                            <span class="text-xs text-slate-500 font-medium">{{ $selectedRole->permissions->count() }} dari {{ \Spatie\Permission\Models\Permission::count() }} permission aktif</span>
-                        </div>
                         <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Konfigurasi Permission: <span class="capitalize text-emerald-800">{{ $selectedRole->name }}</span></h2>
                         <p class="text-xs text-slate-500">Beri tanda centang pada permission yang diizinkan untuk role ini, lalu klik Simpan Perubahan.</p>
                     </div>
