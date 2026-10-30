@@ -161,16 +161,16 @@
                     @foreach($groupedPermissions as $groupTitle => $groupItems)
                     @if($groupItems->isNotEmpty())
                     <div class="border border-slate-200 rounded-xl p-3.5 sm:p-5 bg-white shadow-2xs">
-                        <div class="flex flex-wrap sm:flex-nowrap justify-between items-center gap-2 mb-3 pb-2.5 border-b border-slate-100">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3 pb-2.5 border-b border-slate-100">
                             <div class="flex items-center space-x-2 min-w-0">
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
                                 <h4 class="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wide truncate">{{ $groupTitle }}</h4>
                                 <span class="text-[11px] text-slate-400 font-mono shrink-0">({{ $groupItems->count() }} izin)</span>
                             </div>
-                            <div class="flex items-center space-x-2 text-[11px] shrink-0 ml-auto sm:ml-0">
-                                <button type="button" onclick="toggleGroupCheckboxes('{{ Str::slug($groupTitle) }}', true)" class="text-emerald-700 hover:underline font-semibold cursor-pointer">Centang Bagian Ini</button>
+                            <div class="flex items-center space-x-2 text-[11px] shrink-0 sm:ml-auto">
+                                <button type="button" onclick="toggleGroupCheckboxes('{{ Str::slug($groupTitle) }}', true)" class="text-emerald-700 hover:text-emerald-800 hover:underline font-semibold cursor-pointer">Centang Bagian Ini</button>
                                 <span class="text-slate-300">|</span>
-                                <button type="button" onclick="toggleGroupCheckboxes('{{ Str::slug($groupTitle) }}', false)" class="text-slate-400 hover:underline font-semibold cursor-pointer">Hapus Centang</button>
+                                <button type="button" onclick="toggleGroupCheckboxes('{{ Str::slug($groupTitle) }}', false)" class="text-slate-500 hover:text-slate-700 hover:underline font-semibold cursor-pointer">Hapus Centang</button>
                             </div>
                         </div>
 
@@ -197,10 +197,14 @@
                     @endforeach
                 </div>
 
-                <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
-                    <button type="submit" class="px-6 py-3 bg-[#11763e] hover:bg-[#0a4520] text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center space-x-2 cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                        <span>Simpan Permission Role '{{ $selectedRole->name }}'</span>
+                <div class="px-5 py-4 sm:px-6 bg-slate-50/80 border-t border-slate-200/80 flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <div class="flex items-center gap-2 text-xs text-slate-500">
+                        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Pastikan hak akses yang dicentang sudah sesuai kebutuhan role <strong class="text-slate-700 capitalize">{{ $selectedRole->name }}</strong>.</span>
+                    </div>
+                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-[#11763e] hover:bg-[#0d5c30] active:scale-[0.98] text-white font-semibold text-xs rounded-xl shadow-xs hover:shadow transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                        <svg class="w-4 h-4 shrink-0 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                        <span>Simpan Perubahan Role</span>
                     </button>
                 </div>
             </div>
