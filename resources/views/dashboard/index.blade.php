@@ -258,33 +258,31 @@
     </div>
 
     <!-- Peringatan Jika Sudah Lewat Batas Toleransi Jam Masuk Tapi Belum Absen -->
-    <div id="alert-belum-absen" class="{{ $isLateNotice ? 'flex' : 'hidden' }} bg-gradient-to-r from-amber-500/10 via-rose-500/10 to-amber-500/10 border-2 border-amber-400/80 rounded-2xl p-4 sm:p-5 shadow-lg shadow-amber-500/5 flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all">
-        <div class="flex items-start sm:items-center space-x-4">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/30 animate-pulse">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                </svg>
+    <div id="alert-belum-absen" class="{{ $isLateNotice ? 'flex' : 'hidden' }} bg-gradient-to-r from-amber-500/10 via-rose-500/10 to-amber-500/10 border-2 border-amber-400/80 rounded-2xl p-4 sm:p-5 shadow-lg shadow-amber-500/5 flex-col md:flex-row items-stretch md:items-center justify-between gap-4 transition-all">
+        <div class="flex-1 min-w-0">
+            <!-- Header baris atas: Ikon kecil + Badge + Teks batas waktu bersatu sejajar -->
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-rose-600 text-white uppercase tracking-wider shadow-xs shrink-0">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                    <span>Peringatan Terlambat</span>
+                </span>
+                <span class="text-[11px] sm:text-xs font-bold text-rose-600 inline-flex items-center shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 mr-1.5 animate-ping"></span>
+                    Lewat Batas Toleransi {{ $batasToleransiFmt }} WIB
+                </span>
             </div>
-            <div>
-                <div class="flex items-center space-x-2">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white uppercase tracking-wider shadow-sm">
-                        Peringatan Terlambat
-                    </span>
-                    <span class="text-xs font-bold text-rose-600 flex items-center">
-                        <span class="w-2 h-2 rounded-full bg-rose-500 mr-1.5 animate-ping"></span>
-                        Lewat Batas Toleransi {{ $batasToleransiFmt }} WIB
-                    </span>
-                </div>
-                <h3 class="text-base font-bold text-slate-800 mt-1">Anda Belum Melakukan Presensi Masuk Hari Ini!</h3>
-                <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                    Shift kerja Anda dimulai pukul <strong class="text-slate-800">{{ $jamMasukFmt }} WIB</strong> (toleransi {{ $toleransiMenit }} menit s/d <strong class="text-slate-800">{{ $batasToleransiFmt }} WIB</strong>). Karena telah melewati batas toleransi, kehadiran Anda saat ini akan tercatat sebagai <strong class="text-rose-600">Terlambat</strong>.
-                </p>
-            </div>
+            <!-- Judul & Deskripsi mengalir penuh ke kiri tanpa terhalang kotak ikon besar -->
+            <h3 class="text-sm sm:text-base font-bold text-slate-800 leading-snug">Anda Belum Melakukan Presensi Masuk Hari Ini!</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed max-w-4xl">
+                Shift kerja Anda dimulai pukul <strong class="text-slate-800">{{ $jamMasukFmt }} WIB</strong> (toleransi {{ $toleransiMenit }} menit s/d <strong class="text-slate-800">{{ $batasToleransiFmt }} WIB</strong>). Karena telah melewati batas toleransi, kehadiran Anda saat ini akan tercatat sebagai <strong class="text-rose-600">Terlambat</strong>.
+            </p>
         </div>
-        <div class="flex items-center space-x-3 w-full md:w-auto shrink-0">
-            <a href="{{ route('absensi') }}" class="w-full md:w-auto px-5 py-3 bg-gradient-to-r from-emerald-600 to-[#0e5c2b] hover:from-emerald-700 hover:to-[#0a4520] text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-700/20 flex items-center justify-center space-x-2 transition-all hover:scale-[1.02]">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
-                <span>Presensi Masuk Sekarang</span>
+        <div class="w-full md:w-auto shrink-0 flex items-center">
+            <a href="{{ route('absensi') }}" class="w-full md:w-auto px-5 py-2.5 sm:py-3 bg-gradient-to-r from-emerald-600 to-[#0e5c2b] hover:from-emerald-700 hover:to-[#0a4520] text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-700/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.02]">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+                <span class="whitespace-nowrap">Presensi Masuk Sekarang</span>
             </a>
         </div>
     </div>
@@ -695,15 +693,16 @@
     <div class="flex flex-col lg:flex-row gap-4">
         <!-- Pengumuman Resmi SDM -->
         <div class="flex-[3] bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col">
-            <div class="flex justify-between items-center mb-6">
-                <div class="flex items-center space-x-2">
-                    <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
+            <div class="flex justify-between items-center gap-2 mb-6">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
                     </div>
-                    <h3 class="text-sm font-bold text-slate-800">Pengumuman Resmi SDM</h3>
+                    <h3 class="text-sm font-bold text-slate-800 whitespace-nowrap">Pengumuman SDM</h3>
                 </div>
-                <a href="#" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 flex items-center transition-colors">
-                    Arsip Pengumuman <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                <a href="#" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 shrink-0 whitespace-nowrap transition-colors">
+                    <span>Arsip</span>
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                 </a>
             </div>
 

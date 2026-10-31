@@ -112,14 +112,14 @@
                 </div>
             </div>
 
-            <!-- Role Pills -->
-            <div class="flex flex-wrap items-center gap-2">
+            <!-- Role Pills (Scroll horizontal halus & rapi di layar sempit / mobile) -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 max-w-full scrollbar-none">
                 @foreach($roles as $r)
                 @php
                     $isSelected = $selectedRoleId === $r->id;
                 @endphp
                 <a href="{{ route('hrd.roles.index', ['tab' => 'matriks', 'role_id' => $r->id]) }}" 
-                   class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all inline-flex items-center space-x-2 shrink-0 border {{ $isSelected ? 'bg-[#11763e] border-[#11763e] text-white shadow-xs' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200 hover:border-slate-300' }}">
+                   class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all inline-flex items-center space-x-2 shrink-0 whitespace-nowrap border {{ $isSelected ? 'bg-[#11763e] border-[#11763e] text-white shadow-xs' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200 hover:border-slate-300' }}">
                     <span class="capitalize">{{ $r->name }}</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-mono tracking-tight font-semibold {{ $isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600' }}">
                         {{ $r->permissions->count() }} izin aktif

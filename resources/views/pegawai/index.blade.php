@@ -57,85 +57,109 @@
     </div>
 
     <!-- 4 Ringkasan Data Pegawai -->
-    <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+    <!-- 4 Key Metrics Cards (Disamakan persis dengan ukuran & style Dashboard) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <!-- Card 1: TOTAL TALENTA AKTIF -->
-        <div class="metric-card bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
-            <div class="flex justify-between items-start mb-2 sm:mb-4">
-                <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider leading-tight">TOTAL TALENTA</span>
-                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-50 text-slate-600 flex items-center justify-center shrink-0">
-                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+        <div class="metric-card bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden flex flex-col justify-between h-full">
+            <div>
+                <div class="flex items-center justify-between mb-2 sm:mb-3">
+                    <h3 class="text-[11px] sm:text-xs font-bold text-slate-600 truncate group-hover:text-emerald-700 transition-colors">Total Talenta</h3>
+                    <span class="text-[9px] sm:text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/80">Aktif</span>
+                </div>
+                <div class="flex items-baseline mb-2 flex-wrap gap-1">
+                    <span class="text-xl sm:text-3xl font-extrabold text-slate-800 leading-none group-hover:text-emerald-600 transition-colors">{{ $totalEmployees ?? $employees->total() }}</span>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-400">Pegawai</span>
                 </div>
             </div>
-            <div class="mb-2 sm:mb-5 mt-1 sm:mt-2">
-                <div class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-none mb-1.5 sm:mb-2">{{ $totalEmployees ?? $employees->total() }}</div>
-                <div class="text-[9px] sm:text-[10px] font-bold bg-emerald-50 text-emerald-600 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-emerald-100/50 inline-block">Terdaftar</div>
-            </div>
-            <div class="border-t border-slate-50 pt-2 sm:pt-3 flex items-center space-x-1.5 sm:space-x-2">
-                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                <span class="text-[10px] sm:text-[11px] text-slate-500 leading-tight">Data Terverifikasi</span>
+            <div>
+                <div class="w-full bg-slate-100 rounded-full h-1 sm:h-1.5 mb-2 sm:mb-2.5 overflow-hidden">
+                    <div class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 100%"></div>
+                </div>
+                <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-medium text-slate-500">
+                    <span class="flex items-center truncate mr-1">
+                        <svg class="w-2.5 h-2.5 mr-1 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        Terverifikasi
+                    </span>
+                    <span class="text-emerald-600 font-bold shrink-0">100% Terdaftar</span>
+                </div>
             </div>
         </div>
 
         <!-- Card 2: HADIR DI KANTOR (WFO) -->
-        <div class="metric-card bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-emerald-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-300 transition-all duration-200 cursor-pointer">
-            <div class="flex justify-between items-start mb-2 sm:mb-4">
-                <span class="text-[9px] sm:text-[10px] font-bold text-emerald-700 uppercase tracking-wider leading-tight">BEKERJA DI KANTOR (WFO)</span>
-                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+        @php
+            $pctWfo = ($totalEmployees > 0) ? round((($totalWfo ?? 0) / $totalEmployees) * 100) : 0;
+        @endphp
+        <div class="metric-card bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden flex flex-col justify-between h-full">
+            <div>
+                <div class="flex items-center justify-between mb-2 sm:mb-3">
+                    <h3 class="text-[11px] sm:text-xs font-bold text-slate-600 truncate group-hover:text-emerald-700 transition-colors">Bekerja di Kantor</h3>
+                    <span class="text-[9px] sm:text-[10px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200/80">{{ $pctWfo }}%</span>
+                </div>
+                <div class="flex items-baseline mb-2 flex-wrap gap-1">
+                    <span class="text-xl sm:text-3xl font-extrabold text-slate-800 leading-none group-hover:text-emerald-600 transition-colors">{{ $totalWfo ?? 0 }}</span>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-400">/ {{ $totalEmployees ?? $employees->total() }} Pegawai</span>
                 </div>
             </div>
-            <div class="flex items-end space-x-1 sm:space-x-1.5 mb-1.5 sm:mb-3 mt-1">
-                <div class="text-2xl sm:text-4xl font-extrabold text-emerald-600 leading-none">{{ $totalWfo ?? 0 }}</div>
-                <div class="text-[10px] sm:text-[11px] font-semibold text-slate-400 mb-0.5 sm:mb-1 truncate">/ {{ $totalEmployees ?? $employees->total() }} Pegawai</div>
-            </div>
-            @php
-                $pctWfo = ($totalEmployees > 0) ? round((($totalWfo ?? 0) / $totalEmployees) * 100) : 0;
-            @endphp
-            <div class="w-full h-1 sm:h-1.5 bg-slate-100 rounded-full mb-2 sm:mb-3 overflow-hidden">
-                <div class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: {{ $pctWfo }}%"></div>
-            </div>
-            <div class="border-t border-slate-50 pt-2 sm:pt-3 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-500">
-                <div class="flex items-center space-x-1 sm:space-x-1.5">
-                    <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></div>
-                    <span class="text-emerald-700 font-semibold">{{ $pctWfo }}% Dari Total</span>
+            <div>
+                <div class="w-full bg-slate-100 rounded-full h-1 sm:h-1.5 mb-2 sm:mb-2.5 overflow-hidden">
+                    <div class="bg-teal-500 h-full rounded-full transition-all duration-500" style="width: {{ $pctWfo }}%"></div>
                 </div>
-                <span class="text-slate-400 truncate">Lokasi Kantor</span>
+                <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-medium text-slate-500">
+                    <span class="truncate mr-1">Lokasi Kantor</span>
+                    <span class="text-teal-600 font-bold shrink-0">{{ $pctWfo }}% Hadir</span>
+                </div>
             </div>
         </div>
 
         <!-- Card 3: KERJA REMOTE (WFH) -->
-        <div class="metric-card bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-blue-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
-            <div class="flex justify-between items-start mb-2 sm:mb-4">
-                <span class="text-[9px] sm:text-[10px] font-bold text-blue-700 uppercase tracking-wider leading-tight sm:mt-1">KERJA JARAK JAUH (WFH)</span>
-                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+        @php
+            $pctWfh = ($totalEmployees > 0) ? round((($totalWfh ?? 0) / $totalEmployees) * 100) : 0;
+        @endphp
+        <div class="metric-card bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden flex flex-col justify-between h-full">
+            <div>
+                <div class="flex items-center justify-between mb-2 sm:mb-3">
+                    <h3 class="text-[11px] sm:text-xs font-bold text-slate-600 truncate group-hover:text-emerald-700 transition-colors">Kerja Jarak Jauh</h3>
+                    <span class="text-[9px] sm:text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/80">{{ $pctWfh }}%</span>
+                </div>
+                <div class="flex items-baseline mb-2 flex-wrap gap-1">
+                    <span class="text-xl sm:text-3xl font-extrabold text-slate-800 leading-none group-hover:text-emerald-600 transition-colors">{{ $totalWfh ?? 0 }}</span>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-400">/ {{ $totalEmployees ?? $employees->total() }} Pegawai</span>
                 </div>
             </div>
-            <div class="flex items-center space-x-2 sm:space-x-3 mb-2 sm:mb-5 mt-1 sm:mt-2">
-                <div class="text-2xl sm:text-4xl font-extrabold text-blue-600 leading-none">{{ $totalWfh ?? 0 }}</div>
-                <div class="text-[9px] sm:text-[10px] font-bold bg-blue-50 text-blue-600 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-blue-100/50">Pegawai Remote</div>
-            </div>
-            <div class="border-t border-slate-50 pt-2 sm:pt-3 flex items-center space-x-1.5 sm:space-x-2">
-                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span class="text-[10px] sm:text-[11px] text-slate-500 leading-tight truncate">Akses Presensi Online</span>
+            <div>
+                <div class="w-full bg-slate-100 rounded-full h-1 sm:h-1.5 mb-2 sm:mb-2.5 overflow-hidden">
+                    <div class="bg-blue-500 h-full rounded-full transition-all duration-500" style="width: {{ $pctWfh }}%"></div>
+                </div>
+                <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-medium text-slate-500">
+                    <span class="truncate mr-1">Akses Presensi</span>
+                    <span class="text-blue-600 font-bold shrink-0">WFH Online</span>
+                </div>
             </div>
         </div>
 
-        <!-- Card 4: IZIN & CUTI -->
-        <div class="metric-card bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-amber-100 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-amber-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 cursor-pointer">
-            <div class="flex justify-between items-start mb-2 sm:mb-4">
-                <span class="text-[9px] sm:text-[10px] font-bold text-amber-700 uppercase tracking-wider leading-tight sm:mt-1">SEDANG CUTI</span>
-                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 12l4 4m0-4l-4 4"></path></svg>
+        <!-- Card 4: SEDANG CUTI -->
+        @php
+            $pctCuti = ($totalEmployees > 0) ? round((($totalCuti ?? 0) / $totalEmployees) * 100) : 0;
+        @endphp
+        <div class="metric-card bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-1 hover:border-emerald-200 transition-all duration-200 group cursor-pointer relative overflow-hidden flex flex-col justify-between h-full">
+            <div>
+                <div class="flex items-center justify-between mb-2 sm:mb-3">
+                    <h3 class="text-[11px] sm:text-xs font-bold text-slate-600 truncate group-hover:text-emerald-700 transition-colors">Sedang Cuti</h3>
+                    <span class="text-[9px] sm:text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/80">{{ $pctCuti }}%</span>
+                </div>
+                <div class="flex items-baseline mb-2 flex-wrap gap-1">
+                    <span class="text-xl sm:text-3xl font-extrabold text-slate-800 leading-none group-hover:text-emerald-600 transition-colors">{{ $totalCuti ?? 0 }}</span>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-400">Pegawai</span>
                 </div>
             </div>
-            <div class="flex items-center space-x-2 sm:space-x-3 mb-2 sm:mb-5 mt-1 sm:mt-2">
-                <div class="text-2xl sm:text-4xl font-extrabold text-amber-500 leading-none">{{ $totalCuti ?? 0 }}</div>
-                <div class="text-[9px] sm:text-[10px] font-bold bg-amber-50 text-amber-600 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-amber-100/50">Pegawai Cuti</div>
-            </div>
-            <div class="border-t border-slate-50 pt-2 sm:pt-3 flex items-center space-x-1.5 sm:space-x-2">
-                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span class="text-[10px] sm:text-[11px] text-slate-500 leading-tight truncate">Izin Resmi Disetujui</span>
+            <div>
+                <div class="w-full bg-slate-100 rounded-full h-1 sm:h-1.5 mb-2 sm:mb-2.5 overflow-hidden">
+                    <div class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: {{ $pctCuti }}%"></div>
+                </div>
+                <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-medium text-slate-500">
+                    <span class="truncate mr-1">Izin Resmi</span>
+                    <span class="text-amber-600 font-bold shrink-0">Disetujui</span>
+                </div>
             </div>
         </div>
     </div>
@@ -329,7 +353,7 @@
                                 <p class="{{ $roleColor }} text-xs sm:text-sm font-semibold truncate mt-0.5">
                                     {{ $employee->position }}
                                 </p>
-                                <p class="text-[11px] sm:text-xs text-gray-500 font-medium mt-1 truncate">
+                                <p class="text-[11px] sm:text-xs text-gray-500 font-medium mt-1 leading-snug break-words">
                                     <span class="font-mono">NIK:</span> {{ $employee->employee_code }}
                                     <span class="mx-1 text-slate-300">•</span>
                                     <span>Div. {{ $employee->department }}</span>
@@ -506,18 +530,18 @@
 
                 <!-- 2. Body Info: NIK, Divisi, Jabatan, Presensi -->
                 <div class="grid grid-cols-2 gap-2.5 py-3">
-                    <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5">
+                    <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5 min-w-0">
                         <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-1">NIK & Divisi</span>
-                        <div class="font-mono text-xs font-bold text-slate-700">{{ $employee->employee_code }}</div>
-                        <div class="text-xs text-slate-600 truncate mt-0.5">Div. {{ $employee->department }}</div>
+                        <div class="font-mono text-xs font-bold text-slate-700 truncate" title="{{ $employee->employee_code }}">{{ $employee->employee_code }}</div>
+                        <div class="text-xs text-slate-600 mt-0.5 leading-snug break-words" title="{{ $employee->department }}">Div. {{ $employee->department }}</div>
                     </div>
-                    <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5">
+                    <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5 min-w-0">
                         <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-1">Jabatan & Presensi</span>
-                        <div class="font-bold text-xs {{ $roleColor }} truncate">{{ $employee->position }}</div>
+                        <div class="font-bold text-xs {{ $roleColor }} leading-snug break-words" title="{{ $employee->position }}">{{ $employee->position }}</div>
                         <div class="mt-1">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-semibold {{ $pillBg }} border">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $pillDot }} mr-1"></span>
-                                {{ $pillText }}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-semibold {{ $pillBg }} border max-w-full">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $pillDot }} mr-1 shrink-0"></span>
+                                <span class="truncate">{{ $pillText }}</span>
                             </span>
                         </div>
                     </div>

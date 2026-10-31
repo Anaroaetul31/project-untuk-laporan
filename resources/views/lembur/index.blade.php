@@ -146,10 +146,10 @@
     <!-- Filter & Tabel Riwayat Lembur -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <!-- Header & Filter Bar -->
-        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center space-x-2">
-                <div class="p-2 bg-emerald-50 text-[#11763e] rounded-xl">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-emerald-50 text-[#11763e] rounded-xl shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
                 <div>
                     <h3 class="text-sm font-bold text-slate-900">Riwayat Pengajuan Lembur</h3>
@@ -158,36 +158,68 @@
             </div>
 
             <!-- Filter Controls -->
-            <form method="GET" action="{{ route('lembur.index') }}" class="flex flex-wrap items-center gap-2">
-                <!-- Status Filter -->
-                <select name="status" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 text-xs rounded-xl px-3 py-2 text-slate-700 font-semibold focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none">
-                    <option value="">Semua Status</option>
-                    <option value="menunggu" {{ $status === 'menunggu' ? 'selected' : '' }}>Menunggu Review</option>
-                    <option value="disetujui" {{ $status === 'disetujui' ? 'selected' : '' }}>Disetujui</option>
-                    <option value="ditolak" {{ $status === 'ditolak' ? 'selected' : '' }}>Ditolak</option>
-                </select>
+            <form method="GET" action="{{ route('lembur.index') }}" id="filter-lembur-form" class="w-full md:w-auto">
+                <input type="hidden" name="status" id="filter-status-input" value="{{ $status }}">
+                <input type="hidden" name="bulan" id="filter-bulan-input" value="{{ $bulan }}">
+                <input type="hidden" name="tahun" id="filter-tahun-input" value="{{ $tahun }}">
 
-                <!-- Bulan Filter -->
-                <select name="bulan" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 text-xs rounded-xl px-3 py-2 text-slate-700 font-semibold focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none">
-                    @for($m = 1; $m <= 12; $m++)
-                        <option value="{{ sprintf('%02d', $m) }}" {{ (int)$bulan === $m ? 'selected' : '' }}>
-                            {{ \Carbon\Carbon::create(null, $m, 1)->locale('id')->translatedFormat('F') }}
-                        </option>
-                    @endfor
-                </select>
+                <div class="flex flex-col gap-2 w-full">
+                    <!-- Baris 1: Custom Dropdown Status (Menu melayang di dalam card dan rata kanan) -->
+                    <div class="relative w-full" id="dropdown-status-wrapper">
+                        <button type="button" onclick="toggleCustomFilter('status')" class="w-full bg-slate-50 border border-slate-200 text-xs rounded-xl px-3.5 py-2.5 text-slate-700 font-semibold flex items-center justify-between focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-colors">
+                            <span>
+                                @if($status === 'menunggu') Menunggu Review
+                                @elseif($status === 'disetujui') Disetujui
+                                @elseif($status === 'ditolak') Ditolak
+                                @else Semua Status
+                                @endif
+                            </span>
+                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="menu-status" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-30 py-1 overflow-hidden">
+                            <div onclick="selectFilter('status', '')" class="px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 cursor-pointer {{ empty($status) ? 'bg-emerald-50 text-emerald-800' : 'text-slate-700' }}">Semua Status</div>
+                            <div onclick="selectFilter('status', 'menunggu')" class="px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 cursor-pointer {{ $status === 'menunggu' ? 'bg-emerald-50 text-emerald-800' : 'text-slate-700' }}">Menunggu Review</div>
+                            <div onclick="selectFilter('status', 'disetujui')" class="px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 cursor-pointer {{ $status === 'disetujui' ? 'bg-emerald-50 text-emerald-800' : 'text-slate-700' }}">Disetujui</div>
+                            <div onclick="selectFilter('status', 'ditolak')" class="px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 cursor-pointer {{ $status === 'ditolak' ? 'bg-emerald-50 text-emerald-800' : 'text-slate-700' }}">Ditolak</div>
+                        </div>
+                    </div>
 
-                <!-- Tahun Filter -->
-                <select name="tahun" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 text-xs rounded-xl px-3 py-2 text-slate-700 font-semibold focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none">
-                    @for($y = date('Y'); $y >= date('Y') - 2; $y--)
-                        <option value="{{ $y }}" {{ (int)$tahun === $y ? 'selected' : '' }}>{{ $y }}</option>
-                    @endfor
-                </select>
+                    <!-- Baris 2: Bulan & Tahun Sejajar Rapi 50:50 -->
+                    <div class="flex items-center gap-2">
+                        <!-- Custom Dropdown Bulan -->
+                        <div class="relative flex-1" id="dropdown-bulan-wrapper">
+                            <button type="button" onclick="toggleCustomFilter('bulan')" class="w-full bg-slate-50 border border-slate-200 text-xs rounded-xl px-3 py-2.5 text-slate-700 font-semibold flex items-center justify-between focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-colors">
+                                <span class="truncate">{{ \Carbon\Carbon::create(null, (int)$bulan, 1)->locale('id')->translatedFormat('F') }}</span>
+                                <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div id="menu-bulan" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-30 py-1 max-h-56 overflow-y-auto">
+                                @for($m = 1; $m <= 12; $m++)
+                                    @php $bVal = sprintf('%02d', $m); $bName = \Carbon\Carbon::create(null, $m, 1)->locale('id')->translatedFormat('F'); @endphp
+                                    <div onclick="selectFilter('bulan', '{{ $bVal }}')" class="px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 cursor-pointer {{ (int)$bulan === $m ? 'bg-emerald-50 text-emerald-800' : 'text-slate-700' }}">{{ $bName }}</div>
+                                @endfor
+                            </div>
+                        </div>
 
-                @if($status || (int)$bulan !== (int)date('m') || (int)$tahun !== (int)date('Y'))
-                    <a href="{{ route('lembur.index') }}" class="p-2 text-slate-400 hover:text-slate-600 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors" title="Reset Filter">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                    </a>
-                @endif
+                        <!-- Custom Dropdown Tahun -->
+                        <div class="relative flex-1" id="dropdown-tahun-wrapper">
+                            <button type="button" onclick="toggleCustomFilter('tahun')" class="w-full bg-slate-50 border border-slate-200 text-xs rounded-xl px-3 py-2.5 text-slate-700 font-semibold flex items-center justify-between focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-colors">
+                                <span>{{ $tahun }}</span>
+                                <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div id="menu-tahun" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-30 py-1">
+                                @for($y = date('Y'); $y >= date('Y') - 2; $y--)
+                                    <div onclick="selectFilter('tahun', '{{ $y }}')" class="px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 cursor-pointer {{ (int)$tahun === $y ? 'bg-emerald-50 text-emerald-800' : 'text-slate-700' }}">{{ $y }}</div>
+                                @endfor
+                            </div>
+                        </div>
+
+                        @if($status || (int)$bulan !== (int)date('m') || (int)$tahun !== (int)date('Y'))
+                            <a href="{{ route('lembur.index') }}" class="p-2.5 text-slate-400 hover:text-slate-600 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors shrink-0" title="Reset Filter">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            </a>
+                        @endif
+                    </div>
+                </div>
             </form>
         </div>
 
@@ -366,22 +398,22 @@
                         </div>
                     </div>
 
-                    <div class="bg-slate-50 rounded-xl p-3 text-xs space-y-1.5 border border-slate-100">
-                        <div class="flex justify-between text-slate-600">
-                            <span class="text-slate-400">Rencana Jam:</span>
-                            <span class="font-mono font-bold text-slate-800">{{ substr($item->jam_mulai,0,5) }} - {{ substr($item->jam_selesai,0,5) }} WIB ({{ $durasiIzin }} Jam)</span>
+                    <div class="bg-slate-50 rounded-xl p-3 text-xs space-y-2 border border-slate-100">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-slate-600">
+                            <span class="text-slate-400 shrink-0">Rencana Jam:</span>
+                            <span class="font-mono font-bold text-slate-800 text-left sm:text-right">{{ substr($item->jam_mulai,0,5) }} - {{ substr($item->jam_selesai,0,5) }} WIB ({{ $durasiIzin }} Jam)</span>
                         </div>
                         @if($durasiAktual !== null)
-                            <div class="flex justify-between text-slate-600">
-                                <span class="text-slate-400">Realisasi Pulang:</span>
-                                <span class="font-mono font-bold {{ (float)$item->durasi_aktual < (float)$item->durasi_jam ? 'text-amber-700' : 'text-emerald-700' }}">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-slate-600">
+                                <span class="text-slate-400 shrink-0">Realisasi Pulang:</span>
+                                <span class="font-mono font-bold text-left sm:text-right {{ (float)$item->durasi_aktual < (float)$item->durasi_jam ? 'text-amber-700' : 'text-emerald-700' }}">
                                     {{ substr($item->jam_pulang_aktual,0,5) }} WIB (Riil: {{ $durasiAktual }} Jam)
                                 </span>
                             </div>
                         @endif
-                        <div class="flex justify-between text-slate-600">
-                            <span class="text-slate-400">Estimasi Upah:</span>
-                            <span class="font-mono font-bold text-slate-900">
+                        <div class="flex items-center justify-between gap-1 text-slate-600 pt-1 border-t border-slate-200/60">
+                            <span class="text-slate-400 shrink-0">Estimasi Upah:</span>
+                            <span class="font-mono font-bold text-slate-900 text-right">
                                 {{ $durasiAktual !== null ? 'Rp '.number_format($upahCair, 0, ',', '.') : 'Maks. Rp '.number_format((float)$item->durasi_jam * $hourlyRate, 0, ',', '.') }}
                             </span>
                         </div>
@@ -587,6 +619,37 @@ function confirmCancelOvertime(formId) {
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         closeModalAjukanLembur();
+        closeAllCustomFilters();
+    }
+});
+
+function toggleCustomFilter(type) {
+    const menu = document.getElementById('menu-' + type);
+    const isOpen = !menu.classList.contains('hidden');
+    closeAllCustomFilters();
+    if (!isOpen) {
+        menu.classList.remove('hidden');
+    }
+}
+
+function closeAllCustomFilters() {
+    ['status', 'bulan', 'tahun'].forEach(t => {
+        const el = document.getElementById('menu-' + t);
+        if (el) el.classList.add('hidden');
+    });
+}
+
+function selectFilter(type, value) {
+    const input = document.getElementById('filter-' + type + '-input');
+    if (input) {
+        input.value = value;
+        document.getElementById('filter-lembur-form').submit();
+    }
+}
+
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('#dropdown-status-wrapper') && !e.target.closest('#dropdown-bulan-wrapper') && !e.target.closest('#dropdown-tahun-wrapper')) {
+        closeAllCustomFilters();
     }
 });
 </script>
