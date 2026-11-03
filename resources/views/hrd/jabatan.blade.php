@@ -26,7 +26,7 @@
             <div class="w-full lg:w-auto flex-1 pr-0 lg:pr-8">
                 <h1 class="text-2xl sm:text-3xl lg:text-[32px] font-extrabold text-white mb-2 sm:mb-3 tracking-tight leading-tight">Data Jabatan</h1>
                 <div class="text-emerald-50/90 text-xs sm:text-[14px] font-normal leading-relaxed max-w-xl mb-4 sm:mb-7">
-                    Kelola struktur posisi, kode jabatan, standar gaji pokok, dan pemetaan penempatan karyawan secara dinamis.
+                    Kelola struktur posisi, kode jabatan, dan pemetaan penempatan karyawan secara dinamis.
                 </div>
                 <div class="flex flex-wrap items-center gap-4 sm:gap-6 text-xs sm:text-[12px] text-emerald-100 font-medium">
                     <div class="flex items-center space-x-2">
@@ -207,7 +207,7 @@
                         @endif
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2 text-xs py-2.5 my-2 border-y border-slate-100 bg-slate-50/60 rounded-lg px-2.5">
+                    <div class="grid grid-cols-3 gap-2 text-xs py-2.5 my-2 border-y border-slate-100 bg-slate-50/60 rounded-lg px-2.5">
                         <div>
                             <div class="text-[10px] uppercase font-bold text-slate-400">Divisi</div>
                             <div class="font-semibold text-emerald-800 truncate">{{ $item->divisi ?: '-' }}</div>
@@ -215,10 +215,6 @@
                         <div>
                             <div class="text-[10px] uppercase font-bold text-slate-400">Kode</div>
                             <div class="font-mono font-semibold text-slate-700">{{ $item->kode_jabatan }}</div>
-                        </div>
-                        <div>
-                            <div class="text-[10px] uppercase font-bold text-slate-400">Gaji Pokok</div>
-                            <div class="font-mono font-bold text-slate-800 text-[11px]">Rp {{ number_format($item->gaji_pokok, 0, ',', '.') }}</div>
                         </div>
                         <div>
                             <div class="text-[10px] uppercase font-bold text-slate-400">Pegawai</div>
@@ -261,7 +257,6 @@
                         <th class="py-3.5 font-bold px-4">Nama Jabatan</th>
                         <th class="py-3.5 font-bold px-4">Divisi</th>
                         <th class="py-3.5 font-bold px-4">Kode Jabatan</th>
-                        <th class="py-3.5 font-bold px-4">Standar Gaji Pokok</th>
                         <th class="py-3.5 font-bold px-4">Jumlah Pegawai</th>
                         <th class="py-3.5 font-bold px-4 text-center">Status</th>
                         <th class="py-3.5 font-bold px-4 text-right">Aksi</th>
@@ -286,9 +281,6 @@
                                 <span class="bg-slate-100 text-slate-700 font-mono text-xs px-2.5 py-1 rounded-md font-semibold border border-slate-200">
                                     {{ $item->kode_jabatan }}
                                 </span>
-                            </td>
-                            <td class="py-4 px-4 font-mono font-bold text-slate-700 text-xs">
-                                Rp {{ number_format($item->gaji_pokok, 0, ',', '.') }}
                             </td>
                             <td class="py-4 px-4">
                                 <span class="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-full {{ $item->total_pegawai > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
@@ -441,14 +433,6 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Standar Gaji Pokok (Rp)</label>
-                <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-bold text-slate-400">Rp</span>
-                    <input type="text" id="add-gaji" name="gaji_pokok" placeholder="0" oninput="formatRupiahInput(this)" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 pl-10 pr-3.5 py-2.5 outline-none transition-colors font-mono">
-                </div>
-            </div>
-
-            <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi / Tugas Utama</label>
                 <textarea name="deskripsi" rows="3" placeholder="Tuliskan uraian tanggung jawab posisi ini..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 p-3 outline-none transition-colors resize-none"></textarea>
             </div>
@@ -506,14 +490,6 @@
                         <option value="aktif">Aktif</option>
                         <option value="nonaktif">Nonaktif</option>
                     </select>
-                </div>
-            </div>
-
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Standar Gaji Pokok (Rp)</label>
-                <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-bold text-slate-400">Rp</span>
-                    <input type="text" id="edit-gaji" name="gaji_pokok" oninput="formatRupiahInput(this)" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 pl-10 pr-3.5 py-2.5 outline-none transition-colors font-mono">
                 </div>
             </div>
 
@@ -588,7 +564,6 @@
         document.getElementById('edit-divisi').value = data.divisi || '';
         document.getElementById('edit-kode').value = data.kode_jabatan || '';
         document.getElementById('edit-status').value = data.status || 'aktif';
-        document.getElementById('edit-gaji').value = formatRupiah(Math.round(data.gaji_pokok || 0));
         document.getElementById('edit-deskripsi').value = data.deskripsi || '';
 
         const form = document.getElementById('form-edit-jabatan');

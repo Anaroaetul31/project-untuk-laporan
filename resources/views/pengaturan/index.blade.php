@@ -69,7 +69,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                     <!-- Jam Masuk -->
                     <div>
                         <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">Jam Berangkat (Masuk)</label>
@@ -80,10 +80,19 @@
                         <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">Jam Pulang</label>
                         <input type="time" name="jam_pulang" value="{{ \Carbon\Carbon::parse($pengaturan_absensi['jam_pulang'])->format('H:i') }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
                     </div>
+                    <!-- Radius Toleransi Presensi -->
+                    <div>
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">Radius Toleransi Presensi</label>
+                        <div class="relative flex items-center">
+                            <input type="number" name="radius_toleransi" value="{{ $pengaturan_absensi['radius_toleransi'] }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-bold text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 pr-14">
+                            <span class="absolute right-4 text-xs font-bold text-slate-400 pointer-events-none">Meter</span>
+                        </div>
+                        <span class="text-[11px] text-slate-500 mt-1 block">Jarak maksimal presensi dari kantor.</span>
+                    </div>
                 </div>
 
                 <!-- Interactive Map Picker -->
-                <div class="mb-6 sm:mb-8 border border-slate-200 rounded-xl overflow-hidden p-3.5 sm:p-4 bg-slate-50">
+                <div class="border border-slate-200 rounded-xl overflow-hidden p-3.5 sm:p-4 bg-slate-50">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
                         <label class="block text-xs sm:text-sm font-bold text-slate-700">Atau Pilih dari Peta (Klik untuk Menandai)</label>
                         <button type="button" id="btn-get-location" class="w-full sm:w-auto bg-white border border-emerald-500 text-emerald-600 hover:bg-emerald-50 text-xs font-bold px-3.5 py-2 rounded-lg flex items-center justify-center space-x-2 transition-colors cursor-pointer shadow-2xs shrink-0">
@@ -98,81 +107,6 @@
                         </p>
                     </div>
                     <div id="map-picker" class="w-full rounded-xl border border-slate-200 z-0" style="min-height: 280px;"></div>
-                </div>
-
-                <!-- Radius -->
-                <div class="mb-6 sm:mb-8">
-                    <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">Radius Toleransi Presensi (Meter)</label>
-                    <div class="w-full sm:w-48">
-                        <div class="relative flex items-center">
-                            <input type="number" name="radius_toleransi" value="{{ $pengaturan_absensi['radius_toleransi'] }}" class="w-full px-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-bold text-base sm:text-lg text-left sm:text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
-                            <span class="absolute right-4 text-xs font-bold text-slate-400 pointer-events-none block sm:hidden">Meter</span>
-                        </div>
-                        <span class="text-[11px] text-slate-500 mt-1 block">Jarak maksimal karyawan dapat melakukan presensi dari titik kantor.</span>
-                    </div>
-                </div>
-
-                <!-- Aturan Gaji Harian & Bonus Kerajinan -->
-                <div class="mt-8 pt-6 border-t border-slate-200">
-                    <div class="flex items-center space-x-2.5 mb-4">
-                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        </div>
-                        <div>
-                            <h3 class="text-sm sm:text-base font-bold text-slate-800">Aturan Gaji Harian & Bonus Kerajinan</h3>
-                            <p class="text-xs text-slate-500">Hitungan otomatis upah harian dan bonus untuk karyawan yang rajin dan tidak pernah telat.</p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200">
-                        <!-- Upah Harian Standar -->
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Gaji Pokok per Hari</label>
-                            <div class="flex rounded-xl overflow-hidden shadow-2xs border border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-white">
-                                <span class="inline-flex items-center px-3.5 bg-slate-100 border-r border-slate-200 text-xs font-bold text-slate-500 select-none">
-                                    Rp
-                                </span>
-                                <input type="text" name="gaji_harian_default" value="{{ number_format((float)($pengaturan_absensi['gaji_harian_default'] ?? 150000), 0, ',', '.') }}" oninput="formatRupiahInput(this)" placeholder="150.000" class="flex-1 bg-transparent text-slate-800 text-xs sm:text-sm font-mono font-bold px-3.5 py-2.5 outline-none">
-                            </div>
-                            <span class="text-[11px] text-slate-500 mt-1 block">Upah yang diterima untuk 1 hari masuk kerja.</span>
-                        </div>
-
-                        <!-- Bonus Kehadiran Penuh -->
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Bonus Hadir Penuh (Uang Rajin)</label>
-                            <div class="flex rounded-xl overflow-hidden shadow-2xs border border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-white">
-                                <span class="inline-flex items-center px-3.5 bg-emerald-50 border-r border-emerald-100 text-xs font-bold text-emerald-700 select-none">
-                                    Rp
-                                </span>
-                                <input type="text" name="bonus_kehadiran_penuh" value="{{ number_format((float)($pengaturan_absensi['bonus_kehadiran_penuh'] ?? 300000), 0, ',', '.') }}" oninput="formatRupiahInput(this)" placeholder="300.000" class="flex-1 bg-transparent text-emerald-800 text-xs sm:text-sm font-mono font-bold px-3.5 py-2.5 outline-none">
-                            </div>
-                            <span class="text-[11px] text-slate-500 mt-1 block">Bonus tambahan jika sebulan masuk terus tanpa absen.</span>
-                        </div>
-
-                        <!-- Syarat Maksimal Terlambat -->
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Batas Maksimal Boleh Telat</label>
-                            <div class="flex rounded-xl overflow-hidden shadow-2xs border border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-white">
-                                <input type="text" inputmode="numeric" name="max_terlambat_bonus" value="{{ $pengaturan_absensi['max_terlambat_bonus'] ?? 0 }}" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="flex-1 bg-transparent text-slate-800 text-xs sm:text-sm font-bold text-center px-3 py-2.5 outline-none">
-                                <span class="inline-flex items-center px-3 bg-slate-50 border-l border-slate-200 text-xs font-semibold text-slate-500 select-none">
-                                    Kali / Bulan
-                                </span>
-                            </div>
-                            <span class="text-[11px] text-slate-500 mt-1 block">Isi <b>0</b> jika syarat dapat bonus tidak boleh telat sama sekali.</span>
-                        </div>
-
-                        <!-- Upah Lembur per Jam -->
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Upah Lembur per Jam</label>
-                            <div class="flex rounded-xl overflow-hidden shadow-2xs border border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-white">
-                                <span class="inline-flex items-center px-3.5 bg-blue-50 border-r border-blue-100 text-xs font-bold text-blue-700 select-none">
-                                    Rp
-                                </span>
-                                <input type="text" name="upah_lembur_per_jam" value="{{ number_format((float)($pengaturan_absensi['upah_lembur_per_jam'] ?? 20000), 0, ',', '.') }}" oninput="formatRupiahInput(this)" placeholder="20.000" class="flex-1 bg-transparent text-blue-900 text-xs sm:text-sm font-mono font-bold px-3.5 py-2.5 outline-none">
-                            </div>
-                            <span class="text-[11px] text-slate-500 mt-1 block">Tarif per jam lembur setelah disetujui HRD.</span>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Submit Button -->

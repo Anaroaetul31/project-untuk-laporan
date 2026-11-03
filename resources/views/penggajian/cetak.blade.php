@@ -207,15 +207,15 @@
                     @if($overtimePay > 0)
                     <tr class="bg-blue-50/40">
                         <td class="py-2 px-4 text-blue-900 border-r border-slate-300">
-                            <div class="font-semibold text-blue-900">Upah Lembur (Total {{ (int)$overtimeHours }} Jam &times; Rp {{ number_format($setting->upah_lembur_per_jam ?? 20000, 0, ',', '.') }})</div>
+                            <div class="font-semibold text-blue-900">Upah Lembur (Total {{ (int)$overtimeHours }} Jam &times; Rp {{ number_format($overtimeRatePerHour ?? ($setting->upah_lembur_per_jam ?? 20000), 0, ',', '.') }}/jam)</div>
                             @if(isset($overtimeAttendances) && $overtimeAttendances->count() > 0)
                             <div class="mt-1 text-[10px] text-slate-600 bg-white/70 p-1.5 rounded border border-blue-200/60">
                                 <span class="font-bold text-blue-950">Rincian Tanggal Lembur:</span>
                                 <div class="mt-0.5 space-y-0.5">
                                     @foreach($overtimeAttendances as $ot)
                                     <div class="flex justify-between items-center text-[9.5px]">
-                                        <span>• {{ \Carbon\Carbon::parse($ot->date)->locale('id')->isoFormat('dddd, D MMM Y') }} ({{ $ot->clock_in_time ? substr($ot->clock_in_time, 0, 5) : '-' }} - {{ $ot->clock_out_time ? substr($ot->clock_out_time, 0, 5) : '-' }})</span>
-                                        <span class="font-mono font-bold text-blue-800">{{ (float)$ot->overtime_hours }} Jam (Rp {{ number_format(((float)$ot->overtime_hours) * ($setting->upah_lembur_per_jam ?? 20000), 0, ',', '.') }})</span>
+                                        <span>• {{ \Carbon\Carbon::parse($ot->date)->locale('id')->isoFormat('dddd, D MMM Y') }} ({{ $ot->clock_in_time ? substr($ot->clock_in_time, 0, 5) : '-' }} - {{ $ot->clock_out_time ? substr($ot->clock_out_time, 0, 5) : '-' }} WIB)</span>
+                                        <span class="font-mono font-bold text-blue-800">{{ (float)$ot->overtime_hours }} Jam (Rp {{ number_format(((float)$ot->overtime_hours) * ($overtimeRatePerHour ?? ($setting->upah_lembur_per_jam ?? 20000)), 0, ',', '.') }})</span>
                                     </div>
                                     @endforeach
                                 </div>

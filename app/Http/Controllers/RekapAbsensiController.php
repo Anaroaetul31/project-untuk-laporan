@@ -1192,10 +1192,10 @@ class RekapAbsensiController extends Controller
                     $hariStr = $attDate->locale('id')->translatedFormat('l');
 
                     $inTime = $att->clock_in_time ? substr($att->clock_in_time, 0, 5).' WIB' : '-';
-                    $inDist = $att->clock_in_distance !== null ? $att->clock_in_distance.' m dari kantor' : '-';
+                    $inDist = $att->clock_in_distance !== null ? round($att->clock_in_distance).' m dari kantor' : '-';
 
                     $outTime = $att->clock_out_time ? substr($att->clock_out_time, 0, 5).' WIB' : 'Belum checkout';
-                    $outDist = $att->clock_out_distance !== null ? $att->clock_out_distance.' m dari kantor' : '-';
+                    $outDist = $att->clock_out_distance !== null ? round($att->clock_out_distance).' m dari kantor' : '-';
 
                     $durasiKerja = '-';
                     if ($att->clock_in_time && $att->clock_out_time) {

@@ -30,31 +30,11 @@
                         @enderror
                     </div>
 
-                    <!-- Jabatan -->
-                    <div>
-                        <label class="block text-[13px] font-bold text-slate-700 mb-2">Jabatan <span class="text-rose-500">*</span></label>
-                        @if(isset($jabatans) && $jabatans->count() > 0)
-                            <select id="select-position" name="position" onchange="autoSelectDivisi(this)" class="w-full bg-slate-50 border @error('position') border-rose-300 ring-1 ring-rose-200 @else border-slate-200 @enderror text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
-                                <option value="" disabled {{ old('position') ? '' : 'selected' }}>Pilih Jabatan</option>
-                                @foreach($jabatans as $jb)
-                                    <option value="{{ $jb->nama_jabatan }}" data-divisi="{{ $jb->divisi }}" {{ old('position') == $jb->nama_jabatan ? 'selected' : '' }}>
-                                        {{ $jb->nama_jabatan }} ({{ $jb->kode_jabatan }})
-                                    </option>
-                                @endforeach
-                            </select>
-                        @else
-                            <input type="text" name="position" value="{{ old('position') }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none" placeholder="Contoh: Staf Keuangan" required>
-                        @endif
-                        @error('position')
-                            <p class="text-xs text-rose-500 mt-1 font-medium">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <!-- Divisi -->
+                    <!-- Divisi (Dipilih Lebih Dulu) -->
                     <div>
                         <label class="block text-[13px] font-bold text-slate-700 mb-2">Divisi <span class="text-rose-500">*</span></label>
                         @if(isset($divisis) && $divisis->count() > 0)
-                            <select id="select-department" name="department" class="w-full bg-slate-50 border @error('department') border-rose-300 ring-1 ring-rose-200 @else border-slate-200 @enderror text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
+                            <select id="select-department" name="department" onchange="filterJabatanByDivisi(this.value)" class="w-full bg-slate-50 border @error('department') border-rose-300 ring-1 ring-rose-200 @else border-slate-200 @enderror text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
                                 <option value="" disabled {{ old('department') ? '' : 'selected' }}>Pilih Divisi</option>
                                 @foreach($divisis as $div)
                                     <option value="{{ $div->nama_divisi }}" {{ old('department') == $div->nama_divisi ? 'selected' : '' }}>
@@ -66,6 +46,26 @@
                             <input type="text" name="department" value="{{ old('department') }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none" placeholder="Contoh: Teknologi Informasi" required>
                         @endif
                         @error('department')
+                            <p class="text-xs text-rose-500 mt-1 font-medium">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- Jabatan (Muncul Sesuai Divisi Terpilih) -->
+                    <div>
+                        <label class="block text-[13px] font-bold text-slate-700 mb-2">Jabatan <span class="text-rose-500">*</span></label>
+                        @if(isset($jabatans) && $jabatans->count() > 0)
+                            <select id="select-position" name="position" class="w-full bg-slate-50 border @error('position') border-rose-300 ring-1 ring-rose-200 @else border-slate-200 @enderror text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none cursor-pointer" required>
+                                <option value="" disabled {{ old('position') ? '' : 'selected' }}>Pilih Jabatan</option>
+                                @foreach($jabatans as $jb)
+                                    <option value="{{ $jb->nama_jabatan }}" data-divisi="{{ $jb->divisi }}" {{ old('position') == $jb->nama_jabatan ? 'selected' : '' }}>
+                                        {{ $jb->nama_jabatan }} ({{ $jb->kode_jabatan }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        @else
+                            <input type="text" name="position" value="{{ old('position') }}" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[13px] rounded-xl focus:ring-2 focus:ring-[#11763e]/20 focus:border-[#11763e] px-4 py-2.5 transition-colors outline-none" placeholder="Contoh: Staf Keuangan" required>
+                        @endif
+                        @error('position')
                             <p class="text-xs text-rose-500 mt-1 font-medium">{{ $message }}</p>
                         @enderror
                     </div>
@@ -478,19 +478,52 @@
         }
     })();
 
-    function autoSelectDivisi(selectElem) {
-        const selectedOpt = selectElem.options[selectElem.selectedIndex];
-        const targetDivisi = selectedOpt ? selectedOpt.getAttribute('data-divisi') : '';
-        const deptSelect = document.getElementById('select-department');
-        if (deptSelect && targetDivisi) {
-            for (let i = 0; i < deptSelect.options.length; i++) {
-                if (deptSelect.options[i].value === targetDivisi) {
-                    deptSelect.selectedIndex = i;
-                    break;
+    function filterJabatanByDivisi(selectedDivisi, selectedJabatan = '') {
+        const posSelect = document.getElementById('select-position');
+        if (!posSelect) return;
+
+        let hasSelected = false;
+        let countVisible = 0;
+
+        for (let i = 0; i < posSelect.options.length; i++) {
+            const opt = posSelect.options[i];
+            if (!opt.value) {
+                opt.style.display = '';
+                continue;
+            }
+
+            const divisi = (opt.getAttribute('data-divisi') || '').trim();
+            // Cocokkan jika divisi sama atau jika data-divisi jabatan kosong (bisa untuk umum)
+            const match = !selectedDivisi || divisi === selectedDivisi || divisi === '';
+
+            if (match) {
+                opt.style.display = '';
+                countVisible++;
+                if (selectedJabatan && opt.value === selectedJabatan) {
+                    opt.selected = true;
+                    hasSelected = true;
+                }
+            } else {
+                opt.style.display = 'none';
+                if (opt.selected) {
+                    opt.selected = false;
                 }
             }
         }
+
+        if (!hasSelected && (!selectedJabatan || posSelect.value === '')) {
+            posSelect.selectedIndex = 0;
+        }
     }
+
+    // Jalankan saat load awal jika sudah ada divisi terpilih (misal old value)
+    document.addEventListener('DOMContentLoaded', function() {
+        const deptSelect = document.getElementById('select-department');
+        const posSelect = document.getElementById('select-position');
+        if (deptSelect && deptSelect.value) {
+            filterJabatanByDivisi(deptSelect.value, "{{ old('position', '') }}");
+        }
+    });
 </script>
 @endpush
 @endsection

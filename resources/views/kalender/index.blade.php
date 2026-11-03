@@ -669,7 +669,13 @@
 
                 <div class="space-y-4">
                     @forelse($upcomingHolidays as $libur)
-                    @php $liburDate = \Carbon\Carbon::parse($libur->date); @endphp
+                    @php 
+                        $liburDate = \Carbon\Carbon::parse($libur->date)->startOfDay(); 
+                        $todayStart = $now->copy()->startOfDay();
+                        $diff = (int) $todayStart->diffInDays($liburDate, false);
+                        // Hari ini tidak dihitung (perhitungan dimulai besok): jika diff > 0 maka kurangi 1 hari
+                        $daysDiff = max(0, $diff - 1);
+                    @endphp
                     <div class="flex items-center gap-3">
                         <div class="flex flex-col items-center justify-center w-12 h-12 bg-rose-50 rounded-xl border border-rose-100 shrink-0">
                             <span class="text-[9px] font-bold text-rose-400 uppercase">{{ $liburDate->translatedFormat('M') }}</span>
@@ -677,7 +683,7 @@
                         </div>
                         <div class="flex-1">
                             <h4 class="text-xs font-bold text-slate-800">{{ $libur->shift_name ?? 'Libur Nasional' }}</h4>
-                            <p class="text-[10px] text-slate-500">{{ $liburDate->translatedFormat('l') }} • {{ $now->diffInDays($liburDate, false) > 0 ? $now->diffInDays($liburDate).' Hari Lagi' : 'Hari Ini' }}</p>
+                            <p class="text-[10px] text-slate-500">{{ $liburDate->translatedFormat('l') }} • {{ $daysDiff > 0 ? $daysDiff.' Hari Lagi' : 'Hari Ini' }}</p>
                         </div>
                         <span class="bg-rose-100 text-rose-700 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">Libur</span>
                     </div>

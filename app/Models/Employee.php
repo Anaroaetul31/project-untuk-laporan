@@ -165,4 +165,28 @@ class Employee extends Authenticatable
 
         return $cleaned;
     }
+
+    /**
+     * Relasi ke pengaturan gaji khusus pegawai (gaji pokok, rate harian, tipe gaji)
+     */
+    public function salarySetting()
+    {
+        return $this->hasOne(EmployeeSalarySetting::class, 'employee_id');
+    }
+
+    /**
+     * Relasi ke riwayat penggajian (payrolls) pegawai
+     */
+    public function payrolls()
+    {
+        return $this->hasMany(Payroll::class, 'employee_id');
+    }
+
+    /**
+     * Relasi ke daftar tunjangan & potongan aktif pegawai
+     */
+    public function allowanceItems()
+    {
+        return $this->hasMany(EmployeeAllowanceItem::class, 'employee_id');
+    }
 }

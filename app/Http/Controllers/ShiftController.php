@@ -183,6 +183,104 @@ class ShiftController extends Controller
     }
 
     /**
+     * Halaman Dedicated: Penugasan Jadwal Shift Pegawai
+     */
+    public function assignPage(Request $request)
+    {
+        $shifts = Shift::orderBy('jam_masuk', 'asc')->get();
+        $employees = Employee::orderBy('full_name', 'asc')->get();
+        $totalShifts = $shifts->count();
+        $nightShiftCount = $shifts->where('lintas_hari', true)->count();
+        $totalSchedulesThisMonth = Schedule::whereMonth('date', now()->month)
+            ->whereYear('date', now()->year)
+            ->count();
+        $pendingHrdSwapCount = ShiftSwap::where('status_akhir', 'menunggu_hrd')->count();
+        $activeTab = 'atur_jadwal';
+
+        return view('hrd.shift.assign', compact(
+            'shifts',
+            'employees',
+            'totalShifts',
+            'nightShiftCount',
+            'totalSchedulesThisMonth',
+            'pendingHrdSwapCount',
+            'activeTab'
+        ));
+    }
+
+    /**
+     * Halaman Dedicated: Buat Jadwal Shift Otomatis 1 Bulan
+     */
+    public function autoGeneratePage(Request $request)
+    {
+        $shifts = Shift::orderBy('jam_masuk', 'asc')->get();
+        $employees = Employee::orderBy('full_name', 'asc')->get();
+        $selectedMonth = now()->month;
+        $selectedYear = now()->year;
+        $totalShifts = $shifts->count();
+        $nightShiftCount = $shifts->where('lintas_hari', true)->count();
+        $totalSchedulesThisMonth = Schedule::whereMonth('date', now()->month)
+            ->whereYear('date', now()->year)
+            ->count();
+        $pendingHrdSwapCount = ShiftSwap::where('status_akhir', 'menunggu_hrd')->count();
+        $activeTab = 'buat_jadwal';
+
+        return view('hrd.shift.auto-generate', compact(
+            'shifts',
+            'employees',
+            'selectedMonth',
+            'selectedYear',
+            'totalShifts',
+            'nightShiftCount',
+            'totalSchedulesThisMonth',
+            'pendingHrdSwapCount',
+            'activeTab'
+        ));
+    }
+
+    /**
+     * Server-side Search Pegawai untuk Modal / Halaman Assign & Auto Generate
+     */
+    public function searchEmployees(Request $request)
+    {
+        $search = trim($request->input('q', ''));
+        $dept = trim($request->input('dept', ''));
+
+        // Jika tidak ada pencarian dan tidak memilih divisi, kembalikan kosong (server-side filter)
+        if (empty($search) && empty($dept)) {
+            return response()->json([
+                'success' => true,
+                'data' => [],
+                'total' => 0,
+            ]);
+        }
+
+        $query = Employee::query();
+
+        if (!empty($search)) {
+            // Pencarian nama dimulai dari awalan kata (misal: "s" -> Siti, "d" -> Dimas)
+            $query->where(function ($q) use ($search) {
+                $q->where('full_name', 'like', "{$search}%")
+                  ->orWhere('full_name', 'like', "% {$search}%");
+            });
+        }
+
+        if (!empty($dept)) {
+            $query->where('department', $dept);
+        }
+
+        $employees = $query->orderBy('full_name', 'asc')
+            ->limit(50)
+            ->get(['id', 'full_name', 'employee_code', 'department']);
+
+        return response()->json([
+            'success' => true,
+            'data' => $employees,
+            'total' => $employees->count(),
+        ]);
+    }
+
+    /**
      * Plotting / Penugasan Shift ke Pegawai (Bisa per tanggal atau rentang tanggal)
      */
     public function assign(Request $request)

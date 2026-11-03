@@ -88,12 +88,17 @@ class PayrollController extends Controller
         }
 
         $setting = Setting::first();
+        $employeeSalarySetting = $employee ? $employee->salarySetting : null;
+        $overtimeRatePerHour = ($employeeSalarySetting && $employeeSalarySetting->overtime_rate_per_hour > 0)
+            ? (float) $employeeSalarySetting->overtime_rate_per_hour
+            : (float) ($setting->upah_lembur_per_jam ?? 20000);
 
         return view('penggajian.index', compact(
             'employee',
             'currentPayroll',
             'payrollHistory',
             'overtimeBreakdown',
+            'overtimeRatePerHour',
             'daysPresent',
             'lateCount',
             'ontimeCount',
@@ -182,6 +187,10 @@ class PayrollController extends Controller
         }
 
         $setting = Setting::first();
+        $employeeSalarySetting = $employee ? $employee->salarySetting : null;
+        $overtimeRatePerHour = ($employeeSalarySetting && $employeeSalarySetting->overtime_rate_per_hour > 0)
+            ? (float) $employeeSalarySetting->overtime_rate_per_hour
+            : (float) ($setting->upah_lembur_per_jam ?? 20000);
 
         // Ambil rincian presensi lembur pada periode payroll ini untuk bukti rincian lembur per tanggal
         $overtimeAttendances = Attendance::where('employee_id', $employee->id)
@@ -190,7 +199,7 @@ class PayrollController extends Controller
             ->orderBy('date', 'asc')
             ->get();
 
-        return view('penggajian.cetak', compact('employee', 'payroll', 'setting', 'overtimeAttendances'));
+        return view('penggajian.cetak', compact('employee', 'payroll', 'setting', 'overtimeAttendances', 'overtimeRatePerHour'));
     }
 
     /**
@@ -295,10 +304,28 @@ class PayrollController extends Controller
             ]);
         }
 
-        $employee = Employee::find($employeeId);
+        $employee = Employee::with(['salarySetting', 'allowanceItems'])->find($employeeId);
         if (! $employee) {
             return response()->json(['error' => 'Karyawan tidak ditemukan'], 404);
         }
+
+        // Tunjangan & Potongan dari Menu Pengaturan Tunjangan Karyawan
+        $salarySetting = $employee->salarySetting;
+        $configuredSalaryType = $salarySetting ? $salarySetting->salary_type : 'harian';
+        $configuredBasicSalary = $salarySetting ? (float)$salarySetting->basic_salary : (float)($employee->base_salary ?: 5000000);
+        $configuredDailyRate = ($salarySetting && $salarySetting->daily_rate > 0) ? (float)$salarySetting->daily_rate : $defaultDailyRate;
+
+        // Jika request tidak secara eksplisit menyertakan daily_rate, pakai rate dari menu tunjangan
+        if (!$request->filled('daily_rate') && $salarySetting && $salarySetting->daily_rate > 0) {
+            $dailyRate = $configuredDailyRate;
+        }
+
+        $allowancesList = $employee->allowanceItems->where('type', 'allowance')->values();
+        $deductionsList = $employee->allowanceItems->where('type', 'deduction')->values();
+        $totalConfiguredAllowances = (float) $allowancesList->sum('amount');
+        $totalConfiguredDeductions = (float) $deductionsList->sum('amount');
+        $autoAllowanceNotes = $allowancesList->map(fn($item) => $item->title . ' (Rp ' . number_format($item->amount, 0, ',', '.') . ')')->join(', ');
+        $autoDeductionNotes = $deductionsList->map(fn($item) => $item->title . ' (Rp ' . number_format($item->amount, 0, ',', '.') . ')')->join(', ');
 
         $attendances = Attendance::where('employee_id', $employee->id)
             ->whereBetween('date', [$periodStart, $periodEnd])
@@ -312,8 +339,10 @@ class PayrollController extends Controller
         $calculatedBonus = $isEligibleBonus ? $bonusNominal : 0;
         $calculatedBasicSalary = $daysPresent * $dailyRate;
 
-        // Hitung Lembur yang Disetujui (Opsi B: Menggunakan durasi aktual presensi jika ada)
-        $hourlyOvertimeRate = (float) ($setting->upah_lembur_per_jam ?? 20000);
+        // Hitung Lembur yang Disetujui (Ambil tarif lembur per jam dari setting karyawan jika ada, fallback ke setting kantor)
+        $hourlyOvertimeRate = ($salarySetting && $salarySetting->overtime_rate_per_hour > 0)
+            ? (float) $salarySetting->overtime_rate_per_hour
+            : (float) ($setting->upah_lembur_per_jam ?? 20000);
         $overtimeHours = (float) (Attendance::where('employee_id', $employee->id)
             ->whereBetween('date', [$periodStart, $periodEnd])
             ->sum('overtime_hours') ?? 0);
@@ -355,6 +384,15 @@ class PayrollController extends Controller
             'bonus_notes' => $isEligibleBonus
                 ? "Bonus Kehadiran Penuh ({$daysPresent}/{$expectedWorkDays} Hari, {$lateDays} Terlambat)"
                 : "Belum memenuhi syarat bonus kehadiran ({$daysPresent}/{$expectedWorkDays} Hari, {$lateDays} Terlambat)",
+            'salary_type' => $configuredSalaryType,
+            'configured_basic_salary' => $configuredBasicSalary,
+            'configured_daily_rate' => $configuredDailyRate,
+            'configured_allowances' => $totalConfiguredAllowances,
+            'configured_deductions' => $totalConfiguredDeductions,
+            'allowance_notes' => $autoAllowanceNotes ?: null,
+            'deduction_notes' => $autoDeductionNotes ?: null,
+            'allowances_list' => $allowancesList,
+            'deductions_list' => $deductionsList,
         ]);
     }
 
@@ -398,9 +436,9 @@ class PayrollController extends Controller
         }, $endDate) ?: 22;
 
         if ($validated['employee_id'] === 'all') {
-            $employees = Employee::where('status', '!=', 'Nonaktif')->get();
+            $employees = Employee::with(['salarySetting', 'allowanceItems'])->where('status', '!=', 'Nonaktif')->get();
             if ($employees->isEmpty()) {
-                $employees = Employee::all();
+                $employees = Employee::with(['salarySetting', 'allowanceItems'])->all();
             }
 
             $count = 0;
@@ -413,16 +451,19 @@ class PayrollController extends Controller
                 $daysPresent = $attendances->whereIn('status', ['hadir', 'terlambat'])->count();
                 $lateDays = $attendances->where('status', 'terlambat')->count();
 
-                if ($salaryType === 'harian') {
-                    $dailyRate = $request->filled('daily_rate') && $request->daily_rate > 0
-                        ? (float) $request->daily_rate
-                        : $defaultDailyRate;
+                $empSalarySetting = $emp->salarySetting;
+                $empSalaryType = $empSalarySetting ? $empSalarySetting->salary_type : $salaryType;
+
+                if ($empSalaryType === 'harian') {
+                    $dailyRate = ($empSalarySetting && $empSalarySetting->daily_rate > 0)
+                        ? (float) $empSalarySetting->daily_rate
+                        : ($request->filled('daily_rate') && $request->daily_rate > 0 ? (float) $request->daily_rate : $defaultDailyRate);
                     $baseSalary = $daysPresent * $dailyRate;
                 } else {
                     $dailyRate = 0;
-                    $baseSalary = $request->filled('basic_salary') && $request->basic_salary > 0
-                        ? (float) $request->basic_salary
-                        : ($emp->base_salary ?: 5000000);
+                    $baseSalary = ($empSalarySetting && $empSalarySetting->basic_salary > 0)
+                        ? (float) $empSalarySetting->basic_salary
+                        : ($request->filled('basic_salary') && $request->basic_salary > 0 ? (float) $request->basic_salary : ($emp->base_salary ?: 5000000));
                 }
 
                 // Otomasi Bonus Kehadiran
@@ -439,13 +480,31 @@ class PayrollController extends Controller
                     $bonusGivenCount++;
                 }
 
-                // Hitung Upah Lembur Otomatis
+                // Hitung Upah Lembur Otomatis (Gunakan tarif per jam dari setting karyawan jika ada)
+                $empHourlyOvertimeRate = ($empSalarySetting && $empSalarySetting->overtime_rate_per_hour > 0)
+                    ? (float) $empSalarySetting->overtime_rate_per_hour
+                    : $hourlyOvertimeRate;
                 $overtimeHours = (float) ($attendances->sum('overtime_hours') ?? 0);
-                $overtimePay = $overtimeHours * $hourlyOvertimeRate;
+                $overtimePay = $overtimeHours * $empHourlyOvertimeRate;
 
-                $allowances = $request->filled('allowances') ? (float) $request->allowances : 0;
-                $allowanceNotes = $request->filled('allowance_notes') ? $request->allowance_notes : null;
-                $deductions = $request->filled('deductions') ? (float) $request->deductions : 0;
+                // Tunjangan & Potongan dari Menu Pengaturan Tunjangan Karyawan
+                $empAllowances = $emp->allowanceItems->where('type', 'allowance');
+                $empDeductions = $emp->allowanceItems->where('type', 'deduction');
+
+                if ($empAllowances->isNotEmpty()) {
+                    $allowances = (float) $empAllowances->sum('amount');
+                    $allowanceNotes = $empAllowances->map(fn($item) => $item->title . ' (Rp ' . number_format($item->amount, 0, ',', '.') . ')')->join(', ');
+                } else {
+                    $allowances = $request->filled('allowances') ? (float) $request->allowances : 0;
+                    $allowanceNotes = $request->filled('allowance_notes') ? $request->allowance_notes : null;
+                }
+
+                if ($empDeductions->isNotEmpty()) {
+                    $deductions = (float) $empDeductions->sum('amount');
+                } else {
+                    $deductions = $request->filled('deductions') ? (float) $request->deductions : 0;
+                }
+
                 $netSalary = max(0, $baseSalary + $allowances + $bonus + $overtimePay - $deductions);
 
                 Payroll::updateOrCreate(
@@ -479,23 +538,26 @@ class PayrollController extends Controller
             return redirect()->route('hrd.payroll')->with('success', "Proses payroll berhasil diterbitkan untuk seluruh ({$count}) karyawan{$bonusMsg}.");
         }
 
-        $employee = Employee::findOrFail($validated['employee_id']);
+        $employee = Employee::with(['salarySetting', 'allowanceItems'])->findOrFail($validated['employee_id']);
         $attendances = Attendance::where('employee_id', $employee->id)
             ->whereBetween('date', [$periodStart, $periodEnd])
             ->get();
         $daysPresent = $attendances->whereIn('status', ['hadir', 'terlambat'])->count();
         $lateDays = $attendances->where('status', 'terlambat')->count();
 
-        if ($salaryType === 'harian') {
-            $dailyRate = $request->filled('daily_rate') && $request->daily_rate > 0
-                ? (float) $request->daily_rate
-                : $defaultDailyRate;
+        $empSalarySetting = $employee->salarySetting;
+        $empSalaryType = $empSalarySetting ? $empSalarySetting->salary_type : $salaryType;
+
+        if ($empSalaryType === 'harian') {
+            $dailyRate = ($empSalarySetting && $empSalarySetting->daily_rate > 0)
+                ? (float) $empSalarySetting->daily_rate
+                : ($request->filled('daily_rate') && $request->daily_rate > 0 ? (float) $request->daily_rate : $defaultDailyRate);
             $baseSalary = $daysPresent * $dailyRate;
         } else {
             $dailyRate = 0;
-            $baseSalary = $request->filled('basic_salary')
-                ? (float) $request->basic_salary
-                : ($employee->base_salary ?: 5000000);
+            $baseSalary = ($empSalarySetting && $empSalarySetting->basic_salary > 0)
+                ? (float) $empSalarySetting->basic_salary
+                : ($request->filled('basic_salary') ? (float) $request->basic_salary : ($employee->base_salary ?: 5000000));
         }
 
         // Cek Bonus Otomatis
@@ -512,14 +574,32 @@ class PayrollController extends Controller
         }
 
         // Hitung Upah Lembur Otomatis
+        $empHourlyOvertimeRate = ($empSalarySetting && $empSalarySetting->overtime_rate_per_hour > 0)
+            ? (float) $empSalarySetting->overtime_rate_per_hour
+            : $hourlyOvertimeRate;
         $overtimeHours = (float) ($attendances->sum('overtime_hours') ?? 0);
         $overtimePay = $request->filled('overtime_pay')
             ? (float) $request->overtime_pay
-            : ($overtimeHours * $hourlyOvertimeRate);
+            : ($overtimeHours * $empHourlyOvertimeRate);
 
-        $allowances = (float) $request->input('allowances', 0);
-        $allowanceNotes = $request->filled('allowance_notes') ? $request->allowance_notes : null;
-        $deductions = (float) $request->input('deductions', 0);
+        // Tunjangan & Potongan dari Pengaturan Gaji Karyawan
+        $empAllowances = $employee->allowanceItems->where('type', 'allowance');
+        $empDeductions = $employee->allowanceItems->where('type', 'deduction');
+
+        if ($empAllowances->isNotEmpty()) {
+            $allowances = (float) $empAllowances->sum('amount');
+            $allowanceNotes = $empAllowances->map(fn ($item) => $item->title . ' (Rp ' . number_format($item->amount, 0, ',', '.') . ')')->join(', ');
+        } else {
+            $allowances = (float) $request->input('allowances', 0);
+            $allowanceNotes = $request->filled('allowance_notes') ? $request->allowance_notes : null;
+        }
+
+        if ($empDeductions->isNotEmpty()) {
+            $deductions = (float) $empDeductions->sum('amount');
+        } else {
+            $deductions = (float) $request->input('deductions', 0);
+        }
+
         $netSalary = max(0, $baseSalary + $allowances + $bonus + $overtimePay - $deductions);
 
         Payroll::updateOrCreate(
@@ -556,5 +636,36 @@ class PayrollController extends Controller
         $bonusMsg = ! empty($extraMsg) ? ' Dilengkapi '.implode(' & ', $extraMsg).'.' : '';
 
         return redirect()->route('hrd.payroll')->with('success', "Proses payroll untuk {$employee->full_name} berhasil dibuat.{$bonusMsg}");
+    }
+
+    /**
+     * Hapus Data Payroll Karyawan
+     */
+    public function destroy(int $id)
+    {
+        $payroll = Payroll::with('employee')->findOrFail($id);
+        $empName = $payroll->employee->full_name ?? 'Karyawan';
+        $payroll->delete();
+
+        return redirect()->route('hrd.payroll')->with('success', "Data payroll untuk {$empName} berhasil dihapus.");
+    }
+
+    /**
+     * Update Status Payroll (misal dari processed/draft menjadi paid)
+     */
+    public function updateStatus(Request $request, int $id)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:paid,processed,draft',
+        ]);
+
+        $payroll = Payroll::with('employee')->findOrFail($id);
+        $payroll->status = $validated['status'];
+        $payroll->save();
+
+        $empName = $payroll->employee->full_name ?? 'Karyawan';
+        $statusLabel = strtoupper($validated['status']);
+
+        return redirect()->route('hrd.payroll')->with('success', "Status payroll untuk {$empName} berhasil diubah menjadi {$statusLabel}.");
     }
 }

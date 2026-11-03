@@ -70,261 +70,240 @@
 
         <!-- Form Body Container -->
         <div id="payroll-form-container" class="transition-all duration-300">
-            <form action="{{ route('hrd.payroll.generate') }}" method="POST" id="form-payroll" class="p-4 sm:p-6 space-y-5">
+            <form action="{{ route('hrd.payroll.generate') }}" method="POST" id="form-payroll" class="p-6 sm:p-8 space-y-6">
                 @csrf
                 <input type="hidden" name="salary_type" value="bulanan">
+                <input type="hidden" name="status" value="paid">
 
-                <!-- Baris 1: Karyawan & Periode Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4">
+                <!-- Hidden inputs agar backend tetap menerima nilai default yang terhitung otomatis -->
+                <input type="hidden" name="basic_salary" id="page-basic-salary" value="5000000">
+                <input type="hidden" name="bonus" id="page-bonus" value="{{ $setting->bonus_kehadiran_penuh ?? 300000 }}">
+                <input type="hidden" name="bonus_notes" id="page-bonus-notes" value="">
+                <input type="hidden" name="auto_bonus" id="page-auto-bonus" value="1">
+                <input type="hidden" name="overtime_pay" id="page-overtime" value="0">
+                <input type="hidden" name="allowances" id="page-allowances" value="0">
+                <input type="hidden" name="allowance_notes" id="page-allowance-notes" value="">
+                <input type="hidden" name="deductions" id="page-deductions" value="0">
+
+                <!-- Form Ringkas: Karyawan & Periode -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
                     <div class="sm:col-span-6">
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Karyawan Penerima Gaji <span class="text-rose-500">*</span></label>
-                        <select name="employee_id" id="page-employee-id" onchange="onEmployeeSelectChange()" required class="w-full select2-employee bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-medium rounded-xl px-4 py-2.5">
-                            <option value="all">-- Seluruh Karyawan Terdaftar (Otomatis) --</option>
+                        <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">Karyawan Penerima Gaji <span class="text-rose-500">*</span></label>
+                        <select name="employee_id" id="page-employee-id" onchange="onEmployeeSelectChange()" required class="w-full select2-employee bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold rounded-xl px-4 py-3">
+                            <option value="">-- Pilih Karyawan Penerima Gaji --</option>
+                            <option value="all">-- Seluruh Karyawan Terdaftar (Proses Massal) --</option>
                             @foreach($employees as $emp)
                                 <option value="{{ $emp->id }}" data-salary="{{ $emp->base_salary ?? 5000000 }}" data-position="{{ $emp->position ?? '-' }}" data-department="{{ $emp->department ?? '-' }}">
                                     {{ $emp->full_name }} — {{ $emp->position ?? 'Pegawai' }} ({{ $emp->department ?? 'Umum' }})
                                 </option>
                             @endforeach
                         </select>
+                        <p class="text-[11px] text-slate-400 mt-1.5">Pilih salah satu karyawan untuk melihat rekapan gaji atau proses massal</p>
                     </div>
                     <div class="sm:col-span-3">
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Periode Mulai <span class="text-rose-500">*</span></label>
-                        <input type="date" id="page-period-start" name="period_start" value="{{ now()->startOfMonth()->toDateString() }}" onchange="refreshAttendanceInspector()" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm rounded-xl px-3 sm:px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors">
+                        <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">Periode Mulai <span class="text-rose-500">*</span></label>
+                        <input type="date" id="page-period-start" name="period_start" value="{{ now()->startOfMonth()->toDateString() }}" onchange="refreshAttendanceInspector()" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors font-medium">
                     </div>
                     <div class="sm:col-span-3">
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Periode Selesai <span class="text-rose-500">*</span></label>
-                        <input type="date" id="page-period-end" name="period_end" value="{{ now()->endOfMonth()->toDateString() }}" onchange="refreshAttendanceInspector()" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm rounded-xl px-3 sm:px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors">
+                        <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">Periode Selesai <span class="text-rose-500">*</span></label>
+                        <input type="date" id="page-period-end" name="period_end" value="{{ now()->endOfMonth()->toDateString() }}" onchange="refreshAttendanceInspector()" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors font-medium">
                     </div>
                 </div>
 
-                <!-- Baris 2: Analisis Presensi & Kompensasi Riil (4 Kartu Metrik) -->
-                <div id="attendance-inspector-card" class="bg-gradient-to-br from-slate-50 via-emerald-50/25 to-teal-50/40 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="font-bold text-slate-800 text-xs sm:text-sm flex items-center space-x-1.5">
-                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span>Analisis Presensi & Kompensasi Riil</span>
-                        </span>
-                        <span id="inspector-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                <!-- Info Awal: Muncul sebelum karyawan dipilih -->
+                <div id="unselected-employee-notice" class="p-5 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between text-xs text-slate-600">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                        </div>
+                        <div>
+                            <span class="font-bold text-slate-800 block text-xs">Pilih Karyawan Terlebih Dahulu</span>
+                            <span class="text-[11px] text-slate-400">Silakan pilih salah satu nama karyawan pada dropdown di atas untuk memuat rekapan absensi, gaji pokok, tunjangan, dan rincian lembur.</span>
+                        </div>
+                    </div>
+                    <a href="{{ route('hrd.tunjangan.index') }}" target="_blank" class="font-bold text-[#11763e] hover:underline shrink-0 ml-3 hidden sm:inline">
+                        Buka Pengaturan Gaji &rarr;
+                    </a>
+                </div>
+
+                <!-- WRAPPER REKAPAN GAJI & PRESENSI: HANYA MUNCUL JIKA KARYAWAN SUDAH DIPILIH -->
+                <div id="wrapper-payroll-rekap-sections" class="hidden space-y-6">
+
+                <!-- Analisis Presensi & Kompensasi Riil (4 Kartu Metrik Modern) -->
+                <div id="attendance-inspector-card" class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <div>
+                                <span class="font-bold text-slate-800 text-sm block leading-tight">Analisis Presensi &amp; Rekap Kehadiran</span>
+                                <span class="text-[11px] text-slate-400">Hasil verifikasi absensi riil selama periode kerja yang dipilih</span>
+                            </div>
+                        </div>
+                        <span id="inspector-badge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs">
                             Memeriksa Presensi...
                         </span>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px]">
-                        <div class="bg-white/95 p-2.5 sm:p-3 rounded-xl border border-slate-200/70 shadow-2xs">
-                            <span class="text-slate-400 block text-[9px] uppercase font-bold tracking-wider">Hari Hadir</span>
-                            <span id="inspector-days-present" class="font-mono font-bold text-slate-800 text-xs sm:text-sm mt-0.5 block">- Hari</span>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <!-- Hari Hadir -->
+                        <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200/70 hover:bg-slate-50 transition-colors">
+                            <span class="text-slate-500 block text-[10px] uppercase font-bold tracking-wider">Hari Hadir</span>
+                            <span id="inspector-days-present" class="font-mono font-black text-slate-900 text-base sm:text-lg mt-1 block">- Hari</span>
+                            <span class="text-[10px] text-slate-400 block mt-0.5">Kehadiran tercatat</span>
                         </div>
-                        <div class="bg-white/95 p-2.5 sm:p-3 rounded-xl border border-slate-200/70 shadow-2xs">
-                            <span class="text-slate-400 block text-[9px] uppercase font-bold tracking-wider">Terlambat</span>
-                            <span id="inspector-late-days" class="font-mono font-bold text-amber-700 text-xs sm:text-sm mt-0.5 block">- Kali</span>
+
+                        <!-- Terlambat -->
+                        <div class="bg-amber-50/40 p-4 rounded-xl border border-amber-200/70 hover:bg-amber-50/60 transition-colors">
+                            <span class="text-amber-700 block text-[10px] uppercase font-bold tracking-wider">Terlambat</span>
+                            <span id="inspector-late-days" class="font-mono font-black text-amber-900 text-base sm:text-lg mt-1 block">- Kali</span>
+                            <span class="text-[10px] text-amber-600 block mt-0.5">Keterlambatan jam masuk</span>
                         </div>
-                        <div class="bg-white/95 p-2.5 sm:p-3 rounded-xl border border-blue-200/70 shadow-2xs">
-                            <span class="text-blue-500 block text-[9px] uppercase font-bold tracking-wider">Lembur (Otomatis)</span>
-                            <span id="inspector-overtime-hours" class="font-mono font-bold text-blue-700 text-xs sm:text-sm mt-0.5 block">0 Jam</span>
+
+                        <!-- Lembur Otomatis -->
+                        <div class="bg-blue-50/50 p-4 rounded-xl border border-blue-200/80 hover:bg-blue-50/70 transition-colors">
+                            <span class="text-blue-700 block text-[10px] uppercase font-bold tracking-wider">Lembur Disetujui</span>
+                            <span id="inspector-overtime-hours" class="font-mono font-black text-blue-900 text-base sm:text-lg mt-1 block">0 Jam</span>
+                            <span class="text-[10px] text-blue-600 block mt-0.5">Dihitung otomatis per jam</span>
                         </div>
-                        <div class="bg-white/95 p-2.5 sm:p-3 rounded-xl border border-emerald-200/70 shadow-2xs">
-                            <span class="text-emerald-600 block text-[9px] uppercase font-bold tracking-wider">Bonus Kehadiran</span>
-                            <span id="inspector-bonus-amount" class="font-mono font-bold text-emerald-700 text-xs sm:text-sm mt-0.5 block">Rp 0</span>
+
+                        <!-- Bonus Kehadiran -->
+                        <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-200/80 hover:bg-emerald-50/70 transition-colors">
+                            <span class="text-emerald-700 block text-[10px] uppercase font-bold tracking-wider">Bonus Kehadiran</span>
+                            <span id="inspector-bonus-amount" class="font-mono font-black text-emerald-900 text-base sm:text-lg mt-1 block">Rp 0</span>
+                            <span class="text-[10px] text-emerald-600 block mt-0.5">Insentif 100% disiplin</span>
                         </div>
                     </div>
 
-                    <p id="inspector-notes" class="text-[11px] text-slate-600 italic flex items-center space-x-1.5">
-                        <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Menghubungkan data absensi karyawan dengan syarat bonus kehadiran dan durasi lembur resmi...</span>
-                    </p>
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/60 flex items-center space-x-2 text-xs text-slate-600">
+                        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span id="inspector-notes" class="leading-relaxed">Menghubungkan data absensi karyawan dengan syarat bonus kehadiran dan durasi lembur resmi...</span>
+                    </div>
                 </div>
 
-                <!-- Baris 3: Rincian Komponen Gaji (Tata Letak Kolom Kebawah - Desain Bersih & Berstruktur) -->
-                <div class="space-y-4">
-                    <!-- 1. Gaji Pokok Bulanan -->
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs transition-all hover:border-slate-300">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+                <!-- Rincian Otomatis Komponen Gaji (Gaya Tabel Kartu Terstruktur) -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                            </div>
                             <div>
-                                <label class="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center space-x-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-slate-500"></span>
-                                    <span>Gaji Pokok Bulanan</span>
-                                    <span class="text-rose-500">*</span>
-                                </label>
+                                <span class="font-bold text-slate-800 text-sm block leading-tight">Rincian Komponen Gaji &amp; Kompensasi</span>
+                                <span class="text-[11px] text-slate-400">Sinkronisasi otomatis dengan menu Pengaturan Gaji karyawan</span>
                             </div>
-                            <span id="page-basic-period-badge" class="self-start sm:self-auto text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-mono">
-                                Periode: {{ now()->startOfMonth()->format('d/m/Y') }} &ndash; {{ now()->endOfMonth()->format('d/m/Y') }}
-                            </span>
                         </div>
-                        <div class="flex rounded-xl overflow-hidden border border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-slate-50/60 max-w-xl">
-                            <span class="inline-flex items-center px-4 bg-slate-100 border-r border-slate-200 text-xs font-bold text-slate-600 select-none">
-                                Rp
-                            </span>
-                            <input type="text" id="page-basic-salary-display" value="5.000.000" oninput="handleCurrencyInput(this, 'page-basic-salary')" required class="flex-1 bg-transparent text-slate-900 text-sm font-mono font-bold px-3.5 py-2.5 outline-none">
-                            <input type="hidden" name="basic_salary" id="page-basic-salary" value="5000000">
-                        </div>
-                        <div id="page-basic-salary-desc" class="text-[11px] text-slate-600 mt-2 flex items-center space-x-1.5 bg-slate-50 p-2 rounded-lg border border-slate-100">
-                            <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                            <span id="page-basic-salary-desc-text">Gaji untuk periode bulan <strong>{{ now()->locale('id')->translatedFormat('F Y') }}</strong> (dari tanggal {{ now()->startOfMonth()->format('d/m/Y') }} s/d {{ now()->endOfMonth()->format('d/m/Y') }}).</span>
-                        </div>
+                        <a href="{{ route('hrd.tunjangan.index') }}" target="_blank" class="inline-flex items-center space-x-1.5 text-xs font-bold text-[#11763e] hover:text-[#0a4520] bg-emerald-50 hover:bg-emerald-100/80 px-3 py-1.5 rounded-xl border border-emerald-200 transition-colors">
+                            <span>Kelola Pengaturan Gaji</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </a>
                     </div>
-
-                    <!-- 2. Bonus Kehadiran (+) -->
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-200/90 shadow-2xs transition-all hover:border-emerald-300">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <!-- Gaji Pokok -->
+                        <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:bg-slate-50 transition-colors flex flex-col justify-between">
                             <div>
-                                <label class="text-xs font-extrabold text-emerald-950 uppercase tracking-wider flex items-center space-x-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                    <span>Bonus Kehadiran Disiplin (+)</span>
-                                </label>
+                                <span class="text-[10px] uppercase font-bold text-slate-500 block tracking-wider">Gaji Pokok / Rate</span>
+                                <span id="page-basic-salary-display-text" class="font-mono font-black text-slate-900 text-base sm:text-lg mt-1 block">Rp 5.000.000</span>
                             </div>
-                            <label class="self-start sm:self-auto inline-flex items-center space-x-1.5 cursor-pointer text-[10px] text-emerald-800 font-bold select-none bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                                <input type="checkbox" id="page-auto-bonus" name="auto_bonus" value="1" checked onchange="onAutoBonusToggle()" class="rounded text-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5">
-                                <span>Hitung Otomatis Berdasarkan Presensi</span>
-                            </label>
+                            <span class="text-[10px] text-slate-400 block mt-2 pt-2 border-t border-slate-200/50">Standar kontrak kerja</span>
                         </div>
-                        <!-- Input Nominal Bonus & Catatan Jenis Bonus -->
-                        <div class="space-y-2.5 max-w-xl">
-                            <div class="flex rounded-xl overflow-hidden border border-emerald-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-emerald-50/30">
-                                <span class="inline-flex items-center px-4 bg-emerald-100/70 border-r border-emerald-200 text-xs font-bold text-emerald-800 select-none">
-                                    Rp
-                                </span>
-                                <input type="text" id="page-bonus-display" value="{{ number_format($setting->bonus_kehadiran_penuh ?? 300000, 0, ',', '.') }}" oninput="handleCurrencyInput(this, 'page-bonus')" class="flex-1 bg-transparent text-emerald-900 text-sm font-mono font-bold px-3.5 py-2.5 outline-none">
-                                <input type="hidden" name="bonus" id="page-bonus" value="{{ $setting->bonus_kehadiran_penuh ?? 300000 }}">
-                            </div>
 
-                            <!-- Kolom Keterangan / Catatan Jenis Bonus -->
+                        <!-- Upah Lembur -->
+                        <div class="p-4 bg-blue-50/40 rounded-xl border border-blue-200/70 hover:bg-blue-50/60 transition-colors flex flex-col justify-between">
                             <div>
-                                <label class="block text-[11px] font-bold text-emerald-950 mb-1 flex items-center space-x-1">
-                                    <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                                    <span>Catatan / Keterangan Bonus:</span>
-                                </label>
-                                <input type="text" name="bonus_notes" id="page-bonus-notes" placeholder="Contoh: Bonus Kehadiran Penuh, Bonus Target Proyek Q4, Insentif Khusus, dll." class="w-full text-xs bg-emerald-50/20 border border-emerald-200 rounded-xl px-3 py-2 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none transition-all placeholder:text-slate-400">
+                                <span class="text-[10px] uppercase font-bold text-blue-700 block tracking-wider">Upah Lembur</span>
+                                <span id="page-overtime-display-text" class="font-mono font-black text-blue-900 text-base sm:text-lg mt-1 block">Rp 0</span>
                             </div>
+                            <span id="inspector-overtime-hint" class="text-[10px] text-blue-600 font-mono font-medium block mt-2 pt-2 border-t border-blue-100">(0 Jam &times; Rp 20.000/jam)</span>
                         </div>
 
-                        <div id="page-bonus-desc" class="text-[11px] text-emerald-800 mt-2.5 flex items-center space-x-1.5 bg-emerald-50/70 p-2 rounded-lg border border-emerald-100">
-                            <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span id="page-bonus-desc-text">Otomatis diberikan jika kehadiran mencapai target hari kerja periode ini tanpa keterlambatan melebihi toleransi.</span>
-                        </div>
-                    </div>
-
-                    <!-- 3. Upah Lembur Resmi (+) -->
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200/90 shadow-2xs transition-all hover:border-blue-300">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+                        <!-- Total Tunjangan -->
+                        <div class="p-4 bg-emerald-50/40 rounded-xl border border-emerald-200/70 hover:bg-emerald-50/60 transition-colors flex flex-col justify-between">
                             <div>
-                                <label class="text-xs font-extrabold text-blue-950 uppercase tracking-wider flex items-center space-x-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                                    <span>Upah Lembur Resmi (+)</span>
-                                </label>
+                                <span class="text-[10px] uppercase font-bold text-emerald-700 block tracking-wider">Total Tunjangan (+)</span>
+                                <span id="page-allowances-display-text" class="font-mono font-black text-emerald-900 text-base sm:text-lg mt-1 block">+Rp 0</span>
                             </div>
-                            <span id="inspector-overtime-hint" class="self-start sm:self-auto text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-mono">
-                                (0 Jam &times; Rp {{ number_format($setting->upah_lembur_per_jam ?? 20000, 0, ',', '.') }}/jam)
-                            </span>
-                        </div>
-                        <div class="flex rounded-xl overflow-hidden border border-blue-200 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all bg-blue-50/30 max-w-xl">
-                            <span class="inline-flex items-center px-4 bg-blue-100/70 border-r border-blue-200 text-xs font-bold text-blue-800 select-none">
-                                Rp
-                            </span>
-                            <input type="text" id="page-overtime-display" value="0" oninput="handleCurrencyInput(this, 'page-overtime')" class="flex-1 bg-transparent text-blue-900 text-sm font-mono font-bold px-3.5 py-2.5 outline-none">
-                            <input type="hidden" name="overtime_pay" id="page-overtime" value="0">
+                            <span id="page-allowance-notes-text" class="text-[10px] text-emerald-700 block mt-2 pt-2 border-t border-emerald-100 truncate" title="Komponen rutin">0 komponen rutin</span>
                         </div>
 
-                        <!-- Kotak Rincian Tanggal Lembur yang Jelas & Rapi -->
-                        <div class="mt-3">
-                            <div class="flex items-center justify-between mb-1.5">
-                                <span class="text-[11px] font-bold text-blue-950 flex items-center space-x-1">
-                                    <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                    <span>Rincian Tanggal & Jam Lembur:</span>
-                                </span>
-                                <span id="overtime-count-badge" class="text-[10px] text-blue-700 font-medium">0 hari lembur</span>
-                            </div>
-                            <div id="form-overtime-breakdown-box" class="p-3 bg-blue-50/60 rounded-xl border border-blue-100 space-y-1.5 text-xs">
-                                <div class="text-[11px] text-blue-600/80 italic">Pilih karyawan untuk menampilkan daftar tanggal lembur aktual...</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 4. Tunjangan Operasional (+) -->
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs transition-all hover:border-slate-300">
-                        <div class="mb-2">
-                            <label class="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center space-x-1.5">
-                                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                                <span>Tunjangan & Operasional (+)</span>
-                            </label>
-                        </div>
-                        <div class="space-y-2.5 max-w-xl">
-                            <div class="flex rounded-xl overflow-hidden border border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all bg-slate-50/60">
-                                <span class="inline-flex items-center px-4 bg-slate-100 border-r border-slate-200 text-xs font-bold text-slate-600 select-none">
-                                    Rp
-                                </span>
-                                <input type="text" id="page-allowances-display" value="0" oninput="handleCurrencyInput(this, 'page-allowances')" class="flex-1 bg-transparent text-slate-900 text-sm font-mono font-bold px-3.5 py-2.5 outline-none">
-                                <input type="hidden" name="allowances" id="page-allowances" value="0">
-                            </div>
-
-                            <!-- Kolom Keterangan / Catatan Tunjangan -->
+                        <!-- Total Potongan -->
+                        <div class="p-4 bg-rose-50/40 rounded-xl border border-rose-200/70 hover:bg-rose-50/60 transition-colors flex flex-col justify-between">
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1 flex items-center space-x-1">
-                                    <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                                    <span>Catatan / Keterangan Tunjangan:</span>
-                                </label>
-                                <input type="text" name="allowance_notes" id="page-allowance-notes" placeholder="Contoh: Tunjangan Makan & Transport, Insentif Proyek Lapangan, dsb." class="w-full text-xs bg-slate-50/50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none transition-all placeholder:text-slate-400">
+                                <span class="text-[10px] uppercase font-bold text-rose-700 block tracking-wider">Total Potongan (-)</span>
+                                <span id="page-deductions-display-text" class="font-mono font-black text-rose-900 text-base sm:text-lg mt-1 block">-Rp 0</span>
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- 5. Potongan Resmi (-) -->
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-rose-200/90 shadow-2xs transition-all hover:border-rose-300">
-                        <div class="mb-2">
-                            <label class="text-xs font-extrabold text-rose-950 uppercase tracking-wider flex items-center space-x-1.5">
-                                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                                <span>Potongan Resmi (-)</span>
-                            </label>
-                        </div>
-                        <div class="flex rounded-xl overflow-hidden border border-rose-200 focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-rose-500/20 transition-all bg-rose-50/30 max-w-xl">
-                            <span class="inline-flex items-center px-4 bg-rose-100/70 border-r border-rose-200 text-xs font-bold text-rose-700 select-none">
-                                Rp
-                            </span>
-                            <input type="text" id="page-deductions-display" value="0" oninput="handleCurrencyInput(this, 'page-deductions')" class="flex-1 bg-transparent text-rose-900 text-sm font-mono font-bold px-3.5 py-2.5 outline-none">
-                            <input type="hidden" name="deductions" id="page-deductions" value="0">
-                        </div>
-                    </div>
-
-                    <!-- 6. Status Pembayaran -->
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs transition-all hover:border-slate-300">
-                        <div class="mb-2">
-                            <label class="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center space-x-1.5">
-                                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                                <span>Status Pembayaran Gaji</span>
-                            </label>
-                        </div>
-                        <div class="max-w-xl">
-                            <select name="status" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-medium rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors cursor-pointer">
-                                <option value="paid" selected>Paid (Gaji Sudah Berhasil Ditransfer)</option>
-                                <option value="processed">Processed (Sedang Dalam Antrean Verifikasi HRD)</option>
-                                <option value="draft">Draft (Disimpan Sebagai Konsep Penggajian)</option>
-                            </select>
+                            <span class="text-[10px] text-rose-600 block mt-2 pt-2 border-t border-rose-100 truncate">BPJS / potongan wajib</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Baris 4: Take Home Pay Highlight & Action Button -->
-                <div class="bg-gradient-to-r from-slate-50 to-emerald-50/50 border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-                    <div class="flex items-center space-x-3.5">
-                        <div class="w-10 h-10 rounded-xl bg-white border border-emerald-200 flex items-center justify-center text-[#11763e] shadow-2xs shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                <!-- Rincian Tanggal Lembur (Muncul otomatis jika karyawan memiliki presensi lembur) -->
+                <div id="wrapper-overtime-breakdown" class="hidden rounded-2xl border border-blue-200/90 bg-white p-5 sm:p-6 space-y-3.5 shadow-2xs transition-all">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center font-bold">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <div>
+                                <span class="text-sm font-bold text-slate-800 block leading-tight">Bukti Rincian Tanggal Lembur Karyawan</span>
+                                <span class="text-[11px] text-slate-400">Jadwal presensi dan kompensasi lembur resmi yang terverifikasi</span>
+                            </div>
+                        </div>
+                        <span id="overtime-count-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-900 border border-blue-200 font-mono shadow-2xs">
+                            0 Hari Lembur
+                        </span>
+                    </div>
+                    <div id="form-overtime-breakdown-box" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-56 overflow-y-auto pr-1">
+                        <!-- Diisi otomatis oleh JavaScript saat memilih karyawan -->
+                    </div>
+                </div>
+
+                <!-- Status Pembayaran -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-2xs space-y-3">
+                    <div class="flex items-center space-x-2.5 pb-2 border-b border-slate-100">
+                        <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </div>
                         <div>
-                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block">Take Home Pay (Estimasi Bersih)</span>
-                            <span id="page-net-salary-display" class="text-xl sm:text-2xl font-black font-mono text-[#11763e] tracking-tight">Rp 5.000.000</span>
-                            <span class="text-[10px] text-slate-500 block">Formula: Gaji Pokok + Bonus + Lembur + Tunjangan &minus; Potongan</span>
+                            <span class="block text-xs font-bold text-slate-800 uppercase tracking-wider">Status Pembayaran Gaji</span>
+                            <span class="text-[11px] text-slate-400">Tentukan status akhir proses payroll saat slip diterbitkan</span>
+                        </div>
+                    </div>
+                    <div>
+                        <select name="status" class="w-full bg-slate-50/70 border border-slate-200/90 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors cursor-pointer">
+                            <option value="paid" selected>Paid (Gaji Sudah Berhasil Ditransfer)</option>
+                            <option value="processed">Processed (Dalam Antrean Verifikasi HRD)</option>
+                            <option value="draft">Draft (Disimpan Sebagai Konsep Penggajian)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Take Home Pay Highlight & Action Button (Tampilan Jelas, Kontras, dan Nyaman Dibaca) -->
+                <div class="bg-emerald-950 text-white rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-5 shadow-lg shadow-emerald-950/20">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-emerald-300 shadow-inner shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-300/80 block">Estimasi Take Home Pay (Gaji Bersih Diterima)</span>
+                            <span id="page-net-salary-display" class="text-2xl sm:text-3xl font-black font-mono text-white tracking-tight leading-none mt-1 block">Rp 5.000.000</span>
+                            <span class="text-[11px] text-emerald-200/70 block mt-1">Formula: Gaji Pokok + Bonus + Lembur + Tunjangan &minus; Potongan</span>
                         </div>
                     </div>
 
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-                        <button type="button" onclick="showPayrollTable()" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap text-center">
-                            Batal & Kembali
+                        <button type="button" onclick="showPayrollTable()" class="px-5 py-3 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap text-center">
+                            Batal &amp; Kembali
                         </button>
-                        <button type="submit" class="bg-[#11763e] hover:bg-[#0a4520] text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md shadow-emerald-900/15 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                            <span>Simpan & Terbitkan Payroll</span>
+                        <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-6 py-3 rounded-xl text-xs sm:text-sm font-black transition-all shadow-md shadow-emerald-950/40 hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
+                            <svg class="w-4 h-4 shrink-0 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Simpan &amp; Terbitkan Payroll</span>
                         </button>
                     </div>
                 </div>
+                </div> <!-- End #wrapper-payroll-rekap-sections -->
             </form>
         </div>
     </div>
@@ -429,12 +408,27 @@
                             </div>
                         </div>
                         <div class="shrink-0 flex items-center space-x-1.5">
-                            <span class="bg-emerald-50 text-emerald-700 font-bold text-[10px] px-2.5 py-1 rounded-full border border-emerald-200 uppercase inline-block whitespace-nowrap">
-                                {{ $pay->status }}
-                            </span>
+                            @if(strtolower($pay->status) === 'paid')
+                                <span class="bg-emerald-50 text-emerald-700 font-bold text-[10px] px-2.5 py-1 rounded-full border border-emerald-200 uppercase inline-block whitespace-nowrap">
+                                    PAID
+                                </span>
+                            @else
+                                <span class="bg-amber-50 text-amber-700 font-bold text-[10px] px-2.5 py-1 rounded-full border border-amber-200 uppercase inline-block whitespace-nowrap">
+                                    {{ $pay->status }}
+                                </span>
+                                <button type="button" onclick="openUpdateStatusModal('{{ $pay->id }}', '{{ addslashes($pay->employee->full_name ?? 'Karyawan ini') }}', 'paid')" class="px-2 py-1 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-300 transition-colors inline-flex items-center space-x-1 text-[11px] font-bold cursor-pointer" title="Tandai Sudah Ditransfer (Paid)">
+                                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <span>Set Paid</span>
+                                </button>
+                            @endif
                             <a href="{{ route('penggajian.cetak', $pay->id) }}" target="_blank" class="p-1.5 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition-colors inline-flex items-center justify-center" title="Cetak Slip Gaji Karyawan">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                             </a>
+                            <button type="button" onclick="openDeletePayrollModal('{{ $pay->id }}', '{{ addslashes($pay->employee->full_name ?? 'Karyawan ini') }}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg border border-slate-200 hover:border-rose-200 transition-colors inline-flex items-center justify-center cursor-pointer" title="Hapus Data Payroll">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
                         </div>
                     </div>
 
@@ -492,7 +486,8 @@
                         <th class="px-6 py-4">Bonus & Tunjangan</th>
                         <th class="px-6 py-4">Potongan</th>
                         <th class="px-6 py-4">Total Bersih</th>
-                        <th class="px-6 py-4 text-right">Status & Aksi</th>
+                        <th class="px-6 py-4 text-center">Status</th>
+                        <th class="px-6 py-4 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -525,21 +520,43 @@
                             </td>
                             <td class="px-6 py-4 font-mono font-medium text-rose-500">-Rp {{ number_format($pay->deductions, 0, ',', '.') }}</td>
                             <td class="px-6 py-4 font-mono font-bold text-slate-900">Rp {{ number_format($pay->net_salary, 0, ',', '.') }}</td>
-                            <td class="px-6 py-4 text-right">
-                                <div class="flex items-center justify-end space-x-2">
+                            <td class="px-6 py-4 text-center">
+                                @if(strtolower($pay->status) === 'paid')
                                     <span class="bg-emerald-50 text-emerald-700 font-bold text-[10px] px-2.5 py-1 rounded-full border border-emerald-200 uppercase">
+                                        PAID
+                                    </span>
+                                @elseif(strtolower($pay->status) === 'processed')
+                                    <span class="bg-amber-50 text-amber-700 font-bold text-[10px] px-2.5 py-1 rounded-full border border-amber-200 uppercase">
+                                        PROCESSED
+                                    </span>
+                                @else
+                                    <span class="bg-slate-100 text-slate-600 font-bold text-[10px] px-2.5 py-1 rounded-full border border-slate-200 uppercase">
                                         {{ $pay->status }}
                                     </span>
-                                    <a href="{{ route('penggajian.cetak', $pay->id) }}" target="_blank" class="p-1.5 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg border border-slate-200 hover:border-emerald-300 transition-colors inline-flex items-center space-x-1 text-xs font-semibold" title="Cetak Slip Gaji Karyawan">
+                                @endif
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <div class="flex items-center justify-end space-x-1.5">
+                                    @if(strtolower($pay->status) !== 'paid')
+                                        <button type="button" onclick="openUpdateStatusModal('{{ $pay->id }}', '{{ addslashes($pay->employee->full_name ?? 'Karyawan ini') }}', 'paid')" class="p-1.5 px-2 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-300 transition-colors inline-flex items-center space-x-1 text-xs font-semibold cursor-pointer" title="Tandai Sudah Ditransfer (Paid)">
+                                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                            <span class="text-[11px] font-bold">Set Paid</span>
+                                        </button>
+                                    @endif
+                                    <a href="{{ route('penggajian.cetak', $pay->id) }}" target="_blank" class="p-1.5 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg border border-slate-200 hover:border-emerald-300 transition-colors inline-flex items-center justify-center" title="Cetak Slip Gaji Karyawan">
                                         <svg class="w-4 h-4 text-slate-500 hover:text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                                        <span class="text-[11px] font-medium hidden lg:inline">Slip</span>
                                     </a>
+                                    <button type="button" onclick="openDeletePayrollModal('{{ $pay->id }}', '{{ addslashes($pay->employee->full_name ?? 'Karyawan ini') }}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg border border-slate-200 hover:border-rose-200 transition-colors inline-flex items-center justify-center cursor-pointer" title="Hapus Data Payroll">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </button>
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-12 text-center">
+                            <td colspan="7" class="px-6 py-12 text-center">
                                 <div class="flex flex-col items-center justify-center">
                                     <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-3">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
@@ -562,6 +579,18 @@
         </div>
     </div>
 </div>
+
+<!-- Form Tersembunyi untuk Eksekusi Aksi Status & Hapus via SweetAlert2 -->
+<form id="form-update-status-direct" method="POST" style="display:none;">
+    @csrf
+    @method('PATCH')
+    <input type="hidden" name="status" id="update-status-target-direct-val" value="paid">
+</form>
+
+<form id="form-delete-payroll-direct" method="POST" style="display:none;">
+    @csrf
+    @method('DELETE')
+</form>
 
 @push('scripts')
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -728,26 +757,37 @@
 
     function onEmployeeSelectChange() {
         const select = document.getElementById('page-employee-id');
+        const rekapWrapper = document.getElementById('wrapper-payroll-rekap-sections');
+        const noticeEl = document.getElementById('unselected-employee-notice');
         if (!select) return;
+
+        const val = select.value;
+        if (!val) {
+            // Belum ada karyawan yang dipilih
+            if (rekapWrapper) rekapWrapper.classList.add('hidden');
+            if (noticeEl) noticeEl.classList.remove('hidden');
+            return;
+        }
+
+        // Karyawan dipilih (baik satuan maupun massal)
+        if (noticeEl) noticeEl.classList.add('hidden');
+        if (rekapWrapper) rekapWrapper.classList.remove('hidden');
+
         const selectedOption = select.options[select.selectedIndex];
         if (!selectedOption) return;
 
-        if (select.value === 'all') {
+        if (val === 'all') {
             const salaryInput = document.getElementById('page-basic-salary');
-            const salaryDisplay = document.getElementById('page-basic-salary-display');
-            if (salaryInput && salaryDisplay) {
-                salaryInput.value = 5000000;
-                salaryDisplay.value = '5.000.000';
-            }
+            const salaryDisplayText = document.getElementById('page-basic-salary-display-text');
+            if (salaryInput) salaryInput.value = 5000000;
+            if (salaryDisplayText) salaryDisplayText.textContent = 'Rp 5.000.000 (Rata-rata)';
         } else {
             const salary = selectedOption.getAttribute('data-salary');
             const rawSalary = (salary && salary > 0) ? Math.round(salary) : 5000000;
             const salaryInput = document.getElementById('page-basic-salary');
-            const salaryDisplay = document.getElementById('page-basic-salary-display');
-            if (salaryInput && salaryDisplay) {
-                salaryInput.value = rawSalary;
-                salaryDisplay.value = formatNumberWithDots(rawSalary);
-            }
+            const salaryDisplayText = document.getElementById('page-basic-salary-display-text');
+            if (salaryInput) salaryInput.value = rawSalary;
+            if (salaryDisplayText) salaryDisplayText.textContent = 'Rp ' + formatNumberWithDots(rawSalary);
         }
 
         refreshAttendanceInspector();
@@ -761,6 +801,8 @@
         if (!employeeEl || !startEl || !endEl) return;
 
         const employeeId = employeeEl.value;
+        if (!employeeId) return;
+
         const periodStart = startEl.value;
         const periodEnd = endEl.value;
 
@@ -793,17 +835,22 @@
                     }
 
                     const overtimeInput = document.getElementById('page-overtime');
-                    const overtimeDisplay = document.getElementById('page-overtime-display');
+                    const overtimeDisplayText = document.getElementById('page-overtime-display-text');
                     const overtimeHint = document.getElementById('inspector-overtime-hint');
-                    if (overtimeInput && overtimeDisplay) {
+                    if (overtimeInput) {
                         const totalOvertime = data.total_overtime_pay || 0;
                         overtimeInput.value = totalOvertime;
-                        overtimeDisplay.value = formatNumberWithDots(totalOvertime);
-                        overtimeDisplay.readOnly = false;
+                    }
+                    if (overtimeDisplayText) {
+                        overtimeDisplayText.textContent = 'Rp ' + formatNumberWithDots(data.total_overtime_pay || 0);
                     }
                     if (overtimeHint) {
                         overtimeHint.textContent = `(${data.total_overtime_hours || 0} Jam × Rp ${formatNumberWithDots(data.hourly_overtime_rate || 20000)}/jam)`;
                     }
+
+                    // Sembunyikan rincian jika mode seluruh karyawan (karena lembur terdistribusi ke banyak pegawai)
+                    const wrapperOtAll = document.getElementById('wrapper-overtime-breakdown');
+                    if (wrapperOtAll) wrapperOtAll.classList.add('hidden');
                 } else if (data.mode === 'single') {
                     if (daysEl) daysEl.textContent = `${data.days_present} / ${data.expected_work_days} Hari`;
                     if (lateEl) lateEl.textContent = `${data.late_days} Kali`;
@@ -838,51 +885,88 @@
                         bonusNotesInput.value = data.bonus_notes || '';
                     }
 
+                    // Update Basic Salary display text
+                    const basicSalaryInput = document.getElementById('page-basic-salary');
+                    const basicSalaryDisplayText = document.getElementById('page-basic-salary-display-text');
+                    const targetBasic = data.configured_basic_salary || data.base_salary || 5000000;
+                    if (basicSalaryInput) basicSalaryInput.value = targetBasic;
+                    if (basicSalaryDisplayText) basicSalaryDisplayText.textContent = 'Rp ' + formatNumberWithDots(targetBasic);
+
                     // Auto-fill overtime
                     const overtimeInput = document.getElementById('page-overtime');
-                    const overtimeDisplay = document.getElementById('page-overtime-display');
+                    const overtimeDisplayText = document.getElementById('page-overtime-display-text');
                     const overtimeHint = document.getElementById('inspector-overtime-hint');
-                    if (overtimeInput && overtimeDisplay) {
-                        overtimeDisplay.readOnly = false;
+                    if (overtimeInput) {
                         const overtimePay = data.overtime_pay || 0;
                         overtimeInput.value = overtimePay;
-                        overtimeDisplay.value = formatNumberWithDots(overtimePay);
+                    }
+                    if (overtimeDisplayText) {
+                        overtimeDisplayText.textContent = 'Rp ' + formatNumberWithDots(data.overtime_pay || 0);
                     }
                     if (overtimeHint) {
                         overtimeHint.textContent = `(${data.overtime_hours || 0} Jam × Rp ${formatNumberWithDots(data.hourly_overtime_rate || 20000)}/jam)`;
                     }
 
-                    // Render Rincian Tanggal Lembur
+                    // Tampilkan Rincian Tanggal Lembur Riil Karyawan
+                    const wrapperOt = document.getElementById('wrapper-overtime-breakdown');
                     const boxOt = document.getElementById('form-overtime-breakdown-box');
-                    const countBadge = document.getElementById('overtime-count-badge');
-                    if (data.overtime_breakdown && data.overtime_breakdown.length > 0) {
-                        if (countBadge) {
-                            countBadge.textContent = `${data.overtime_breakdown.length} hari lembur (${data.overtime_hours} jam)`;
-                            countBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 border border-blue-200 font-mono';
-                        }
-                        if (boxOt) {
+                    const badgeOt = document.getElementById('overtime-count-badge');
+                    if (wrapperOt && boxOt) {
+                        if (data.overtime_breakdown && data.overtime_breakdown.length > 0) {
+                            wrapperOt.classList.remove('hidden');
+                            if (badgeOt) {
+                                badgeOt.textContent = `${data.overtime_breakdown.length} Hari (${data.overtime_hours} Jam)`;
+                            }
                             boxOt.innerHTML = data.overtime_breakdown.map((item, idx) => `
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 bg-white rounded-xl border border-blue-100 shadow-2xs gap-1">
-                                    <div class="flex items-center space-x-2">
+                                <div class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-blue-100 shadow-2xs">
+                                    <div class="flex items-center space-x-2 min-w-0">
                                         <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold flex items-center justify-center shrink-0 font-mono">${idx + 1}</span>
-                                        <div>
-                                            <span class="font-bold text-slate-800 text-xs">${item.formatted_date}</span>
-                                            <span class="text-[10px] text-slate-500 ml-1.5 font-mono">Presensi: ${item.clock_in} &ndash; ${item.clock_out} WIB</span>
+                                        <div class="min-w-0">
+                                            <div class="font-bold text-slate-800 text-xs truncate">${item.formatted_date}</div>
+                                            <div class="text-[10px] text-slate-500 font-mono">Presensi: ${item.clock_in} &ndash; ${item.clock_out} WIB</div>
                                         </div>
                                     </div>
-                                    <div class="self-end sm:self-auto font-mono font-bold text-blue-700 text-xs bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
-                                        +${item.hours} Jam Lembur &bull; Rp ${formatNumberWithDots(item.subtotal)}
+                                    <div class="shrink-0 text-right ml-2">
+                                        <div class="font-mono font-bold text-blue-700 text-xs bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
+                                            +${item.hours} Jam
+                                        </div>
+                                        <div class="text-[9px] text-slate-400 font-mono mt-0.5">
+                                            Rp ${formatNumberWithDots(item.subtotal)}
+                                        </div>
                                     </div>
                                 </div>
                             `).join('');
+                        } else {
+                            wrapperOt.classList.add('hidden');
+                            boxOt.innerHTML = '';
                         }
-                    } else {
-                        if (countBadge) {
-                            countBadge.textContent = 'Tidak ada lembur';
-                            countBadge.className = 'text-[10px] font-medium text-slate-400';
-                        }
-                        if (boxOt) {
-                            boxOt.innerHTML = `<div class="text-[11px] text-slate-500 italic p-1">Tidak ada presensi lembur yang tercatat pada rentang tanggal ${periodStart} s/d ${periodEnd}.</div>`;
+                    }
+
+                    // Auto-fill Tunjangan & Potongan dari Menu Pengaturan Gaji
+                    if (data.configured_allowances !== undefined) {
+                        const allowInput = document.getElementById('page-allowances');
+                        const allowDisplayText = document.getElementById('page-allowances-display-text');
+                        const allowNotesText = document.getElementById('page-allowance-notes-text');
+                        const allowNotesInput = document.getElementById('page-allowance-notes');
+                        if (allowInput) allowInput.value = data.configured_allowances;
+                        if (allowDisplayText) allowDisplayText.textContent = '+Rp ' + formatNumberWithDots(data.configured_allowances);
+                        if (allowNotesText) allowNotesText.textContent = data.allowance_notes || (data.configured_allowances > 0 ? 'Tunjangan aktif' : '0 komponen rutin');
+                        if (allowNotesInput && data.allowance_notes) allowNotesInput.value = data.allowance_notes;
+                    }
+
+                    if (data.configured_deductions !== undefined) {
+                        const dedInput = document.getElementById('page-deductions');
+                        const dedDisplayText = document.getElementById('page-deductions-display-text');
+                        if (dedInput) dedInput.value = data.configured_deductions;
+                        if (dedDisplayText) dedDisplayText.textContent = '-Rp ' + formatNumberWithDots(data.configured_deductions);
+                    }
+
+                    // Auto-fill tipe gaji jika ada
+                    if (data.salary_type) {
+                        const radioTarget = document.querySelector(`input[name="salary_type"][value="${data.salary_type}"]`);
+                        if (radioTarget && !radioTarget.checked) {
+                            radioTarget.checked = true;
+                            radioTarget.dispatchEvent(new Event('change'));
                         }
                     }
 
@@ -967,6 +1051,90 @@
             if (chevron) chevron.style.transform = '';
         }
     });
+
+    // Fungsi Modal Popup Konfirmasi Hapus Payroll (Ukuran dan tampilan 100% sama dengan pop-up notifikasi sistem)
+    function openDeletePayrollModal(id, employeeName) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Konfirmasi Hapus Payroll',
+                text: `Apakah Anda yakin ingin menghapus data payroll untuk ${employeeName}? Data yang dihapus tidak dapat dipulihkan.`,
+                icon: 'warning',
+                iconColor: '#e11d48',
+                showCancelButton: true,
+                confirmButtonColor: '#e11d48',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'rounded-2xl',
+                    confirmButton: 'rounded-xl font-bold px-5 py-2.5',
+                    cancelButton: 'rounded-xl font-bold px-5 py-2.5'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const form = document.getElementById('form-delete-payroll-direct');
+                    if (form) {
+                        form.action = `/hrd/payroll/${id}`;
+                        form.submit();
+                    }
+                }
+            });
+            return;
+        }
+
+        if (confirm(`Apakah Anda yakin ingin menghapus data payroll ${employeeName}?`)) {
+            const form = document.getElementById('form-delete-payroll-direct');
+            if (form) {
+                form.action = `/hrd/payroll/${id}`;
+                form.submit();
+            }
+        }
+    }
+
+    // Fungsi Modal Popup Update Status ke PAID (Ukuran dan tampilan 100% sama dengan pop-up notifikasi sistem)
+    function openUpdateStatusModal(id, employeeName, targetStatus = 'paid') {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Konfirmasi Pelunasan Gaji',
+                text: `Pastikan seluruh nominal gaji telah berhasil ditransfer kepada ${employeeName} sebelum memperbarui status menjadi PAID.`,
+                icon: 'question',
+                iconColor: '#11763e',
+                showCancelButton: true,
+                confirmButtonColor: '#11763e',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Ya, Ubah ke PAID',
+                cancelButtonText: 'Batal',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'rounded-2xl',
+                    confirmButton: 'rounded-xl font-bold px-5 py-2.5',
+                    cancelButton: 'rounded-xl font-bold px-5 py-2.5'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const form = document.getElementById('form-update-status-direct');
+                    const targetInput = document.getElementById('update-status-target-direct-val');
+                    if (form && targetInput) {
+                        form.action = `/hrd/payroll/${id}/status`;
+                        targetInput.value = targetStatus;
+                        form.submit();
+                    }
+                }
+            });
+            return;
+        }
+
+        if (confirm(`Apakah Anda yakin ingin menyelesaikan pembayaran gaji dan mengubah status payroll ${employeeName} menjadi PAID?`)) {
+            const form = document.getElementById('form-update-status-direct');
+            const targetInput = document.getElementById('update-status-target-direct-val');
+            if (form && targetInput) {
+                form.action = `/hrd/payroll/${id}/status`;
+                targetInput.value = targetStatus;
+                form.submit();
+            }
+        }
+    }
 
     // Pencarian otomatis (live search) saat mengetik & reset otomatis saat dikosongkan
     document.addEventListener('DOMContentLoaded', function() {

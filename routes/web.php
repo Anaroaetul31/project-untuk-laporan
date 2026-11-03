@@ -153,9 +153,22 @@ Route::prefix('hrd')->middleware(['auth', 'role:admin,hrd'])->group(function () 
     Route::get('/payroll/create', [PayrollController::class, 'create'])->name('hrd.payroll.create');
     Route::get('/payroll/preview', [PayrollController::class, 'previewAttendance'])->name('hrd.payroll.preview');
     Route::post('/payroll/generate', [PayrollController::class, 'generateMonthlyPayroll'])->name('hrd.payroll.generate');
+    Route::patch('/payroll/{id}/status', [PayrollController::class, 'updateStatus'])->name('hrd.payroll.update-status');
+    Route::delete('/payroll/{id}', [PayrollController::class, 'destroy'])->name('hrd.payroll.destroy');
+
+    // Pengaturan Gaji, Tunjangan & Potongan
+    Route::get('/tunjangan', [\App\Http\Controllers\AllowanceController::class, 'index'])->name('hrd.tunjangan.index');
+    Route::get('/tunjangan/karyawan/{id}/edit', [\App\Http\Controllers\AllowanceController::class, 'editEmployeeSalary'])->name('hrd.tunjangan.edit');
+    Route::post('/tunjangan/karyawan/{id}', [\App\Http\Controllers\AllowanceController::class, 'updateEmployeeSalary'])->name('hrd.tunjangan.update');
+    Route::get('/tunjangan/karyawan/{id}/data', [\App\Http\Controllers\AllowanceController::class, 'getEmployeeSalaryData'])->name('hrd.tunjangan.data');
+    Route::post('/tunjangan/komponen', [\App\Http\Controllers\AllowanceController::class, 'storeComponent'])->name('hrd.tunjangan.component.store');
+    Route::delete('/tunjangan/komponen/{id}', [\App\Http\Controllers\AllowanceController::class, 'destroyComponent'])->name('hrd.tunjangan.component.destroy');
 
     // Manajemen Shift & Plotting Jadwal
     Route::get('/shift', [ShiftController::class, 'index'])->name('hrd.shift.index');
+    Route::get('/shift/assign', [ShiftController::class, 'assignPage'])->name('hrd.shift.assign.page');
+    Route::get('/shift/auto-generate', [ShiftController::class, 'autoGeneratePage'])->name('hrd.shift.auto-generate.page');
+    Route::get('/shift/search-employees', [ShiftController::class, 'searchEmployees'])->name('hrd.shift.search-employees');
     Route::post('/shift', [ShiftController::class, 'store'])->name('hrd.shift.store');
     Route::get('/shift/{id}', fn () => redirect()->route('hrd.shift.index'));
     Route::put('/shift/{id}', [ShiftController::class, 'update'])->name('hrd.shift.update');
@@ -172,10 +185,18 @@ Route::prefix('hrd')->middleware(['auth', 'role:admin,hrd'])->group(function () 
 
     // Manajemen Role & Hak Akses (Permissions Spatie)
     Route::get('/roles', [RolePermissionController::class, 'index'])->name('hrd.roles.index');
+    Route::get('/roles/list', [RolePermissionController::class, 'rolesList'])->name('hrd.roles.list');
+    Route::get('/roles/{id}/edit', [RolePermissionController::class, 'editRole'])->name('hrd.roles.edit');
+    Route::put('/roles/{id}', [RolePermissionController::class, 'updateRole'])->name('hrd.roles.update');
     Route::post('/roles', [RolePermissionController::class, 'storeRole'])->name('hrd.roles.store');
     Route::delete('/roles/{id}', [RolePermissionController::class, 'destroyRole'])->name('hrd.roles.destroy');
     Route::put('/roles/{id}/permissions', [RolePermissionController::class, 'updateRolePermissions'])->name('hrd.roles.update-permissions');
     Route::post('/roles/assign-user', [RolePermissionController::class, 'assignUserRole'])->name('hrd.roles.assign-user');
+
+    // Manajemen Permission CRUD
+    Route::post('/permissions', [RolePermissionController::class, 'storePermission'])->name('hrd.permissions.store');
+    Route::put('/permissions/{id}', [RolePermissionController::class, 'updatePermission'])->name('hrd.permissions.update');
+    Route::delete('/permissions/{id}', [RolePermissionController::class, 'destroyPermission'])->name('hrd.permissions.destroy');
 });
 
 // Tukar Shift Pegawai (Shift Swap Antar Karyawan)

@@ -273,7 +273,7 @@
                                     @endif
                                 </div>
                                 <div class="text-[10px] text-blue-700/80">
-                                    {{ (int)($currentPayroll->overtime_hours ?? 0) }} Jam &times; Rp {{ number_format($setting->upah_lembur_per_jam ?? 20000, 0, ',', '.') }}/jam
+                                    {{ (int)($currentPayroll->overtime_hours ?? 0) }} Jam &times; Rp {{ number_format($overtimeRatePerHour ?? ($setting->upah_lembur_per_jam ?? 20000), 0, ',', '.') }}/jam
                                 </div>
                             </div>
                             <div class="text-[13px] font-bold text-blue-700 font-mono">+Rp {{ number_format($currentPayroll->overtime_pay, 0, ',', '.') }}</div>
@@ -284,13 +284,13 @@
                             <div class="text-[9px] font-bold uppercase tracking-wider text-blue-800">Daftar Tanggal Lembur:</div>
                             <div class="grid grid-cols-1 gap-1 max-h-36 overflow-y-auto pr-1">
                                 @foreach($overtimeBreakdown as $ot)
-                                <div class="flex items-center justify-between text-[11px] bg-white/80 px-2 py-1 rounded border border-blue-100">
+                                <div class="flex items-center justify-between text-[11px] bg-white/80 px-2.5 py-1.5 rounded-lg border border-blue-100">
                                     <div class="flex items-center space-x-1.5">
-                                        <span class="font-medium text-slate-800">{{ \Carbon\Carbon::parse($ot->date)->locale('id')->isoFormat('dddd, D MMM Y') }}</span>
-                                        <span class="text-[10px] text-slate-400">({{ $ot->clock_in_time ? substr($ot->clock_in_time, 0, 5) : '-' }} - {{ $ot->clock_out_time ? substr($ot->clock_out_time, 0, 5) : '-' }})</span>
+                                        <span class="font-bold text-slate-800">{{ \Carbon\Carbon::parse($ot->date)->locale('id')->isoFormat('dddd, D MMMM Y') }}</span>
+                                        <span class="text-[10px] text-slate-500 font-mono">({{ $ot->clock_in_time ? substr($ot->clock_in_time, 0, 5) : '-' }} - {{ $ot->clock_out_time ? substr($ot->clock_out_time, 0, 5) : '-' }} WIB)</span>
                                     </div>
-                                    <div class="font-bold text-blue-700 font-mono text-[10px]">
-                                        +{{ (float)$ot->overtime_hours }} Jam (Rp {{ number_format(((float)$ot->overtime_hours) * ($setting->upah_lembur_per_jam ?? 20000), 0, ',', '.') }})
+                                    <div class="font-bold text-blue-700 font-mono text-[11px]">
+                                        +{{ (float)$ot->overtime_hours }} Jam &bull; Rp {{ number_format(((float)$ot->overtime_hours) * ($overtimeRatePerHour ?? ($setting->upah_lembur_per_jam ?? 20000)), 0, ',', '.') }}
                                     </div>
                                 </div>
                                 @endforeach

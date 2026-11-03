@@ -400,7 +400,7 @@
                                     @if($absen->clock_in_distance)
                                         <div class="text-[10px] text-slate-500 flex items-center mt-1">
                                             <svg class="w-3 h-3 mr-0.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
-                                            <span>{{ $absen->clock_in_distance }}m dari kantor</span>
+                                            <span>{{ round($absen->clock_in_distance) }}m dari kantor</span>
                                         </div>
                                     @endif
                                 @elseif($absen->status === 'alpa')
@@ -427,7 +427,7 @@
                                     @if($absen->clock_out_distance)
                                         <div class="text-[10px] text-slate-500 flex items-center mt-1">
                                             <svg class="w-3 h-3 mr-0.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
-                                            <span>{{ $absen->clock_out_distance }}m dari kantor</span>
+                                            <span>{{ round($absen->clock_out_distance) }}m dari kantor</span>
                                         </div>
                                     @endif
                                 @elseif($absen->clock_in_time)
@@ -524,7 +524,7 @@
                                     @if($absen->clock_in_distance)
                                         <div class="text-[10px] text-slate-400 flex items-center mt-0.5">
                                             <svg class="w-3 h-3 mr-0.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
-                                            {{ $absen->clock_in_distance }}m dari kantor
+                                            {{ round($absen->clock_in_distance) }}m dari kantor
                                         </div>
                                     @endif
                                 @elseif($absen->status === 'alpa')
@@ -548,7 +548,7 @@
                                     @if($absen->clock_out_distance)
                                         <div class="text-[10px] text-slate-400 flex items-center mt-0.5">
                                             <svg class="w-3 h-3 mr-0.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
-                                            {{ $absen->clock_out_distance }}m dari kantor
+                                            {{ round($absen->clock_out_distance) }}m dari kantor
                                         </div>
                                     @endif
                                 @elseif($absen->clock_in_time)

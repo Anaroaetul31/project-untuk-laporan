@@ -753,23 +753,11 @@
                     <label for="phone_number" class="block text-[11px] font-bold text-slate-600 mb-1.5">Nomor Telepon</label>
                     <input type="text" id="phone_number" name="phone_number" value="{{ old('phone_number') }}" class="{{ $input }}" placeholder="08xxxxxxxxxx">
                 </div>
-                <div>
-                    <label for="position" class="block text-[11px] font-bold text-slate-600 mb-1.5">Jabatan <span class="text-red-500">*</span></label>
-                    @if(isset($jabatans) && $jabatans->count() > 0)
-                        <select id="position" name="position" onchange="autoSelectModalDivisi(this)" required class="{{ $input }}">
-                            <option value="" disabled selected>Pilih Jabatan</option>
-                            @foreach($jabatans as $jb)
-                                <option value="{{ $jb->nama_jabatan }}" data-divisi="{{ $jb->divisi }}" @selected(old('position') === $jb->nama_jabatan)>{{ $jb->nama_jabatan }} ({{ $jb->kode_jabatan }})</option>
-                            @endforeach
-                        </select>
-                    @else
-                        <input type="text" id="position" name="position" value="{{ old('position') }}" required class="{{ $input }}" placeholder="Contoh: Staf Keuangan">
-                    @endif
-                </div>
+                <!-- Divisi (Dipilih Terlebih Dahulu) -->
                 <div>
                     <label for="department" class="block text-[11px] font-bold text-slate-600 mb-1.5">Divisi <span class="text-red-500">*</span></label>
                     @if(isset($divisis) && $divisis->count() > 0)
-                        <select id="department" name="department" required class="{{ $input }}">
+                        <select id="department" name="department" onchange="filterModalJabatanByDivisi(this.value)" required class="{{ $input }}">
                             <option value="" disabled selected>Pilih Divisi</option>
                             @foreach ($divisis as $div)
                                 <option value="{{ $div->nama_divisi }}" @selected(old('department') === $div->nama_divisi)>{{ $div->nama_divisi }}</option>
@@ -777,6 +765,20 @@
                         </select>
                     @else
                         <input type="text" id="department" name="department" value="{{ old('department') }}" required class="{{ $input }}" placeholder="Contoh: Divisi Keuangan">
+                    @endif
+                </div>
+                <!-- Jabatan (Otomatis Filter Sesuai Divisi) -->
+                <div>
+                    <label for="position" class="block text-[11px] font-bold text-slate-600 mb-1.5">Jabatan <span class="text-red-500">*</span></label>
+                    @if(isset($jabatans) && $jabatans->count() > 0)
+                        <select id="position" name="position" required class="{{ $input }}">
+                            <option value="" disabled selected>Pilih Jabatan</option>
+                            @foreach($jabatans as $jb)
+                                <option value="{{ $jb->nama_jabatan }}" data-divisi="{{ $jb->divisi }}" @selected(old('position') === $jb->nama_jabatan)>{{ $jb->nama_jabatan }} ({{ $jb->kode_jabatan }})</option>
+                            @endforeach
+                        </select>
+                    @else
+                        <input type="text" id="position" name="position" value="{{ old('position') }}" required class="{{ $input }}" placeholder="Contoh: Staf Keuangan">
                     @endif
                 </div>
                 <div>
@@ -1076,19 +1078,47 @@
         }
     });
 
-    function autoSelectModalDivisi(selectElem) {
-        const selectedOpt = selectElem.options[selectElem.selectedIndex];
-        const targetDivisi = selectedOpt ? selectedOpt.getAttribute('data-divisi') : '';
-        const deptSelect = document.getElementById('department');
-        if (deptSelect && targetDivisi) {
-            for (let i = 0; i < deptSelect.options.length; i++) {
-                if (deptSelect.options[i].value === targetDivisi) {
-                    deptSelect.selectedIndex = i;
-                    break;
+    function filterModalJabatanByDivisi(selectedDivisi, selectedJabatan = '') {
+        const posSelect = document.getElementById('position');
+        if (!posSelect) return;
+
+        let hasSelected = false;
+
+        for (let i = 0; i < posSelect.options.length; i++) {
+            const opt = posSelect.options[i];
+            if (!opt.value) {
+                opt.style.display = '';
+                continue;
+            }
+
+            const divisi = (opt.getAttribute('data-divisi') || '').trim();
+            const match = !selectedDivisi || divisi === selectedDivisi || divisi === '';
+
+            if (match) {
+                opt.style.display = '';
+                if (selectedJabatan && opt.value === selectedJabatan) {
+                    opt.selected = true;
+                    hasSelected = true;
+                }
+            } else {
+                opt.style.display = 'none';
+                if (opt.selected) {
+                    opt.selected = false;
                 }
             }
         }
+
+        if (!hasSelected && (!selectedJabatan || posSelect.value === '')) {
+            posSelect.selectedIndex = 0;
+        }
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const deptSelect = document.getElementById('department');
+        if (deptSelect && deptSelect.value) {
+            filterModalJabatanByDivisi(deptSelect.value, "{{ old('position', '') }}");
+        }
+    });
 
     // Pencarian otomatis (live search) saat mengetik & reset otomatis saat dikosongkan
     document.addEventListener('DOMContentLoaded', function() {
