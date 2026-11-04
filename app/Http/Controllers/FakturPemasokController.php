@@ -325,19 +325,28 @@ class FakturPemasokController extends Controller
                     $nominalPelunasan = $f->sisa_pembayaran ?? $f->total_harga;
                     if ($f->tipe_pembayaran === 'termin') {
                         $terminKe = $f->pembayaranTermins ? $f->pembayaranTermins->count() + 1 : 1;
-                        $jTerminRencana = $f->jumlah_termin ?? ($f->purchaseOrder->jumlah_termin ?? 1);
-                        $catatanAuto = ($terminKe == 1) ? 'DP / Uang Muka (Termin 1 dari ' . $jTerminRencana . ')' : 'Cicilan ke-' . $terminKe . ' dari ' . $jTerminRencana;
-                        $terminKeInfo = ($terminKe == 1) ? 'DP / Uang Muka' : 'Cicilan ke-' . $terminKe;
-                        $isDP = ($terminKe == 1);
+                        $jTerminRencana = (int) ($f->jumlah_termin ?? ($f->purchaseOrder->jumlah_termin ?? 1));
+                        
+                        if ($jTerminRencana === 1) {
+                            $terminKeInfo = 'Pembayaran Tempo (1x)';
+                            $catatanAuto = 'Pelunasan Tagihan Tempo';
+                            $rencanaText = '';
+                        } else {
+                            $isDP = ($terminKe == 1);
+                            $terminKeInfo = $isDP ? 'DP / Uang Muka' : 'Cicilan ke-' . $terminKe;
+                            $catatanAuto = $isDP ? 'DP / Uang Muka (Termin 1 dari ' . $jTerminRencana . ')' : 'Cicilan ke-' . $terminKe . ' dari ' . $jTerminRencana;
+                            $rencanaText = ' dari ' . $jTerminRencana;
+                        }
+
                         $nominalDpPo = (int) ($f->purchaseOrder->nominal_dp ?? 0);
                         $sisaTermin = max(1, $jTerminRencana - ($terminKe - 1));
-                        if ($isDP && $nominalDpPo > 0) {
+                        if (($terminKe == 1) && $nominalDpPo > 0) {
                             $nominSaran = $nominalDpPo;
                         } else {
                             $nominSaran = round(($f->sisa_pembayaran ?? $f->total_harga) / $sisaTermin);
                         }
                         $actionTerminUrl = route('faktur_pemasok.catat_termin', $f->id);
-                        $col6 .= '<button type="button" onclick="openModalTermin(\'' . addslashes($actionTerminUrl) . '\', \'' . addslashes($f->kode_faktur) . '\', \'' . number_format($nominalPelunasan, 0, ',', '.') . '\', \'' . number_format($nominSaran, 0, ',', '.') . '\', \'' . addslashes($terminKeInfo) . '\', \'' . addslashes($catatanAuto) . '\', \'' . addslashes($jTerminRencana) . '\')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Bayar Termin">'
+                        $col6 .= '<button type="button" onclick="openModalTermin(\'' . addslashes($actionTerminUrl) . '\', \'' . addslashes($f->kode_faktur) . '\', \'' . number_format($nominalPelunasan, 0, ',', '.') . '\', \'' . number_format($nominSaran, 0, ',', '.') . '\', \'' . addslashes($terminKeInfo) . '\', \'' . addslashes($catatanAuto) . '\', \'' . addslashes($rencanaText) . '\')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap" title="Bayar Termin">'
                               . '<i class="fa-solid fa-credit-card text-xs"></i></button>';
                     } else {
                         $metodeText = $metodeFormat[$f->metode_pembayaran] ?? strtoupper($f->metode_pembayaran ?? 'Transfer Bank');

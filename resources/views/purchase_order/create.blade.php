@@ -871,15 +871,27 @@ $(document).ready(function() {
         let poDateVal = $('input[name="tanggal_po"]').val();
         let baseDate = poDateVal ? new Date(poDateVal + 'T00:00:00') : new Date();
 
+        // Calculate tomorrow (H+1) as absolute minimum allowed due date
+        // Must be after baseDate (tanggal PO) and after today
+        let now = new Date();
+        now.setHours(0, 0, 0, 0);
+        let minAllowedDateObj = new Date(Math.max(baseDate.getTime(), now.getTime()));
+        minAllowedDateObj.setDate(minAllowedDateObj.getDate() + 1); // Strictly next day (H+1)
+        let minAllowedStr = formatDateToYYYYMMDD(minAllowedDateObj);
+
         // Render dynamic timeline items with interactive date inputs
         let listHtml = '';
         for (let i = 1; i <= n; i++) {
             let isTerdekat = (i === 1);
             let isFinal = (i === n);
 
-            // Calculate default due date for each termin (+ (i-1)*30 days)
+            // Default due date: Termin 1 is at least +30 days (or +30 * i days from base date)
             let dueDate = new Date(baseDate);
-            dueDate.setDate(dueDate.getDate() + (i - 1) * 30);
+            dueDate.setDate(dueDate.getDate() + (i * 30));
+            // Ensure default date is not before minAllowedDateObj
+            if (dueDate < minAllowedDateObj) {
+                dueDate = new Date(minAllowedDateObj);
+            }
             let formattedDueDate = formatDateToYYYYMMDD(dueDate);
 
             listHtml += `
@@ -910,7 +922,7 @@ $(document).ready(function() {
 
                             <div class="flex items-center gap-2 shrink-0">
                                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Jatuh Tempo:</span>
-                                <input type="date" name="tanggal_jatuh_tempo_termin[]" value="${formattedDueDate}" class="px-3 py-1.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-2xs cursor-pointer">
+                                <input type="date" name="tanggal_jatuh_tempo_termin[]" value="${formattedDueDate}" min="${minAllowedStr}" class="input-tgl-termin px-3 py-1.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-2xs cursor-pointer" required>
                             </div>
                         </div>
                     </div>
@@ -920,6 +932,15 @@ $(document).ready(function() {
         $('#boxListTerminPreview').html(listHtml);
         $('#badgeJumlahTermin').text(n + ' Termin');
     }
+
+    // Prevent manually picking today or past dates on termin datepicker
+    $(document).on('change', '.input-tgl-termin', function() {
+        let minVal = $(this).attr('min');
+        if (minVal && $(this).val() && $(this).val() < minVal) {
+            alert('Tanggal jatuh tempo termin tidak boleh hari ini atau tanggal sebelumnya. Minimal adalah besok (' + minVal + ').');
+            $(this).val(minVal);
+        }
+    });
 
     // Show Pemasok Detail Info on Change
     $('#selectPemasok').on('change', function() {
@@ -966,7 +987,7 @@ $(document).ready(function() {
     if ($selectWilayah.length > 0) {
         const $selectGudang = $('#selectGudang');
         
-        // Simpan data option asli ke array (lebih aman dari clone)
+        // Simpan data option asli ke array
         const allGudangOptions = [];
         $selectGudang.find('option').each(function() {
             if ($(this).val() !== '') {
@@ -980,15 +1001,25 @@ $(document).ready(function() {
             }
         });
 
-        $selectWilayah.on('change', function() {
-            let wilayahId = $(this).val();
-            
+        function applyWilayahFilter(wilayahId) {
             $selectGudang.empty();
+
+            if (!wilayahId) {
+                // Jangan muncul list-listan gudang jika wilayah pelayanan belum dipilih
+                $selectGudang.append('<option value="">-- Pilih Wilayah Pelayanan Terlebih Dahulu --</option>');
+                $selectGudang.prop('disabled', true);
+                $selectGudang.val('').trigger('change');
+                $('#detailGudangBox').addClass('hidden');
+                return;
+            }
+
+            // Jika wilayah dipilih, aktifkan dropdown gudang dan filter hanya gudang sesuai wilayah
+            $selectGudang.prop('disabled', false);
             $selectGudang.append('<option value="">-- Pilih Gudang Tujuan --</option>');
-            
+
+            let matchingCount = 0;
             allGudangOptions.forEach(function(opt) {
-                // Jika wilayahId kosong (pilih semua), atau cocok dengan gudangWilayahId
-                if (!wilayahId || opt.wilayahId == wilayahId) {
+                if (opt.wilayahId == wilayahId) {
                     let $newOpt = $('<option></option>')
                         .attr('value', opt.value)
                         .attr('data-wilayah-id', opt.wilayahId)
@@ -996,19 +1027,24 @@ $(document).ready(function() {
                         .attr('data-keterangan', opt.keterangan)
                         .text(opt.text);
                     $selectGudang.append($newOpt);
+                    matchingCount++;
                 }
             });
-            
+
+            if (matchingCount === 0) {
+                $selectGudang.append('<option value="" disabled>-- Tidak ada gudang di wilayah ini --</option>');
+            }
+
             $selectGudang.val('').trigger('change');
-            
-            // Sembunyikan box detail gudang saat ganti wilayah
             $('#detailGudangBox').addClass('hidden');
+        }
+
+        $selectWilayah.on('change', function() {
+            applyWilayahFilter($(this).val());
         });
         
-        // Trigger once on load if there's a pre-selected value
-        if($selectWilayah.val()) {
-            $selectWilayah.trigger('change');
-        }
+        // Initial setup on page load
+        applyWilayahFilter($selectWilayah.val());
     }
 
     // Show Gudang Detail Info on Change

@@ -178,21 +178,34 @@ function editKategori(id) {
 }
 
 function deleteKategori(id, name) {
-    if (confirm(`Apakah Anda yakin ingin menghapus kategori "${name}"? Barang yang terhubung tidak akan terhapus.`)) {
-        $.ajax({
-            url: `/kategori_barang/${id}`,
-            method: 'DELETE',
-            data: {
-                _token: '{{ csrf_token() }}'
-            },
-            success: function(res) {
-                kategoriTable.ajax.reload(null, false);
-            },
-            error: function(xhr) {
-                alert(xhr.responseJSON?.message || 'Gagal menghapus kategori.');
-            }
-        });
-    }
+    showConfirm({
+        title: 'Hapus Kategori?',
+        message: `Apakah Anda yakin ingin menghapus kategori "${name}"? Barang yang terhubung ke kategori ini tidak akan terhapus.`,
+        okText: 'Ya, Hapus Kategori',
+        cancelText: 'Batal',
+        type: 'danger',
+        icon: 'fa-trash-can',
+        onOk: function() {
+            $.ajax({
+                url: `/kategori_barang/${id}`,
+                method: 'DELETE',
+                data: {
+                    _token: '{{ csrf_token() }}'
+                },
+                success: function(res) {
+                    kategoriTable.ajax.reload(null, false);
+                    if (window.showPremiumSuccess) {
+                        window.showPremiumSuccess('Dihapus!', res.message || 'Kategori barang berhasil dihapus.');
+                    }
+                },
+                error: function(xhr) {
+                    if (window.showPremiumError) {
+                        window.showPremiumError('Gagal!', xhr.responseJSON?.message || 'Gagal menghapus kategori barang.');
+                    }
+                }
+            });
+        }
+    });
 }
 
 $(document).ready(function() {
@@ -342,16 +355,23 @@ $(document).ready(function() {
                 submitBtn.prop('disabled', false).text('Simpan Kategori');
                 closeModalKategori();
                 kategoriTable.ajax.reload(null, false);
+                if (window.showPremiumSuccess) {
+                    window.showPremiumSuccess('Berhasil!', res.message || 'Kategori barang berhasil disimpan.');
+                }
             },
             error: function(xhr) {
                 submitBtn.prop('disabled', false).text('Simpan Kategori');
                 let errText = 'Terjadi kesalahan saat menyimpan data.';
                 if (xhr.responseJSON && xhr.responseJSON.errors) {
-                    errText = Object.values(xhr.responseJSON.errors).flat().join('\n');
+                    errText = Object.values(xhr.responseJSON.errors).flat().join('<br>');
                 } else if (xhr.responseJSON && xhr.responseJSON.message) {
                     errText = xhr.responseJSON.message;
                 }
-                alert(errText);
+                if (window.showPremiumError) {
+                    window.showPremiumError('Gagal!', errText);
+                } else {
+                    alert(errText.replace(/<br>/g, '\n'));
+                }
             }
         });
     });

@@ -1152,6 +1152,7 @@
                     </div>
                     `;
                 }
+
                 // Animated SVG X mark for error
                 if (iconClass === 'fa-xmark') {
                     return `
@@ -1234,23 +1235,35 @@
                 `;
             }
 
+            window.showPremiumSuccess = function(title, message) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire(Object.assign({}, swalBase, {
+                        html: createPremiumHTML('fa-check', 'bg-brand-50', 'text-brand-500', 'border-brand-100', title || 'Berhasil!', message || ''),
+                        confirmButtonText: 'OK, Lanjutkan',
+                        customClass: Object.assign({}, swalBase.customClass, {
+                            confirmButton: swalBase.customClass.confirmButton + ' bg-brand-500 hover:bg-brand-600 shadow-[inset_0_2px_4px_rgba(255,255,255,0.5),_0_8px_20px_-6px_rgba(237,30,84,0.5)] border border-brand-600 text-white'
+                        })
+                    }));
+                }
+            };
+
+            window.showPremiumError = function(title, message) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire(Object.assign({}, swalBase, {
+                        html: createPremiumHTML('fa-xmark', 'bg-rose-50', 'text-rose-500', 'border-rose-100', title || 'Terjadi Kesalahan!', message || ''),
+                        confirmButtonText: 'Tutup',
+                        customClass: Object.assign({}, swalBase.customClass, {
+                            confirmButton: swalBase.customClass.confirmButton + ' bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 shadow-[0_8px_20px_-6px_rgba(244,63,94,0.5)] hover:shadow-[0_12px_24px_-6px_rgba(244,63,94,0.6)]'
+                        })
+                    }));
+                }
+            };
+
             if (window.__flashSuccess) {
-                Swal.fire(Object.assign({}, swalBase, {
-                    html: createPremiumHTML('fa-check', 'bg-brand-50', 'text-brand-500', 'border-brand-100', 'Berhasil!', window.__flashSuccess),
-                    confirmButtonText: 'OK, Lanjutkan',
-                    customClass: Object.assign({}, swalBase.customClass, {
-                        confirmButton: swalBase.customClass.confirmButton + ' bg-brand-500 hover:bg-brand-600 shadow-[inset_0_2px_4px_rgba(255,255,255,0.5),_0_8px_20px_-6px_rgba(237,30,84,0.5)] border border-brand-600 text-white'
-                    })
-                }));
+                window.showPremiumSuccess('Berhasil!', window.__flashSuccess);
             }
             else if (window.__flashError) {
-                Swal.fire(Object.assign({}, swalBase, {
-                    html: createPremiumHTML('fa-xmark', 'bg-rose-50', 'text-rose-500', 'border-rose-100', 'Terjadi Kesalahan!', window.__flashError),
-                    confirmButtonText: 'Tutup',
-                    customClass: Object.assign({}, swalBase.customClass, {
-                        confirmButton: swalBase.customClass.confirmButton + ' bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 shadow-[0_8px_20px_-6px_rgba(244,63,94,0.5)] hover:shadow-[0_12px_24px_-6px_rgba(244,63,94,0.6)]'
-                    })
-                }));
+                window.showPremiumError('Terjadi Kesalahan!', window.__flashError);
             }
             else if (window.__flashWarning) {
                 Swal.fire(Object.assign({}, swalBase, {

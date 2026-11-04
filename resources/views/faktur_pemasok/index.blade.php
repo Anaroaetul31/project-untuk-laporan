@@ -328,79 +328,84 @@
 </div>
 
 <!-- Modal Catat Pembayaran Termin -->
-<div id="modalCatatTermin" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="display:none; background:rgba(15,23,42,0.55); backdrop-filter:blur(4px);">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
-        <!-- Header -->
-        <div class="px-5 py-4 bg-gradient-to-r from-indigo-600 to-teal-600 text-white flex items-center justify-between">
-            <div>
-                <p class="text-[10px] font-bold text-indigo-200 uppercase tracking-widest mb-0.5" id="modalTerminKodeFakturHeader">INV-XXXX</p>
-                <h3 class="font-heading font-extrabold text-base leading-tight">
-                    <span id="modalTerminKeInfo">Cicilan ke-X</span>
-                    <span class="text-indigo-200 font-medium text-sm" id="modalTerminRencanaInfo">dari Y</span>
-                </h3>
+<div id="modalCatatTermin" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="display:none; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px);">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200/80">
+        <!-- Header: Clean Dark Slate Header Sesuai Desain Standar Sistem -->
+        <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center text-sm font-bold border border-brand-500/30">
+                    <i class="fa-solid fa-credit-card"></i>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest" id="modalTerminKodeFakturHeader">INV-XXXX</p>
+                    <h3 class="font-heading font-extrabold text-sm text-white leading-tight mt-0.5">
+                        <span id="modalTerminKeInfo">Cicilan ke-X</span>
+                        <span class="text-slate-400 font-semibold text-xs ml-1" id="modalTerminRencanaInfo"></span>
+                    </h3>
+                </div>
             </div>
-            <button type="button" onclick="closeModalTermin()" class="text-white/70 hover:text-white transition-all cursor-pointer ml-4 shrink-0">
-                <i class="fa-solid fa-xmark text-xl"></i>
+            <button type="button" onclick="closeModalTermin()" class="text-slate-400 hover:text-white transition-colors cursor-pointer">
+                <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
 
-        <!-- Info bar: sisa tagihan -->
-        <div class="px-5 py-2.5 bg-indigo-50 border-b border-indigo-100 flex items-center justify-between">
-            <span class="text-[11px] font-medium text-slate-500">Sisa Tagihan</span>
-            <strong id="modalTerminSisaTagihan" class="font-mono text-indigo-700 text-sm font-extrabold">Rp 0</strong>
+        <!-- Info bar: sisa tagihan (Clean Soft Slate) -->
+        <div class="px-6 py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-600">Sisa Tagihan Faktur</span>
+            <strong id="modalTerminSisaTagihan" class="font-mono text-slate-900 text-sm font-black">Rp 0</strong>
         </div>
 
         <!-- Form -->
-        <form id="formCatatTermin" method="POST" enctype="multipart/form-data" class="p-5 space-y-4">
+        <form id="formCatatTermin" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
             @csrf
             <input type="hidden" name="_method" id="methodTerminModal" value="POST">
 
             <!-- Nominal Pembayaran -->
             <div>
-                <label class="block text-xs font-extrabold text-slate-700 mb-1.5">
+                <label class="block text-xs font-extrabold text-slate-700 mb-1.5 uppercase tracking-wider">
                     Nominal Pembayaran <span class="text-rose-500">*</span>
                 </label>
                 <div class="relative">
                     <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">Rp</span>
                     <input type="text" inputmode="numeric" name="jumlah_dibayar" id="inputJumlahDibayarTermin"
-                        class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 shadow-2xs input-rupiah"
+                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-500/10 shadow-2xs input-rupiah"
                         placeholder="0" required>
                 </div>
             </div>
 
             <!-- Keterangan / Label -->
             <div>
-                <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Keterangan Pembayaran</label>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1.5 uppercase tracking-wider">Keterangan Pembayaran</label>
                 <input type="text" name="catatan" id="inputCatatanTermin"
-                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs">
+                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:bg-white focus:border-brand-500 shadow-2xs">
             </div>
 
             <!-- Tanggal & Bukti -->
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Tanggal Bayar <span class="text-rose-500">*</span></label>
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1.5 uppercase tracking-wider">Tanggal Bayar <span class="text-rose-500">*</span></label>
                     <input type="date" name="tanggal_pembayaran" id="inputTanggalPembayaranTermin"
                         value="{{ date('Y-m-d') }}"
-                        class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 shadow-2xs"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-brand-500 shadow-2xs cursor-pointer"
                         required>
                 </div>
                 <div>
-                    <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Bukti Transfer <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1.5 uppercase tracking-wider">Bukti Transfer <span class="text-slate-400 font-normal lowercase">(opsional)</span></label>
                     <input type="file" name="bukti_pembayaran"
-                        class="w-full px-2 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 file:mr-2 file:py-0.5 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200 focus:outline-none shadow-2xs cursor-pointer"
+                        class="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300 focus:outline-none shadow-2xs cursor-pointer"
                         accept=".pdf,.png,.jpg,.jpeg">
                 </div>
             </div>
 
-            <!-- Footer Buttons -->
-            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+            <!-- Footer Buttons (Clean & Elegan) -->
+            <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
                 <button type="button" onclick="closeModalTermin()"
-                    class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-xl transition-all cursor-pointer">
+                    class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold text-xs rounded-xl transition-all cursor-pointer">
                     Batal
                 </button>
                 <button type="submit"
-                    class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-all cursor-pointer flex items-center gap-2">
-                    <i class="fa-solid fa-floppy-disk"></i> Simpan Pembayaran
+                    class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md shadow-emerald-600/25 transition-all cursor-pointer flex items-center gap-2">
+                    <i class="fa-solid fa-check"></i> Simpan Pembayaran
                 </button>
             </div>
         </form>
@@ -413,14 +418,14 @@
 let currentActionCatatTermin = '';
 let currentActionLunasi = '';
 
-function openModalTermin(actionUrlCatat, kodeFaktur, sisaFormatted, nominSaranFormatted, terminKeInfo, catatanAuto, jTerminRencana) {
+function openModalTermin(actionUrlCatat, kodeFaktur, sisaFormatted, nominSaranFormatted, terminKeInfo, catatanAuto, rencanaText) {
     document.getElementById('formCatatTermin').setAttribute('action', actionUrlCatat);
     
     document.getElementById('modalTerminKodeFakturHeader').innerText = kodeFaktur;
     document.getElementById('modalTerminSisaTagihan').innerText = 'Rp ' + sisaFormatted;
     
     document.getElementById('modalTerminKeInfo').innerText = terminKeInfo;
-    document.getElementById('modalTerminRencanaInfo').innerText = 'dari ' + jTerminRencana;
+    document.getElementById('modalTerminRencanaInfo').innerText = rencanaText || '';
     
     document.getElementById('inputJumlahDibayarTermin').value = nominSaranFormatted;
     
