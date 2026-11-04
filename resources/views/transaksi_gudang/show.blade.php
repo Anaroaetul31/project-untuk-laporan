@@ -68,7 +68,12 @@
         </div>
 
         <div>
-            @if($hasAsetItems)
+            @if($transaksi->detailItems->isEmpty())
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Status Catatan</span>
+                <span class="px-3 py-1 rounded-xl font-bold text-xs border inline-flex items-center gap-1.5 bg-slate-100 text-slate-600 border-slate-200">
+                    <i class="fa-solid fa-circle-info text-xs text-slate-400"></i> Riwayat Lampau (Item Terhapus)
+                </span>
+            @elseif($hasAsetItems)
                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Status Pelabelan QR Code</span>
                 @if($transaksi->jenis_transaksi === 'MASUK')
                     @php
@@ -120,7 +125,7 @@
     </div>
 
     <x-table :headers="['NO', 'KODE BARANG', 'NAMA BARANG', 'JUMLAH MUTASI', 'SATUAN', 'KONDISI']">
-        @foreach($transaksi->detailItems as $index => $item)
+        @forelse($transaksi->detailItems as $index => $item)
             <tr class="hover:bg-slate-50 transition-colors">
                 <td class="px-5 py-4 font-bold text-slate-500 text-xs">{{ $index + 1 }}</td>
                 <td class="px-5 py-4 whitespace-nowrap">
@@ -172,7 +177,17 @@
                     @endif
                 </td>
             </tr>
-        @endforeach
+        @empty
+            <tr>
+                <td colspan="6" class="px-5 py-10 text-center text-slate-400">
+                    <div class="flex flex-col items-center justify-center space-y-2">
+                        <i class="fa-solid fa-box-open text-3xl text-slate-300 mb-1"></i>
+                        <p class="font-bold text-xs text-slate-600">Tidak ada rincian item barang</p>
+                        <p class="text-[11px] text-slate-400">Data item barang pada catatan transaksi ini tidak ditemukan atau telah dihapus.</p>
+                    </div>
+                </td>
+            </tr>
+        @endforelse
     </x-table>
 </div>
 

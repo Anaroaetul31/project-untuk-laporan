@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\PemasokController;
 use App\Http\Controllers\GudangController;
 use App\Http\Controllers\PurchaseOrderController;
@@ -49,11 +50,20 @@ Route::middleware(['permission:view_barang'])->group(function () {
     Route::get('/barang/data-json', [BarangController::class, 'getDataJson'])->name('barang.data_json');
     Route::get('/barang/stok', [BarangController::class, 'stok'])->name('barang.stok');
     Route::get('/barang/{id}', [BarangController::class, 'show'])->name('barang.show');
+
+    // Kategori Barang Routes
+    Route::get('/kategori_barang', [KategoriBarangController::class, 'index'])->name('kategori_barang.index');
+    Route::get('/kategori_barang/data-json', [KategoriBarangController::class, 'getDataJson'])->name('kategori_barang.data_json');
+    Route::get('/kategori_barang/{id}', [KategoriBarangController::class, 'show'])->name('kategori_barang.show');
 });
 Route::middleware(['permission:kelola_barang'])->group(function () {
     Route::post('/barang', [BarangController::class, 'store'])->name('barang.store');
     Route::put('/barang/{id}', [BarangController::class, 'update'])->name('barang.update');
     Route::delete('/barang/{id}', [BarangController::class, 'destroy'])->name('barang.destroy');
+
+    Route::post('/kategori_barang', [KategoriBarangController::class, 'store'])->name('kategori_barang.store');
+    Route::put('/kategori_barang/{id}', [KategoriBarangController::class, 'update'])->name('kategori_barang.update');
+    Route::delete('/kategori_barang/{id}', [KategoriBarangController::class, 'destroy'])->name('kategori_barang.destroy');
 });
 
 // Pemasok / Supplier Routes

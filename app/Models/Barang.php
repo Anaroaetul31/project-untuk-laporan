@@ -7,6 +7,7 @@ use Spatie\Activitylog\Support\LogOptions;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -21,6 +22,7 @@ class Barang extends Model
     protected $fillable = [
         'kode_barang',
         'nama_barang',
+        'kategori_barang_id',
         'satuan',
         'tipe_item',
         'harga_beli',
@@ -28,6 +30,14 @@ class Barang extends Model
         'stok',
         'stok_minimum',
     ];
+
+    /**
+     * Relationship with KategoriBarang
+     */
+    public function kategori(): BelongsTo
+    {
+        return $this->belongsTo(KategoriBarang::class, 'kategori_barang_id');
+    }
 
     /**
      * Relationship with Gudang via pivot table gudang_barang

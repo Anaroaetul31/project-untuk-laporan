@@ -121,16 +121,34 @@
 </div>
 
 <!-- Filter and Search -->
-<x-search-filter 
-    searchId="searchBarangInput"
-    filterId="filterTipeItemSelect"
-    placeholder="Cari nama atau kode barang..."
-    filterLabel="Filter Tipe Barang"
-    :options="[
-        'aset' => 'Aset Tetap',
-        'stok' => 'Aset Tidak Tetap'
-    ]"
-/>
+<div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between mb-6">
+    <div class="relative flex-1">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <input type="text" id="searchBarangInput" placeholder="Cari nama atau kode barang..." class="w-full pl-9 pr-4 py-2.5 bg-white border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-all shadow-xs">
+    </div>
+    <div class="flex flex-wrap sm:flex-nowrap gap-2.5 items-center">
+        <!-- Filter Kategori -->
+        <div class="relative min-w-[170px]">
+            <select id="filterKategoriSelect" class="w-full appearance-none px-3.5 py-2.5 pr-8 bg-white border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-all shadow-xs cursor-pointer">
+                <option value="">Semua Kategori</option>
+                @foreach($kategoriList ?? [] as $kat)
+                <option value="{{ $kat->id }}">{{ $kat->nama_kategori }}</option>
+                @endforeach
+            </select>
+            <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none"></i>
+        </div>
+
+        <!-- Filter Tipe Barang -->
+        <div class="relative min-w-[170px]">
+            <select id="filterTipeItemSelect" class="w-full appearance-none px-3.5 py-2.5 pr-8 bg-white border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-all shadow-xs cursor-pointer">
+                <option value="">Semua Tipe Barang</option>
+                <option value="aset">Aset Tetap</option>
+                <option value="stok">Aset Tidak Tetap</option>
+            </select>
+            <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none"></i>
+        </div>
+    </div>
+</div>
 
 <!-- Main Content Card Component -->
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-8">
@@ -281,6 +299,15 @@
                 @method('PUT')
                 <div class="p-6 bg-slate-50/70 space-y-4">
                     <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Kategori Barang <span class="text-rose-500">*</span></label>
+                        <select id="edit_kategori_barang_id" name="kategori_barang_id" required class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                            <option value="">-- Pilih Kategori Barang --</option>
+                            @foreach($kategoriList ?? [] as $kat)
+                            <option value="{{ $kat->id }}">{{ $kat->nama_kategori }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Nama Barang <span class="text-rose-500">*</span></label>
                         <input type="text" id="edit_nama_barang" name="nama_barang" value="" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500" required>
                     </div>
@@ -341,8 +368,17 @@
                         <input type="text" name="kode_barang" value="{{ $kodeOtomatis }}" maxlength="50" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all font-mono" placeholder="Contoh: SWT-001">
                     </div>
                     <div>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Kategori Barang <span class="text-rose-500">*</span></label>
+                        <select name="kategori_barang_id" required class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all cursor-pointer">
+                            <option value="">-- Pilih Kategori Barang --</option>
+                            @foreach($kategoriList ?? [] as $kat)
+                            <option value="{{ $kat->id }}">{{ $kat->nama_kategori }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
                         <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama Barang <span class="text-rose-500">*</span></label>
-                        <input type="text" name="nama_barang" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="Contoh: Router Fiber Optic GPON" required>
+                        <input type="text" name="nama_barang" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="Contoh: Router Mikrotik RB750Gr3" required>
                     </div>
                     <div>
                         <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Satuan Kemasan <span class="text-rose-500">*</span></label>
@@ -476,6 +512,7 @@ function openModalEditBarang(item) {
     $('#formEditBarang').attr('action', item.update_url || ('/barang/' + item.id));
     $('#edit_kode_barang_label').text(item.kode_barang || '-');
     $('#edit_nama_barang').val(item.nama_barang || '');
+    $('#edit_kategori_barang_id').val(item.kategori_barang_id || '');
     $('#edit_satuan').val(item.satuan || '');
     
     if (item.tipe_item === 'aset') {
@@ -506,6 +543,7 @@ $(document).ready(function() {
             type: "GET",
             data: function(d) {
                 d.tipe_item = $('#filterTipeItemSelect').val();
+                d.kategori_id = $('#filterKategoriSelect').val();
             },
             error: function(xhr, error, code) {
                 console.error("AJAX Barang error:", error, code, xhr.responseText);
@@ -626,7 +664,7 @@ $(document).ready(function() {
     });
 
     // Filter Tipe Barang Handler
-    $('#filterTipeItemSelect').on('change', function() {
+    $('#filterTipeItemSelect, #filterKategoriSelect').on('change', function() {
         tableBarang.ajax.reload();
     });
 });

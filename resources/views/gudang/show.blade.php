@@ -11,7 +11,7 @@
         <a href="{{ route('gudang.index') }}" class="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all shadow-xs">
             <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Gudang
         </a>
-        <button type="button" onclick="openModalAlokasiBarang()" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-600/25 transition-all transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
+        <button type="button" onclick="openModalAlokasiBarang()" class="px-5 py-2.5 bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-500 hover:to-rose-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-brand-600/25 transition-all transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-plus text-xs"></i> Tambah Barang ke Gudang Ini
         </button>
     </x-slot:actions>
@@ -227,14 +227,14 @@
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200/60">
 
         <!-- Header -->
-        <div class="px-6 py-5 flex items-center justify-between" style="background:linear-gradient(135deg,#047857 0%,#059669 100%);">
+        <div class="px-6 py-5 flex items-center justify-between" style="background:linear-gradient(135deg,#b80324 0%,#e11d48 100%);">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
                     <i class="fa-solid fa-boxes-stacked text-white text-base"></i>
                 </div>
                 <div>
                     <h3 class="text-white font-bold text-[15px] leading-tight">Alokasi Barang ke Gudang</h3>
-                    <p class="text-emerald-100/80 text-[11px] font-medium mt-0.5">                        {{ ucwords(strtolower($gudang->nama_gudang)) }} &middot; {{ $gudang->kode_gudang }}
+                    <p class="text-rose-100/90 text-[11px] font-medium mt-0.5">                        {{ ucwords(strtolower($gudang->nama_gudang)) }} &middot; {{ $gudang->kode_gudang }}
                     </p>
                 </div>
             </div>
@@ -256,8 +256,8 @@
                         <select name="barang_id" id="selectBarangAlokasi" onchange="updateSisaAlokasiInfo(this)"
                             class="w-full h-10 pl-3.5 pr-9 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-800 cursor-pointer appearance-none outline-none transition-all"
                             style="box-shadow:0 1px 2px rgba(0,0,0,0.04);"
-                            onfocus="this.classList.add('border-emerald-500'); this.style.boxShadow='0 0 0 3px rgba(5,150,105,0.1)'"
-                            onblur="this.classList.remove('border-emerald-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
+                            onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(225,29,72,0.1)'"
+                            onblur="this.classList.remove('border-brand-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
                             required>
                             @php
                                 $barangBelumMasukGudang = $allBarangs->filter(function($ab) {
@@ -289,12 +289,12 @@
 
                     <!-- Info: Ada Stok -->
                     <div id="infoSisaAlokasi" style="display:none;" class="mt-2.5">
-                        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                            <div class="flex items-center gap-2 text-emerald-700">
-                                <i class="fa-solid fa-circle-check text-emerald-500 text-sm"></i>
+                        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-rose-50/70 border border-rose-200">
+                            <div class="flex items-center gap-2 text-rose-700">
+                                <i class="fa-solid fa-circle-check text-rose-500 text-sm"></i>
                                 <span class="text-xs font-semibold">Stok tersedia untuk dialokasikan</span>
                             </div>
-                            <span id="textInfoSisa" class="text-sm font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-lg"></span>
+                            <span id="textInfoSisa" class="text-sm font-bold text-rose-800 bg-rose-100 px-2.5 py-0.5 rounded-lg"></span>
                         </div>
                     </div>
                 </div>
@@ -307,8 +307,8 @@
                             oninput="validateStokAwal(this)"
                             class="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 outline-none transition-all"
                             style="box-shadow:0 1px 2px rgba(0,0,0,0.04);"
-                            onfocus="this.classList.add('border-emerald-500'); this.style.boxShadow='0 0 0 3px rgba(5,150,105,0.1)'"
-                            onblur="this.classList.remove('border-emerald-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
+                            onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(225,29,72,0.1)'"
+                            onblur="this.classList.remove('border-brand-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
                             required>
                     </div>
                     <div>
@@ -316,8 +316,8 @@
                         <input type="number" name="stok_minimum" value="5" min="0"
                             class="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 outline-none transition-all"
                             style="box-shadow:0 1px 2px rgba(0,0,0,0.04);"
-                            onfocus="this.classList.add('border-emerald-500'); this.style.boxShadow='0 0 0 3px rgba(5,150,105,0.1)'"
-                            onblur="this.classList.remove('border-emerald-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
+                            onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(225,29,72,0.1)'"
+                            onblur="this.classList.remove('border-brand-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
                             required>
                     </div>
                 </div>
@@ -339,8 +339,8 @@
                             <input type="text" inputmode="numeric" name="harga_beli" value="0"
                                 class="w-full h-10 pl-8 pr-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 input-rupiah outline-none transition-all"
                                 style="box-shadow:0 1px 2px rgba(0,0,0,0.04);"
-                                onfocus="this.classList.add('border-emerald-500'); this.style.boxShadow='0 0 0 3px rgba(5,150,105,0.1)'"
-                                onblur="this.classList.remove('border-emerald-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
+                                onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(225,29,72,0.1)'"
+                                onblur="this.classList.remove('border-brand-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
                                 placeholder="0" required>
                         </div>
                     </div>
@@ -349,8 +349,8 @@
                         <input type="text" name="lokasi_rak"
                             class="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-800 outline-none transition-all"
                             style="box-shadow:0 1px 2px rgba(0,0,0,0.04);"
-                            onfocus="this.classList.add('border-emerald-500'); this.style.boxShadow='0 0 0 3px rgba(5,150,105,0.1)'"
-                            onblur="this.classList.remove('border-emerald-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
+                            onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(225,29,72,0.1)'"
+                            onblur="this.classList.remove('border-brand-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
                             placeholder="Rak A-02">
                     </div>
                 </div>
@@ -363,9 +363,9 @@
                     Batal
                 </button>
                 <button type="submit"
-                    class="h-10 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white transition-all shadow-md shadow-emerald-500/10 hover:shadow-lg hover:shadow-emerald-500/20 active:scale-95 cursor-pointer inline-flex items-center justify-center gap-2">
+                    class="h-10 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-xs font-bold text-white transition-all shadow-md shadow-brand-500/20 hover:shadow-lg hover:shadow-brand-500/30 active:scale-95 cursor-pointer inline-flex items-center justify-center gap-2">
                     <i class="fa-solid fa-plus text-[10px]"></i>
-                    
+                    Simpan Alokasi
                 </button>
             </div>
         </form>
@@ -399,18 +399,18 @@
                 </div>
                 <div>
                     <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">STOK MINIMUM <span class="text-rose-500">*</span></label>
-                    <input type="number" name="stok_minimum" id="editStokMin" min="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 text-center focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" required>
+                    <input type="number" name="stok_minimum" id="editStokMin" min="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 text-center focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all" required>
                 </div>
             </div>
 
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">HARGA BELI (RP) <span class="text-rose-500">*</span></label>
-                    <input type="text" inputmode="numeric" name="harga_beli" id="editHargaBeli" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 text-center input-rupiah focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all" placeholder="0" required>
+                    <input type="text" inputmode="numeric" name="harga_beli" id="editHargaBeli" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 text-center input-rupiah focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all" placeholder="0" required>
                 </div>
                 <div>
                     <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">LOKASI RAK / BIN</label>
-                    <input type="text" name="lokasi_rak" id="editLokasiRak" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
+                    <input type="text" name="lokasi_rak" id="editLokasiRak" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all">
                 </div>
             </div>
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Barang;
+use App\Models\KategoriBarang;
 use App\Models\Gudang;
 use App\Models\GudangBarang;
 use App\Models\DetailTransaksiGudang;
@@ -46,7 +47,9 @@ class BarangController extends Controller
             $q->where('tipe_item', 'stok')->orWhereNull('tipe_item');
         })->count();
 
-        return view('barang.index', compact('barang', 'kodeOtomatis', 'gudangList', 'countAsetTetap', 'countAsetTidakTetap'));
+        $kategoriList = KategoriBarang::orderBy('nama_kategori', 'asc')->get();
+
+        return view('barang.index', compact('barang', 'kodeOtomatis', 'gudangList', 'countAsetTetap', 'countAsetTidakTetap', 'kategoriList'));
     }
 
     public function getDataJson(Request $request)
@@ -72,14 +75,19 @@ class BarangController extends Controller
             }
 
             $tipeItemFilter = $request->input('tipe_item');
+            $kategoriFilter = $request->input('kategori_id');
             $wilayahId = auth()->user()->hasRole('Super Admin') ? null : auth()->user()->wilayah_pelayanan_id;
 
-            $query = Barang::with(['gudangs' => function($q) use ($wilayahId) {
+            $query = Barang::with(['kategori', 'gudangs' => function($q) use ($wilayahId) {
                 if ($wilayahId) $q->where('wilayah_pelayanan_id', $wilayahId);
             }]);
 
             if ($tipeItemFilter && in_array($tipeItemFilter, ['stok', 'aset'])) {
                 $query->where('tipe_item', $tipeItemFilter);
+            }
+
+            if ($kategoriFilter) {
+                $query->where('kategori_barang_id', $kategoriFilter);
             }
 
             if ($searchValue !== '') {
@@ -158,7 +166,11 @@ class BarangController extends Controller
                     ? '<span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-extrabold text-[10px] border border-purple-200/80 inline-flex items-center gap-1.5 shadow-2xs"><i class="fa-solid fa-qrcode text-[10px] text-purple-600"></i> Aset Tetap</span>'
                     : '<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold text-[10px] border border-emerald-200/80 inline-flex items-center gap-1.5 shadow-2xs"><i class="fa-solid fa-boxes-stacked text-[10px] text-emerald-600"></i> Aset Tidak Tetap</span>';
                 
-                $colNama = '<div class="font-bold text-slate-900">' . e($b->nama_barang) . '<div class="mt-1">' . $tipeBadge . '</div></div>';
+                $kategoriBadge = $b->kategori 
+                    ? '<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-bold text-[10px] border border-blue-200/80 inline-flex items-center gap-1"><i class="fa-solid fa-tag text-[9px] text-blue-500"></i> ' . e($b->kategori->nama_kategori) . '</span>'
+                    : '';
+
+                $colNama = '<div class="font-bold text-slate-900">' . e($b->nama_barang) . '<div class="mt-1 flex flex-wrap gap-1.5 items-center">' . $tipeBadge . $kategoriBadge . '</div></div>';
 
                 $colSatuan = '<span class="px-2.5 py-1 rounded-md bg-slate-100/90 text-slate-700 font-semibold text-xs border border-slate-200/80 whitespace-nowrap">' . e($b->satuan) . '</span>';
 
@@ -209,6 +221,8 @@ class BarangController extends Controller
                     'id'                  => $b->id,
                     'kode_barang'         => $b->kode_barang,
                     'nama_barang'         => $b->nama_barang,
+                    'kategori_barang_id'  => $b->kategori_barang_id,
+                    'kategori_nama'       => $b->kategori?->nama_kategori ?? '-',
                     'satuan'              => $b->satuan,
                     'tipe_item'           => $b->tipe_item ?? 'stok',
                     'harga_beli'          => (float)$b->harga_beli,
@@ -318,6 +332,7 @@ class BarangController extends Controller
     {
         $request->validate([
             'kode_barang' => 'nullable|string|max:50|unique:barang,kode_barang',
+            'kategori_barang_id' => 'required|exists:kategori_barangs,id',
             'nama_barang' => 'required|string|max:255',
             'satuan' => 'required|string|max:50',
             'tipe_item' => 'nullable|in:stok,aset',
@@ -326,6 +341,9 @@ class BarangController extends Controller
             'stok_minimum' => 'nullable|integer|min:0',
             'harga_beli' => 'nullable|numeric|min:0',
             'lokasi_rak' => 'nullable|string|max:100',
+        ], [
+            'kategori_barang_id.required' => 'Kategori barang wajib dipilih.',
+            'nama_barang.required' => 'Nama barang wajib diisi.',
         ]);
 
         try {
@@ -339,6 +357,7 @@ class BarangController extends Controller
             $b = Barang::create([
                 'kode_barang' => $kodeBarang,
                 'nama_barang' => $request->nama_barang,
+                'kategori_barang_id' => $request->kategori_barang_id,
                 'satuan' => $request->satuan,
                 'tipe_item' => $request->tipe_item ?? 'stok',
                 'harga_beli' => $request->harga_beli ?? 0,
@@ -371,9 +390,13 @@ class BarangController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
+            'kategori_barang_id' => 'required|exists:kategori_barangs,id',
             'nama_barang' => 'required|string|max:255',
             'satuan' => 'required|string|max:50',
             'tipe_item' => 'nullable|in:stok,aset',
+        ], [
+            'kategori_barang_id.required' => 'Kategori barang wajib dipilih.',
+            'nama_barang.required' => 'Nama barang wajib diisi.',
         ]);
 
         try {
@@ -382,6 +405,7 @@ class BarangController extends Controller
             $barang = Barang::findOrFail($id);
             $barang->update([
                 'nama_barang' => $request->nama_barang,
+                'kategori_barang_id' => $request->kategori_barang_id,
                 'satuan' => $request->satuan,
                 'tipe_item' => $request->tipe_item ?? $barang->tipe_item ?? 'stok',
             ]);

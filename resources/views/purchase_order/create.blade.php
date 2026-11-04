@@ -331,7 +331,7 @@
             </div>
 
             <!-- Notes & Summary Footer Grid -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 border-t border-slate-100">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 border-t border-slate-100 items-start">
                 <!-- Left Column (6 Cols): Metode Pembayaran & Catatan Pemesanan -->
                 <div class="lg:col-span-6 flex flex-col gap-5">
                     <!-- Skema Pembayaran (CASH vs TERM OF PAYMENT) Card -->
@@ -402,9 +402,9 @@
                                         <i class="fa-solid fa-layer-group text-indigo-500 shrink-0"></i> Jumlah Termin <span class="text-rose-500">*</span>
                                     </label>
                                     <div class="relative h-[42px]">
-                                        <input type="number" name="jumlah_termin" id="inputJumlahTermin" min="2" max="60" value="2"
+                                        <input type="number" name="jumlah_termin" id="inputJumlahTermin" min="1" max="60" value="1"
                                             class="w-full h-full pl-4 pr-12 bg-white border border-indigo-200/80 rounded-xl text-sm font-extrabold text-indigo-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-2xs"
-                                            placeholder="2">
+                                            placeholder="1">
                                         <span class="absolute right-4 top-1/2 -translate-y-1/2 text-[11px] font-bold text-indigo-500 pointer-events-none">Kali</span>
                                     </div>
                                 </div>
@@ -435,7 +435,7 @@
                                             <p class="text-[10px] text-slate-500 font-medium -mt-0.5">Tentukan tanggal jatuh tempo untuk setiap tahap termin</p>
                                         </div>
                                     </div>
-                                    <span class="text-[10px] font-extrabold text-indigo-700 bg-indigo-100/80 px-2.5 py-1 rounded-lg border border-indigo-200/60 shrink-0" id="badgeJumlahTermin">2 Termin</span>
+                                    <span class="text-[10px] font-extrabold text-indigo-700 bg-indigo-100/80 px-2.5 py-1 rounded-lg border border-indigo-200/60 shrink-0" id="badgeJumlahTermin">1 Termin</span>
                                 </div>
                                 <div id="boxListTerminPreview" class="relative pl-6 space-y-3.5 before:absolute before:left-3 before:top-3 before:bottom-3 before:w-0.5 before:bg-indigo-200/80">
                                     <!-- Populated dynamically via JS -->
@@ -451,7 +451,7 @@
                                             <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">Skema:</span>
                                             <span class="text-[10px] font-normal text-slate-400 whitespace-nowrap">*Disesuaikan saat Faktur</span>
                                         </div>
-                                        <strong id="lblSkemaRingkas" class="block text-xs font-extrabold text-indigo-900 truncate mt-0.5">Penagihan Berkelanjutan (2x Cicilan Tempo)</strong>
+                                        <strong id="lblSkemaRingkas" class="block text-xs font-extrabold text-indigo-900 truncate mt-0.5">Pembayaran Tempo (1x Jatuh Tempo)</strong>
                                     </div>
                                 </div>
                             </div>
@@ -861,10 +861,10 @@ $(document).ready(function() {
         let tipe = $('input[name="tipe_pembayaran"]:checked').val();
         if (tipe !== 'termin') return;
 
-        let n = parseInt($('#inputJumlahTermin').val()) || 2;
-        if (n < 2) n = 2;
+        let n = parseInt($('#inputJumlahTermin').val()) || 1;
+        if (n < 1) n = 1;
 
-        let skemaLabel = `Penagihan Berkelanjutan (${n}x Cicilan Tempo)`;
+        let skemaLabel = n === 1 ? `Pembayaran Tempo (1x Jatuh Tempo)` : `Penagihan Berkelanjutan (${n}x Cicilan Tempo)`;
         $('#lblSkemaRingkas').text(skemaLabel);
 
         // Get base date from tanggal_po input or today
