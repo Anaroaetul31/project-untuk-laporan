@@ -889,25 +889,28 @@ $(document).ready(function() {
                         ${i}
                     </div>
 
-                    <!-- Timeline Content Card (Lebih lega & luas) -->
-                    <div class="p-4 sm:p-4.5 bg-white rounded-xl border ${isTerdekat ? 'border-indigo-300 ring-1 ring-indigo-500/10 shadow-xs' : 'border-slate-200/80'} transition-all hover:border-indigo-300">
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div class="min-w-0 space-y-1">
-                                <div class="flex items-center gap-2.5 flex-wrap">
-                                    <span class="text-[13px] font-extrabold ${isTerdekat ? 'text-indigo-900' : 'text-slate-800'} whitespace-nowrap">Termin ${i}</span>
-                                    ${isTerdekat ? '<span class="px-2.5 py-0.5 bg-indigo-600 text-white rounded-md text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap inline-flex items-center gap-1"><i class="fa-solid fa-clock text-[9px]"></i>Pembayaran Terdekat</span>' : (isFinal ? '<span class="px-2.5 py-0.5 bg-slate-100 text-slate-600 rounded-md text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">Pelunasan Akhir</span>' : '')}
-                                </div>
-                                <p class="text-[11px] ${isTerdekat ? 'text-indigo-600/90 font-medium' : 'text-slate-400'}">
-                                    ${isTerdekat ? 'Tahap 1 — Tagihan awal penyerahan barang' : `Tahap ${i} — Tagihan susulan`}
-                                </p>
+                    <!-- Timeline Content Card (Clean Modern Grid Layout) -->
+                    <div class="p-4 bg-white rounded-xl border ${isTerdekat ? 'border-indigo-300 ring-1 ring-indigo-500/10 shadow-xs' : 'border-slate-200/80'} transition-all hover:border-indigo-300 space-y-3">
+                        <!-- Top Header: Judul & Badge -->
+                        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-black ${isTerdekat ? 'text-indigo-900' : 'text-slate-800'}">Termin ${i}</span>
+                                ${isTerdekat ? '<span class="px-2 py-0.5 bg-indigo-600 text-white rounded-md text-[9px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1 shadow-2xs"><i class="fa-solid fa-clock text-[8px]"></i>Pembayaran Terdekat</span>' : (isFinal ? '<span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md text-[9px] font-bold uppercase tracking-wider">Pelunasan Akhir</span>' : '')}
                             </div>
+                            <span class="text-[10px] text-slate-400 font-semibold hidden sm:inline-block">
+                                ${isTerdekat ? 'Tahap Awal' : `Tahap ${i}`}
+                            </span>
+                        </div>
 
-                            <!-- Date Picker Field -->
-                            <div class="flex items-center gap-3 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
-                                <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5">
-                                    <i class="fa-regular fa-calendar text-indigo-500 text-xs"></i> Jatuh Tempo:
-                                </label>
-                                <input type="date" name="tanggal_jatuh_tempo_termin[]" value="${formattedDueDate}" class="px-3.5 py-2 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-2xs cursor-pointer">
+                        <!-- Bottom Row: Keterangan (Kiri) & Datepicker (Kanan) Rapi -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <p class="text-[11px] ${isTerdekat ? 'text-indigo-600/90 font-medium' : 'text-slate-500'} m-0">
+                                ${isTerdekat ? 'Tagihan awal penyerahan barang' : `Tagihan susulan ke-${i}`}
+                            </p>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">Jatuh Tempo:</span>
+                                <input type="date" name="tanggal_jatuh_tempo_termin[]" value="${formattedDueDate}" class="px-3 py-1.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-2xs cursor-pointer">
                             </div>
                         </div>
                     </div>
