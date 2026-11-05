@@ -166,6 +166,19 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/permintaan_barang/{id}/reject', [App\Http\Controllers\PermintaanBarangController::class, 'reject'])->name('permintaan_barang.reject');
 });
 
+// Pengajuan Transfer Antar-Gudang (Inter-Warehouse Transfer Request)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/pengajuan_transfer', [App\Http\Controllers\PengajuanTransferController::class, 'index'])->name('pengajuan_transfer.index');
+    Route::get('/pengajuan_transfer/create', [App\Http\Controllers\PengajuanTransferController::class, 'create'])->name('pengajuan_transfer.create');
+    Route::post('/pengajuan_transfer', [App\Http\Controllers\PengajuanTransferController::class, 'store'])->name('pengajuan_transfer.store');
+    Route::get('/pengajuan_transfer/{id}', [App\Http\Controllers\PengajuanTransferController::class, 'show'])->name('pengajuan_transfer.show');
+    Route::get('/pengajuan_transfer/{id}/cetak', [App\Http\Controllers\PengajuanTransferController::class, 'cetak'])->name('pengajuan_transfer.cetak');
+    Route::post('/pengajuan_transfer/{id}/approve-send', [App\Http\Controllers\PengajuanTransferController::class, 'approveAndSend'])->name('pengajuan_transfer.approve_send');
+    Route::post('/pengajuan_transfer/{id}/alihkan', [App\Http\Controllers\PengajuanTransferController::class, 'alihkanGudang'])->name('pengajuan_transfer.alihkan');
+    Route::match(['get', 'post'], '/pengajuan_transfer/{id}/eskalasi-po', [App\Http\Controllers\PengajuanTransferController::class, 'eskalasiPo'])->name('pengajuan_transfer.eskalasi_po');
+    Route::post('/pengajuan_transfer/{id}/reject', [App\Http\Controllers\PengajuanTransferController::class, 'reject'])->name('pengajuan_transfer.reject');
+});
+
 // Pengaturan & Bantuan Routes
 // Manajemen Aset Lapangan Routes
 Route::middleware(['permission:kelola_aset'])->group(function () {

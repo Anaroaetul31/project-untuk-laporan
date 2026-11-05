@@ -169,7 +169,7 @@ if (!function_exists('formatKodeAsetList')) {
 <!-- Page Header Component -->
 <x-page-header 
     title="Catat Transaksi Gudang" 
-    subtitle="Formulir pencatatan pergerakan stok persediaan (masuk, keluar, & pindah gudang).">
+    subtitle="Formulir pencatatan pergerakan stok persediaan (barang masuk & barang keluar).">
     <x-slot:actions>
         <a href="{{ route('transaksi_gudang.index') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200/80 transition-all cursor-pointer">
             Kembali ke Riwayat
@@ -196,10 +196,10 @@ if (!function_exists('formatKodeAsetList')) {
             @csrf
             <input type="hidden" name="req_id" value="{{ request('req_id') }}">
             
-            <!-- Radio Toggle: 3 Options (Masuk, Keluar, Pindah Gudang) -->
+            <!-- Radio Toggle: 2 Options (Masuk & Keluar) -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">JENIS PERGERAKAN <span class="text-rose-500">*</span></label>
-                <div class="grid grid-cols-3 gap-2 bg-slate-100/80 p-1.5 rounded-xl border border-slate-200/70">
+                <div class="grid grid-cols-2 gap-2 bg-slate-100/80 p-1.5 rounded-xl border border-slate-200/70">
                     <label class="cursor-pointer">
                         <input type="radio" name="jenis_transaksi" value="MASUK" class="peer hidden" checked onchange="toggleFormPindahGudang()">
                         <div class="py-2.5 px-2 text-center rounded-lg text-xs font-semibold text-slate-500 peer-checked:bg-white peer-checked:text-emerald-700 peer-checked:font-extrabold peer-checked:shadow-xs peer-checked:border peer-checked:border-emerald-200/80 transition-all flex items-center justify-center gap-2">
@@ -212,13 +212,6 @@ if (!function_exists('formatKodeAsetList')) {
                         <div class="py-2.5 px-2 text-center rounded-lg text-xs font-semibold text-slate-500 peer-checked:bg-white peer-checked:text-rose-700 peer-checked:font-extrabold peer-checked:shadow-xs peer-checked:border peer-checked:border-rose-200/80 transition-all flex items-center justify-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
                             <span>Barang Keluar</span>
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="jenis_transaksi" value="PINDAH" class="peer hidden" onchange="toggleFormPindahGudang()">
-                        <div class="py-2.5 px-2 text-center rounded-lg text-xs font-semibold text-slate-500 peer-checked:bg-white peer-checked:text-sky-700 peer-checked:font-extrabold peer-checked:shadow-xs peer-checked:border peer-checked:border-sky-200/80 transition-all flex items-center justify-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
-                            <span>Pindah Gudang</span>
                         </div>
                     </label>
                 </div>
@@ -253,36 +246,6 @@ if (!function_exists('formatKodeAsetList')) {
                         <select name="status_transaksi" id="selectStatusTransaksi" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-rose-500 transition-all cursor-pointer">
                             <option value="Selesai">Langsung Dipasang (Selesai)</option>
                             <option value="Hold">Penahanan Sementara (Hold / Menunggu Update)</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Dedicated Transfer Card for Pindah Gudang -->
-            <div id="rowPindahGudangCard" class="hidden bg-sky-50/50 p-4 rounded-2xl border border-sky-200/60 space-y-4 transition-all">
-                <div class="flex items-center justify-between border-b border-sky-100 pb-2">
-                    <span class="text-xs font-bold text-sky-800 uppercase tracking-wider">Alokasi Pindahan Gudang</span>
-                    <span class="text-[11px] text-sky-600 font-medium">Pengurangan & Penambahan Otomatis</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Gudang Asal (Dikurangi) <span class="text-rose-500">*</span></label>
-                        <select name="gudang_id_pindah" id="selectGudangAsalPindah" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-500 transition-all cursor-pointer">
-                            <option value="">Pilih Gudang Asal...</option>
-                            @foreach($gudangList as $g)
-                                <option value="{{ $g->id }}">{{ ucwords(strtolower($g->nama_gudang)) }} ({{ $g->kode_gudang }})</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Gudang Tujuan (Ditambah) <span class="text-rose-500">*</span></label>
-                        <select name="gudang_tujuan_id" id="selectGudangTujuan" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-500 transition-all cursor-pointer">
-                            <option value="">Pilih Gudang Tujuan...</option>
-                            @foreach($gudangList as $g)
-                                <option value="{{ $g->id }}">{{ ucwords(strtolower($g->nama_gudang)) }} ({{ $g->kode_gudang }})</option>
-                            @endforeach
                         </select>
                     </div>
                 </div>
@@ -527,7 +490,7 @@ $(document).ready(function() {
     // Submit Validation for Stock Exceeded
     $('form').on('submit', function(e) {
         let jenis = $('input[name="jenis_transaksi"]:checked').val();
-        if (jenis === 'KELUAR' || jenis === 'PINDAH') {
+        if (jenis === 'KELUAR') {
             let hasError = false;
             
             $('.item-wt-row').each(function() {
@@ -592,7 +555,7 @@ $(document).ready(function() {
             let hasDuplicateAset = false;
             let hasMissingAset = false;
 
-            if (jenis === 'KELUAR' || jenis === 'PINDAH') {
+            if (jenis === 'KELUAR') {
                 // Ensure proper indexing of hidden aset inputs before submission
                 $('.item-wt-row').each(function(idx) {
                     $(this).find('input.hidden-aset-id-input').attr('name', `aset_ids[${idx}][]`);
@@ -628,7 +591,7 @@ $(document).ready(function() {
 
                 if (hasMissingAset) {
                     e.preventDefault();
-                    let actionText = (jenis === 'PINDAH') ? 'dipindahkan' : 'dikeluarkan';
+                    let actionText = 'dikeluarkan';
                     if (typeof Swal !== 'undefined') {
                         Swal.fire({
                             icon: 'warning',
@@ -673,7 +636,7 @@ $(document).ready(function() {
     });
 });
 
-$(document).on('change', '#selectGudangStandard, #selectGudangAsalPindah', function() {
+$(document).on('change', '#selectGudangStandard', function() {
     filterBarangByGudang();
 });
 
@@ -689,24 +652,7 @@ $(document).on('input change', '.input-jumlah-wt', function() {
 function toggleFormPindahGudang() {
     let jenis = $('input[name="jenis_transaksi"]:checked').val();
     
-    if (jenis === 'PINDAH') {
-        $('#rowPindahGudangCard').removeClass('hidden');
-        $('#rowStandardGudang').addClass('hidden');
-        $('#selectGudangStandard').removeAttr('required').attr('disabled', true);
-        $('#selectGudangAsalPindah').attr('name', 'gudang_id').attr('required', true).removeAttr('disabled');
-        $('#selectGudangTujuan').attr('required', true).removeAttr('disabled');
-        
-        $('#titleHeaderForm').text('PINDAHKAN STOK ANTAR GUDANG (MUTASI)');
-        $('#subtitleHeaderForm').text('Mutasi barang otomatis dari gudang asal ke gudang tujuan');
-        $('#btnSubmitTrx').attr('class', 'px-6 py-2.5 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer').text('Simpan Pindahan Stok');
-        
-        $('#boxKeluarOnly').addClass('hidden');
-        $('#selectStatusTransaksi').removeAttr('required').val('Selesai');
-    } else if (jenis === 'KELUAR') {
-        $('#rowPindahGudangCard').addClass('hidden');
-        $('#selectGudangAsalPindah').removeAttr('name').removeAttr('required').attr('disabled', true).val('');
-        $('#selectGudangTujuan').removeAttr('required').attr('disabled', true).val('');
-        
+    if (jenis === 'KELUAR') {
         $('#rowStandardGudang').removeClass('hidden bg-emerald-50/50 border-emerald-200/60').addClass('bg-rose-50/50 border-rose-200/60');
         $('#borderHeaderCard').attr('class', 'flex items-center justify-between border-b border-rose-100 pb-2');
         $('#titleStandardCard').attr('class', 'text-xs font-bold text-rose-800 uppercase tracking-wider').text('Alokasi Barang Keluar');
@@ -720,11 +666,7 @@ function toggleFormPindahGudang() {
         
         updateStatusPengeluaranVisibility();
     } else {
-        // MASUK
-        $('#rowPindahGudangCard').addClass('hidden');
-        $('#selectGudangAsalPindah').removeAttr('name').removeAttr('required').attr('disabled', true).val('');
-        $('#selectGudangTujuan').removeAttr('required').attr('disabled', true).val('');
-        
+        // MASUK (Default)
         $('#rowStandardGudang').removeClass('hidden bg-rose-50/50 border-rose-200/60').addClass('bg-emerald-50/50 border-emerald-200/60');
         $('#borderHeaderCard').attr('class', 'flex items-center justify-between border-b border-emerald-100 pb-2');
         $('#titleStandardCard').attr('class', 'text-xs font-bold text-emerald-800 uppercase tracking-wider').text('Alokasi Barang Masuk');
@@ -850,7 +792,7 @@ function formatSelect2BarangSelection(option) {
 function renderItemOptions(selectEl) {
     let jenis = $('input[name="jenis_transaksi"]:checked').val();
     let currentSelectedVal = $(selectEl).val();
-    let gudangId = (jenis === 'PINDAH') ? $('#selectGudangAsalPindah').val() : $('#selectGudangStandard').val();
+    let gudangId = $('#selectGudangStandard').val();
 
     let optionsHtml = '<option value="">Pilih Barang...</option>';
     let validCount = 0;
@@ -901,7 +843,7 @@ function renderItemOptions(selectEl) {
             optionsHtml = '<option value="">-- Belum Ada Data Barang Master --</option>';
         }
     } else {
-        // Untuk Barang Keluar & Pindah Gudang: Tampilkan hanya barang yang ada di gudang terpilih dengan stok > 0
+        // Untuk Barang Keluar: Tampilkan hanya barang yang ada di gudang terpilih dengan stok > 0
         let barangs = (gudangId && gudangDataMap[gudangId]) ? gudangDataMap[gudangId] : [];
         if (barangs.length > 0) {
             barangs.forEach(b => {
@@ -988,43 +930,30 @@ function checkRowPemasanganVisibility(selectEl, isBarangChange = false) {
     const tipe = $selectedOpt.data('tipe') || 'stok';
     const $box = $row.find('.pemasangan-item-box');
 
-    if ((jenis === 'KELUAR' || jenis === 'PINDAH') && barangId && barangId !== '' && tipe === 'aset') {
+    if (jenis === 'KELUAR' && barangId && barangId !== '' && tipe === 'aset') {
         $box.removeClass('hidden');
 
-        if (jenis === 'PINDAH') {
-            // Tampilan Khusus Pindah Gudang (Tema Sky / Amber)
-            $box.removeClass('bg-rose-50/40 border-rose-200/60').addClass('bg-sky-50/40 border-sky-200/60');
-            $box.find('.header-pemasangan-box').removeClass('border-rose-200/60').addClass('border-sky-200/60');
-            $box.find('.title-pemasangan-box').removeClass('text-rose-800 text-amber-900').addClass('text-sky-900').html('<i class="fa-solid fa-barcode text-sky-600 me-1.5"></i> MUTASI KODE ASET FISIK PINDAH GUDANG');
-            $box.find('.badge-pemasangan-box').removeClass('bg-rose-100 text-rose-700 bg-amber-100 text-amber-800').addClass('bg-sky-100 text-sky-800').text('Mutasi Aset Antar Gudang');
-            $box.find('.label-pilih-unit-title').html('<i class="fa-solid fa-qrcode text-amber-600"></i> PILIH / SCAN UNIT KODE ASET FISIK YANG DIPINDAHKAN <span class="text-rose-500">*</span>');
-            
-            // Sembunyikan notice hold & field pelanggan & peta GIS pada pindah gudang
-            $box.find('.notice-hold-aset').addClass('hidden');
-            $box.find('.form-pelanggan-gis-box').addClass('hidden');
-        } else {
-            // Tampilan Khusus Barang Keluar
-            const statusKeluar = $('#selectStatusTransaksi').val();
-            $box.removeClass('bg-sky-50/40 border-sky-200/60').addClass('bg-rose-50/40 border-rose-200/60');
-            $box.find('.header-pemasangan-box').removeClass('border-sky-200/60').addClass('border-rose-200/60');
-            $box.find('.label-pilih-unit-title').html('<i class="fa-solid fa-qrcode text-amber-600"></i> PILIH UNIT KODE ASET FISIK YANG DIKELUARKAN <span class="text-rose-500">*</span>');
+        // Tampilan Khusus Barang Keluar
+        const statusKeluar = $('#selectStatusTransaksi').val();
+        $box.removeClass('bg-sky-50/40 border-sky-200/60').addClass('bg-rose-50/40 border-rose-200/60');
+        $box.find('.header-pemasangan-box').removeClass('border-sky-200/60').addClass('border-rose-200/60');
+        $box.find('.label-pilih-unit-title').html('<i class="fa-solid fa-qrcode text-amber-600"></i> PILIH UNIT KODE ASET FISIK YANG DIKELUARKAN <span class="text-rose-500">*</span>');
 
-            if (statusKeluar === 'Hold') {
-                $box.find('.title-pemasangan-box').removeClass('text-sky-900 text-rose-800').addClass('text-amber-900').html('<i class="fa-solid fa-clock-rotate-left text-amber-600 me-1.5"></i> PENGELUARAN ASET FISIK (HOLD)');
-                $box.find('.badge-pemasangan-box').removeClass('bg-rose-100 text-rose-700 bg-sky-100 text-sky-800').addClass('bg-amber-100 text-amber-800').text('Update di Manajemen Aset');
-                
-                // Sembunyikan field pelanggan & GIS
-                $box.find('.form-pelanggan-gis-box').addClass('hidden');
-                $box.find('.notice-hold-aset').removeClass('hidden');
-            } else {
-                $box.find('.title-pemasangan-box').removeClass('text-sky-900 text-amber-900').addClass('text-rose-800').html('INFORMASI PEMASANGAN ASET LAPANGAN & LOKASI GIS');
-                $box.find('.badge-pemasangan-box').removeClass('bg-sky-100 text-sky-800 bg-amber-100 text-amber-800').addClass('bg-rose-100 text-rose-700').text('Terhubung Ke Peta Aset');
-                
-                // Tampilkan field pelanggan & GIS
-                $box.find('.notice-hold-aset').addClass('hidden');
-                $box.find('.form-pelanggan-gis-box').removeClass('hidden');
-                initMapPickerRow(rowId);
-            }
+        if (statusKeluar === 'Hold') {
+            $box.find('.title-pemasangan-box').removeClass('text-sky-900 text-rose-800').addClass('text-amber-900').html('<i class="fa-solid fa-clock-rotate-left text-amber-600 me-1.5"></i> PENGELUARAN ASET FISIK (HOLD)');
+            $box.find('.badge-pemasangan-box').removeClass('bg-rose-100 text-rose-700 bg-sky-100 text-sky-800').addClass('bg-amber-100 text-amber-800').text('Update di Manajemen Aset');
+            
+            // Sembunyikan field pelanggan & GIS
+            $box.find('.form-pelanggan-gis-box').addClass('hidden');
+            $box.find('.notice-hold-aset').removeClass('hidden');
+        } else {
+            $box.find('.title-pemasangan-box').removeClass('text-sky-900 text-amber-900').addClass('text-rose-800').html('INFORMASI PEMASANGAN ASET LAPANGAN & LOKASI GIS');
+            $box.find('.badge-pemasangan-box').removeClass('bg-sky-100 text-sky-800 bg-amber-100 text-amber-800').addClass('bg-rose-100 text-rose-700').text('Terhubung Ke Peta Aset');
+            
+            // Tampilkan field pelanggan & GIS
+            $box.find('.notice-hold-aset').addClass('hidden');
+            $box.find('.form-pelanggan-gis-box').removeClass('hidden');
+            initMapPickerRow(rowId);
         }
 
         renderAsetUnitSelectors(selectEl, isBarangChange);
@@ -1049,7 +978,7 @@ function renderAsetUnitSelectors(selectEl, isBarangChange = false) {
     const $container = $row.find('.container-select-aset-units');
     const $countLabel = $row.find('.label-aset-count');
 
-    if ((jenis !== 'KELUAR' && jenis !== 'PINDAH') || !barangId || tipe !== 'aset') {
+    if (jenis !== 'KELUAR' || !barangId || tipe !== 'aset') {
         $container.empty();
         $countLabel.text('0 Unit Dipilih');
         $row.find('.val-kode-aset').empty();
@@ -1561,7 +1490,7 @@ function updateAllStokHelpers() {
             let jenis = $('input[name="jenis_transaksi"]:checked').val();
             let stokInt = parseInt(stok, 10);
 
-            if ((jenis === 'KELUAR' || jenis === 'PINDAH') && !isNaN(stokInt) && jumlah > stokInt) {
+            if (jenis === 'KELUAR' && !isNaN(stokInt) && jumlah > stokInt) {
                 $inputJumlah.addClass('border-rose-500 bg-rose-50 text-rose-700').removeClass('border-slate-200 bg-white text-slate-900');
                 if ($row.find('.stok-exceeded-warning').length === 0) {
                     $inputJumlah.after(`<div class="stok-exceeded-warning text-[10px] font-bold text-rose-600 mt-1 flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i> Melebihi stok (${stokInt})</div>`);

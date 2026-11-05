@@ -268,6 +268,7 @@
                             <option value="">-- Pilih Gudang Tujuan --</option>
                             @foreach($gudangs as $g)
                                 <option value="{{ $g->id }}"
+                                    {{ old('gudang_id', request('gudang_id')) == $g->id ? 'selected' : '' }}
                                     data-wilayah-id="{{ $g->wilayah_pelayanan_id }}"
                                     data-alamat="{{ $g->alamat_lokasi }}"
                                     data-keterangan="{{ $g->keterangan }}">
@@ -503,7 +504,7 @@
                             <label class="font-heading font-extrabold text-slate-900 text-xs uppercase tracking-wider">CATATAN PEMESANAN</label>
                             <span class="text-[10px] font-semibold text-slate-400 ml-auto">Opsional</span>
                         </div>
-                        <textarea name="catatan" class="w-full flex-1 p-4 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all resize-none" rows="4" placeholder="Tuliskan catatan tambahan mengenai instruksi pengiriman atau jadwal penerimaan stok..."></textarea>
+                        <textarea name="catatan" class="w-full flex-1 p-4 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all resize-none" rows="4" placeholder="Tuliskan catatan tambahan mengenai instruksi pengiriman atau jadwal penerimaan stok...">{{ old('catatan', request('catatan')) }}</textarea>
                     </div>
                 </div>
 
@@ -1268,6 +1269,9 @@ $(document).ready(function() {
                 
                 // Set timeout to ensure select2 and everything is loaded
                 setTimeout(function() {
+                    if ($('#selectGudang').val()) {
+                        $('#selectGudang').trigger('change');
+                    }
                     if(poItems.length > 0) {
                         let firstRow = $('#tbodyBarang tr:first');
                         let firstSelect = firstRow.find('select.select-barang');

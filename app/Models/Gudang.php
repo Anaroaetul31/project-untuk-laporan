@@ -18,10 +18,25 @@ class Gudang extends Model
     protected $fillable = [
         'kode_gudang',
         'nama_gudang',
+        'is_utama',
         'alamat_lokasi',
         'keterangan',
         'wilayah_pelayanan_id',
     ];
+
+    protected $casts = [
+        'is_utama' => 'boolean',
+    ];
+
+    /**
+     * Get the primary / main warehouse
+     */
+    public static function getGudangUtama(): ?self
+    {
+        return static::where('is_utama', true)->first()
+            ?? static::where('nama_gudang', 'like', '%Utama%')->first()
+            ?? static::first();
+    }
 
     public function wilayahPelayanan()
     {
