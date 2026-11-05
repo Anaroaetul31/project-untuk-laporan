@@ -123,20 +123,20 @@
                 </div>
 
                 <!-- TAHAP 1: Ketersediaan di Gudang Utama -->
-                <div class="mb-5 bg-white rounded-2xl border {{ $analisis['utama_sufficient'] ? 'border-emerald-200 bg-emerald-50/20' : 'border-amber-200 bg-amber-50/20' }} p-6 shadow-xs">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200/60">
+                <div class="mb-5 bg-white rounded-2xl border {{ $analisis['utama_sufficient'] ? 'border-emerald-200/90 bg-emerald-50/10' : 'border-amber-200/90 bg-amber-50/10' }} p-5 shadow-xs">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-slate-200/60">
                         <div class="flex items-start gap-3">
-                            <div class="w-10 h-10 rounded-xl {{ $analisis['utama_sufficient'] ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }} flex items-center justify-center text-lg font-bold shrink-0">
+                            <div class="w-9 h-9 rounded-xl {{ $analisis['utama_sufficient'] ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }} flex items-center justify-center text-base font-bold shrink-0">
                                 <i class="fa-solid fa-building-shield"></i>
                             </div>
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <h4 class="font-heading font-black text-slate-900 text-sm">TAHAP 1: GUDANG UTAMA</h4>
+                                    <h4 class="font-heading font-black text-slate-900 text-xs">TAHAP 1: GUDANG UTAMA</h4>
                                     <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase {{ $analisis['utama_sufficient'] ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
                                         {{ $analisis['gudang_utama']?->nama_gudang ?? 'Gudang Utama Pusat' }}
                                     </span>
                                 </div>
-                                <p class="text-xs text-slate-600 mt-1">
+                                <p class="text-[11px] text-slate-600 mt-0.5">
                                     @if($analisis['utama_sufficient'])
                                         <span class="font-bold text-emerald-600"><i class="fa-solid fa-circle-check"></i> STOK TERSEDIA LENGKAP.</span> Seluruh barang yang diminta dapat langsung dipenuhi dan dikirim dari Gudang Utama.
                                     @else
@@ -147,35 +147,74 @@
                         </div>
 
                         <!-- Action untuk Gudang Utama jika cukup dan status belum dikirim -->
-                        @if($analisis['utama_sufficient'] && in_array($pengajuan->status, ['MENUNGGU', 'DIALIHKAN', 'DISETUJUI']))
-                            <form action="{{ route('pengajuan_transfer.approve_send', $pengajuan->id) }}" method="POST" data-confirm-title="Konfirmasi Pengiriman Stok" data-confirm-ok="Ya, Kirim Sekarang" data-confirm-icon="fa-truck-fast" data-confirm-type="brand" onsubmit="return confirm('Kirim barang dari Gudang Utama ke Gudang Pemohon sekarang? Mutasi stok PINDAH akan otomatis dicatat.');">
-                                @csrf
-                                <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-600/20 flex items-center gap-2 whitespace-nowrap cursor-pointer">
-                                    <i class="fa-solid fa-truck-fast"></i>
-                                    ACC & Kirim dari Gudang Utama
-                                </button>
-                            </form>
+                        @if($analisis['utama_sufficient'] && in_array($pengajuan->status, ['MENUNGGU', 'DIALIHKAN', 'DISETUJUI', 'ESKALASI_PO']))
+                            @if($canApprove)
+                                <form action="{{ route('pengajuan_transfer.approve_send', $pengajuan->id) }}" method="POST" data-confirm-title="Konfirmasi Pengiriman Stok" data-confirm-ok="Ya, Kirim Sekarang" data-confirm-icon="fa-truck-fast" data-confirm-type="brand" onsubmit="return confirm('Kirim barang dari Gudang Utama ke Gudang Pemohon sekarang? Mutasi stok PINDAH akan otomatis dicatat.');">
+                                    @csrf
+                                    <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-600/20 flex items-center gap-2 whitespace-nowrap cursor-pointer">
+                                        <i class="fa-solid fa-truck-fast"></i>
+                                        ACC & Kirim dari Gudang Utama
+                                    </button>
+                                </form>
+                            @else
+                                <div class="px-4 py-2 bg-slate-100 border border-slate-200 text-slate-500 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap">
+                                    <i class="fa-solid fa-clock"></i>
+                                    Menunggu Persetujuan Gudang Utama
+                                </div>
+                            @endif
                         @endif
                     </div>
 
-                    <!-- Ringkasan Stok Gudang Utama -->
-                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                        @foreach($analisis['utama_items'] as $item)
-                            <div class="p-3 bg-white rounded-xl border border-slate-200/80 flex items-center justify-between">
-                                <div>
-                                    <p class="text-xs font-bold text-slate-800 truncate max-w-[180px]">{{ $item['nama_barang'] }}</p>
-                                    <span class="text-[10px] text-slate-400 font-mono">{{ $item['kode_barang'] }}</span>
-                                </div>
-                                <div class="text-right">
-                                    <div class="text-xs font-black {{ $item['is_cukup'] ? 'text-emerald-600' : 'text-rose-600' }}">
-                                        {{ $item['stok_tersedia'] }} / {{ $item['qty_diminta'] }} {{ $item['satuan'] }}
-                                    </div>
-                                    <span class="text-[9px] font-bold uppercase {{ $item['is_cukup'] ? 'text-emerald-500' : 'text-rose-500' }}">
-                                        {{ $item['is_cukup'] ? 'Tersedia' : 'Kurang ' . $item['selisih'] }}
-                                    </span>
-                                </div>
-                            </div>
-                        @endforeach
+                    <!-- Ringkasan Stok Gudang Utama (Horizontal Row Table Presisi) -->
+                    <div class="mt-4 bg-white rounded-xl border border-slate-200/80 shadow-2xs overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                                    <th class="py-2.5 px-4 w-12 text-center">No</th>
+                                    <th class="py-2.5 px-4">Nama Barang & Kode</th>
+                                    <th class="py-2.5 px-4 text-center w-36">Kebutuhan (Diminta)</th>
+                                    <th class="py-2.5 px-4 text-center w-40">Stok di Gudang Utama</th>
+                                    <th class="py-2.5 px-4 text-center w-36">Status Ketersediaan</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-xs font-medium">
+                                @foreach($analisis['utama_items'] as $idx => $item)
+                                    <tr class="hover:bg-slate-50/70 transition-colors {{ !$item['is_cukup'] ? 'bg-rose-50/30' : '' }}">
+                                        <td class="py-3 px-4 text-center font-bold text-slate-400 text-[11px]">{{ $idx + 1 }}</td>
+                                        <td class="py-3 px-4">
+                                            <div class="font-black text-slate-900 text-xs">{{ $item['nama_barang'] }}</div>
+                                            <span class="text-[10px] text-slate-400 font-mono tracking-tight">{{ $item['kode_barang'] }}</span>
+                                        </td>
+                                        <td class="py-3 px-4 text-center">
+                                            <span class="inline-flex items-center px-3 py-1 rounded-lg bg-slate-100 text-slate-800 font-black text-xs border border-slate-200">
+                                                {{ $item['qty_diminta'] }} <span class="font-normal text-[10px] text-slate-500 ml-1">{{ $item['satuan'] }}</span>
+                                            </span>
+                                        </td>
+                                        <td class="py-3 px-4 text-center">
+                                            <span class="inline-flex items-center px-3 py-1 rounded-lg {{ $item['is_cukup'] ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 font-black' : 'bg-rose-50 text-rose-800 border border-rose-200 font-black' }} text-xs">
+                                                {{ $item['stok_tersedia'] }} <span class="font-normal text-[10px] ml-1">{{ $item['satuan'] }}</span>
+                                            </span>
+                                        </td>
+                                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                                            @if($item['is_cukup'])
+                                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                                    <i class="fa-solid fa-circle-check text-[10px]"></i> Stok Cukup
+                                                </span>
+                                            @else
+                                                <div class="inline-flex flex-col items-center gap-1">
+                                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase bg-rose-100 text-rose-800 border border-rose-200">
+                                                        <i class="fa-solid fa-triangle-exclamation text-[10px]"></i> Kurang {{ $item['selisih'] }} {{ $item['satuan'] }}
+                                                    </span>
+                                                    <span class="text-[10px] font-bold text-blue-600 flex items-center gap-1">
+                                                        <i class="fa-solid fa-cart-shopping text-[9px]"></i> Perlu PO
+                                                    </span>
+                                                </div>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 
@@ -214,15 +253,20 @@
                                         <!-- Preview item stok di cabang ini -->
                                         <div class="flex flex-wrap gap-2 mt-2">
                                             @foreach($cabang['items'] as $it)
-                                                <span class="text-[10px] px-2 py-1 rounded bg-white border border-slate-200 text-slate-600 font-medium">
-                                                    {{ $it['nama_barang'] }}: 
-                                                    <strong class="{{ $it['is_cukup'] ? 'text-emerald-600' : 'text-rose-600' }}">{{ $it['stok_tersedia'] }}</strong>/{{ $it['qty_diminta'] }}
+                                                <span class="text-[11px] px-2.5 py-1 rounded-lg bg-white border {{ $it['is_cukup'] ? 'border-slate-200 text-slate-700' : 'border-rose-200 bg-rose-50/40 text-rose-700' }} font-medium inline-flex items-center gap-1.5 shadow-2xs">
+                                                    <span>{{ $it['nama_barang'] }}:</span> 
+                                                    <span>Stok <strong>{{ $it['stok_tersedia'] }}</strong> {{ $it['satuan'] }}</span>
+                                                    @if($it['is_cukup'])
+                                                        <span class="text-[10px] font-bold text-emerald-600">(Cukup)</span>
+                                                    @else
+                                                        <span class="text-[10px] font-bold text-rose-600">(Kurang {{ $it['selisih'] }} {{ $it['satuan'] }})</span>
+                                                    @endif
                                                 </span>
                                             @endforeach
                                         </div>
                                     </div>
 
-                                    @if(in_array($pengajuan->status, ['MENUNGGU', 'DIALIHKAN']))
+                                    @if(in_array($pengajuan->status, ['MENUNGGU', 'DIALIHKAN', 'ESKALASI_PO']) && $canApprove)
                                         <div class="flex items-center gap-2 shrink-0">
                                             @if($pengajuan->gudang_penyedia_id === $cabang['gudang']->id && $cabang['is_cukup_semua'])
                                                 <!-- Jika cabang ini sudah menjadi penyedia aktif dan stok cukup -> bisa langsung kirim -->
@@ -391,7 +435,7 @@
                 </a>
             </div>
 
-            @if(in_array($pengajuan->status, ['MENUNGGU', 'DIALIHKAN']))
+            @if(in_array($pengajuan->status, ['MENUNGGU', 'DIALIHKAN', 'ESKALASI_PO']) && $canApprove)
                 <div class="flex items-center gap-3 w-full sm:w-auto">
                     <!-- Tolak Form -->
                     <form action="{{ route('pengajuan_transfer.reject', $pengajuan->id) }}" method="POST" data-confirm-title="Konfirmasi Penolakan" data-confirm-ok="Ya, Tolak Pengajuan" data-confirm-icon="fa-xmark" data-confirm-type="danger" onsubmit="return confirm('Apakah Anda yakin ingin menolak surat pengajuan ini?');">
@@ -401,10 +445,12 @@
                         </button>
                     </form>
 
-                    <!-- Tombol Cepat Eskalasi PO jika diinginkan manual -->
-                    <a href="{{ route('pengajuan_transfer.eskalasi_po', $pengajuan->id) }}" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs transition-colors flex items-center gap-2 shadow-xs cursor-pointer">
-                        <i class="fa-solid fa-cart-shopping"></i> Eskalasi ke PO
-                    </a>
+                    <!-- Tombol Cepat Eskalasi PO jika stok memang belum cukup -->
+                    @if(!$analisis['utama_sufficient'] && !$analisis['ada_cabang_cukup'])
+                        <a href="{{ route('pengajuan_transfer.eskalasi_po', $pengajuan->id) }}" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs transition-colors flex items-center gap-2 shadow-xs cursor-pointer">
+                            <i class="fa-solid fa-cart-shopping"></i> Eskalasi ke PO
+                        </a>
+                    @endif
                 </div>
             @endif
         </div>

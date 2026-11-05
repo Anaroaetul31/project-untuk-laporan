@@ -1,6 +1,128 @@
 @extends('layouts.app')
 @section('title', 'Tambah Pegawai Baru - Stoknesia')
 
+@section('styles')
+<!-- Select2 CSS for Searchable Dropdown -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    /* Select2 Modern Tailwind Styling - FiberTrust Theme */
+    .select2-container {
+        width: 100% !important;
+    }
+    .select2-container--default .select2-selection--single {
+        background-color: #f8fafc !important; /* bg-slate-50 */
+        border: 1px solid #e2e8f0 !important; /* border-slate-200 */
+        border-radius: 0.75rem !important; /* rounded-xl */
+        height: 42px !important;
+        display: flex;
+        align-items: center;
+        padding-left: 1rem !important;
+        padding-right: 2.25rem !important;
+        position: relative !important;
+        transition: all 0.2s ease;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #0f172a !important; /* text-slate-900 */
+        font-size: 0.875rem !important; /* text-sm */
+        font-weight: 500;
+        line-height: 40px !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        width: 100% !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__placeholder {
+        color: #94a3b8 !important; /* text-slate-400 */
+    }
+    .select2-container--default .select2-selection--single .select2-selection__clear {
+        position: absolute !important;
+        right: 26px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        margin: 0 !important;
+        float: none !important;
+        z-index: 2 !important;
+        color: #94a3b8 !important;
+        font-size: 1rem !important;
+        line-height: 1 !important;
+        cursor: pointer;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+        color: #e42558 !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px !important;
+        right: 12px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        border-color: #64748b transparent transparent transparent !important;
+    }
+    .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+        border-color: transparent transparent #64748b transparent !important;
+    }
+    .select2-container--default.select2-container--focus .select2-selection--single,
+    .select2-container--default.select2-container--open .select2-selection--single {
+        background-color: #ffffff !important;
+        border-color: #e42558 !important; /* brand pink/rose primary */
+        box-shadow: 0 0 0 3px rgba(228, 37, 88, 0.15) !important;
+        outline: none !important;
+    }
+    .select2-dropdown {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 0.75rem !important;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15) !important;
+        overflow: hidden !important;
+        font-size: 0.8125rem !important;
+        z-index: 9999 !important;
+        padding: 4px !important;
+        background: #ffffff !important;
+    }
+    .select2-results__options {
+        max-height: 250px !important;
+        overflow-y: auto !important;
+        padding: 4px !important;
+    }
+    .select2-results__option {
+        padding: 8px 12px !important;
+        font-size: 0.8125rem !important;
+        font-weight: 500 !important;
+        border-radius: 0.5rem !important;
+        margin-bottom: 2px !important;
+        color: #0f172a !important;
+    }
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+        background-color: #e42558 !important; /* brand primary */
+        color: #ffffff !important;
+    }
+    .select2-container--default .select2-results__option[aria-selected="true"] {
+        background-color: #fdf2f5 !important;
+        color: #cd1c46 !important;
+        font-weight: 700 !important;
+    }
+    .select2-search--dropdown {
+        padding: 8px !important;
+    }
+    .select2-search__field {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 0.5rem !important;
+        padding: 7px 12px !important;
+        font-size: 0.8125rem !important;
+        outline: none !important;
+        color: #0f172a !important;
+        background-color: #ffffff !important;
+    }
+    .select2-search__field:focus {
+        border-color: #e42558 !important;
+        box-shadow: 0 0 0 2px rgba(228, 37, 88, 0.15) !important;
+    }
+    .select2-selection__rendered, 
+    .select2-results__option {
+        color: #0f172a !important;
+    }
+</style>
+@endsection
+
 @section('content')
 
 <x-page-header
@@ -65,7 +187,7 @@
                 <!-- Jabatan -->
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-2">Jabatan <span class="text-rose-500">*</span></label>
-                    <select name="roles[]" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all text-slate-600">
+                    <select name="roles[]" id="selectJabatan" required class="w-full">
                         <option value="">Pilih Jabatan</option>
                         @foreach($roles as $role)
                             <option value="{{ $role->name }}" {{ (is_array(old('roles')) && in_array($role->name, old('roles'))) ? 'selected' : '' }}>
@@ -78,8 +200,8 @@
                 <!-- Wilayah Pelayanan -->
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-2">Wilayah Pelayanan <span class="text-rose-500">*</span></label>
-                    <select name="wilayah_pelayanan_id" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all text-slate-600">
-                        <option value="">Pilih Wilayah</option>
+                    <select name="wilayah_pelayanan_id" id="selectWilayahPelayanan" required class="w-full">
+                        <option value="">Pilih Wilayah Pelayanan</option>
                         @foreach($wilayahs as $wilayah)
                             <option value="{{ $wilayah->id }}" {{ old('wilayah_pelayanan_id') == $wilayah->id ? 'selected' : '' }}>
                                 {{ $wilayah->nama_wilayah }}
@@ -216,7 +338,26 @@
     </div>
 </form>
 
+@endsection
+
+@section('scripts')
+<!-- Select2 JS for Searchable Dropdown -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+$(document).ready(function() {
+    $('#selectJabatan').select2({
+        placeholder: 'Pilih Jabatan',
+        allowClear: true,
+        width: '100%'
+    });
+
+    $('#selectWilayahPelayanan').select2({
+        placeholder: 'Pilih Wilayah Pelayanan',
+        allowClear: true,
+        width: '100%'
+    });
+});
+
 function setZoom(val) {
     val = Math.max(1, Math.min(2.5, parseFloat(val) || 1));
     const formatted = val.toFixed(2);

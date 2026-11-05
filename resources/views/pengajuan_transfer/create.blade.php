@@ -183,7 +183,7 @@
                                 <select name="gudang_pemohon_id" id="selectGudangPemohon" class="w-full" required>
                                     <option value="">-- Pilih Gudang Pemohon --</option>
                                     @foreach($gudangList as $g)
-                                        <option value="{{ $g->id }}" {{ old('gudang_pemohon_id') == $g->id ? 'selected' : '' }}>
+                                        <option value="{{ $g->id }}" {{ old('gudang_pemohon_id', $defaultGudangPemohonId) == $g->id ? 'selected' : '' }}>
                                             {{ $g->nama_gudang }} ({{ $g->kode_gudang }})
                                         </option>
                                     @endforeach

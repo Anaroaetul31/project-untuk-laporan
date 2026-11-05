@@ -195,5 +195,40 @@ class PengajuanTransfer extends Model
             'po_items_json' => json_encode($poItems),
         ];
     }
+
+    /**
+     * Memeriksa apakah user saat ini memiliki wewenang untuk menyetujui (ACC/Kirim/Alihkan/Tolak) pengajuan transfer.
+     * Aturan:
+     * 1. Super Admin dan Manager Purchasing selalu memiliki wewenang approval.
+     * 2. User pemohon (staff cabang pemohon) TIDAK BOLEH meng-ACC pengajuannya sendiri.
+     * 3. Jika user bukan Super Admin / Manager, hanya staf dari gudang penyedia yang boleh meng-ACC pengiriman barang dari gudangnya.
+     */
+    public function canUserApprove(?User $user = null): bool
+    {
+        $user = $user ?? auth()->user();
+        if (!$user) return false;
+
+        // Super Admin selalu berhak
+        if ($user->hasRole('Super Admin')) return true;
+
+        // Manager (Purchasing / Operasional) selalu berhak
+        if ($user->hasRole('Manager Purchasing') || $user->hasRole('Manager') || $user->can('approve_po')) return true;
+
+        // Pemohon tidak boleh meng-ACC permintaannya sendiri
+        if ((int)$user->id === (int)$this->user_pemohon_id) return false;
+
+        // Jika user memiliki wilayah pelayanan yang sama dengan gudang pemohon, ia adalah pihak pemohon -> tidak boleh ACC
+        if ($user->wilayah_pelayanan_id && $this->gudangPemohon && (int)$user->wilayah_pelayanan_id === (int)$this->gudangPemohon->wilayah_pelayanan_id) {
+            return false;
+        }
+
+        // Staf Gudang Penyedia (gudang yang diminta mengirimkan stok) memiliki wewenang untuk konfirmasi ACC & kirim
+        if ($this->gudangPenyedia && $user->wilayah_pelayanan_id && (int)$user->wilayah_pelayanan_id === (int)$this->gudangPenyedia->wilayah_pelayanan_id) {
+            return $user->hasAnyPermission(['kelola_transaksi_gudang', 'kelola_pengajuan_transfer', 'kelola_gudang']);
+        }
+
+        return false;
+    }
 }
+
 

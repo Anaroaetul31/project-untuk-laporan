@@ -23,7 +23,22 @@ class PengajuanTransferController extends Controller
     {
         abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasAnyPermission(['view_gudang', 'view_transaksi_gudang']), 403, 'Akses ditolak.');
 
+        $user = Auth::user();
+        $isSuperAdmin = $user->hasRole('Super Admin');
+        $wilayahId = $user->wilayah_pelayanan_id;
+
         $query = PengajuanTransfer::with(['gudangPemohon', 'gudangPenyedia', 'userPemohon', 'details.barang']);
+
+        // Jika bukan Super Admin dan memiliki wilayah pelayanan, filter data pengajuan berdasarkan wilayah pelayanan gudang pemohon/penyedia atau user pemohon
+        if (!$isSuperAdmin && $wilayahId) {
+            $query->where(function ($q) use ($wilayahId, $user) {
+                $q->whereHas('gudangPemohon', function ($g) use ($wilayahId) {
+                    $g->where('wilayah_pelayanan_id', $wilayahId);
+                })->orWhereHas('gudangPenyedia', function ($g) use ($wilayahId) {
+                    $g->where('wilayah_pelayanan_id', $wilayahId);
+                })->orWhere('user_pemohon_id', $user->id);
+            });
+        }
 
         // Filter search
         if ($request->filled('search')) {
@@ -62,13 +77,19 @@ class PengajuanTransferController extends Controller
             $query->whereDate('tanggal_pengajuan', '<=', $request->tanggal_akhir);
         }
 
-        $totalPengajuan = PengajuanTransfer::count();
-        $menungguCount = PengajuanTransfer::whereIn('status', ['MENUNGGU', 'DIALIHKAN'])->count();
-        $dikirimCount = PengajuanTransfer::whereIn('status', ['DIKIRIM', 'SELESAI'])->count();
-        $eskalasiPoCount = PengajuanTransfer::where('status', 'ESKALASI_PO')->count();
+        $baseCountQuery = clone $query;
+        $totalPengajuan = (clone $baseCountQuery)->count();
+        $menungguCount = (clone $baseCountQuery)->whereIn('status', ['MENUNGGU', 'DIALIHKAN'])->count();
+        $dikirimCount = (clone $baseCountQuery)->whereIn('status', ['DIKIRIM', 'SELESAI'])->count();
+        $eskalasiPoCount = (clone $baseCountQuery)->where('status', 'ESKALASI_PO')->count();
 
         $transfers = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
-        $gudangList = Gudang::orderBy('nama_gudang')->get();
+
+        $gudangQuery = Gudang::orderBy('nama_gudang');
+        if (!$isSuperAdmin && $wilayahId) {
+            $gudangQuery->where('wilayah_pelayanan_id', $wilayahId);
+        }
+        $gudangList = $gudangQuery->get();
 
         return view('pengajuan_transfer.index', compact(
             'transfers',
@@ -87,12 +108,29 @@ class PengajuanTransferController extends Controller
     {
         abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasAnyPermission(['kelola_transaksi_gudang', 'kelola_gudang']), 403, 'Akses ditolak.');
 
-        $gudangList = Gudang::orderBy('nama_gudang')->get();
+        $user = Auth::user();
+        $isSuperAdmin = $user->hasRole('Super Admin');
+        $wilayahId = $user->wilayah_pelayanan_id;
+
+        $gudangQuery = Gudang::orderBy('nama_gudang');
+        // Jika user bukan Super Admin dan terikat wilayah pelayanan, batasi opsi gudang pemohon ke gudang di wilayah pelayanannya
+        if (!$isSuperAdmin && $wilayahId) {
+            $gudangQuery->where('wilayah_pelayanan_id', $wilayahId);
+        }
+        $gudangList = $gudangQuery->get();
+
+        // Cari default gudang pemohon sesuai wilayah pelayanan user
+        $defaultGudangPemohonId = null;
+        if ($wilayahId) {
+            $gudangWilayah = Gudang::where('wilayah_pelayanan_id', $wilayahId)->first();
+            $defaultGudangPemohonId = $gudangWilayah?->id;
+        }
+
         $gudangUtama = Gudang::getGudangUtama();
         $barangList = Barang::orderBy('nama_barang')->get();
         $nextKode = LayananKodeOtomatis::buatKodePengajuanTransfer();
 
-        return view('pengajuan_transfer.create', compact('gudangList', 'gudangUtama', 'barangList', 'nextKode'));
+        return view('pengajuan_transfer.create', compact('gudangList', 'gudangUtama', 'barangList', 'nextKode', 'defaultGudangPemohonId'));
     }
 
     /**
@@ -194,8 +232,9 @@ class PengajuanTransferController extends Controller
         ])->findOrFail($id);
 
         $analisis = $pengajuan->analisisKetersediaanMultiGudang();
+        $canApprove = $pengajuan->canUserApprove(Auth::user());
 
-        return view('pengajuan_transfer.show', compact('pengajuan', 'analisis'));
+        return view('pengajuan_transfer.show', compact('pengajuan', 'analisis', 'canApprove'));
     }
 
     /**
@@ -205,12 +244,17 @@ class PengajuanTransferController extends Controller
     {
         abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasAnyPermission(['kelola_transaksi_gudang', 'kelola_gudang']), 403, 'Akses ditolak.');
 
+        $pengajuan = PengajuanTransfer::with(['gudangPemohon', 'gudangPenyedia'])->findOrFail($id);
+
+        // Validasi otoritas: pemohon tidak boleh mengalihkan sendiri tanpa hak approval
+        if (!$pengajuan->canUserApprove(Auth::user())) {
+            return redirect()->back()->with('error', 'Akses ditolak. Anda adalah pihak pemohon dan tidak memiliki wewenang untuk menyetujui atau mengalihkan pengajuan ini.');
+        }
+
         $request->validate([
             'gudang_baru_id' => 'required|exists:gudangs,id',
             'alasan_pengalihan' => 'nullable|string',
         ]);
-
-        $pengajuan = PengajuanTransfer::findOrFail($id);
 
         if (in_array($pengajuan->status, ['DIKIRIM', 'SELESAI', 'DITOLAK'])) {
             return redirect()->back()->with('error', 'Status pengajuan ini tidak dapat diubah lagi.');
@@ -244,6 +288,11 @@ class PengajuanTransferController extends Controller
         abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasAnyPermission(['kelola_transaksi_gudang', 'kelola_gudang']), 403, 'Akses ditolak.');
 
         $pengajuan = PengajuanTransfer::with(['details.barang', 'gudangPemohon', 'gudangPenyedia'])->findOrFail($id);
+
+        // Validasi otoritas: pemohon tidak boleh meng-ACC sendiri
+        if (!$pengajuan->canUserApprove(Auth::user())) {
+            return redirect()->back()->with('error', 'Akses ditolak. Anda adalah pihak pemohon dan tidak memiliki wewenang untuk menyetujui (ACC) pengajuan ini.');
+        }
 
         if (in_array($pengajuan->status, ['DIKIRIM', 'SELESAI', 'DITOLAK'])) {
             return redirect()->back()->with('error', 'Status pengajuan ini sudah ' . $pengajuan->status . ' dan tidak dapat diproses lagi.');
@@ -326,6 +375,34 @@ class PengajuanTransferController extends Controller
                 if ($barang) {
                     $totalStok = GudangBarang::where('barang_id', $bId)->sum('stok');
                     $barang->update(['stok' => $totalStok]);
+
+                    // Jika barang bertipe 'aset', mutasikan aset fisik sejumlah qty dari Gudang Penyedia ke Gudang Pemohon
+                    if ($barang->tipe_item === 'aset') {
+                        $wilayahPemohonId = $pengajuan->gudangPemohon?->wilayah_pelayanan_id;
+
+                        // Cari aset yang tersedia di gudang penyedia
+                        $assetsToMove = \App\Models\Aset::where('barang_id', $bId)
+                            ->where('gudang_id', $gudangPenyediaId)
+                            ->where('status', 'tersedia')
+                            ->orderBy('id', 'asc')
+                            ->limit($qty)
+                            ->get();
+
+                        foreach ($assetsToMove as $astItem) {
+                            $astItem->update([
+                                'gudang_id' => $gudangPemohonId,
+                                'wilayah_pelayanan_id' => $wilayahPemohonId ?? $astItem->wilayah_pelayanan_id,
+                                'catatan' => trim(($astItem->catatan ?? '') . ' | Mutasi Transfer ' . $kodeWT . ' (' . $pengajuan->kode_pengajuan . ')'),
+                            ]);
+
+                            \App\Models\RiwayatAset::create([
+                                'aset_id' => $astItem->id,
+                                'aksi' => 'ditarik',
+                                'keterangan' => 'Mutasi transfer antar-gudang dari ' . ($pengajuan->gudangPenyedia->nama_gudang ?? 'Gudang Penyedia') . ' ke ' . ($pengajuan->gudangPemohon->nama_gudang ?? 'Gudang Pemohon') . ' via Transaksi ' . $kodeWT,
+                                'user_id' => Auth::id(),
+                            ]);
+                        }
+                    }
                 }
             }
 
@@ -388,7 +465,12 @@ class PengajuanTransferController extends Controller
     {
         abort_unless(Auth::user()->hasRole('Super Admin') || Auth::user()->hasAnyPermission(['kelola_transaksi_gudang', 'kelola_gudang']), 403, 'Akses ditolak.');
 
-        $pengajuan = PengajuanTransfer::findOrFail($id);
+        $pengajuan = PengajuanTransfer::with(['gudangPemohon', 'gudangPenyedia'])->findOrFail($id);
+
+        // Validasi otoritas: hanya yang berwenang approve/manager/super admin yang boleh menolak
+        if (!$pengajuan->canUserApprove(Auth::user())) {
+            return redirect()->back()->with('error', 'Akses ditolak. Anda tidak memiliki wewenang untuk menolak surat pengajuan ini.');
+        }
 
         if (in_array($pengajuan->status, ['DIKIRIM', 'SELESAI'])) {
             return redirect()->back()->with('error', 'Hanya pengajuan yang belum dikirim yang dapat ditolak.');

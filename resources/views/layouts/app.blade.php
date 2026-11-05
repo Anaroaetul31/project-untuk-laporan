@@ -329,6 +329,7 @@
                         </a>
                         @endcanany
                         @can('view_barang')
+                        <a href="{{ route('barang.index') }}" title="Daftar Barang" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('barang.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-boxes-stacked text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Daftar Barang</span>
                         </a>

@@ -444,6 +444,7 @@ class TransaksiGudangController extends Controller
         }
         $transaksi = $query->findOrFail($id);
 
+        // 1. Cari aset yang spesifik tercatat untuk transaksi ini atau surat pengajuan referensinya
         $asets = \App\Models\Aset::with(['barang', 'gudang'])
             ->where(function($q) use ($transaksi) {
                 if ($transaksi->faktur_pemasok_id) {
@@ -453,10 +454,49 @@ class TransaksiGudangController extends Controller
                     $q->orWhere('purchase_order_id', $transaksi->purchase_order_id);
                 }
                 $q->orWhere('catatan', 'like', '%' . $transaksi->kode_transaksi . '%');
+                if ($transaksi->kode_referensi) {
+                    $q->orWhere('catatan', 'like', '%' . $transaksi->kode_referensi . '%');
+                }
             })
             ->get();
 
-        if ($asets->isEmpty()) {
+        // 2. Jika transaksi adalah PINDAH (transfer antar-gudang), pastikan unit aset presisi per barang sesuai jumlah mutasi
+        if ($transaksi->jenis_transaksi === 'PINDAH') {
+            $matchedAsets = collect();
+
+            foreach ($transaksi->detailItems as $dItem) {
+                $itemQty = (int) $dItem->jumlah;
+
+                // Ambil aset yang sudah terhubung lewat catatan transaksi/referensi untuk barang ini
+                $linkedAsets = $asets->where('barang_id', $dItem->barang_id)->take($itemQty);
+
+                if ($linkedAsets->count() < $itemQty) {
+                    // Cari tambahan aset yang sudah tiba di gudang tujuan (atau di gudang asal jika baru diproses)
+                    $needed = $itemQty - $linkedAsets->count();
+                    $fallbackAsets = \App\Models\Aset::with(['barang', 'gudang'])
+                        ->where('barang_id', $dItem->barang_id)
+                        ->where(function($qG) use ($transaksi) {
+                            if ($transaksi->gudang_tujuan_id) {
+                                $qG->where('gudang_id', $transaksi->gudang_tujuan_id)
+                                   ->orWhere('gudang_id', $transaksi->gudang_id);
+                            } else {
+                                $qG->where('gudang_id', $transaksi->gudang_id);
+                            }
+                        })
+                        ->whereNotIn('id', $linkedAsets->pluck('id'))
+                        ->orderBy('updated_at', 'desc')
+                        ->take($needed)
+                        ->get();
+
+                    $linkedAsets = $linkedAsets->merge($fallbackAsets);
+                }
+
+                $matchedAsets = $matchedAsets->merge($linkedAsets);
+            }
+
+            $asets = $matchedAsets;
+        } elseif ($asets->isEmpty()) {
+            // Transaksi non-pindah fallback
             $barangIds = $transaksi->detailItems->pluck('barang_id')->toArray();
             $asets = \App\Models\Aset::with(['barang', 'gudang'])
                 ->whereIn('barang_id', $barangIds)
