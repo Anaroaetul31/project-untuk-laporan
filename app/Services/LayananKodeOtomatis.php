@@ -122,4 +122,30 @@ class LayananKodeOtomatis
         }
         return $prefix . str_pad($nextNum, 4, '0', STR_PAD_LEFT);
     }
+
+    /**
+     * Generate automatic Transfer Request code in format: TR/YYYY/MM/001
+     * Resets sequence back to 001 every new month.
+     */
+    public static function buatKodePengajuanTransfer(?Carbon $date = null): string
+    {
+        $targetDate = $date ?? now();
+        $year = $targetDate->format('Y');
+        $month = $targetDate->format('m');
+        $prefix = 'TR/' . $year . '/' . $month . '/';
+
+        $last = \App\Models\PengajuanTransfer::where('kode_pengajuan', 'LIKE', $prefix . '%')
+            ->orderByDesc('id')
+            ->first();
+
+        if ($last) {
+            $parts = explode('/', $last->kode_pengajuan);
+            $lastNum = (int) end($parts);
+            $nextNum = $lastNum + 1;
+        } else {
+            $nextNum = 1;
+        }
+
+        return $prefix . str_pad($nextNum, 3, '0', STR_PAD_LEFT);
+    }
 }
