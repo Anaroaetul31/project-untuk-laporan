@@ -113,9 +113,9 @@
                     
                     @php
                         $groupedPermissions = [
-                            'Master Data' => ['view_barang', 'kelola_barang', 'edit_barang', 'view_pemasok', 'kelola_pemasok', 'view_gudang', 'kelola_gudang', 'kelola_wilayah'],
+                            'Master Data' => ['view_barang', 'kelola_barang', 'view_kategori_barang', 'kelola_kategori_barang', 'edit_barang', 'view_pemasok', 'kelola_pemasok', 'view_gudang', 'kelola_gudang', 'kelola_wilayah'],
                             'Pengadaan & Invoice' => ['view_po', 'buat_po', 'edit_po', 'hapus_po', 'approve_po', 'view_faktur', 'kelola_faktur', 'edit_supplier_invoice'],
-                            'Gudang & Aset' => ['view_transaksi_gudang', 'kelola_transaksi_gudang', 'terima_barang', 'view_aset', 'kelola_aset'],
+                            'Gudang & Aset' => ['view_transaksi_gudang', 'kelola_transaksi_gudang', 'terima_barang', 'view_pengajuan_transfer', 'kelola_pengajuan_transfer', 'view_aset', 'kelola_aset'],
                             'Administrasi & Laporan' => ['lihat_laporan', 'view_pegawai', 'kelola_pegawai', 'lihat_log_aktivitas', 'kelola_wilayah_pelayanan'],
                             'Pengaturan Akses' => ['kelola_jabatan', 'kelola_permission']
                         ];

@@ -310,7 +310,7 @@
 
 
                 <!-- Master Data Menu Group -->
-                @canany(['view_barang', 'view_gudang', 'view_pemasok', 'kelola_wilayah'])
+                @canany(['view_barang', 'view_kategori_barang', 'view_gudang', 'view_pemasok', 'kelola_wilayah'])
                 <div class="sidebar-menu-group space-y-1" data-menu-id="master_data">
                     <button type="button" title="Master Data" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('barang.*') || request()->routeIs('kategori_barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') || request()->routeIs('wilayah_pelayanan.*') ? 'text-brand-400 font-bold bg-brand-600/10 border border-brand-500/30 shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                         <div class="flex items-center gap-3.5">
@@ -322,12 +322,13 @@
 
                     <!-- Submenu Tree Line Container -->
                     <div class="sidebar-submenu ml-4 pl-3.5 border-l border-slate-800/70 space-y-1 py-1 {{ request()->routeIs('barang.*') || request()->routeIs('kategori_barang.*') || request()->routeIs('gudang.*') || request()->routeIs('pemasok.*') || request()->routeIs('wilayah_pelayanan.*') ? '' : 'hidden' }}">
-                        @can('view_barang')
+                        @canany(['view_kategori_barang', 'view_barang'])
                         <a href="{{ route('kategori_barang.index') }}" title="Kategori Barang" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('kategori_barang.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-tags text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Kategori Barang</span>
                         </a>
-                        <a href="{{ route('barang.index') }}" title="Daftar Barang" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('barang.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
+                        @endcanany
+                        @can('view_barang')
                             <i class="fa-solid fa-boxes-stacked text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Daftar Barang</span>
                         </a>
@@ -417,7 +418,7 @@
                 @endcanany
 
                 <!-- Inventory & Assets Menu Group -->
-                @canany(['view_transaksi_gudang', 'view_aset', 'edit_gudang'])
+                @canany(['view_transaksi_gudang', 'view_pengajuan_transfer', 'view_aset', 'edit_gudang'])
                 <div class="sidebar-menu-group space-y-1" data-menu-id="inventory_assets">
                     <button type="button" title="Inventaris & Gudang" class="sidebar-dropdown-toggle w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-200 cursor-pointer {{ request()->routeIs('transaksi_gudang.*') || request()->routeIs('aset.*') || request()->routeIs('permintaan_barang.*') || request()->routeIs('pengajuan_transfer.*') ? 'text-brand-400 font-bold bg-brand-600/10 border border-brand-500/30 shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                         <div class="flex items-center gap-3.5">
@@ -436,12 +437,12 @@
                         </a>
                         @endcan
                         
-                        @can('view_transaksi_gudang')
+                        @canany(['view_pengajuan_transfer', 'view_transaksi_gudang'])
                         <a href="{{ route('pengajuan_transfer.index') }}" title="Transfer Antar Gudang" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('pengajuan_transfer.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">
                             <i class="fa-solid fa-truck-ramp-box text-[11px] w-3.5 text-center"></i>
                             <span class="sidebar-label">Transfer Antar Gudang</span>
                         </a>
-                        @endcan
+                        @endcanany
                         
                         @can('view_aset')
                         <a href="{{ route('aset.index') }}" title="Manajemen Aset" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 {{ request()->routeIs('aset.*') ? 'bg-brand-600/20 text-brand-400 font-bold border border-brand-500/30 shadow-sm shadow-sm' : 'text-white/80 font-medium hover:text-white hover:bg-white/15' }}">

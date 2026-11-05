@@ -34,6 +34,7 @@ class RoleAndPermissionSeeder extends Seeder
         $permissions = [
             // Master Data
             'view_barang', 'kelola_barang', 
+            'view_kategori_barang', 'kelola_kategori_barang',
             'view_pemasok', 'kelola_pemasok', 
             'view_gudang', 'kelola_gudang', 
             'kelola_wilayah',
@@ -44,6 +45,7 @@ class RoleAndPermissionSeeder extends Seeder
             
             // Gudang & Aset
             'view_transaksi_gudang', 'kelola_transaksi_gudang', 'terima_barang',
+            'view_pengajuan_transfer', 'kelola_pengajuan_transfer',
             'view_aset', 'kelola_aset',
             
             // Administrasi
