@@ -682,16 +682,21 @@
 </div>
 
 <!-- Modal Penerimaan Barang -->
-<div id="modalTerimaBarang" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="display:none; background:rgba(15,23,42,0.55); backdrop-filter:blur(4px);">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-card overflow-hidden transition-all transform duration-300">
-        <!-- Header -->
-        <div class="px-5 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <i class="fa-solid fa-boxes-stacked text-base"></i>
-                <h3 class="font-heading font-extrabold text-sm uppercase tracking-wider">Penerimaan Barang</h3>
+<div id="modalTerimaBarang" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="display:none; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px);">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200/80 transition-all transform duration-300">
+        <!-- Header: Clean Dark Slate Header -->
+        <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center text-sm font-bold border border-brand-500/30">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                </div>
+                <div>
+                    <h3 class="font-heading font-extrabold text-sm text-white leading-tight">Penerimaan Barang</h3>
+                    <p class="text-[11px] text-slate-400 font-medium">Konfirmasi kedatangan fisik barang inventaris</p>
+                </div>
             </div>
-            <button type="button" onclick="closeModalTerima()" class="text-white/80 hover:text-white transition-all cursor-pointer">
-                <i class="fa-solid fa-xmark text-lg"></i>
+            <button type="button" onclick="closeModalTerima()" class="text-slate-400 hover:text-white transition-all cursor-pointer">
+                <i class="fa-solid fa-xmark text-base"></i>
             </button>
         </div>
         
@@ -769,12 +774,12 @@
             <div id="previewFotoTerima" class="flex gap-2 overflow-x-auto py-1 hidden">
             </div>
 
-            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="closeModalTerima()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[11px] uppercase tracking-wider rounded-xl transition-all cursor-pointer">
+            <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeModalTerima()" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold text-xs rounded-xl transition-all cursor-pointer">
                     Batal
                 </button>
-                <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] uppercase tracking-wider rounded-xl shadow-md transition-all cursor-pointer">
-                    Terima Barang
+                <button type="submit" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md shadow-brand-600/25 transition-all cursor-pointer flex items-center gap-2">
+                    <i class="fa-solid fa-boxes-stacked"></i> Terima Barang
                 </button>
             </div>
         </form>
@@ -782,16 +787,21 @@
 </div>
 
 <!-- Modal Konfirmasi Pelunasan Pembayaran -->
-<div id="modalKonfirmasiLunasi" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="display:none; background:rgba(15,23,42,0.55); backdrop-filter:blur(4px);">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-card overflow-hidden transition-all transform duration-300">
-        <!-- Header -->
-        <div class="px-5 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <i class="fa-solid fa-credit-card text-base"></i>
-                <h3 class="font-heading font-extrabold text-sm uppercase tracking-wider">Konfirmasi Pelunasan</h3>
+<div id="modalKonfirmasiLunasi" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="display:none; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px);">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200/80 transition-all transform duration-300">
+        <!-- Header: Clean Dark Slate Header Sesuai Desain Standar Sistem -->
+        <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center text-sm font-bold border border-brand-500/30">
+                    <i class="fa-solid fa-credit-card"></i>
+                </div>
+                <div>
+                    <h3 class="font-heading font-extrabold text-sm text-white leading-tight">Konfirmasi Pelunasan</h3>
+                    <p class="text-[11px] text-slate-400 font-medium">Verifikasi pelunasan seluruh tagihan faktur</p>
+                </div>
             </div>
-            <button type="button" onclick="closeModalLunasi()" class="text-white/80 hover:text-white transition-all cursor-pointer">
-                <i class="fa-solid fa-xmark text-lg"></i>
+            <button type="button" onclick="closeModalLunasi()" class="text-slate-400 hover:text-white transition-all cursor-pointer">
+                <i class="fa-solid fa-xmark text-base"></i>
             </button>
         </div>
         
@@ -801,11 +811,11 @@
             @method('PATCH')
 
             <div class="text-center space-y-3">
-                <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mx-auto text-2xl shadow-2xs">
+                <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 border border-brand-100 flex items-center justify-center mx-auto text-2xl shadow-2xs">
                     <i class="fa-solid fa-circle-check"></i>
                 </div>
                 <div>
-                    <h4 class="font-heading font-black text-slate-900 text-base">Lunasi Faktur <span id="modalKodeFaktur" class="font-mono text-emerald-700"></span>?</h4>
+                    <h4 class="font-heading font-black text-slate-900 text-base">Lunasi Faktur <span id="modalKodeFaktur" class="font-mono text-brand-600"></span>?</h4>
                     <p class="text-xs text-slate-500 font-medium mt-1 leading-relaxed">
                         Apakah Anda yakin ingin memproses pelunasan tagihan faktur ini? Status PO akan diperbarui secara otomatis.
                     </p>
@@ -820,16 +830,16 @@
                 </div>
                 <div class="flex justify-between items-center text-slate-600 border-t border-slate-200/60 pt-2">
                     <span class="font-bold">Total Tagihan Pelunasan:</span>
-                    <span id="modalTotalHarga" class="font-extrabold font-mono text-sm text-emerald-700">Rp 0</span>
+                    <span id="modalTotalHarga" class="font-extrabold font-mono text-sm text-brand-600">Rp 0</span>
                 </div>
             </div>
 
             <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-                <button type="button" onclick="closeModalLunasi()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer">
+                <button type="button" onclick="closeModalLunasi()" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold text-xs rounded-xl transition-all cursor-pointer">
                     Batal
                 </button>
-                <button type="submit" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-all cursor-pointer">
-                    <i class="fa-solid fa-check-double me-1.5"></i> Ya, Konfirmasi Lunas
+                <button type="submit" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md shadow-brand-600/25 transition-all cursor-pointer flex items-center gap-2">
+                    <i class="fa-solid fa-check-double"></i> Ya, Konfirmasi Lunas
                 </button>
             </div>
         </form>
@@ -858,24 +868,29 @@
                 : 'Cicilan ke-' . $terminKe . ' dari ' . $jTerminRencana;
         @endphp
 
-        <!-- Header -->
-        <div class="px-5 py-4 bg-gradient-to-r from-indigo-600 to-teal-600 text-white flex items-center justify-between">
-            <div>
-                <p class="text-[10px] font-bold text-indigo-200 uppercase tracking-widest mb-0.5">{{ $faktur->kode_faktur }}</p>
-                <h3 class="font-heading font-extrabold text-base leading-tight">
-                    {{ $isDP ? 'DP / Uang Muka' : 'Cicilan ke-' . $terminKe }}
-                    <span class="text-indigo-200 font-medium text-sm">dari {{ $jTerminRencana }}</span>
-                </h3>
+        <!-- Header: Clean Dark Slate Header Sesuai Desain Standar Sistem -->
+        <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center text-sm font-bold border border-brand-500/30">
+                    <i class="fa-solid fa-credit-card"></i>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">{{ $faktur->kode_faktur }}</p>
+                    <h3 class="font-heading font-extrabold text-sm text-white leading-tight">
+                        {{ $isDP ? 'DP / Uang Muka' : 'Cicilan ke-' . $terminKe }}
+                        <span class="text-slate-400 font-semibold text-xs ml-1">dari {{ $jTerminRencana }}</span>
+                    </h3>
+                </div>
             </div>
-            <button type="button" onclick="closeModalTermin()" class="text-white/70 hover:text-white transition-all cursor-pointer ml-4 shrink-0">
-                <i class="fa-solid fa-xmark text-xl"></i>
+            <button type="button" onclick="closeModalTermin()" class="text-slate-400 hover:text-white transition-all cursor-pointer ml-4 shrink-0">
+                <i class="fa-solid fa-xmark text-base"></i>
             </button>
         </div>
 
         <!-- Info bar: sisa tagihan -->
-        <div class="px-5 py-2.5 bg-indigo-50 border-b border-indigo-100 flex items-center justify-between">
+        <div class="px-6 py-2.5 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
             <span class="text-[11px] font-medium text-slate-500">Sisa Tagihan</span>
-            <strong class="font-mono text-indigo-700 text-sm font-extrabold">Rp {{ number_format($sisaTagihan, 0, ',', '.') }}</strong>
+            <strong class="font-mono text-brand-600 text-sm font-extrabold">Rp {{ number_format($sisaTagihan, 0, ',', '.') }}</strong>
         </div>
 
         <!-- Form -->
@@ -928,13 +943,13 @@
             </div>
 
             <!-- Footer Buttons -->
-            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
                 <button type="button" onclick="closeModalTermin()"
-                    class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-xl transition-all cursor-pointer">
+                    class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold text-xs rounded-xl transition-all cursor-pointer">
                     Batal
                 </button>
                 <button type="submit"
-                    class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-all cursor-pointer flex items-center gap-2">
+                    class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md shadow-brand-600/25 transition-all cursor-pointer flex items-center gap-2">
                     <i class="fa-solid fa-floppy-disk"></i> Simpan Pembayaran
                 </button>
             </div>

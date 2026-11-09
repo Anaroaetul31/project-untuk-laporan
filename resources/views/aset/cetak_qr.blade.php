@@ -62,11 +62,11 @@
             flex-shrink: 0;
             background: #ffffff;
             border-bottom: 1px solid #e2e8f0;
-            padding: 8px 12px;
+            padding: 10px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 6px;
+            gap: 12px;
             overflow-x: auto;
         }
 
@@ -251,11 +251,11 @@
         .studio-canvas {
             flex: 1;
             min-height: 0;
-            padding: 12px;
+            padding: 20px 16px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             overflow-y: auto;
             overflow-x: hidden;
             touch-action: pan-y;
