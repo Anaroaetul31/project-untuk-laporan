@@ -392,6 +392,10 @@
                                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 uppercase">
                                                 <i class="fa-solid fa-cart-shopping"></i> Jalur PO
                                             </span>
+                                        @elseif($pengajuan->status == 'DITOLAK')
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 uppercase">
+                                                <i class="fa-solid fa-xmark"></i> Ditolak
+                                            </span>
                                         @else
                                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 uppercase">
                                                 <i class="fa-solid fa-clock"></i> Menunggu
