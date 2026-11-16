@@ -2,6 +2,123 @@
 
 @section('title', 'Data Barang (Master) - Stoknesia')
 
+@section('styles')
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    /* Select2 Modern Tailwind Styling - FiberTrust Theme */
+    .select2-container {
+        width: 100% !important;
+    }
+    .select2-container--default .select2-selection--single {
+        background-color: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 0.75rem !important;
+        height: 42px !important;
+        display: flex;
+        align-items: center;
+        padding-left: 0.75rem !important;
+        padding-right: 2.25rem !important;
+        position: relative !important;
+        transition: all 0.2s ease;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #1e293b !important;
+        font-size: 0.75rem !important;
+        font-weight: 600;
+        line-height: 40px !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        width: 100% !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__placeholder {
+        color: #94a3b8 !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__clear {
+        position: absolute !important;
+        right: 26px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        margin: 0 !important;
+        float: none !important;
+        z-index: 2 !important;
+        color: #94a3b8 !important;
+        font-size: 0.875rem !important;
+        line-height: 1 !important;
+        cursor: pointer;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+        color: #e11d48 !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px !important;
+        right: 10px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        border-color: #64748b transparent transparent transparent !important;
+    }
+    .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+        border-color: transparent transparent #64748b transparent !important;
+    }
+    .select2-container--default.select2-container--focus .select2-selection--single,
+    .select2-container--default.select2-container--open .select2-selection--single {
+        border-color: #e11d48 !important;
+        box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.1) !important;
+        outline: none !important;
+    }
+    .select2-dropdown {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 0.75rem !important;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15) !important;
+        overflow: hidden !important;
+        font-size: 0.75rem !important;
+        z-index: 99999 !important;
+        padding: 4px !important;
+        background: #ffffff !important;
+    }
+    .select2-results__options {
+        max-height: 220px !important;
+        overflow-y: auto !important;
+        padding: 4px !important;
+    }
+    .select2-results__option {
+        padding: 8px 12px !important;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        border-radius: 0.5rem !important;
+        margin-bottom: 2px !important;
+        color: #0f172a !important;
+    }
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+        background-color: #e11d48 !important;
+        color: #ffffff !important;
+    }
+    .select2-container--default .select2-results__option[aria-selected="true"] {
+        background-color: #fff1f2 !important;
+        color: #be123c !important;
+        font-weight: 700 !important;
+    }
+    .select2-search--dropdown {
+        padding: 6px !important;
+    }
+    .select2-search__field {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 0.5rem !important;
+        padding: 6px 10px !important;
+        font-size: 0.75rem !important;
+        outline: none !important;
+        color: #0f172a !important;
+        background-color: #ffffff !important;
+    }
+    .select2-search__field:focus {
+        border-color: #e11d48 !important;
+        box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.15) !important;
+    }
+</style>
+@endsection
+
 @section('content')
 <!-- Page Header Component -->
 <x-page-header 
@@ -135,7 +252,6 @@
                 <option value="{{ $kat->id }}">{{ $kat->nama_kategori }}</option>
                 @endforeach
             </select>
-            <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none"></i>
         </div>
 
         <!-- Filter Tipe Barang -->
@@ -299,7 +415,7 @@
                 @method('PUT')
                 <div class="p-6 bg-slate-50/70 space-y-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Kategori Barang <span class="text-rose-500">*</span></label>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Kategori Barang <span class="text-rose-500">*</span></label>
                         <select id="edit_kategori_barang_id" name="kategori_barang_id" required class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 cursor-pointer">
                             <option value="">-- Pilih Kategori Barang --</option>
                             @foreach($kategoriList ?? [] as $kat)
@@ -308,15 +424,15 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Nama Barang <span class="text-rose-500">*</span></label>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama Barang <span class="text-rose-500">*</span></label>
                         <input type="text" id="edit_nama_barang" name="nama_barang" value="" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500" required>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Satuan Kemasan <span class="text-rose-500">*</span></label>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Satuan Kemasan <span class="text-rose-500">*</span></label>
                         <input type="text" id="edit_satuan" name="satuan" value="" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500" placeholder="Pcs, Unit, Dus, Roll, Set..." required>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-2">Tipe Barang <span class="text-rose-500">*</span></label>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Tipe Barang <span class="text-rose-500">*</span></label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <!-- Option 1: Aset Tidak Tetap -->
                             <label class="relative flex items-center gap-3 p-3.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-emerald-500 transition-all has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50 has-[:checked]:ring-2 has-[:checked]:ring-emerald-500/20">
@@ -369,7 +485,7 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Kategori Barang <span class="text-rose-500">*</span></label>
-                        <select name="kategori_barang_id" required class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all cursor-pointer">
+                        <select id="tambah_kategori_barang_id" name="kategori_barang_id" required class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all cursor-pointer">
                             <option value="">-- Pilih Kategori Barang --</option>
                             @foreach($kategoriList ?? [] as $kat)
                             <option value="{{ $kat->id }}">{{ $kat->nama_kategori }}</option>
@@ -418,6 +534,8 @@
 @endsection
 
 @section('scripts')
+<!-- Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 let tableBarang = null;
 
@@ -512,7 +630,7 @@ function openModalEditBarang(item) {
     $('#formEditBarang').attr('action', item.update_url || ('/barang/' + item.id));
     $('#edit_kode_barang_label').text(item.kode_barang || '-');
     $('#edit_nama_barang').val(item.nama_barang || '');
-    $('#edit_kategori_barang_id').val(item.kategori_barang_id || '');
+    $('#edit_kategori_barang_id').val(item.kategori_barang_id || '').trigger('change');
     $('#edit_satuan').val(item.satuan || '');
     
     if (item.tipe_item === 'aset') {
@@ -522,10 +640,12 @@ function openModalEditBarang(item) {
     }
 
     $('#modalEditBarang').removeClass('hidden').addClass('flex');
+    $('body').addClass('overflow-hidden');
 }
 
 function closeModalEditBarang() {
     $('#modalEditBarang').addClass('hidden').removeClass('flex');
+    $('body').removeClass('overflow-hidden');
 }
 
 $(document).ready(function() {
@@ -667,6 +787,29 @@ $(document).ready(function() {
     $('#filterTipeItemSelect, #filterKategoriSelect').on('change', function() {
         tableBarang.ajax.reload();
     });
+
+    // Inisialisasi Select2 untuk Kategori Barang
+    if ($.fn.select2) {
+        $('#tambah_kategori_barang_id').select2({
+            dropdownParent: $('#modalTambahBarang'),
+            placeholder: '-- Pilih Kategori Barang --',
+            allowClear: true,
+            width: '100%'
+        });
+
+        $('#edit_kategori_barang_id').select2({
+            dropdownParent: $('#modalEditBarang'),
+            placeholder: '-- Pilih Kategori Barang --',
+            allowClear: true,
+            width: '100%'
+        });
+
+        $('#filterKategoriSelect').select2({
+            placeholder: 'Semua Kategori',
+            allowClear: true,
+            width: '100%'
+        });
+    }
 });
 </script>
 @endsection
