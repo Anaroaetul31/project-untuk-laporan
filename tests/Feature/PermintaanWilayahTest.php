@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Barang;
 use App\Models\Gudang;
+use App\Models\KategoriBarang;
 use App\Models\PermintaanBarang;
 use App\Models\WilayahPelayanan;
 use Illuminate\Database\Schema\Blueprint;
@@ -52,10 +53,18 @@ class PermintaanWilayahTest extends TestCase
             $t->unsignedBigInteger('wilayah_pelayanan_id')->nullable();
             $t->timestamps();
         });
+        Schema::create('kategori_barangs', function (Blueprint $t) {
+            $t->id();
+            $t->string('kode_kategori')->nullable();
+            $t->string('nama_kategori');
+            $t->text('deskripsi')->nullable();
+            $t->timestamps();
+        });
         Schema::create('barang', function (Blueprint $t) {
             $t->id();
             $t->string('kode_barang')->unique();
             $t->string('nama_barang');
+            $t->unsignedBigInteger('kategori_barang_id')->nullable();
             $t->string('satuan')->default('Pcs');
             $t->decimal('harga_beli', 15, 2)->default(0);
             $t->integer('stok')->default(0);
@@ -115,7 +124,7 @@ class PermintaanWilayahTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (['detail_transaksi_gudang', 'transaksi_gudang', 'permintaan_barang_details', 'permintaan_barangs', 'gudang_barang', 'barang', 'gudangs', 'wilayah_pelayanans', 'activity_log'] as $table) {
+        foreach (['detail_transaksi_gudang', 'transaksi_gudang', 'permintaan_barang_details', 'permintaan_barangs', 'gudang_barang', 'barang', 'kategori_barangs', 'gudangs', 'wilayah_pelayanans', 'activity_log'] as $table) {
             Schema::dropIfExists($table);
         }
         parent::tearDown();
@@ -157,6 +166,33 @@ class PermintaanWilayahTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonFragment(['kode_barang' => 'ONT-001'])
             ->assertJsonFragment(['kategori_nama' => null]);
+    }
+
+    public function test_katalog_barang_mengembalikan_kategori_asli(): void
+    {
+        $kategori = KategoriBarang::create(['kode_kategori' => 'KTG-01', 'nama_kategori' => 'Perangkat Jaringan']);
+        $barang = Barang::create([
+            'kode_barang' => 'ONT-002',
+            'nama_barang' => 'ZTE F660',
+            'kategori_barang_id' => $kategori->id,
+        ]);
+        config(['services.inventory.token' => 'test-token-inventory']);
+
+        $this->withHeaders(['Authorization' => 'Bearer test-token-inventory', 'Accept' => 'application/json'])
+            ->getJson('/api/barang?per_page=100')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonFragment([
+                'kode_barang' => 'ONT-002',
+                'kategori_id' => $kategori->id,
+                'kategori_nama' => 'Perangkat Jaringan',
+            ]);
+
+        // Endpoint detail satu barang juga mengirim kategori asli.
+        $this->withHeaders(['Authorization' => 'Bearer test-token-inventory', 'Accept' => 'application/json'])
+            ->getJson('/api/barang/' . $barang->id)
+            ->assertOk()
+            ->assertJsonPath('data.kategori_nama', 'Perangkat Jaringan');
     }
 
     public function test_store_menyimpan_zone_code_dan_wilayah(): void
