@@ -29,31 +29,32 @@ class AuthController extends Controller
         if ($user) {
 
             // Password baru (Crypt)
+            $isPasswordValid = false;
             try {
-
                 if (Crypt::decryptString($user->password) === $request->password) {
-
-                    Auth::login($user, $remember);
-
-                    $request->session()->regenerate();
-
-                    return redirect()->intended('dashboard');
+                    $isPasswordValid = true;
                 }
-            } catch (\Exception $e) {
-                // Password bukan Crypt, lanjut cek Hash
+            } catch (\Throwable $e) {
+                // Password bukan Crypt yang valid dengan APP_KEY ini
             }
 
             // Password lama (Hash)
-            if (Hash::check($request->password, $user->password)) {
+            if (!$isPasswordValid) {
+                try {
+                    if (Hash::check($request->password, $user->password)) {
+                        $isPasswordValid = true;
+                        // Migrasi password Hash -> Crypt
+                        $user->password = Crypt::encryptString($request->password);
+                        $user->save();
+                    }
+                } catch (\Throwable $e) {
+                    // Bukan Bcrypt
+                }
+            }
 
-                // Migrasi password Hash -> Crypt
-                $user->password = Crypt::encryptString($request->password);
-                $user->save();
-
+            if ($isPasswordValid) {
                 Auth::login($user, $remember);
-
                 $request->session()->regenerate();
-
                 return redirect()->intended('dashboard');
             }
         }

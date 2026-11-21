@@ -164,7 +164,7 @@
         var barOptions = {
             series: [{ name: 'Pendapatan', data: [350, 410, 250, 480, 520, 390, 610, 550, 400, 580, 650, 700] }],
             chart: { type: 'bar', height: 250, toolbar: { show: false }, fontFamily: 'Instrument Sans, sans-serif' },
-            colors: ['#e40e73'],
+            colors: ['#47984a'],
             plotOptions: { bar: { borderRadius: 4, columnWidth: '45%' } },
             dataLabels: { enabled: false },
             xaxis: { categories: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'], labels: { style: { colors: textColor } }, axisBorder: { show: false }, axisTicks: { show: false } },
@@ -179,7 +179,7 @@
             series: [75.5],
             chart: { type: 'radialBar', height: 300, offsetY: -10, fontFamily: 'Instrument Sans, sans-serif' },
             plotOptions: { radialBar: { startAngle: -90, endAngle: 90, hollow: { margin: 15, size: "65%" }, track: { background: gridColor, strokeWidth: '100%' }, dataLabels: { name: { show: false }, value: { offsetY: 0, fontSize: '32px', fontWeight: 800, color: isDarkMode ? '#ffffff' : '#1e1e2d', formatter: function (val) { return val + "%"; } } } } },
-            fill: { type: 'solid', colors: ['#e40e73'] },
+            fill: { type: 'solid', colors: ['#47984a'] },
             stroke: { lineCap: 'round' }
         };
         var radialChart = new ApexCharts(document.querySelector("#radialChart"), radialOptions);
@@ -191,7 +191,7 @@
                 { name: 'Pelanggan Berhenti (Churn)', data: chartData['2026'].churn }
             ],
             chart: { height: 300, type: 'area', toolbar: { show: false }, fontFamily: 'Instrument Sans, sans-serif' },
-            colors: ['#e40e73', '#f59e0b'],
+            colors: ['#47984a', '#f59e0b'],
             dataLabels: { enabled: false },
             stroke: { curve: 'smooth', width: 3 },
             fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.05, stops: [0, 90, 100] } },

@@ -243,20 +243,20 @@
                     @if(!empty($logoData))
                         <img src="data:image/png;base64,{{ $logoData }}" style="height: 45px;">
                     @else
-                        <h2 style="margin: 0; color: #1e293b;">PT. FIBER TRUST</h2>
+                        <h2 style="margin: 0; color: #1e293b;">PT. AKSES DIGITAL</h2>
                     @endif
                 </td>
                 <td style="width: 50%; text-align: right; vertical-align: middle; font-size: 9px; color: #64748b; line-height: 1.4;">
-                    <strong>PT. FIBER TRUST</strong><br>
+                    <strong>PT. AKSES DIGITAL</strong><br>
                     Graha ADI Lt. 3, Jl. Raya Kebayoran Lama No. 12, Jakarta Selatan 12210<br>
-                    Email: info@fibertrust.net.id | Web: www.fibertrust.net.id
+                    Email: info@aksesdigital.id | Web: www.aksesdigital.id
                 </td>
             </tr>
         </table>
     </header>
 
     <footer>
-        <i>Dokumen resmi diterbitkan oleh PT. FIBER TRUST</i> &nbsp;|&nbsp; Halaman <span class="pagenum"></span> dari <span class="pagecount"></span>
+        <i>Dokumen resmi diterbitkan oleh PT. AKSES DIGITAL</i> &nbsp;|&nbsp; Halaman <span class="pagenum"></span> dari <span class="pagecount"></span>
     </footer>
 
     <div class="watermark">
@@ -269,7 +269,7 @@
 
     <!-- Header / Kop Surat -->
     @php
-        $companyName = 'PT. FIBER TRUST';
+        $companyName = 'PT. AKSES DIGITAL';
         $clientName = $proposal->pelangganCorporate->nama_corporate ?? '-';
         if (str_starts_with($clientName, 'PT ')) {
             $clientName = 'PT. ' . substr($clientName, 3);
@@ -456,7 +456,7 @@
                     @forelse($rekenings as $rek)
                         <li>- <strong>{{ $rek->tipe }}</strong> a/n {{ $rek->atas_nama }} (No. Rek: {{ $rek->nomor_rekening }})</li>
                     @empty
-                        <li>- Bank Mandiri a/n PT. FIBER TRUST (No. Rek: 123-00-1234567-8)</li>
+                        <li>- Bank Mandiri a/n PT. AKSES DIGITAL (No. Rek: 123-00-1234567-8)</li>
                     @endforelse
                 </ul>
             </li>

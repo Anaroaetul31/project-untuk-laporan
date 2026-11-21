@@ -215,9 +215,9 @@
             @endif
         </div>
         <div class="info-box">
-            <strong>PT. FIBER TRUST</strong><br>
+            <strong>PT. AKSES DIGITAL</strong><br>
             Graha ADI Lt. 3, Jl. Raya Kebayoran Lama No. 12, Jakarta Selatan, DKI Jakarta 12210<br>
-            Email: info@fibertrust.net.id | Website: www.fibertrust.net.id
+            Email: info@aksesdigital.id | Website: www.aksesdigital.id
         </div>
         <div class="clear"></div>
     </div>
@@ -341,7 +341,7 @@
         <tr>
             <td class="signature-col">
                 <div>Disiapkan Oleh,</div>
-                <div class="font-bold" style="color: #1e293b; margin-top: 2px;">PT. Fiber Trust</div>
+                <div class="font-bold" style="color: #1e293b; margin-top: 2px;">PT. Akses Digital</div>
                 <div class="signature-space">
                     @if(!empty($amTtdData))
                         <img src="data:image/png;base64,{{ $amTtdData }}" style="height: 50px; margin-top: 2px; margin-bottom: 3px;">

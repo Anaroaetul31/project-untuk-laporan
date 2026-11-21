@@ -55,7 +55,7 @@
 
                         <div>
                             <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Email <span class="text-red-500">*</span></label>
-                            <input type="email" name="email" value="{{ old('email', $user->email) }}" placeholder="contoh@fibertrust.com" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent text-[14px] @error('email') border-red-500 @enderror" required>
+                            <input type="email" name="email" value="{{ old('email', $user->email) }}" placeholder="contoh@aksesdigital.id" class="w-full px-4 py-2.5 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-xl text-primary-900 dark:text-white focus:outline-none focus:border-accent text-[14px] @error('email') border-red-500 @enderror" required>
                             @error('email')
                             <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                             @enderror

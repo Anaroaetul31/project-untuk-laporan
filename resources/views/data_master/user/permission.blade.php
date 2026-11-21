@@ -32,7 +32,7 @@
                     <h2 class="text-xl font-bold text-primary-900 dark:text-white">Natalia Brak</h2>
                     <span class="px-2.5 py-1 text-[11px] font-bold rounded-md bg-primary-100 dark:bg-primary-800 text-primary-800 dark:text-primary-200 uppercase tracking-wider">Manager</span>
                 </div>
-                <p class="text-[14px] font-medium text-primary-500 dark:text-primary-400">natalia.brak@fibertrust.com</p>
+                <p class="text-[14px] font-medium text-primary-500 dark:text-primary-400">natalia.brak@aksesdigital.id</p>
             </div>
         </div>
         

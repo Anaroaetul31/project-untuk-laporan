@@ -15,7 +15,7 @@ class FlagSeeder extends Seeder
     {
         $flags = [
             ['code' => 'FLG001', 'nama' => 'Bitsnet', 'logo' => null, 'warna' => null],
-            ['code' => 'FLG002', 'nama' => 'Fibertrust', 'logo' => null, 'warna' => null],
+            ['code' => 'FLG002', 'nama' => 'Akses Digital', 'logo' => null, 'warna' => null],
             ['code' => 'FLG003', 'nama' => 'Fiberconnect', 'logo' => null, 'warna' => null],
         ];
 

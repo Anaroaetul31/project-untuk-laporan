@@ -12,6 +12,8 @@ use App\Http\Controllers\DataMaster\BarangController;
 use App\Http\Controllers\DataMaster\ClusterController;
 use App\Http\Controllers\DataMaster\FlagController;
 use App\Http\Controllers\DataMaster\JabatanController;
+use App\Http\Controllers\DataMaster\GradeController;
+use App\Http\Controllers\DataMaster\MarketingController;
 use App\Http\Controllers\DataMaster\KategoriBarangController;
 use App\Http\Controllers\DataMaster\KategoriTiketController;
 use App\Http\Controllers\DataMaster\OntController;
@@ -20,9 +22,21 @@ use App\Http\Controllers\DataMaster\SubKategoriTiketController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DataMaster\VendorController;
 use App\Http\Controllers\CalonPelangganCorporateController;
+use App\Http\Controllers\DokumenPelangganController;
 use App\Http\Controllers\PelangganCorporateController;
 use App\Http\Controllers\ProposalTeknisController;
 use App\Http\Controllers\WorkOrderSurveiController;
+use App\Http\Controllers\KontrakController;
+
+use App\Http\Controllers\WorkOrderInstalasiController;
+use App\Http\Controllers\BeritaAcaraController;
+use App\Http\Controllers\PrePurchaseOrderController;
+use App\Http\Controllers\KebutuhanBarangController;
+use App\Http\Controllers\ForecastingController;
+use App\Http\Controllers\ProformaInvoiceController;
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\TiketController;
+use App\Http\Controllers\TerminasiPelangganController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -35,9 +49,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
 
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
 
     // Calon Pelanggan Corporate Routes
     Route::prefix('calon-pelanggan-corporate')->name('calon_pelanggan_corporate.')->group(function () {
@@ -45,6 +57,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/get-data', [CalonPelangganCorporateController::class, 'getData'])->name('getData');
         Route::get('/create', [CalonPelangganCorporateController::class, 'create'])->name('create');
         Route::post('/', [CalonPelangganCorporateController::class, 'store'])->name('store');
+        Route::post('/odp-terdekat', [CalonPelangganCorporateController::class, 'odpTerdekat'])->name('odpTerdekat');
+        Route::get('/{id}/tab/pic', [CalonPelangganCorporateController::class, 'tabPic'])->name('tab.pic');
+        Route::get('/{id}/tab/lampiran', [CalonPelangganCorporateController::class, 'tabLampiran'])->name('tab.lampiran');
+        Route::get('/{id}/tab/service', [CalonPelangganCorporateController::class, 'tabService'])->name('tab.service');
+        Route::get('/{id}/tab/dokumen', [CalonPelangganCorporateController::class, 'tabDokumen'])->name('tab.dokumen');
+        Route::get('/{id}/tab/proposal', [CalonPelangganCorporateController::class, 'tabProposal'])->name('tab.proposal');
+        Route::post('/{id}/approve-proposal', [CalonPelangganCorporateController::class, 'approveProposal'])->name('approveProposal');
+        Route::post('/{id}/negosiasi-ulang', [CalonPelangganCorporateController::class, 'negosiasiUlang'])->name('negosiasiUlang');
+        Route::post('/{id}/tunda', [CalonPelangganCorporateController::class, 'tunda'])->name('tunda');
         Route::get('/{id}', [CalonPelangganCorporateController::class, 'show'])->name('show');
         Route::get('/{id}/edit', [CalonPelangganCorporateController::class, 'edit'])->name('edit');
         Route::put('/{id}', [CalonPelangganCorporateController::class, 'update'])->name('update');
@@ -59,11 +80,53 @@ Route::middleware('auth')->group(function () {
         Route::get('/get-districts/{cityId}', [PelangganCorporateController::class, 'getDistricts'])->name('getDistricts');
         Route::get('/get-villages/{districtId}', [PelangganCorporateController::class, 'getVillages'])->name('getVillages');
         Route::get('/get-clusters/{zoneCode}', [PelangganCorporateController::class, 'getClusters'])->name('getClusters');
+        Route::get('/{id}/tab/pic', [PelangganCorporateController::class, 'tabPic'])->name('tab.pic');
+        Route::get('/{id}/tab/lampiran', [PelangganCorporateController::class, 'tabLampiran'])->name('tab.lampiran');
+        Route::get('/{id}/tab/service', [PelangganCorporateController::class, 'tabService'])->name('tab.service');
         Route::get('/{id}', [PelangganCorporateController::class, 'show'])->name('show');
         Route::get('/{id}/edit', [PelangganCorporateController::class, 'edit'])->name('edit');
         Route::put('/{id}', [PelangganCorporateController::class, 'update'])->name('update');
         Route::delete('/{id}', [PelangganCorporateController::class, 'destroy'])->name('destroy');
+    });
 
+    // Forecasting Routes
+    Route::prefix('forecasting')->name('forecasting.')->group(function () {
+
+        // Daftar global (menu sidebar sendiri). Harus didaftarkan sebelum
+        // /{pelanggan} supaya "/forecasting/get-data" tidak ketangkap sebagai
+        // parameter {pelanggan}.
+        Route::get('/', [ForecastingController::class, 'indexAll'])
+            ->name('index');
+
+        Route::get('/get-data', [ForecastingController::class, 'getAllData'])
+            ->name('getAllData');
+
+        Route::get('/{pelanggan}', [ForecastingController::class, 'index'])
+            ->name('byPelanggan');
+
+        Route::get('/get-data/{pelanggan}', [ForecastingController::class, 'getData'])
+            ->name('getData');
+
+        Route::get('/create/{pelanggan}', [ForecastingController::class, 'create'])
+            ->name('create');
+
+        Route::post('/{pelanggan}', [ForecastingController::class, 'store'])
+            ->name('store');
+
+        Route::get('/detail/{forecasting}', [ForecastingController::class, 'show'])
+            ->name('show');
+
+        Route::get('/{forecasting}/edit', [ForecastingController::class, 'edit'])
+            ->name('edit');
+
+        Route::put('/{forecasting}', [ForecastingController::class, 'update'])
+            ->name('update');
+
+        Route::patch('/{forecasting}/status', [ForecastingController::class, 'updateStatus'])
+            ->name('updateStatus');
+
+        Route::delete('/{forecasting}', [ForecastingController::class, 'destroy'])
+            ->name('destroy');
     });
 
     // User Routes
@@ -74,6 +137,43 @@ Route::middleware('auth')->group(function () {
         Route::get('/{id}/edit', [UserController::class, 'edit'])->name('edit');
         Route::put('/{id}', [UserController::class, 'update'])->name('update');
         Route::get('/role/{role_id}/permissions', [UserController::class, 'getRolePermissions'])->name('getRolePermissions');
+    });
+
+    // Kontrak Routes
+    Route::get('/kontrak/get-data', [KontrakController::class, 'getData'])->name('kontrak.getData');
+    Route::get('/kontrak/{id}/pdf', [KontrakController::class, 'downloadPdf'])->name('kontrak.downloadPdf');
+    Route::get('/kontrak/{id}/download-file', [KontrakController::class, 'downloadFile'])->name('kontrak.downloadFile');
+    Route::post('/kontrak/{kontrak}/upload-ttd-pelanggan', [KontrakController::class, 'uploadTtdPelanggan'])->name('kontrak.uploadTtdPelanggan');
+    Route::post('/kontrak/{kontrak}/update-status', [KontrakController::class, 'updateStatus'])->name('kontrak.updateStatus');
+    Route::resource('kontrak', KontrakController::class);
+
+    // Proforma Invoice Routes
+    Route::prefix('proforma-invoice')->name('proforma-invoice.')->group(function () {
+        Route::get('/get-data', [ProformaInvoiceController::class, 'getData'])->name('getData');
+        Route::get('/get-corporate-services/{id}', [ProformaInvoiceController::class, 'getCorporateServices'])->name('getCorporateServices');
+        Route::get('/', [ProformaInvoiceController::class, 'index'])->name('index');
+        Route::get('/create', [ProformaInvoiceController::class, 'create'])->name('create');
+        Route::post('/', [ProformaInvoiceController::class, 'store'])->name('store');
+        Route::get('/{id}', [ProformaInvoiceController::class, 'show'])->name('show');
+        Route::get('/{id}/edit', [ProformaInvoiceController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [ProformaInvoiceController::class, 'update'])->name('update');
+        Route::delete('/{id}', [ProformaInvoiceController::class, 'destroy'])->name('destroy');
+        Route::post('/{id}/update-status', [ProformaInvoiceController::class, 'updateStatus'])->name('updateStatus');
+        Route::post('/{id}/convert-to-invoice', [ProformaInvoiceController::class, 'convertToInvoice'])->name('convertToInvoice');
+        Route::get('/{id}/download-pdf', [ProformaInvoiceController::class, 'downloadPdf'])->name('downloadPdf');
+    });
+
+    // Invoice Routes
+    Route::prefix('invoice')->name('invoice.')->group(function () {
+        Route::get('/get-data', [InvoiceController::class, 'getData'])->name('getData');
+        Route::get('/', [InvoiceController::class, 'index'])->name('index');
+        Route::get('/{id}', [InvoiceController::class, 'show'])->name('show');
+        Route::put('/{id}', [InvoiceController::class, 'update'])->name('update');
+        Route::delete('/{id}', [InvoiceController::class, 'destroy'])->name('destroy');
+        Route::post('/{id}/process-payment', [InvoiceController::class, 'processPayment'])->name('processPayment');
+        Route::post('/{id}/confirm-payment', [InvoiceController::class, 'confirmPayment'])->name('confirmPayment');
+        Route::get('/{id}/download-pdf', [InvoiceController::class, 'downloadPdf'])->name('downloadPdf');
+        Route::get('/{id}/download-receipt-pdf', [InvoiceController::class, 'downloadReceiptPdf'])->name('downloadReceiptPdf');
     });
 
     // Pegawai Routes
@@ -112,6 +212,26 @@ Route::middleware('auth')->group(function () {
             Route::get('/{id}/edit', [JabatanController::class, 'edit'])->name('edit');
             Route::put('/{id}', [JabatanController::class, 'update'])->name('update');
             Route::delete('/{id}', [JabatanController::class, 'destroy'])->name('destroy');
+        });
+
+        // Grade Routes
+        Route::prefix('grade')->name('grade.')->group(function () {
+            Route::get('/', [GradeController::class, 'index'])->name('index');
+            Route::get('/get-data', [GradeController::class, 'getData'])->name('getData');
+            Route::post('/', [GradeController::class, 'store'])->name('store');
+            Route::get('/{id}', [GradeController::class, 'show'])->name('show');
+            Route::put('/{id}', [GradeController::class, 'update'])->name('update');
+            Route::delete('/{id}', [GradeController::class, 'destroy'])->name('destroy');
+        });
+
+        // Marketing Routes
+        Route::prefix('marketing')->name('marketing.')->group(function () {
+            Route::get('/', [MarketingController::class, 'index'])->name('index');
+            Route::get('/get-data', [MarketingController::class, 'getData'])->name('getData');
+            Route::post('/', [MarketingController::class, 'store'])->name('store');
+            Route::get('/{id}', [MarketingController::class, 'show'])->name('show');
+            Route::put('/{id}', [MarketingController::class, 'update'])->name('update');
+            Route::delete('/{id}', [MarketingController::class, 'destroy'])->name('destroy');
         });
 
         // Wilayah Pelayanan Routes
@@ -271,15 +391,66 @@ Route::middleware('auth')->group(function () {
         Route::get('/create', [ProposalTeknisController::class, 'create'])->name('create');
         Route::get('/survey-detail/{id}', [ProposalTeknisController::class, 'getSurveyDetail'])->name('getSurveyDetail');
         Route::post('/', [ProposalTeknisController::class, 'store'])->name('store');
-        Route::get('/{id}/step-2', [ProposalTeknisController::class, 'createStep2'])->name('createStep2');
-        Route::post('/{id}/step-2', [ProposalTeknisController::class, 'storeStep2'])->name('storeStep2');
+        Route::get('/{id}/create-step-2', [ProposalTeknisController::class, 'createStep2'])->name('createStep2');
+        Route::post('/{id}/store-step-2', [ProposalTeknisController::class, 'storeStep2'])->name('storeStep2');
         Route::get('/{id}/edit', [ProposalTeknisController::class, 'edit'])->name('edit');
         Route::put('/{id}', [ProposalTeknisController::class, 'update'])->name('update');
         Route::get('/{id}', [ProposalTeknisController::class, 'show'])->name('show');
         Route::post('/{id}/update-status', [ProposalTeknisController::class, 'updateStatus'])->name('updateStatus');
-        Route::get('/{id}/download-pdf-pelanggan', [ProposalTeknisController::class, 'downloadPdfPelanggan'])->name('downloadPdfPelanggan');
-        Route::get('/{id}/download-pdf-internal', [ProposalTeknisController::class, 'downloadPdfInternal'])->name('downloadPdfInternal');
+        Route::get('/{id}/download-pdf', [ProposalTeknisController::class, 'downloadPdf'])->name('downloadPdf');
         Route::delete('/{id}', [ProposalTeknisController::class, 'destroy'])->name('destroy');
+    });
+
+    // WO Instalasi Routes
+    Route::prefix('wo-instalasi')->name('wo_instalasi.')->group(function () {
+        Route::get('/', [WorkOrderInstalasiController::class, 'index'])->name('index');
+        Route::get('/get-data', [WorkOrderInstalasiController::class, 'getData'])->name('data');
+        Route::post('/', [WorkOrderInstalasiController::class, 'store'])->name('store');
+        Route::get('/{id}', [WorkOrderInstalasiController::class, 'show'])->name('show');
+        Route::post('/{id}/pilih-teknisi', [WorkOrderInstalasiController::class, 'pilihTeknisi'])->name('pilih_teknisi');
+        Route::post('/{id}/mulai', [WorkOrderInstalasiController::class, 'mulai'])->name('mulai');
+        Route::post('/{id}/store-lampiran', [WorkOrderInstalasiController::class, 'storeLampiran'])->name('store_lampiran');
+        Route::post('/{id}/add-lampiran', [WorkOrderInstalasiController::class, 'addLampiran'])->name('add_lampiran');
+        Route::post('/{id}/selesai', [WorkOrderInstalasiController::class, 'selesai'])->name('selesai');
+        Route::post('/{id}/add-lampiran-noc', [WorkOrderInstalasiController::class, 'addLampiranNoc'])->name('add_lampiran_noc');
+        Route::post('/{id}/konfirmasi-noc', [WorkOrderInstalasiController::class, 'konfirmasiNoc'])->name('konfirmasi_noc');
+        Route::post('/{id}/submit-hasil-tes', [WorkOrderInstalasiController::class, 'submitHasilTes'])->name('submit_hasil_tes');
+        Route::post('/{id}/konfirmasi-kacab', [WorkOrderInstalasiController::class, 'konfirmasiKacab'])->name('konfirmasi_kacab');
+        Route::post('/{id}/sign-proposal', [WorkOrderInstalasiController::class, 'signProposal'])->name('sign_proposal');
+        Route::delete('/{id}/delete-lampiran/{lampiranId}', [WorkOrderInstalasiController::class, 'deleteLampiran'])->name('delete_lampiran');
+        Route::post('/{id}/ttd', [WorkOrderInstalasiController::class, 'submitTandaTangan'])->name('submit_ttd');
+        Route::get('/{id}/pdf', [WorkOrderInstalasiController::class, 'downloadPdf'])->name('pdf');
+        Route::get('/{id}/download-proposal-pdf', [WorkOrderInstalasiController::class, 'downloadProposalPdf'])->name('download_proposal_pdf');
+        Route::delete('/{id}', [WorkOrderInstalasiController::class, 'destroy'])->name('destroy');
+    });
+
+    // Berita Acara Aktivasi (BAA) Routes
+    Route::prefix('berita-acara')->name('berita_acara.')->group(function () {
+        Route::get('/', [BeritaAcaraController::class, 'index'])->name('index');
+        Route::get('/get-data', [BeritaAcaraController::class, 'getData'])->name('data');
+        Route::get('/{id}', [BeritaAcaraController::class, 'show'])->name('show');
+        Route::post('/{id}/sign-teknisi', [BeritaAcaraController::class, 'signTeknisi'])->name('sign_teknisi');
+        Route::post('/{id}/sign-pelanggan', [BeritaAcaraController::class, 'signPelanggan'])->name('sign_pelanggan');
+        Route::get('/{id}/pdf', [BeritaAcaraController::class, 'downloadPdf'])->name('pdf');
+        Route::get('/{id}/view-pdf', [BeritaAcaraController::class, 'viewPdf'])->name('view_pdf');
+    });
+
+    // Terminasi Pelanggan Routes
+    Route::prefix('terminasi')->name('terminasi.')->group(function () {
+        Route::get('/', [TerminasiPelangganController::class, 'index'])->name('index');
+        Route::get('/get-data', [TerminasiPelangganController::class, 'getData'])->name('getData');
+        Route::post('/', [TerminasiPelangganController::class, 'store'])->name('store');
+        Route::get('/{id}', [TerminasiPelangganController::class, 'show'])->name('show');
+        Route::post('/{id}/pilih-teknisi', [TerminasiPelangganController::class, 'pilihTeknisi'])->name('pilih_teknisi');
+        Route::post('/{id}/mulai', [TerminasiPelangganController::class, 'mulai'])->name('mulai');
+        Route::post('/{id}/simpan-barang', [TerminasiPelangganController::class, 'simpanBarang'])->name('simpan_barang');
+        Route::post('/{id}/hapus-perangkat/{index}', [TerminasiPelangganController::class, 'hapusPerangkat'])->name('hapus_perangkat');
+        Route::post('/{id}/simpan-catatan', [TerminasiPelangganController::class, 'simpanCatatan'])->name('simpan_catatan');
+        Route::post('/{id}/selesai', [TerminasiPelangganController::class, 'selesai'])->name('selesai');
+        Route::post('/{id}/store-lampiran', [TerminasiPelangganController::class, 'storeLampiran'])->name('store_lampiran');
+        Route::post('/{id}/add-lampiran', [TerminasiPelangganController::class, 'addLampiran'])->name('add_lampiran');
+        Route::delete('/lampiran/{lampiranId}', [TerminasiPelangganController::class, 'hapusLampiran'])->name('hapus_lampiran');
+        Route::delete('/{id}', [TerminasiPelangganController::class, 'destroy'])->name('destroy');
     });
 
     // WO Survei Routes
@@ -288,6 +459,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/get-data', [WorkOrderSurveiController::class, 'getData'])->name('data');
         Route::post('/', [WorkOrderSurveiController::class, 'store'])->name('store');
         Route::get('/{id}/detail', [WorkOrderSurveiController::class, 'detail'])->name('detail');
+        Route::get('/{id}/layanan-info', [WorkOrderSurveiController::class, 'layananInfo'])->name('layanan_info');
         Route::get('/{id}', [WorkOrderSurveiController::class, 'show'])->name('show');
         Route::post('/{id}/pilih-teknisi', [WorkOrderSurveiController::class, 'pilihTeknisi'])->name('pilih_teknisi');
         Route::post('/{id}/mulai', [WorkOrderSurveiController::class, 'mulaiSurvei'])->name('mulai');
@@ -302,6 +474,36 @@ Route::middleware('auth')->group(function () {
         Route::post('/{id}/approved', [WorkOrderSurveiController::class, 'approved'])->name('approved');
         Route::put('/{id}/status', [WorkOrderSurveiController::class, 'updateStatus'])->name('update_status');
         Route::delete('/{id}', [WorkOrderSurveiController::class, 'destroy'])->name('destroy');
+    });
+
+
+    // Tiket Routes
+    Route::prefix('tiket')->name('tiket.')->group(function () {
+        Route::get('/', [TiketController::class, 'index'])->name('index');
+        Route::get('/get-data', [TiketController::class, 'getData'])->name('getData');
+        Route::post('/', [TiketController::class, 'store'])->name('store');
+        Route::get('/{id}', [TiketController::class, 'show'])->name('show');
+        Route::get('/{id}/edit', [TiketController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [TiketController::class, 'update'])->name('update');
+        Route::post('/{id}/update-status', [TiketController::class, 'updateStatus'])->name('updateStatus');
+        Route::post('/{id}/konfirmasi-noc', [TiketController::class, 'konfirmasiNoc'])->name('konfirmasi_noc');
+        Route::post('/{id}/mulai', [TiketController::class, 'mulai'])->name('mulai');
+        Route::post('/{id}/pilih-teknisi', [TiketController::class, 'pilihTeknisi'])->name('pilih_teknisi');
+        Route::post('/{id}/store-lampiran', [TiketController::class, 'storeLampiran'])->name('store_lampiran');
+        Route::delete('/{id}', [TiketController::class, 'destroy'])->name('destroy');
+        Route::delete('/lampiran/{lampiranId}', [TiketController::class, 'destroyLampiran'])->name('destroy_lampiran');
+        Route::get('/sub-kategoris/{kategoriId}', [TiketController::class, 'getSubKategoris'])->name('subKategoris');
+        Route::get('/pelanggan-search', [TiketController::class, 'getPelangganSearch'])->name('pelangganSearch');
+        Route::get('/penugasan-search', [TiketController::class, 'getPenugasanSearch'])->name('penugasanSearch');
+    });
+
+    // Dokumen Pelanggan
+    Route::prefix('dokumen-pelanggan')->name('dokumen_pelanggan.')->group(function () {
+        Route::get('/dokumen/{id}', [DokumenPelangganController::class, 'getDokumen'])->name('get_dokumen');
+        Route::post('/upload', [DokumenPelangganController::class, 'store'])->name('store');
+        Route::put('/{id}/update', [DokumenPelangganController::class, 'update'])->name('update');
+        Route::put('/{id}/status', [DokumenPelangganController::class, 'updateStatus'])->name('update_status');
+        Route::delete('/{id}', [DokumenPelangganController::class, 'destroy'])->name('destroy');
     });
 
     // Menu Produk (Grup)
@@ -328,7 +530,28 @@ Route::middleware('auth')->group(function () {
         return view('data_master.paket.index');
     })->name('paket.index');
 
+    // Kebutuhan Barang Routes
+    Route::prefix('kebutuhan-barang')->name('kebutuhan_barang.')->group(function () {
+        Route::get('/', [KebutuhanBarangController::class, 'index'])->name('index');
+        Route::get('/get-pelanggan', [KebutuhanBarangController::class, 'getPelangganData'])->name('getPelanggan');
+        Route::get('/get-data', [KebutuhanBarangController::class, 'getData'])->name('getData');
+        Route::post('/store', [KebutuhanBarangController::class, 'store'])->name('store');
+        Route::delete('/{id}', [KebutuhanBarangController::class, 'destroy'])->name('destroy');
+        Route::get('/{id}/detail', [KebutuhanBarangController::class, 'detail'])->name('detail');
+        Route::post('/alokasi', [KebutuhanBarangController::class, 'alokasi'])->name('alokasi');
+        Route::get('/{barangId}/riwayat', [KebutuhanBarangController::class, 'riwayat'])->name('riwayat');
+    });
 
+    // Purchase Order Routes
+    Route::prefix('purchase-order')->name('pre_purchase_order.')->group(function () {
+        Route::get('/', [PrePurchaseOrderController::class, 'index'])->name('index');
+        Route::get('/get-data', [PrePurchaseOrderController::class, 'getData'])->name('getData');
+        Route::get('/create', [PrePurchaseOrderController::class, 'create'])->name('create');
+        Route::post('/', [PrePurchaseOrderController::class, 'store'])->name('store');
+        Route::get('/{id}', [PrePurchaseOrderController::class, 'show'])->name('show');
+        Route::post('/{id}/update-status', [PrePurchaseOrderController::class, 'updateStatus'])->name('updateStatus');
+        Route::delete('/{id}', [PrePurchaseOrderController::class, 'destroy'])->name('destroy');
+    });
 
     // route untuk logout
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

@@ -118,7 +118,7 @@
     <div class="flex items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold text-primary-900 dark:text-white tracking-tight">Katalog Produk</h1>
-            <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">Kelola lisensi layanan SaaS, modul IT, dan infrastruktur perangkat keras Fibertrust.</p>
+            <p class="text-sm text-primary-500 dark:text-primary-400 mt-1">Kelola lisensi layanan SaaS, modul IT, dan infrastruktur perangkat keras Akses Digital.</p>
         </div>
         
         <a href="{{ route('produk.tambah') }}" class="px-4 py-2.5 bg-primary-900 dark:bg-white text-white dark:text-primary-900 rounded-xl font-semibold shadow-md hover:bg-primary-800 dark:hover:bg-gray-100 transition-all flex items-center gap-2 text-[14px] w-fit">
@@ -163,7 +163,7 @@
                         <td class="py-4 px-4">
                             <div class="flex items-center gap-3">
                                 <div>
-                                    <div class="font-bold text-primary-900 dark:text-white">Fibertrust Patch Cord Single-Mode 3m</div>
+                                    <div class="font-bold text-primary-900 dark:text-white">Akses Digital Patch Cord Single-Mode 3m</div>
                                     <div class="text-[11px] text-primary-400 uppercase tracking-wider">SKU: FBT-HWD-001</div>
                                 </div>
                             </div>
@@ -230,7 +230,7 @@
     </div>
 </div>
 
-<x-modal id="modalEditProduk" title="Quick Update Produk Fibertrust">
+<x-modal id="modalEditProduk" title="Quick Update Produk Akses Digital">
     <div class="space-y-4">
         <div>
             <label class="block text-[13px] font-bold text-primary-800 dark:text-primary-200 mb-1.5">Harga Satuan (Rp)</label>

@@ -3,52 +3,78 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign In - {{ config('app.name', 'Fibertrust') }}</title>
+    <title>Sign In - {{ config('app.name', 'Akses Digital') }}</title>
     
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Instrument Sans', sans-serif; }
+        .login-layout-container {
+            display: flex;
+            width: 100vw;
+            min-height: 100vh;
+            background: #ffffff;
+        }
+        .login-left-col {
+            display: flex;
+            flex: 1 1 50%;
+            width: 50%;
+            max-width: 50%;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            padding: 1.5rem;
+            box-sizing: border-box;
+        }
+        .login-right-col {
+            display: flex;
+            flex: 1 1 50%;
+            width: 50%;
+            max-width: 50%;
+            min-height: 100vh;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 3rem 2rem 3rem 4rem;
+            box-sizing: border-box;
+        }
+        @media (max-width: 1024px) {
+            .login-left-col {
+                display: none;
+            }
+            .login-right-col {
+                flex: 1 1 100%;
+                width: 100%;
+                max-width: 100%;
+                padding: 2rem 1.5rem;
+            }
+        }
     </style>
 </head>
-<body class="min-h-screen flex bg-white">
+<body class="min-h-screen">
 
-    <div class="hidden lg:block lg:w-5/12 xl:w-[45%] p-4 lg:p-6 h-screen sticky top-0">
-        
-        <div class="w-full h-full relative overflow-hidden flex flex-col justify-between p-10 xl:p-12 bg-gradient-to-br from-primary-800 via-primary-900 to-primary-950 rounded-[32px] shadow-2xl">
-            <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-accent/30 blur-[120px] rounded-full"></div>
-            <div class="absolute bottom-[-10%] right-[-10%] w-[300px] h-[300px] bg-primary-600/40 blur-[100px] rounded-full"></div>
-            
-            <div class="relative z-10 flex items-center gap-2 text-white font-bold text-xl tracking-wide shrink-0">
-                <img 
-                    src="{{ asset('images/fbt-white.png') }}"
-                    alt="Fibertrust Logo"
-                    class="w-40 h-10 object-contain" 
-                >
-            </div>
-
-            <div class="relative z-10 flex-1 flex items-center justify-center py-8">
-                <img 
-                    src="{{ asset('images/pelanggan.svg') }}" 
-                    alt="Fibertrust Illustration" 
-                    class="w-full max-w-sm object-contain drop-shadow-2xl hover:scale-105 transition-transform duration-700"
-                >
-            </div>
-
-            <div class="relative z-10 shrink-0">
-                <p class="text-primary-200 text-base font-medium mb-3">You can easily</p>
-                {{-- <h1 class="text-4xl lg:text-[42px] xl:text-5xl font-bold text-white leading-[1.15] tracking-tight pr-4">
-                    Get access your personal hub
-                </h1> --}}
+    <div class="login-layout-container">
+        <!-- Left 50% Column -->
+        <div class="login-left-col">
+            <div class="w-full h-full relative overflow-hidden flex flex-col justify-center items-center p-8 lg:p-12 bg-gradient-to-br from-primary-800 via-primary-900 to-primary-950 rounded-[32px] shadow-2xl border border-white/5">
+                <!-- Subtle Ambient Light matching green brand -->
+                <div class="absolute -top-20 -left-20 w-80 h-80 bg-accent/20 blur-[100px] rounded-full pointer-events-none"></div>
+                <div class="absolute -bottom-20 -right-20 w-80 h-80 bg-accent/15 blur-[100px] rounded-full pointer-events-none"></div>
+                
+                <!-- Hero Container for Logo: nicely centered, balanced size -->
+                <div class="relative z-10 w-full max-w-md flex flex-col items-center justify-center text-center">
+                    <img 
+                        src="{{ asset('images/akses-digital-logo-hero.png') }}" 
+                        alt="Akses Digital" 
+                        class="w-full max-w-[340px] object-contain drop-shadow-[0_15px_35px_rgba(0,0,0,0.5)] hover:scale-105 transition-transform duration-500"
+                    >
+                </div>
             </div>
         </div>
-        
-    </div>
 
-    <div class="w-full lg:w-7/12 xl:w-[55%] flex flex-col justify-center items-center px-6 py-12 lg:px-16 min-h-screen">
-        
-        <div class="w-full max-w-[420px]">
+        <!-- Right 50% Column -->
+        <div class="login-right-col">
+            <div class="w-full max-w-[420px]">
 
             <h2 class="text-3xl sm:text-4xl font-bold text-primary-900 mb-3">Welcome back</h2>
             <p class="text-[15px] text-primary-500 mb-8 leading-relaxed">
@@ -60,7 +86,7 @@
 
                 <div>
                     <label for="email" class="block text-[14px] font-semibold text-primary-800 mb-2">Your email</label>
-                    <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus placeholder="hello@fibertrust.com" 
+                    <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus placeholder="hello@aksesdigital.id" 
                         class="block w-full px-4 py-3.5 text-[15px] text-primary-900 border border-primary-200 rounded-xl bg-transparent placeholder-primary-400 focus:outline-none focus:border-primary-900 focus:ring-1 focus:ring-primary-900 transition-colors">
                     @error('email')
                         <p class="mt-1.5 text-xs text-accent font-medium">{{ $message }}</p>

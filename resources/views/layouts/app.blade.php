@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') - {{ config('app.name', 'Fibertrust') }}</title>
+    <title>@yield('title', 'Dashboard') - {{ config('app.name', 'Akses Digital') }}</title>
     
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     

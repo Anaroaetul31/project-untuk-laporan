@@ -2,11 +2,11 @@
 
     <div class="header-logo-container h-20 flex items-center px-6 border-b border-primary-800 dark:border-primary-900 shrink-0 transition-all duration-300">
         <a href="{{ route('dashboard') }}" class="flex items-center justify-center w-full text-white font-bold text-2xl tracking-wide">
-            <img src="{{ asset('images/fbt-white.png') }}" alt="Fibertrust Logo" class="logo-full w-40 h-10 object-contain">
+            <img src="{{ asset('images/fbt-white.png') }}" alt="Akses Digital Logo" class="logo-full w-40 h-10 object-contain">
             <div class="logo-icon hidden flex-shrink-0">
             <img
                 src="{{ asset('images/fbt-white-s.png') }}"
-                alt="Fibertrust Icon"
+                alt="Akses Digital Icon"
                 class="w-10 h-10 object-contain"
             >
         </div>
@@ -18,7 +18,7 @@
             <h3 class="menu-heading px-4 text-[11px] font-bold text-primary-500 dark:text-primary-600 uppercase tracking-wider mb-3">Menu</h3>
             <div class="space-y-1">
 
-                <a href="{{ route('dashboard') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('dashboard') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+                <a href="{{ route('dashboard') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('dashboard') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-primary-300 hover:bg-primary-800 dark:hover:bg-primary-900 hover:text-white' }}">
                     <div class="nav-icon-wrapper flex items-center gap-3">
                         <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('dashboard') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
                         <span class="sidebar-text text-[15px]">Dashboard</span>
@@ -39,14 +39,48 @@
                     </div>
                 </a>
 
-                <a href="{{ route('proposal-teknis.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('proposal-teknis.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+                <a href="{{ route('forecasting.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('forecasting.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-primary-300 hover:bg-primary-800 dark:hover:bg-primary-900 hover:text-white' }}">
+                    <div class="nav-icon-wrapper flex items-center gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('forecasting.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                        <span class="sidebar-text text-[15px]">Forecasting</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('proposal-teknis.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('proposal-teknis.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-primary-300 hover:bg-primary-800 dark:hover:bg-primary-900 hover:text-white' }}">
                     <div class="nav-icon-wrapper flex items-center gap-3">
                         <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('proposal-teknis.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                         <span class="sidebar-text text-[15px]">Proposal Teknis</span>
                     </div>
                 </a>
+                {{-- <a href="{{ route('dokumen_pelanggan.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('dokumen_pelanggan.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+                    <div class="nav-icon-wrapper flex items-center gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('dokumen_pelanggan.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                        <span class="sidebar-text text-[15px]">Dokumen Pelanggan</span>
+                    </div>
+                </a> --}}
 
-                <a href="{{ route('user.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('user.*') && !request()->routeIs('user.permission') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+                <a href="{{ route('kontrak.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('kontrak.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-primary-300 hover:bg-primary-800 dark:hover:bg-primary-900 hover:text-white' }}">
+                    <div class="nav-icon-wrapper flex items-center gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('kontrak.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                        <span class="sidebar-text text-[15px]">Kontrak</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('proforma-invoice.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('proforma-invoice.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-primary-300 hover:bg-primary-800 dark:hover:bg-primary-900 hover:text-white' }}">
+                    <div class="nav-icon-wrapper flex items-center gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('proforma-invoice.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m-6 4h6m-6 4h6M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        <span class="sidebar-text text-[15px]">Proforma Invoice</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('invoice.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('invoice.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-primary-300 hover:bg-primary-800 dark:hover:bg-primary-900 hover:text-white' }}">
+                    <div class="nav-icon-wrapper flex items-center gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('invoice.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                        <span class="sidebar-text text-[15px]">Invoice</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('user.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('user.*') && !request()->routeIs('user.permission') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-primary-300 hover:bg-primary-800 dark:hover:bg-primary-900 hover:text-white' }}">
                     <div class="nav-icon-wrapper flex items-center gap-3">
                         <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('user.*') && !request()->routeIs('user.permission') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                         <span class="sidebar-text text-[15px]">User</span>
@@ -78,9 +112,9 @@
 
                 </a>
 
-                @php $isDataMasterActive = request()->is('data-master*') && !request()->is('data-master/barang*'); @endphp
+                @php $isDataMasterActive = request()->is('data-master*'); @endphp
                 <div>
-                    <button onclick="toggleSubmenu('submenuDataMaster', 'arrowDataMaster')" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl font-medium transition-colors group {{ $isDataMasterActive ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+                    <button onclick="toggleSubmenu('submenuDataMaster', 'arrowDataMaster')" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl font-medium transition-colors group {{ $isDataMasterActive ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-primary-300 hover:bg-primary-800 dark:hover:bg-primary-900 hover:text-white' }}">
                         <div class="nav-icon-wrapper flex items-center gap-3">
                             <svg class="w-5 h-5 flex-shrink-0 {{ $isDataMasterActive ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" /></svg>
                             <span class="sidebar-text text-[15px]">Data Master</span>
@@ -98,9 +132,11 @@
                             </div>
                             <div class="space-y-0.5 pl-1 border-l border-primary-800/50 ml-1.5">
                                 <a href="{{ route('data-master.jabatan.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.jabatan.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Jabatan</a>
-                                <a href="{{ route('data-master.wilayah_pelayanan.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.wilayah_pelayanan.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Wilayah Pelayanan</a>
-                                <a href="{{ route('data-master.cluster.index') }}" class="block text-[14px] {{ request()->routeIs('data-master.cluster.*') ? 'text-accent font-semibold' : 'text-primary-400 hover:text-white' }} transition-colors py-1.5">Cluster</a>
-                        <a href="{{ route('data-master.permission.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.permission.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Permission</a>
+                                <a href="{{ route('data-master.grade.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.grade.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Grade</a>
+                                <a href="{{ route('data-master.marketing.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.marketing.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Marketing</a>
+                                <a href="{{ route('data-master.wilayah_pelayanan.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.wilayah_pelayanan.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Wilayah Pelayanan</a>
+                                <a href="{{ route('data-master.cluster.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.cluster.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Cluster</a>
+                                <a href="{{ route('data-master.permission.index') }}" class="block text-[13px] {{ request()->routeIs('data-master.permission.*') ? 'text-accent font-semibold' : 'text-white' }} transition-colors py-1.5 pl-3">Permission</a>
                             </div>
                         </div>
 
@@ -156,7 +192,7 @@
 
                 @php $isBarangActive = request()->is('data-master/barang*'); @endphp
                 <div>
-                    <button onclick="toggleSubmenu('submenuBarang', 'arrowBarang')" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl font-medium transition-colors group {{ $isBarangActive ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+                    <button onclick="toggleSubmenu('submenuBarang', 'arrowBarang')" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl font-medium transition-colors group {{ $isBarangActive ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-primary-300 hover:bg-primary-800 dark:hover:bg-primary-900 hover:text-white' }}">
                         <div class="nav-icon-wrapper flex items-center gap-3">
                             <svg class="w-5 h-5 flex-shrink-0 {{ $isBarangActive ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                             <span class="sidebar-text text-[15px]">Barang</span>
@@ -175,10 +211,52 @@
                     </div>
                 </div>
 
-                <a href="{{ route('wo_survei.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('wo_survei.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+                <a href="{{ route('wo_survei.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('wo_survei.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-primary-300 hover:bg-primary-800 dark:hover:bg-primary-900 hover:text-white' }}">
                     <div class="nav-icon-wrapper flex items-center gap-3">
                         <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('wo_survei.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
                         <span class="sidebar-text text-[15px]">WO Survei</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('wo_instalasi.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('wo_instalasi.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+                    <div class="nav-icon-wrapper flex items-center gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('wo_instalasi.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+                        <span class="sidebar-text text-[15px]">WO Instalasi</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('berita_acara.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('berita_acara.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+                    <div class="nav-icon-wrapper flex items-center gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('berita_acara.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                        <span class="sidebar-text text-[15px]">Berita Acara</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('terminasi.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('terminasi.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+                    <div class="nav-icon-wrapper flex items-center gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('terminasi.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                        <span class="sidebar-text text-[15px]">Terminasi</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('kebutuhan_barang.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('kebutuhan_barang.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+                    <div class="nav-icon-wrapper flex items-center gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('kebutuhan_barang.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                        <span class="sidebar-text text-[15px]">Kebutuhan Barang</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('pre_purchase_order.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('pre_purchase_order.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+                    <div class="nav-icon-wrapper flex items-center gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('pre_purchase_order.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"/></svg>
+                        <span class="sidebar-text text-[15px]">Purchase Order</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('tiket.index') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors group {{ request()->routeIs('tiket.*') ? 'bg-primary-800 dark:bg-primary-900 text-white' : 'text-white hover:bg-primary-800 dark:hover:bg-primary-900' }}">
+                    <div class="nav-icon-wrapper flex items-center gap-3">
+                        <svg class="w-5 h-5 flex-shrink-0 {{ request()->routeIs('tiket.*') ? 'text-accent' : 'group-hover:text-accent' }} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" /></svg>
+                        <span class="sidebar-text text-[15px]">Tiket</span>
                     </div>
                 </a>
 
