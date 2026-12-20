@@ -200,7 +200,7 @@
         /* Memo Keperluan & Disposisi */
         .memo-box {
             border: 1px solid #cbd5e1;
-            border-left: 3.5px solid #e42558;
+            border-left: 3.5px solid #479849;
             background-color: #f8fafc;
             padding: 6px 8px;
             margin-bottom: 8px;

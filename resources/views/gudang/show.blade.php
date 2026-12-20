@@ -11,7 +11,7 @@
         <a href="{{ route('gudang.index') }}" class="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-all shadow-xs">
             <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Gudang
         </a>
-        <button type="button" onclick="openModalAlokasiBarang()" class="px-5 py-2.5 bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-500 hover:to-rose-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-brand-600/25 transition-all transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
+        <button type="button" onclick="openModalAlokasiBarang()" class="px-5 py-2.5 bg-[#479849] hover:bg-[#3a803c] text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-[#479849]/25 transition-all transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-plus text-xs"></i> Tambah Barang ke Gudang Ini
         </button>
     </x-slot:actions>
@@ -227,14 +227,14 @@
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200/60">
 
         <!-- Header -->
-        <div class="px-6 py-5 flex items-center justify-between" style="background:linear-gradient(135deg,#b80324 0%,#e11d48 100%);">
+        <div class="px-6 py-5 flex items-center justify-between" style="background:linear-gradient(135deg,#306732 0%,#479849 100%);">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
                     <i class="fa-solid fa-boxes-stacked text-white text-base"></i>
                 </div>
                 <div>
                     <h3 class="text-white font-bold text-[15px] leading-tight">Alokasi Barang ke Gudang</h3>
-                    <p class="text-rose-100/90 text-[11px] font-medium mt-0.5">                        {{ ucwords(strtolower($gudang->nama_gudang)) }} &middot; {{ $gudang->kode_gudang }}
+                    <p class="text-emerald-100/90 text-[11px] font-medium mt-0.5">                        {{ ucwords(strtolower($gudang->nama_gudang)) }} &middot; {{ $gudang->kode_gudang }}
                     </p>
                 </div>
             </div>
@@ -256,7 +256,7 @@
                         <select name="barang_id" id="selectBarangAlokasi" onchange="updateSisaAlokasiInfo(this)"
                             class="w-full h-10 pl-3.5 pr-9 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-800 cursor-pointer appearance-none outline-none transition-all"
                             style="box-shadow:0 1px 2px rgba(0,0,0,0.04);"
-                            onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(225,29,72,0.1)'"
+                            onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(71,152,73,0.15)'"
                             onblur="this.classList.remove('border-brand-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
                             required>
                             @php
@@ -307,7 +307,7 @@
                             oninput="validateStokAwal(this)"
                             class="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 outline-none transition-all"
                             style="box-shadow:0 1px 2px rgba(0,0,0,0.04);"
-                            onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(225,29,72,0.1)'"
+                            onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(71,152,73,0.15)'"
                             onblur="this.classList.remove('border-brand-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
                             required>
                     </div>
@@ -316,7 +316,7 @@
                         <input type="number" name="stok_minimum" value="5" min="0"
                             class="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 outline-none transition-all"
                             style="box-shadow:0 1px 2px rgba(0,0,0,0.04);"
-                            onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(225,29,72,0.1)'"
+                            onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(71,152,73,0.15)'"
                             onblur="this.classList.remove('border-brand-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
                             required>
                     </div>
@@ -339,7 +339,7 @@
                             <input type="text" inputmode="numeric" name="harga_beli" value="0"
                                 class="w-full h-10 pl-8 pr-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 input-rupiah outline-none transition-all"
                                 style="box-shadow:0 1px 2px rgba(0,0,0,0.04);"
-                                onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(225,29,72,0.1)'"
+                                onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(71,152,73,0.15)'"
                                 onblur="this.classList.remove('border-brand-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
                                 placeholder="0" required>
                         </div>
@@ -349,7 +349,7 @@
                         <input type="text" name="lokasi_rak"
                             class="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-800 outline-none transition-all"
                             style="box-shadow:0 1px 2px rgba(0,0,0,0.04);"
-                            onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(225,29,72,0.1)'"
+                            onfocus="this.classList.add('border-brand-500'); this.style.boxShadow='0 0 0 3px rgba(71,152,73,0.15)'"
                             onblur="this.classList.remove('border-brand-500'); this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)'"
                             placeholder="Rak A-02">
                     </div>

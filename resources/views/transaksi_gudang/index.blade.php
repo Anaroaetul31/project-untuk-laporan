@@ -464,7 +464,7 @@ function toggleFormPindahGudang() {
         $('#titleHeaderForm').text('CATAT BARANG KELUAR & PEMASANGAN ASET LAPANGAN');
         $('#subtitleHeaderForm').text('Pengeluaran / pemakaian / pemasangan aset dari gudang');
         
-        $('#btnSubmitTrx').attr('class', 'px-6 py-2.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer').text('Simpan Barang Keluar & Pemasangan');
+        $('#btnSubmitTrx').attr('class', 'px-6 py-2.5 bg-[#479849] hover:bg-[#3a803c] text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer').text('Simpan Barang Keluar & Pemasangan');
     } else {
         // MASUK
         $('#rowPemasanganAset').addClass('hidden');

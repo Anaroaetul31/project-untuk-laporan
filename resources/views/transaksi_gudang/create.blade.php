@@ -56,7 +56,7 @@
         cursor: pointer;
     }
     .select2-container--default .select2-selection--single .select2-selection__clear:hover {
-        color: #f43f5e !important;
+        color: #479849 !important;
     }
     .select2-container--default .select2-selection--single .select2-selection__arrow {
         height: 38px !important;
@@ -70,8 +70,8 @@
     }
     .select2-container--default.select2-container--focus .select2-selection--single,
     .select2-container--default.select2-container--open .select2-selection--single {
-        border-color: #f43f5e !important; /* rose-500 */
-        box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.15) !important;
+        border-color: #479849 !important; /* brand green */
+        box-shadow: 0 0 0 3px rgba(71, 152, 73, 0.15) !important;
         outline: none !important;
     }
     .select2-dropdown {
@@ -92,12 +92,12 @@
         margin-bottom: 2px !important;
     }
     .select2-container--default .select2-results__option--highlighted[aria-selected] {
-        background-color: #f43f5e !important; /* rose-500 */
+        background-color: #479849 !important; /* brand green */
         color: #ffffff !important;
     }
     .select2-container--default .select2-results__option[aria-selected="true"] {
-        background-color: #fff1f2 !important;
-        color: #be123c !important;
+        background-color: #f0fdf4 !important;
+        color: #306732 !important;
         font-weight: 700 !important;
     }
     .select2-search--dropdown {
@@ -111,8 +111,8 @@
         outline: none !important;
     }
     .select2-search__field:focus {
-        border-color: #f43f5e !important;
-        box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.15) !important;
+        border-color: #479849 !important;
+        box-shadow: 0 0 0 2px rgba(71, 152, 73, 0.15) !important;
     }
     /* Select2 Single Barcode Dropdown Premium Styling */
     .select-barcode-container .select2-container--default .select2-selection--single {
@@ -662,7 +662,7 @@ function toggleFormPindahGudang() {
         
         $('#titleHeaderForm').text('CATAT BARANG KELUAR & PEMASANGAN ASET LAPANGAN');
         $('#subtitleHeaderForm').text('Pengeluaran / pemakaian / pemasangan aset dari gudang');
-        $('#btnSubmitTrx').attr('class', 'px-6 py-2.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer').text('Simpan Barang Keluar & Pemasangan');
+        $('#btnSubmitTrx').attr('class', 'px-6 py-2.5 bg-[#479849] hover:bg-[#3a803c] text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer').text('Simpan Barang Keluar & Pemasangan');
         
         updateStatusPengeluaranVisibility();
     } else {

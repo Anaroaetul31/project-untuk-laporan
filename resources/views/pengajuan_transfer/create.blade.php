@@ -47,7 +47,7 @@
         cursor: pointer;
     }
     .select2-container--default .select2-selection--single .select2-selection__clear:hover {
-        color: #f43f5e !important;
+        color: #479849 !important;
     }
     .select2-container--default .select2-selection--single .select2-selection__arrow {
         height: 40px !important;
@@ -61,8 +61,8 @@
     }
     .select2-container--default.select2-container--focus .select2-selection--single,
     .select2-container--default.select2-container--open .select2-selection--single {
-        border-color: #be123c !important; /* rose-700 / brand */
-        box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15) !important;
+        border-color: #479849 !important; /* brand green */
+        box-shadow: 0 0 0 3px rgba(71, 152, 73, 0.15) !important;
         outline: none !important;
     }
     .select2-dropdown {
@@ -86,12 +86,12 @@
         color: #0f172a !important;
     }
     .select2-container--default .select2-results__option--highlighted[aria-selected] {
-        background-color: #be123c !important;
+        background-color: #479849 !important;
         color: #ffffff !important;
     }
     .select2-container--default .select2-results__option[aria-selected="true"] {
-        background-color: #fff1f2 !important;
-        color: #be123c !important;
+        background-color: #f0fdf4 !important;
+        color: #306732 !important;
         font-weight: 700 !important;
     }
     .select2-search--dropdown {
@@ -107,8 +107,8 @@
         background-color: #ffffff !important;
     }
     .select2-search__field:focus {
-        border-color: #be123c !important;
-        box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.15) !important;
+        border-color: #479849 !important;
+        box-shadow: 0 0 0 2px rgba(71, 152, 73, 0.15) !important;
     }
     .select2-selection__rendered, 
     .select2-results__option {
@@ -137,12 +137,12 @@
             <!-- Header Bar -->
             <div class="px-8 py-5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-rose-700 text-white flex items-center justify-center font-bold shadow-md shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-md shrink-0">
                         <i class="fa-solid fa-file-circle-plus text-base"></i>
                     </div>
                     <div>
                         <h2 class="font-heading font-extrabold text-base text-white tracking-tight">SURAT PENGAJUAN PERMINTAAN BARANG</h2>
-                        <span class="text-[11px] text-rose-300 font-semibold tracking-wider block mt-0.5 uppercase">Alur Pemenuhan: Gudang Utama Pusat &rarr; Gudang Cabang &rarr; PO</span>
+                        <span class="text-[11px] text-emerald-300 font-semibold tracking-wider block mt-0.5 uppercase">Alur Pemenuhan: Gudang Utama Pusat &rarr; Gudang Cabang &rarr; PO</span>
                     </div>
                 </div>
 
@@ -150,10 +150,10 @@
                     <div class="bg-slate-800/90 border border-slate-700/80 rounded-xl px-4 py-2 flex items-center gap-3 text-right shadow-inner">
                         <div>
                             <div class="text-[9px] font-extrabold text-slate-400 uppercase tracking-widest leading-none">NO. DOKUMEN OTOMATIS</div>
-                            <div class="font-mono text-sm font-black text-rose-400 mt-0.5">{{ $nextKode }}</div>
+                            <div class="font-mono text-sm font-black text-emerald-400 mt-0.5">{{ $nextKode }}</div>
                         </div>
-                        <div class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center font-mono font-bold text-xs">
-                            <i class="fa-solid fa-hashtag text-rose-400 text-xs"></i>
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-mono font-bold text-xs">
+                            <i class="fa-solid fa-hashtag text-emerald-400 text-xs"></i>
                         </div>
                     </div>
                 </div>
@@ -165,7 +165,7 @@
                     <!-- Left: Card Data Pengajuan (2 Cols) -->
                     <div class="lg:col-span-2 space-y-5 bg-slate-50/60 rounded-2xl p-6 border border-slate-200/80 shadow-2xs">
                         <div class="flex items-center gap-2.5 pb-3 border-b border-slate-200/60">
-                            <div class="w-7 h-7 rounded-lg bg-rose-100/80 text-rose-700 flex items-center justify-center text-xs font-bold shrink-0">
+                            <div class="w-7 h-7 rounded-lg bg-emerald-100/80 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">
                                 <i class="fa-solid fa-file-lines text-xs"></i>
                             </div>
                             <div>
@@ -178,7 +178,7 @@
                             <!-- Gudang Pemohon -->
                             <div>
                                 <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
-                                    GUDANG PEMOHON (CABANG) <span class="text-rose-500">*</span>
+                                    GUDANG PEMOHON (CABANG) <span class="text-emerald-600">*</span>
                                 </label>
                                 <select name="gudang_pemohon_id" id="selectGudangPemohon" class="w-full" required>
                                     <option value="">-- Pilih Gudang Pemohon --</option>
@@ -194,9 +194,9 @@
                             <!-- Tanggal Pengajuan -->
                             <div>
                                 <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
-                                    TANGGAL PENGAJUAN <span class="text-rose-500">*</span>
+                                    TANGGAL PENGAJUAN <span class="text-emerald-600">*</span>
                                 </label>
-                                <input type="date" name="tanggal_pengajuan" value="{{ old('tanggal_pengajuan', now()->toDateString()) }}" class="w-full h-[42px] px-3.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-500/20 transition-all shadow-2xs" required>
+                                <input type="date" name="tanggal_pengajuan" value="{{ old('tanggal_pengajuan', now()->toDateString()) }}" class="w-full h-[42px] px-3.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-all shadow-2xs" required>
                                 <p class="text-[10px] text-slate-400 font-medium mt-1">Tanggal pembuatan surat pengajuan.</p>
                             </div>
                         </div>
@@ -206,7 +206,7 @@
                             <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
                                 KETERANGAN / KEPERLUAN PENGAJUAN
                             </label>
-                            <textarea name="keterangan" rows="3" placeholder="Contoh: Kebutuhan pemasangan baru pelanggan area Cirebon atau stok cadangan operasional menipis..." class="w-full p-3 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-500/20 transition-all shadow-2xs resize-none">{{ old('keterangan') }}</textarea>
+                            <textarea name="keterangan" rows="3" placeholder="Contoh: Kebutuhan pemasangan baru pelanggan area Cirebon atau stok cadangan operasional menipis..." class="w-full p-3 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-all shadow-2xs resize-none">{{ old('keterangan') }}</textarea>
                         </div>
                     </div>
 
@@ -231,10 +231,10 @@
                                 <div class="p-3.5 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-2">
                                     <div class="flex items-center justify-between">
                                         <span class="font-extrabold text-slate-900 text-xs flex items-center gap-2">
-                                            <i class="fa-solid fa-building-shield text-rose-600"></i>
+                                            <i class="fa-solid fa-building-shield text-emerald-600"></i>
                                             {{ $gudangUtama?->nama_gudang ?? 'Gudang Utama Pusat' }}
                                         </span>
-                                        <span class="text-[9px] uppercase font-black bg-rose-100 text-rose-700 px-2 py-0.5 rounded-md border border-rose-200">Prioritas 1</span>
+                                        <span class="text-[9px] uppercase font-black bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md border border-emerald-200">Prioritas 1</span>
                                     </div>
                                     <p class="text-[11px] text-slate-500 font-medium leading-relaxed">
                                         Sistem otomatis memverifikasi stok di <span class="font-bold text-slate-700">{{ $gudangUtama?->nama_gudang ?? 'Gudang Utama' }}</span> terlebih dahulu sebelum opsi cabang lain atau PO.
@@ -274,8 +274,8 @@
                             <thead>
                                 <tr class="bg-slate-50/90 border-b border-slate-200 text-[10px] font-heading font-extrabold text-slate-500 uppercase tracking-wider">
                                     <th class="py-3 px-4 w-12 text-center">NO</th>
-                                    <th class="py-3 px-4 min-w-[320px]">PILIH BARANG <span class="text-rose-500">*</span></th>
-                                    <th class="py-3 px-4 w-40 text-center">JUMLAH (QTY) <span class="text-rose-500">*</span></th>
+                                    <th class="py-3 px-4 min-w-[320px]">PILIH BARANG <span class="text-emerald-600">*</span></th>
+                                    <th class="py-3 px-4 w-40 text-center">JUMLAH (QTY) <span class="text-emerald-600">*</span></th>
                                     <th class="py-3 px-4 min-w-[240px]">CATATAN SPESIFIKASI / ITEM</th>
                                     <th class="py-3 px-4 w-16 text-center">AKSI</th>
                                 </tr>
@@ -297,11 +297,11 @@
                                     </td>
                                     <td class="p-3">
                                         <div class="relative flex items-center">
-                                            <input type="number" name="jumlah[]" min="1" value="1" class="w-full h-[42px] px-3.5 text-center bg-white border border-slate-300 rounded-xl text-xs font-extrabold text-slate-800 focus:outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-500/20 transition-all shadow-2xs" required>
+                                            <input type="number" name="jumlah[]" min="1" value="1" class="w-full h-[42px] px-3.5 text-center bg-white border border-slate-300 rounded-xl text-xs font-extrabold text-slate-800 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-all shadow-2xs" required>
                                         </div>
                                     </td>
                                     <td class="p-3">
-                                        <input type="text" name="catatan_item[]" placeholder="Catatan spesifikasi khusus (opsional)" class="w-full h-[42px] px-3.5 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-rose-600 focus:ring-2 focus:ring-rose-500/20 transition-all shadow-2xs">
+                                        <input type="text" name="catatan_item[]" placeholder="Catatan spesifikasi khusus (opsional)" class="w-full h-[42px] px-3.5 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-all shadow-2xs">
                                     </td>
                                     <td class="p-3 text-center">
                                         <button type="button" class="btn-hapus-baris w-9 h-9 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200/80 hover:border-rose-200 transition-all flex items-center justify-center mx-auto cursor-pointer shadow-2xs" title="Hapus Baris">
@@ -317,7 +317,7 @@
                 <!-- Action Footer Bar -->
                 <div class="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div class="flex items-center gap-2 text-xs text-slate-500 font-medium">
-                        <i class="fa-solid fa-shield-halved text-rose-600 text-sm shrink-0"></i>
+                        <i class="fa-solid fa-shield-halved text-emerald-600 text-sm shrink-0"></i>
                         <span>Setelah diajukan, sistem langsung menganalisis ketersediaan stok di Gudang Utama dan cabang lain secara otomatis.</span>
                     </div>
 
@@ -325,7 +325,7 @@
                         <a href="{{ route('pengajuan_transfer.index') }}" class="w-full sm:w-auto px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl transition-colors text-center shadow-2xs">
                             Batal
                         </a>
-                        <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-rose-600 via-rose-700 to-rose-800 hover:from-rose-500 hover:to-rose-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-rose-600/25 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5">
+                        <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-[#479849] hover:bg-[#3a803c] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-[#479849]/25 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5">
                             <i class="fa-solid fa-paper-plane text-xs"></i>
                             Ajukan & Cek Stok
                         </button>

@@ -4,14 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" href="{{ asset('images/laravel-logomark.svg') }}" type="image/svg+xml">
-    <link rel="shortcut icon" href="{{ asset('images/laravel-logomark.svg') }}" type="image/svg+xml">
-    <title>@yield('title', 'Stoknesia — Sistem Inventoris & Gudang Enterprise')</title>
+    <link rel="icon" href="{{ asset('images/logo-akses-digital-icon.png') }}" type="image/png">
+    <link rel="shortcut icon" href="{{ asset('images/logo-akses-digital-icon.png') }}" type="image/png">
+    <title>@yield('title', 'Akses Digital — Sistem Inventoris & Gudang Enterprise')</title>
 
-    <!-- Favicon (Official Laravel Red Logo) -->
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
-    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.png') }}">
 
     <!-- Google Fonts: Plus Jakarta Sans & Inter (Exact font from Daftar Barang) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,43 +29,43 @@
                 extend: {
                     colors: {
                         emerald: {
-                            50: '#fdf2f5',
-                            100: '#fae6eb',
-                            200: '#f5c2ce',
-                            300: '#f091a9',
-                            400: '#eb587b',
-                            500: '#e42558',
-                            600: '#cd1c46',
-                            700: '#a81638',
-                            800: '#8b1531',
-                            900: '#75152c',
-                            950: '#410715',
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#479849',
+                            600: '#3a803c',
+                            700: '#306732',
+                            800: '#2a522c',
+                            900: '#244426',
+                            950: '#0f2411',
                         },
                         brand: {
-                            50: '#fdf2f5',
-                            100: '#fae6eb',
-                            200: '#f5c2ce',
-                            300: '#f091a9',
-                            400: '#eb587b',
-                            500: '#e42558',
-                            600: '#cd1c46',
-                            700: '#a81638',
-                            800: '#8b1531',
-                            900: '#75152c',
-                            950: '#410715',
+                            50: '#f2f9f2',
+                            100: '#e2f3e2',
+                            200: '#c5e8c6',
+                            300: '#9cd79e',
+                            400: '#6ebd70',
+                            500: '#479849',
+                            600: '#3a803c',
+                            700: '#306732',
+                            800: '#2a522c',
+                            900: '#244426',
+                            950: '#0f2411',
                         },
                         teal: {
-                            50: '#fdf2f5',
-                            100: '#fae6eb',
-                            200: '#f5c2ce',
-                            300: '#f091a9',
-                            400: '#eb587b',
-                            500: '#e42558',
-                            600: '#cd1c46',
-                            700: '#a81638',
-                            800: '#8b1531',
-                            900: '#75152c',
-                            950: '#410715',
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            300: '#5eead4',
+                            400: '#2dd4bf',
+                            500: '#479849',
+                            600: '#3a803c',
+                            700: '#306732',
+                            800: '#2a522c',
+                            900: '#244426',
+                            950: '#0f2411',
                         }
                     },
                     fontFamily: {
@@ -290,13 +289,13 @@
 <body class="bg-slate-100 text-slate-800 antialiased selection:bg-emerald-600 selection:text-white min-h-full flex flex-col">
 
     <!-- Akses Digital Executive Deep Slate Charcoal Sidebar -->
-    <aside id="app-sidebar" class="w-64 h-screen fixed top-0 left-0 bg-gradient-to-b from-[#0f1014] to-[#1c080b] text-white z-50 flex flex-col justify-between border-r border-brand-500/40 shadow-2xl no-print">
+    <aside id="app-sidebar" class="w-64 h-screen fixed top-0 left-0 bg-gradient-to-b from-[#0e1713] to-[#0a110e] text-white z-50 flex flex-col justify-between border-r border-[#479849]/30 shadow-2xl no-print">
         <div>
             <!-- Brand Header with Collapsible Akses Digital Logo -->
             <div class="px-3 py-5 border-b border-white/10 flex items-center justify-center">
                 <a href="{{ route('dashboard') }}" class="block hover:opacity-90 transition-opacity">
-                    <img id="sidebarLogoFull" src="{{ asset('images/perusahaan/BG-1.png') }}" alt="Fibertrust Logo" class="h-14 w-auto max-w-[210px] object-contain brightness-0 invert opacity-95">
-                    <img id="sidebarLogoIcon" src="{{ asset('images/perusahaan/fbtnew.png') }}" alt="Fibertrust Icon" class="h-10 w-auto object-contain hidden brightness-0 invert opacity-95">
+                    <img id="sidebarLogoFull" src="{{ asset('images/logo-akses-digital-dark-sidebar.png') }}?v=2" alt="Akses Digital Logo" class="h-10 w-auto max-w-[210px] object-contain">
+                    <img id="sidebarLogoIcon" src="{{ asset('images/logo-akses-digital-icon.png') }}?v=2" alt="Akses Digital Icon" class="h-10 w-auto object-contain hidden">
                 </a>
             </div>
 
@@ -1133,7 +1132,7 @@
                 backdrop: 'rgba(15, 23, 42, 0.5)',
                 background: '#ffffff',
                 customClass: {
-                    popup: 'rounded-[2rem] shadow-[0_32px_80px_-12px_rgba(0,0,0,0.35)] border-t-4 border-t-[#ED1E54] border-l-0 border-r-0 border-b-0 p-2 max-w-sm',
+                    popup: 'rounded-[2rem] shadow-[0_32px_80px_-12px_rgba(0,0,0,0.35)] border-t-4 border-t-[#479849] border-l-0 border-r-0 border-b-0 p-2 max-w-sm',
                     actions: 'w-full px-6 pb-6 pt-2 m-0',
                     confirmButton: 'w-full border-0 outline-none focus:outline-none text-white font-bold py-3.5 px-4 rounded-xl transition-all duration-200 ease-out transform hover:-translate-y-0.5'
                 }
@@ -1146,12 +1145,12 @@
                     <div class="flex flex-col items-center text-center pt-8 px-4 pb-2">
                         <div style="position:relative;width:88px;height:88px;margin-bottom:20px;">
                             <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:88px;height:88px;">
-                                <circle cx="44" cy="44" r="40" stroke="#e42558" stroke-width="4" stroke-opacity="0.15" fill="#fdf2f5"/>
-                                <circle cx="44" cy="44" r="40" stroke="#e42558" stroke-width="4" fill="none"
+                                <circle cx="44" cy="44" r="40" stroke="#479849" stroke-width="4" stroke-opacity="0.15" fill="#f0fdf4"/>
+                                <circle cx="44" cy="44" r="40" stroke="#479849" stroke-width="4" fill="none"
                                     stroke-dasharray="251.2" stroke-dashoffset="251.2"
                                     stroke-linecap="round"
                                     style="animation: swal-circle-draw 0.55s cubic-bezier(0.65,0,0.45,1) 0.1s forwards;"/>
-                                <polyline points="26,45 39,58 63,32" stroke="#e42558" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"
+                                <polyline points="26,45 39,58 63,32" stroke="#479849" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"
                                     stroke-dasharray="60" stroke-dashoffset="60"
                                     style="animation: swal-check-draw 0.35s cubic-bezier(0.65,0,0.45,1) 0.55s forwards;"/>
                             </svg>
@@ -1235,7 +1234,7 @@
                 // Fallback
                 return `
                     <div class="flex flex-col items-center text-center pt-8 px-4 pb-2">
-                        <div class="w-20 h-20 rounded-full ${bgCircle} ${textIcon} flex items-center justify-center text-4xl mb-5 border border-[#e42558]/30">
+                        <div class="w-20 h-20 rounded-full ${bgCircle} ${textIcon} flex items-center justify-center text-4xl mb-5 border border-[#479849]/30">
                             <i class="fa-solid ${iconClass}"></i>
                         </div>
                         <h2 class="font-heading font-extrabold text-2xl text-slate-900 mb-2.5 tracking-tight">${title}</h2>
@@ -1250,7 +1249,7 @@
                         html: createPremiumHTML('fa-check', 'bg-brand-50', 'text-brand-500', 'border-brand-100', title || 'Berhasil!', message || ''),
                         confirmButtonText: 'OK, Lanjutkan',
                         customClass: Object.assign({}, swalBase.customClass, {
-                            confirmButton: swalBase.customClass.confirmButton + ' bg-brand-500 hover:bg-brand-600 shadow-[inset_0_2px_4px_rgba(255,255,255,0.5),_0_8px_20px_-6px_rgba(237,30,84,0.5)] border border-brand-600 text-white'
+                            confirmButton: swalBase.customClass.confirmButton + ' bg-[#479849] hover:bg-[#3a803c] shadow-[inset_0_2px_4px_rgba(255,255,255,0.5),_0_8px_20px_-6px_rgba(71,152,73,0.5)] border border-[#3a803c] text-white'
                         })
                     }));
                 }

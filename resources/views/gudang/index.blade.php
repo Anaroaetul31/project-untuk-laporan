@@ -30,8 +30,8 @@
     }
     .select2-container--default.select2-container--focus .select2-selection--single,
     .select2-container--default.select2-container--open .select2-selection--single {
-        border-color: #e11d48 !important; /* rose-600 */
-        box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.1) !important;
+        border-color: #479849 !important; /* brand green primary */
+        box-shadow: 0 0 0 4px rgba(71, 152, 73, 0.15) !important;
         outline: none !important;
     }
     .select2-dropdown {
@@ -49,7 +49,7 @@
         color: #0f172a !important;
     }
     .select2-container--default .select2-results__option--highlighted[aria-selected] {
-        background-color: #e11d48 !important; /* rose-600 */
+        background-color: #479849 !important; /* brand green primary */
         color: #ffffff !important;
     }
 </style>

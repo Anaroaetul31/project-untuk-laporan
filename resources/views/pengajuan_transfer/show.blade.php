@@ -9,7 +9,7 @@
     <x-page-header title="Detail Pengajuan Transfer" subtitle="{{ $pengajuan->kode_pengajuan }}">
         <x-slot:actions>
             <div class="flex items-center gap-2">
-                <a href="{{ route('pengajuan_transfer.cetak', $pengajuan->id) }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold transition-colors shadow-xs">
+                <a href="{{ route('pengajuan_transfer.cetak', $pengajuan->id) }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-[#479849] hover:bg-[#3a803c] text-white rounded-xl text-xs font-semibold transition-colors shadow-xs">
                     <i class="fa-solid fa-file-pdf"></i>
                     Unduh / Cetak PDF
                 </a>
@@ -26,7 +26,7 @@
         <!-- Top Brand Bar -->
         <div class="px-8 py-6 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 text-white flex items-center justify-center font-bold shadow-md shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-md shrink-0">
                     <i class="fa-solid fa-file-invoice text-lg"></i>
                 </div>
                 <div>
@@ -434,8 +434,8 @@
         <!-- Master Sheet Footer Action Bar -->
         <div class="px-8 py-5 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-2">
-                <a href="{{ route('pengajuan_transfer.cetak', $pengajuan->id) }}" target="_blank" class="px-4 py-2.5 bg-white border border-rose-300 text-rose-700 hover:bg-rose-50 rounded-xl font-bold text-xs transition-colors flex items-center gap-2">
-                    <i class="fa-solid fa-file-pdf text-rose-600"></i> Cetak / Unduh PDF
+                <a href="{{ route('pengajuan_transfer.cetak', $pengajuan->id) }}" target="_blank" class="px-4 py-2.5 bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50 rounded-xl font-bold text-xs transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf text-emerald-600"></i> Cetak / Unduh PDF
                 </a>
             </div>
 
