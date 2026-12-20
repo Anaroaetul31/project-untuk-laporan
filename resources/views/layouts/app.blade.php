@@ -100,6 +100,31 @@
             .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
             .lg\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
             .md\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+            /* Desktop Collapsed Sidebar */
+            #appSidebar {
+                transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, border-color 0.3s ease !important;
+            }
+
+            #appSidebar.sidebar-collapsed {
+                width: 0 !important;
+                min-width: 0 !important;
+                max-width: 0 !important;
+                border-right-width: 0 !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+                overflow: hidden !important;
+                opacity: 0 !important;
+                pointer-events: none !important;
+                visibility: hidden !important;
+            }
+
+            /* Saat sidebar disembunyikan, kontainer utama meluas penuh tanpa batas max-width */
+            #appSidebar.sidebar-collapsed ~ #mainContentWrapper #mainContainer {
+                max-width: 100% !important;
+            }
         }
     </style>
 </head>
@@ -112,13 +137,13 @@
     @include('layouts.sidebar')
 
     <!-- Main Content Wrapper -->
-    <div class="flex-1 flex flex-col h-screen min-w-0 overflow-hidden relative">
+    <div id="mainContentWrapper" class="flex-1 flex flex-col h-screen min-w-0 overflow-hidden relative">
         <!-- Topbar -->
         @include('layouts.topbar')
 
         <!-- Main Content Area -->
         <main class="flex-1 overflow-y-auto p-3.5 sm:p-6 pb-28 lg:pb-6 scroll-smooth">
-            <div class="max-w-[1400px] mx-auto">
+            <div id="mainContainer" class="max-w-[1400px] mx-auto transition-all duration-300">
                 @yield('content')
             </div>
         </main>
@@ -172,6 +197,7 @@
             const mobileSidebarToggle = document.getElementById('mobileSidebarToggle');
             const mobileSidebarClose = document.getElementById('mobileSidebarClose');
             const mobileBottomMenuBtn = document.getElementById('mobileBottomMenuBtn');
+            const desktopSidebarToggle = document.getElementById('desktopSidebarToggle');
 
             function openSidebarDrawer() {
                 if (appSidebar && sidebarBackdrop) {
@@ -189,10 +215,43 @@
                 }
             }
 
+            // Desktop Sidebar Toggle (Hide / Expand) dengan LocalStorage
+            function toggleDesktopSidebar() {
+                if (!appSidebar) return;
+                
+                appSidebar.classList.toggle('sidebar-collapsed');
+                const isCollapsed = appSidebar.classList.contains('sidebar-collapsed');
+                localStorage.setItem('sidebar_desktop_collapsed', isCollapsed ? 'true' : 'false');
+            }
+
+            // Pulihkan status sidebar desktop dari localStorage saat dimuat
+            if (localStorage.getItem('sidebar_desktop_collapsed') === 'true' && window.innerWidth >= 1024) {
+                if (appSidebar) {
+                    appSidebar.classList.add('sidebar-collapsed');
+                }
+            }
+
+            if (desktopSidebarToggle) desktopSidebarToggle.addEventListener('click', toggleDesktopSidebar);
             if (mobileSidebarToggle) mobileSidebarToggle.addEventListener('click', openSidebarDrawer);
             if (mobileSidebarClose) mobileSidebarClose.addEventListener('click', closeSidebarDrawer);
             if (mobileBottomMenuBtn) mobileBottomMenuBtn.addEventListener('click', openSidebarDrawer);
             if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', closeSidebarDrawer);
+
+            // Shortcut keyboard Ctrl + B / Cmd + B untuk toggle sidebar
+            document.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && (e.key === 'b' || e.key === 'B')) {
+                    e.preventDefault();
+                    if (window.innerWidth >= 1024) {
+                        toggleDesktopSidebar();
+                    } else {
+                        if (appSidebar && appSidebar.classList.contains('translate-x-0')) {
+                            closeSidebarDrawer();
+                        } else {
+                            openSidebarDrawer();
+                        }
+                    }
+                }
+            });
 
             if (appSidebar) {
                 appSidebar.querySelectorAll('a').forEach(function(link) {

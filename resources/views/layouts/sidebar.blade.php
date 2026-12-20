@@ -1,7 +1,10 @@
-<aside id="appSidebar" class="w-[260px] bg-white border-r border-slate-200 flex flex-col h-full shrink-0 z-50 fixed lg:static inset-y-0 left-0 -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none">
-    <!-- Logo & Close Button (Mobile) -->
+<aside id="appSidebar" class="w-[260px] bg-white border-r border-slate-200 flex flex-col h-full shrink-0 z-50 fixed lg:static inset-y-0 left-0 -translate-x-full lg:translate-x-0 transition-all duration-300 ease-in-out shadow-2xl lg:shadow-none overflow-hidden">
+    <!-- Logo & Close Button (Mobile & Desktop Toggle) -->
     <div class="h-[72px] px-5 sm:px-6 flex items-center justify-between border-b border-slate-100 shrink-0">
-        <img src="{{ asset('logo.jpeg') }}" alt="Akses Digital" class="h-14 w-auto mix-blend-multiply object-contain">
+        <a href="{{ url('/dashboard') }}" class="sidebar-logo flex items-center transition-opacity duration-200">
+            <img src="{{ asset('logo.jpeg') }}" alt="Akses Digital" class="h-14 w-auto mix-blend-multiply object-contain">
+        </a>
+        <!-- Close Button (Mobile) -->
         <button type="button" id="mobileSidebarClose" class="lg:hidden p-2 -mr-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors focus:outline-none" aria-label="Tutup Menu">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>

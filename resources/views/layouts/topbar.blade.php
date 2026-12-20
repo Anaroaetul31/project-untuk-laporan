@@ -1,8 +1,13 @@
 <header class="h-14 sm:h-[72px] bg-white border-b border-slate-200 px-3.5 sm:px-6 flex items-center justify-between shrink-0 z-40 sticky top-0 shadow-xs sm:shadow-sm">
-    <!-- Left Section: Mobile Toggle & Global Search -->
-    <div class="flex items-center gap-2.5 sm:gap-3 flex-1 max-w-[420px]">
-        <!-- Mobile Sidebar Hamburger Button (Disembunyikan) -->
-        <button type="button" id="mobileSidebarToggle" class="hidden p-2 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors focus:outline-none" aria-label="Buka Menu">
+    <!-- Left Section: Mobile & Desktop Toggle & Global Search -->
+    <div class="flex items-center gap-2 sm:gap-3 flex-1 max-w-[450px]">
+        <!-- Desktop Sidebar Toggle Button -->
+        <button type="button" id="desktopSidebarToggle" class="hidden lg:flex p-2 -ml-1 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-all items-center justify-center focus:outline-none cursor-pointer" title="Sembunyikan / Tampilkan Sidebar (Ctrl + B)" aria-label="Toggle Sidebar">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+
+        <!-- Mobile Sidebar Hamburger Button -->
+        <button type="button" id="mobileSidebarToggle" class="lg:hidden flex p-2 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors focus:outline-none" aria-label="Buka Menu">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
         </button>
 
